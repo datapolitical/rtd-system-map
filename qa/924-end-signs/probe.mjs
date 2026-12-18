@@ -24,6 +24,7 @@ delete phone.defaultBrowserType;
 await mkdir(new URL('./shots/', OUT), { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const summary = {};
+let failed = false;
 for (const theme of ['light', 'dark']) {
   for (const zoom of ZOOMS) {
     const context = await browser.newContext({ ...phone, colorScheme: theme });
@@ -38,7 +39,7 @@ for (const theme of ['light', 'dark']) {
       const map = window.sheetsMap;
       const style = map.getStyle();
       const ids = (re) => style.layers.filter((l) => re.test(l.id)).map((l) => l.id).filter((id) => map.getLayer(id));
-      const transitLayers = ids(/^(rail|route-line|station)$/);
+      const transitLayers = ids(/^(rail|route-line|station)(-|$)/);
       const letterLayers = ids(/^letter/);
       const transit = map.queryRenderedFeatures({ layers: transitLayers });
       const all = map.queryRenderedFeatures({ layers: letterLayers });
@@ -70,13 +71,15 @@ for (const theme of ['light', 'dark']) {
       }
       return { transit: transit.length, letters: all.length, out };
     }, { ends });
-    if (!found.transit) throw new Error(`no transit rendered at z${zoom} ${theme}: the capture would be blank`);
+    // Every capture must show transit drawn; a blank one is kept as evidence but fails the run.
+    if (!found.transit) { console.error(`NO TRANSIT at z${zoom} ${theme}: the capture would be blank`); failed = true; }
     await page.screenshot({ path: new URL(`shots/${TAG}-regional-z${zoom}-${theme}.png`, OUT).pathname });
     // Close crops of the two ends the issue names, both themes and zooms.
     for (const e of ends.filter((x) => /RidgeGate|Lincoln/.test(x.name))) {
       const s = await page.evaluate((at) => { const p = window.sheetsMap.project(at); return [p.x, p.y]; }, e.at);
+      const [vw, vh] = [page.viewportSize().width, page.viewportSize().height];
       const clip = {
-        x: Math.max(0, Math.min(390 - 240, s[0] - 120)), y: Math.max(0, Math.min(844 - 190, s[1] - 95)),
+        x: Math.max(0, Math.min(vw - 240, s[0] - 120)), y: Math.max(0, Math.min(vh - 190, s[1] - 95)),
         width: 240, height: 190,
       };
       await page.screenshot({ path: new URL(`shots/${TAG}-${e.name.replace(/\W+/g, '-')}-z${zoom}-${theme}.png`, OUT).pathname, clip });
@@ -92,3 +95,4 @@ for (const theme of ['light', 'dark']) {
 await browser.close();
 await writeFile(new URL(`./${TAG}-summary.json`, OUT), JSON.stringify(summary, null, 2) + '\n');
 console.log(`wrote ${TAG}-summary.json`);
+if (failed) process.exitCode = 1;
