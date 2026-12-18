@@ -39,6 +39,38 @@ const RECORD_PROGRAMS = () => {
   };
 };
 const programs = new Map();
+let tilesLogged = false;
+// A view is recorded only once it is fully drawn: MapLibre idle, every source's
+// tiles loaded, transit features actually on screen, and three frames in a row
+// like that. A partial draw links only some programs (a CI run once recorded 3
+// instead of 18), and a silently partial recording is worse than a failed build.
+const DRAWN = () => {
+  const m = window.sheetsMap;
+  if (!m) { window.__drawnWhy = { map: false }; window.__stable = 0; return false; }
+  // Tiles of the sources actually on screen (the poster env can leave an unused
+  // source pending forever, which makes the map-wide areTilesLoaded() never true).
+  const on = m.getStyle().layers.filter((l) => l.source && m.getLayer(l.id) && !m.getLayer(l.id).isHidden(m.getZoom()));
+  const sources = [...new Set(on.map((l) => l.source))];
+  const tiles = sources.every((id) => { const tm = m.style.tileManagers[id]; return !tm || tm.areTilesLoaded(); });
+  const layers = m.getStyle().layers.filter((l) => l.source && l.source.startsWith('sheet-') && m.getLayer(l.id)).map((l) => l.id);
+  let n = 0;
+  try { n = m.queryRenderedFeatures({ layers }).length; } catch { n = 0; }
+  // loaded() itself flickers in this environment, so it is reported, not required.
+  const ok = !m.isMoving() && n > 0;
+  // Tile readiness flickers while a source keeps loading, so it is required on the
+  // passing frame rather than on every one of the stable frames.
+  window.__drawnWhy = { map: true, loaded: m.loaded(), moving: m.isMoving(), tiles, transit: n, stable: window.__stable };
+  window.__stable = ok ? (window.__stable || 0) + 1 : 0;
+  window.__drawnWhy.stable = window.__stable;
+  return window.__stable >= 2 && tiles;
+};
+const waitDrawn = async (page, what) => {
+  try { await page.waitForFunction(DRAWN, null, { timeout: 90_000, polling: 'raf' }); }
+  catch {
+    const why = await page.evaluate(() => window.__drawnWhy).catch(() => null);
+    throw new Error(`poster: ${what} never finished drawing within 90 s (${JSON.stringify(why)})`);
+  }
+};
 
 const browser = await chromium.launch({ args: chromiumArgs() });
 const views = new Set();
@@ -50,12 +82,30 @@ try {
       for (const scale of size.scales) {
         const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: scale, colorScheme: theme });
         await page.addInitScript(RECORD_PROGRAMS);
+        // What the tile reader is actually given: a stale #poster stamp once made every
+        // opening archive read come back as the wrong PMTiles magic (job 1789).
+        await page.addInitScript(() => {
+          window.__tileFetches = [];
+          const of = window.fetch;
+          window.fetch = async (...a) => {
+            const url = typeof a[0] === 'string' ? a[0] : a[0]?.url ?? '';
+            const r = await of(...a);
+            if (url.includes('/tiles/') && window.__tileFetches.length < 60) {
+              try {
+                const b = new Uint8Array(await r.clone().arrayBuffer()).slice(0, 4);
+                window.__tileFetches.push([url.split('/tiles/')[1], r.status, [...b].map((x) => x.toString(16).padStart(2, '0')).join('')]);
+              } catch {}
+            }
+            return r;
+          };
+        });
         // SwiftShader on a CI runner is slow and jittery: one fresh-page retry
         // per config absorbs a transient timeout instead of losing the stamp.
         for (let attempt = 1; ; attempt++) {
           try {
             await page.goto(site, { timeout: 120_000, waitUntil: 'domcontentloaded' });
             await page.waitForFunction(() => window.sheetsReady && window.sheetsMap.loaded(), null, { timeout: 180_000 });
+            await waitDrawn(page, `${theme}/${size.name}x${scale}`);
             break;
           } catch (e) {
             if (attempt >= 2) throw e;
@@ -109,6 +159,15 @@ try {
         earlies.add(JSON.stringify(early));
         drawings.add(drawing);
         views.add(view);
+        if (!tilesLogged) {
+          tilesLogged = true;
+          const tfs = await page.evaluate(() => window.__tileFetches || []);
+          const kinds = {};
+          for (const [, status, magic] of tfs) kinds[`${status}/${magic}`] = (kinds[`${status}/${magic}`] || 0) + 1;
+          const common = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0]?.[0];
+          const odd = tfs.filter(([, status, magic]) => status !== 200 && status !== 206 || `${status}/${magic}` !== common);
+          console.log(`poster: ${tfs.length} tile reads, ${JSON.stringify(kinds)}${odd.length ? `; unexpected: ${JSON.stringify(odd.slice(0, 5))}` : ''}`);
+        }
         await page.close();
       }
     }
@@ -134,7 +193,10 @@ if (drawings.size !== 1) throw new Error('The views were captured from different
 }
 // Recorded with the drawing and MapLibre's version, which the publish check compares.
 const maplibre = JSON.parse(await readFile(new URL('../node_modules/maplibre-gl/package.json', import.meta.url), 'utf8')).version;
-await writeFile(new URL('../public/data/programs.json', import.meta.url), JSON.stringify({ drawing: [...drawings][0], maplibre, programs: [...programs.values()] }));
+// Sorted by shader source: the order programs are linked in depends on frame timing, so a
+// build recorded a different order each run (queue task 860). The set is what the page builds.
+const ordered = [...programs.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, p]) => p);
+await writeFile(new URL('../public/data/programs.json', import.meta.url), JSON.stringify({ drawing: [...drawings][0], maplibre, programs: ordered }));
 console.log(`wrote public/data/programs.json (${programs.size} programs)`);
 const [view] = views; // first recorded (light/phone) view; see tolerance check above
 const [drawing] = drawings;
