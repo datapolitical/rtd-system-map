@@ -62,13 +62,16 @@ try {
     });
     const cdp = await context.newCDPSession(page);
     const points = (half) => [{ x: 195 - half, y: 400, id: 1 }, { x: 195 + half, y: 400, id: 2 }];
-    await page.evaluate(() => { window.__pinchStart = performance.now(); });
+    await page.evaluate(() => { window.__pinchStart = performance.now(); window.__pinchEnd = Infinity; });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(45) });
     for (const half of [52, 58, 64, 70, 76]) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(half) });
       await page.evaluate(() => new Promise(requestAnimationFrame));
     }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    // The frames that apply the last zoom step come just after touchend: close the
+    // window after two more frames, not at the event itself.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.evaluate(() => { window.__pinchEnd = performance.now(); });
     await cdp.detach();
     await page.waitForFunction(() => !window.sheetsMap.isMoving(), null, { timeout: 60_000 });
