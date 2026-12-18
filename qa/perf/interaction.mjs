@@ -1,6 +1,6 @@
 // The interaction speed check (#471): is the map smooth while it is in use?
 // Budgets are DESIGN.md "Quality floor" > "Smooth in use". Runs as a Mac job (the Mac's GPU, CPU slowed 4x):
-//   node qa/perf/interaction.mjs [--modes network,live,go] [--zooms 11,14.5,16] [--cpu 4] [--out FILE] [--url URL]
+//   node qa/perf/interaction.mjs [--modes network,live,go] [--zooms 11,14.5,16] [--cpu 4] [--out FILE] [--url URL] [--theme light|dark]
 // Without --url it serves public/ itself (PORT, default 8788). The feed is recorded, not live: a WebSocket stand-in
 // sends vehicles from qa/fade-review/recorded, and moves them a little on every push, so runs repeat.
 // Exit 0 when every budget holds, 1 when one breaks (the JSON lists each), 2 when the check itself could not run.
@@ -12,7 +12,7 @@ import { chromium, devices } from '@playwright/test';
 import { chromiumArgs } from './browser-args.mjs';
 import { port as envPort } from '../../scripts/lib/ports.mjs';
 import { decodeFeed } from '../../live/src/gtfsrt.mjs';
-import { vehiclesFrom, SCHEMA } from '../../public/js/realtime.js';
+import { vehiclesFrom, SCHEMA, deltaMessage, emptyState } from '../../public/js/realtime.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -25,10 +25,24 @@ const REFRESHES = Number(arg('refreshes', 12)); // one minute at one every 5 s
 const DOWNTOWN = { lat: 39.7470, lon: -104.9930 };
 const BUDGET = { longTaskMs: 50, refreshMs: 16, cameraMoves: 1 };
 const RECORDING = path.join(ROOT, 'qa/fade-review/recorded/VehiclePosition-2026-10-13T1650-MDT.pb');
+const THEME = arg('theme', 'light'); // 'light' or 'dark'
 
 // ---- the recorded feed: rows in the relay's column order, moved a little on every push
 const recorded = vehiclesFrom(decodeFeed(new Uint8Array(fs.readFileSync(RECORDING))));
 const rows0 = recorded.list.filter((r) => Number.isFinite(r[4]) && Number.isFinite(r[5]));
+
+// Build the initial state (snapshot) from the recorded feed
+let prevState = emptyState();
+prevState = {
+  ...prevState,
+  seq: 1,
+  at: Math.floor(Date.now() / 1000),
+  vehicles: { at: prevState.at, list: rows0 },
+  alerts: { at: prevState.at, list: [] },
+};
+
+// Generate a proper delta message for step N
+// step=0 is the initial snapshot; step>=1 are updates with changed positions
 const feedMessage = (step, kind = 'update') => {
   const nowS = Math.floor(Date.now() / 1000);
   const list = rows0.map((r) => {
@@ -36,7 +50,25 @@ const feedMessage = (step, kind = 'update') => {
     const lat = r[5] + (m * Math.cos(b)) / 111195, lon = r[4] + (m * Math.sin(b)) / (111195 * Math.cos((r[5] * Math.PI) / 180));
     const row = [...r]; row[4] = Math.round(lon * 1e5) / 1e5; row[5] = Math.round(lat * 1e5) / 1e5; row[7] = nowS; return row;
   });
-  return JSON.stringify({ v: SCHEMA, kind, seq: step + 1, at: nowS, vehicles: { at: nowS, list }, alerts: { at: nowS, list: [] } });
+
+  const nextState = {
+    seq: step + 1,
+    at: nowS,
+    vehicles: { at: nowS, list },
+    alerts: { at: nowS, list: [] },
+    problem: null,
+  };
+
+  if (step === 0) {
+    // First message is a snapshot
+    prevState = nextState;
+    return JSON.stringify({ v: SCHEMA, kind: 'snapshot', seq: 1, at: nowS, vehicles: { at: nowS, list }, alerts: { at: nowS, list: [] } });
+  } else {
+    // Subsequent messages are deltas
+    const msg = deltaMessage(prevState, nextState);
+    prevState = nextState;
+    return JSON.stringify(msg);
+  }
 };
 
 // ---- the site
@@ -59,7 +91,7 @@ const r1 = (n) => Math.round(n * 10) / 10;
 
 /** A page at `mode` with the recorded feed behind it, the CPU slowed, the map at the downtown view. */
 async function open({ location, timing = false }) {
-  const context = await browser.newContext({ ...phone, serviceWorkers: 'block', ...(location ? { geolocation: { latitude: DOWNTOWN.lat, longitude: DOWNTOWN.lon, accuracy: 20 }, permissions: ['geolocation'] } : {}) });
+  const context = await browser.newContext({ ...phone, serviceWorkers: 'block', colorScheme: THEME, ...(location ? { geolocation: { latitude: DOWNTOWN.lat, longitude: DOWNTOWN.lon, accuracy: 20 }, permissions: ['geolocation'] } : {}) });
   const page = await context.newPage();
   const sockets = new Set();
   let step = 0;
@@ -194,7 +226,7 @@ const missingOffscreen = (page, src) => page.evaluate((src) => {
   return { ring: ring.length, missing: ring.filter((f) => !have.has(f.properties.id)).length };
 }, src);
 
-const result = { at: new Date().toISOString(), cpu: CPU, base: BASE.replace(/^https?:\/\/[^/]+/, ''), budgets: BUDGET, vehiclesInFeed: rows0.length, scenarios: [], refresh: [], entering: [], failures: [] };
+const result = { at: new Date().toISOString(), cpu: CPU, theme: THEME, base: BASE.replace(/^https?:\/\/[^/]+/, ''), budgets: BUDGET, vehiclesInFeed: rows0.length, scenarios: [], refresh: [], entering: [], failures: [] };
 const fail = (where, what) => { result.failures.push(`${where}: ${what}`); };
 
 try {
@@ -279,7 +311,7 @@ try {
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(result, null, 1));
 const line = (s) => console.log(s);
-line(`interaction check, CPU x${CPU}, ${rows0.length} recorded vehicles`);
+line(`interaction check, CPU x${CPU}, ${rows0.length} recorded vehicles, theme: ${THEME}`);
 for (const s of result.scenarios) {
   const g = Object.values(s.gestures);
   line(`  ${s.mode.padEnd(7)} z${String(s.zoom).padEnd(4)} frame gap p95 ${Math.max(...g.map((x) => x.p95))} ms, worst ${Math.max(...g.map((x) => x.max))} ms; long tasks ${g.reduce((a, x) => a + x.longTasks, 0)} (ours ${g.reduce((a, x) => a + x.longOurs, 0)}, longest ${Math.max(...g.map((x) => x.longestMs))} ms)` + (s.offscreen ? `; off-screen missing ${s.offscreen.missing}/${s.offscreen.ring}` : '') + (s.moved ? `; moved in pan ${s.moved.duringPan}/${s.moved.vehicles}` : ''));
