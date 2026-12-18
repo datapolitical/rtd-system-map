@@ -1,52 +1,78 @@
-# Pinch at Union Station: what the trace shows
+# Pinch trace at Union Station
 
-**Place:** Union Station (39.754278, -105.001775) · **Runs:** `run-0..4.json` (old script, raw data kept)
-**Device for the phone numbers:** iPhone 17 Pro, iOS 26.3.1, AWS Device Farm (Safari, live site)
+**Date:** 2026-12-18T11:35:39.052Z
+**Place:** Union Station (39.754278, -105.001775)
+**Zoom:** 15 → 16.6 → 15, continuous eased pinches
+**Runs:** 5 · **Device:** iPhone 14 profile (390×844, WebKit), headless on the Mac
 
-## The 500 ms "stall" at 16.6 was the test's own pause
+A frame is a requestAnimationFrame callback. Only gaps between two frames while the map
+was moving count, so the pause between the pinches is not a stall. Transit features
+drawn are counted at the deepest zoom (a capture with none would prove nothing).
 
-The old trace sampled frames on `map.on('render')` and slept 500 ms between the
-eased pinch in and out. rAF stops rendering while the map rests, so the sleep
-became one ~500 ms "frame gap" in every run, at 16.6, after the pinch had
-already reached the top (`503.5`, `501.4`, `498.6`, `499.7`, `504.5` ms in the
-five runs). It was not a frame the phone took to draw, and there is no maxZoom
-handoff at 16.6 to blame: 16 is the deepest drawing's zoom and 16.6 is only the
-map's maxZoom.
+## Summary
 
-## What is real
+| Run | Motion frames | Worst gap (ms) | At zoom | Worst gap crossing 16.0 | Gaps >50 ms | Gaps >100 ms | Transit features |
+|---|---|---|---|---|---|---|---|
+| 1 | error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
+ | | | | | | |
+| 2 | error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
+ | | | | | | |
+| 3 | error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
+ | | | | | | |
+| 4 | error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
+ | | | | | | |
+| 5 | error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
+ | | | | | | |
 
-- On the phone, the **first pinch after a page load** stalls **231-257 ms
-  exactly crossing 16.0** (the switch from drawing 3.5 to drawing 4). Every
-  later pinch in the same page is 16-21 ms.
-- GL counters wrapped in that page show the stall frame **links 5 programs and
-  compiles 10 shaders**, with no texture upload and only ~1 KB of buffers. It is
-  shader compilation for drawing 4's layers, paid on first draw.
-- The page already builds GL programs ahead in a worker from
-  `public/data/programs.json`, but that file was recorded from the opening view
-  only, which never draws the deepest drawing.
+## Every gap over 50 ms
 
-## Fix and what it buys
+| Run | Gap (ms) | Zoom | Drawing | Events in the gap |
+|---|---|---|---|---|
 
-`scripts/poster.mjs` now also records programs at the deepest drawing, so the
-existing prewarm covers them. Measured on the same phone, fresh session per
-number: the first pinch stalls **234 ms** with no prewarm and **103 ms** when the
-six captured deep programs are prewarmed first (worker built all six in ~200 ms).
-It halves the one-time cost; it does not remove it, because Safari still links
-the same programs in the map's own context at the handoff.
+## Per run
 
-## What cannot be verified here
+### Run 1
 
-Headless WebKit on the Mac and the GitHub macOS runner both fail to finish
-loading the deepest sheet's tiles within the pinch: the captures show ground only
-and the trace reports **0 transit features**, so they prove nothing about the
-handoff's smoothness. The corrected script refuses that: it counts transit
-features at the deepest zoom and prints them in the summary, so a blank capture
-reads as blank instead of as a fast handoff.
+Error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
 
-## The corrected script
 
-`qa/pinch-union-test.mjs` now samples every animation frame continuously
-(`requestAnimationFrame`, not `render`), counts a gap only between two frames
-while the map is moving, records each data event's `sourceDataType` and the
-active drawing, stops at the map's own 16.6, and keeps a capture at the deepest
-zoom together with the transit-feature count.
+### Run 2
+
+Error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
+
+
+### Run 3
+
+Error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
+
+
+### Run 4
+
+Error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
+
+
+### Run 5
+
+Error: Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775
+Call log:
+  - navigating to "http://127.0.0.1:8788/?theme=light#15/39.754278/-105.001775", waiting until "domcontentloaded"
+
+
