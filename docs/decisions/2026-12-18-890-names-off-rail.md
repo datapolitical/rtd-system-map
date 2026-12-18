@@ -39,15 +39,24 @@ which a junction's ink could outweighed by a far side.
   526 light district; the dark runs the same names.
 - mac-job 1888 (hard swept test for all names): all station-name occlusion
   gone; 144/162 left, exactly the line letters.
-- mac-job 1919 (rail test on the drawn box, `T2` split): aggregate 1 px left
-  (Union Stn's name corner on the R line), `B`/`R` coverage passes, `W` still
-  absent at the regional view.
-- mac-job 1965 (4 px of air): the same 1 px remains; `W` still absent.
+- mac-job 1919 (rail test on the drawn box, `T2` split): `B`/`R` coverage
+  passes, aggregate 1 px left.
+- mac-job 1965, 1970, 1977, 1982 (4 px, 8 px width slack, 10.5 px size, a
+  6 px lowest-zoom nudge): the same 1 px remains, at the top-right glyph
+  corner of `Union Stn` on the R line (screen 309.3, 447.3 at z8.37).
+- mac-job 1970 also brought in #931 (issue #925): the `W` badge is now drawn
+  at the regional view and both regional cases pass.
 
-## Still open
+## The remaining 1 px: a placement limit, not a threshold
 
-`W` (station 184, Jefferson CO Government-Golden) is pinned by the regional
-view but neither its name nor its badge is drawn there; both are drawn at the
-district view. Its built feature is present and `held`, with
-`cover: "|EV|"` and nothing picked, so the cause is not yet established. The
-1 px Union corner and `W` must both be cleared before the spec passes.
+At z8.37 the page keeps `Union Stn` at its built offset while the ground is
+0.77 of the drawing's, so the text stands farther from its pin than the box
+the build scored. Measured against the box actually occupied at z8.37, every
+side and reach of the one-row name still meets rail: the least is 12 rail
+pixels (top-left, reach 1.2). Measured over the drawing's whole range
+(`LOWEST` 8.15, the swept model the pointing names use), the least is 28.
+The one placement found with no swept rail is 58.6 px from Union's hub mark,
+over the spec's 48 px hub limit. So within the spec's rules the name cannot be
+both rail-clear and beside its hub; it needs a product decision (a wider hub
+limit, a different name treatment at the hub, or a design change) rather than
+another threshold tweak.
