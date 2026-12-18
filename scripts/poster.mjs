@@ -39,6 +39,7 @@ const RECORD_PROGRAMS = () => {
   };
 };
 const programs = new Map();
+let deep = false;
 let tilesLogged = false;
 // A view is recorded only once it is fully drawn: MapLibre idle, every source's
 // tiles loaded, transit features actually on screen, and three frames in a row
@@ -167,6 +168,30 @@ try {
           const common = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0]?.[0];
           const odd = tfs.filter(([, status, magic]) => status !== 200 && status !== 206 || `${status}/${magic}` !== common);
           console.log(`poster: ${tfs.length} tile reads, ${JSON.stringify(kinds)}${odd.length ? `; unexpected: ${JSON.stringify(odd.slice(0, 5))}` : ''}`);
+        }
+        // The deepest drawing's programs too (#885): the opening view only ever draws
+        // the district drawing, and the deepest drawing's own layers (stop dots, stop
+        // letters, hall names) link programs no opening view has. Once is enough: a
+        // program is its shader source, not its theme, size or scale. Wait for the
+        // handoff to make the deepest drawing active: the loose "drawn" wait passed
+        // while drawing 1 was still on screen at maxZoom, so the pass recorded nothing
+        // and was removed as a false negative (#885).
+        if (!deep) {
+          deep = true;
+          const before = programs.size;
+          const deepest = await page.evaluate(() => Math.max(...window.sheetsZooms.ids));
+          await page.evaluate(() => {
+            const map = window.sheetsMap;
+            map.jumpTo({ center: map.getCenter(), zoom: map.getMaxZoom() });
+          });
+          await page.waitForFunction((deepest) => {
+            const map = window.sheetsMap;
+            return map && !map.isMoving() && window.__handoffDebug?.().active === deepest;
+          }, deepest, { timeout: 120_000, polling: 'raf' });
+          await waitDrawn(page, 'the deepest drawing');
+          const linked = await page.evaluate(() => window.linkedPrograms);
+          for (const p of linked) if (p.vertex && p.fragment) programs.set(`${p.vertex}\0${p.fragment}`, p);
+          console.log(`poster: deepest drawing recorded (${linked.length} programs linked on that page, ${programs.size - before} new)`);
         }
         await page.close();
       }

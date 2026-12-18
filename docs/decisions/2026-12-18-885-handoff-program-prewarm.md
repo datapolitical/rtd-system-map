@@ -1,0 +1,10 @@
+# 2026-12-18: pre-link the deepest handoff's GL programs at idle (#885)
+
+The first pinch into drawing 4 linked five GL programs in one frame (236 ms on an iPhone 17 Pro, 5 `linkProgram` and 10 `compileShader` calls), while later pinches were 16-21 ms. Two changes, both measured in `qa/885-handoff/REPORT.md`:
+
+- `scripts/poster.mjs` records the deepest drawing's programs again, with a strict wait for the handoff to make that drawing active. The removed deep pass had waited only for "some transit feature drawn", which passed while drawing 1 was still on screen at maxZoom, so it recorded 0 new programs and the pass was removed as a false negative. At the poster's phone size Chromium links five more programs at the deepest drawing; the opening view alone had 18.
+- `public/js/sheets/programs.js` pre-links the deepest handoff pair's programs (drawing 3.5 and 4) in the map's own GL context once the map is idle, one real link per step and stopping when a pinch starts. It borrows MapLibre's real `ProgramConfigurationSet` class from a live bucket so the cache keys match the buckets exactly, and reaches MapLibre's `painter.programCache`; `test/maplibre-internals.test.mjs` guards those names. Only the handoff before drawing 4 is prepared.
+
+Why this direction rather than reducing variants: the five programs belong to layers that exist only at the deepest drawing (stop dots, stop letters, hall names), so they cannot be merged away without changing what those layers draw; pre-linking removes the frame instead of shrinking it. The worker prewarm still compiles the shaders early, so the link done at idle is cheaper. The work is not new: it is the same linking the pinch would do, moved off the gesture. The before/after captures are pixel identical, light and dark.
+
+Not verified on the device: this runner has no Safari/WebKit or phone, so the 236 ms frame itself was not re-measured. The remaining check is a fresh-session first pinch into drawing 4 at Union Station on the iPhone with and without the prewarm.
