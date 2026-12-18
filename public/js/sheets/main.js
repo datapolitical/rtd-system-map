@@ -945,7 +945,6 @@ function namesOffChromeFor(drawing, rects, box) {
   const names = map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
     : [];
-  if (!names.length) return;
   // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
   // far as the lettering grows across the band (keepout.js, letteringScale), never by the
   // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
