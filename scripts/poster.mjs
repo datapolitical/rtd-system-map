@@ -40,6 +40,7 @@ const RECORD_PROGRAMS = () => {
 };
 const programs = new Map();
 let deep = false;
+let tilesLogged = false;
 // A view is recorded only once it is fully drawn: MapLibre idle, every source's
 // tiles loaded, transit features actually on screen, and three frames in a row
 // like that. A partial draw links only some programs (a CI run once recorded 3
@@ -78,6 +79,23 @@ try {
       for (const scale of size.scales) {
         const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: scale, colorScheme: theme });
         await page.addInitScript(RECORD_PROGRAMS);
+        // What the tile reader is actually given: a stale #poster stamp once made every
+        // opening archive read come back as the wrong PMTiles magic (job 1789).
+        await page.addInitScript(() => {
+          window.__tileFetches = [];
+          const of = window.fetch;
+          window.fetch = async (...a) => {
+            const url = typeof a[0] === 'string' ? a[0] : a[0]?.url ?? '';
+            const r = await of(...a);
+            if (url.includes('/tiles/') && window.__tileFetches.length < 60) {
+              try {
+                const b = new Uint8Array(await r.clone().arrayBuffer()).slice(0, 4);
+                window.__tileFetches.push([url.split('/tiles/')[1], r.status, [...b].map((x) => x.toString(16).padStart(2, '0')).join('')]);
+              } catch {}
+            }
+            return r;
+          };
+        });
         // SwiftShader on a CI runner is slow and jittery: one fresh-page retry
         // per config absorbs a transient timeout instead of losing the stamp.
         for (let attempt = 1; ; attempt++) {
@@ -138,6 +156,15 @@ try {
         earlies.add(JSON.stringify(early));
         drawings.add(drawing);
         views.add(view);
+        if (!tilesLogged) {
+          tilesLogged = true;
+          const tfs = await page.evaluate(() => window.__tileFetches || []);
+          const kinds = {};
+          for (const [, status, magic] of tfs) kinds[`${status}/${magic}`] = (kinds[`${status}/${magic}`] || 0) + 1;
+          const common = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0]?.[0];
+          const odd = tfs.filter(([, status, magic]) => status !== 200 && status !== 206 || `${status}/${magic}` !== common);
+          console.log(`poster: ${tfs.length} tile reads, ${JSON.stringify(kinds)}${odd.length ? `; unexpected: ${JSON.stringify(odd.slice(0, 5))}` : ''}`);
+        }
         // The deepest drawing's programs too (#870): the map builds the programs it is
         // handed ahead of time, but the opening view only ever draws the district
         // drawing. The first pinch into the deepest drawing linked five more programs

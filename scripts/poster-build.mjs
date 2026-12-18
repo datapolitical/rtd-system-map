@@ -11,7 +11,7 @@
 // ("Nothing a rider acts on is wrong", docs/principles.md): a silent empty stamp
 // is wrong data shipped as if it were evidence.
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, writeFile, stat } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,6 +60,13 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end();
   }
 });
+// The committed index.html carries the #poster stamp of the build that last wrote it, while
+// this run serves the tiles of the build just made. A stale stamp makes the page request
+// archives that are not there (wrong PMTiles magic): no transit draws and only part of the
+// programs link (job 1789; qa/badge-contrast/run.sh does the same for its capture). Strip it
+// for the recording; poster.mjs writes this build's stamp at the end.
+const PAGE = new URL('../public/index.html', import.meta.url);
+await writeFile(PAGE, (await readFile(PAGE, 'utf8')).replace(/<div id="poster"[^>]*>/, '<div id="poster">'));
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const site = `http://127.0.0.1:${server.address().port}/`;
 
