@@ -31,7 +31,9 @@ await new Promise((ok, bad) => {
 const browser = await chromium.launch();
 let failed = false;
 try {
-  const page = await browser.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2 });
+  // No service worker: it could answer tile reads from its own cache and hide a blocked archive.
+  const context = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
+  const page = await context.newPage();
   const settle = async () => {
     await page.waitForFunction(() => window.sheetsMap && window.sheetsMap.loaded(), null, { timeout: 120000 });
     await page.waitForFunction(() => {
@@ -49,7 +51,8 @@ try {
 
   // Red: the same page with every transit archive blocked still draws ground and
   // controls, and the guard must refuse it.
-  const blocked = await browser.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2 });
+  const blockedContext = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
+  const blocked = await blockedContext.newPage();
   await blocked.route('**/tiles/*.pmtiles', (route) => {
     const file = new URL(route.request().url()).pathname.split('/').pop();
     return file.startsWith('ground-') ? route.continue() : route.abort();
