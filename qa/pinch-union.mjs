@@ -34,6 +34,16 @@ async function runTest(run) {
     colorScheme: 'light',
     serviceWorkers: 'block',
   });
+  try {
+    return await trace(ctx, run);
+  } finally {
+    await ctx.close();
+    await browser.close();
+  }
+}
+
+/** One run's frame trace in an open context; the caller closes it. */
+async function trace(ctx, run) {
   const page = await ctx.newPage();
   const tileLoads = [];
   await page.route('**/tiles/**', async (route) => {
@@ -105,8 +115,6 @@ async function runTest(run) {
 
   const result = await page.evaluate(() => window.__trace);
   result.tileLoads = tileLoads;
-  await ctx.close();
-  await browser.close();
   return result;
 }
 
@@ -208,6 +216,7 @@ async function main() {
   }
   await writeFile(`${OUT_DIR}/REPORT.md`, generateReport(runs));
   console.log(`Report written to ${OUT_DIR}/REPORT.md`);
+  if (runs.some((r) => r.error)) process.exitCode = 1;
 }
 
-main().catch(console.error);
+main().catch((error) => { console.error(error); process.exitCode = 1; });
