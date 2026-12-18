@@ -1,0 +1,22 @@
+[
+ {"out":"qa/resurfaced-1218/side-B-89.png","height":700,"panels":[
+   {"file":"qa/screen-covered7/after-z8.9-dark.png","caption":"before z8.9 (close evidence)"},
+   {"file":"qa/resurfaced-1218/png/now-B-89-z12.5-settled-dark.png","caption":"now z12.5 settled: clean"},
+   {"file":"qa/resurfaced-1218/png/now-shot1-z12.8489-874-dark.png","caption":"now z12.8489 (fade window)"}]},
+ {"out":"qa/resurfaced-1218/side-Westminster-228-close-view.png","height":700,"panels":[
+   {"file":"qa/ui01-capture/7cba91b8c041.png","caption":"before Dec 15 live z10.84"},
+   {"file":"qa/resurfaced-1218/png/now-Westminster-228-shot5-z10.84-dark.png","caption":"now same camera z10.84"}]},
+ {"out":"qa/resurfaced-1218/side-Westminster-228-crop.png","height":260,"panels":[
+   {"file":"qa/screen/notes/look/judge-crops/j02-rider.png","caption":"before Dec 12 audit, p05-wm"},
+   {"file":"qa/resurfaced-1218/png/now-Westminster-228-p05wm-crop.png","caption":"now p05-wm"}]},
+ {"out":"qa/resurfaced-1218/side-41st-Fox-227.png","height":700,"panels":[
+   {"file":"qa/ui01-capture/d7b9e482d5d5.png","caption":"before Dec 15 live z12.85, 874"},
+   {"file":"qa/resurfaced-1218/png/now-41st-Fox-227-p14-z12.8489-dark.png","caption":"now z12.8489, 654 (fires)"},
+   {"file":"qa/resurfaced-1218/png/now-shot1-z12.8489-874-dark.png","caption":"now same camera, 874 (clean)"}]},
+ {"out":"qa/resurfaced-1218/side-10th-Osage-66.png","height":700,"panels":[
+   {"file":"qa/ui01-capture/d7b9e482d5d5.png","caption":"before Dec 15 live z12.85"},
+   {"file":"qa/resurfaced-1218/png/now-10th-Osage-66-p05osage-dark.png","caption":"now p05-osage z12.85"}]},
+ {"out":"qa/resurfaced-1218/side-Englewood-60.png","height":700,"panels":[
+   {"file":"qa/ui01-capture/7cba91b8c041.png","caption":"before Dec 15 live z10.84"},
+   {"file":"qa/resurfaced-1218/png/now-Englewood-60-p05eng-dark.png","caption":"now p05-eng z11.1"}]}
+]
