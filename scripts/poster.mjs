@@ -39,7 +39,6 @@ const RECORD_PROGRAMS = () => {
   };
 };
 const programs = new Map();
-let deep = false;
 let tilesLogged = false;
 // A view is recorded only once it is fully drawn: MapLibre idle, every source's
 // tiles loaded, transit features actually on screen, and three frames in a row
@@ -168,24 +167,6 @@ try {
           const common = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0]?.[0];
           const odd = tfs.filter(([, status, magic]) => status !== 200 && status !== 206 || `${status}/${magic}` !== common);
           console.log(`poster: ${tfs.length} tile reads, ${JSON.stringify(kinds)}${odd.length ? `; unexpected: ${JSON.stringify(odd.slice(0, 5))}` : ''}`);
-        }
-        // The deepest drawing's programs too (#870): the map builds the programs it is
-        // handed ahead of time, but the opening view only ever draws the district
-        // drawing. The first pinch into the deepest drawing linked five more programs
-        // in one frame (257 ms on an iPhone 17 Pro), so record them here with the rest.
-        // Once is enough: a program is its shader source, not its theme, size or scale.
-        if (!deep) {
-          deep = true;
-          const before = programs.size;
-          await page.evaluate(() => {
-            const map = window.sheetsMap;
-            map.jumpTo({ center: map.getCenter(), zoom: map.getMaxZoom() });
-          });
-          await waitDrawn(page, 'the deepest drawing');
-          const linked = await page.evaluate(() => window.linkedPrograms);
-          for (const p of linked) if (p.vertex && p.fragment) programs.set(`${p.vertex}\0${p.fragment}`, p);
-          console.log(`poster: deepest drawing recorded (${linked.length} programs linked on that page, ${programs.size - before} new)`);
-          if (programs.size === before) console.log('poster: WARNING the deepest drawing added no new programs; is the deep view drawing?');
         }
         await page.close();
       }
