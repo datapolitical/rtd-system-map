@@ -357,13 +357,19 @@ async function once(browser, { rep }) {
 
   // At ready: how much transit is actually drawn, then a capture.
   const drawn = await page.evaluate(() => {
+    let renderer = null;
+    try {
+      const g = document.createElement('canvas').getContext('webgl2');
+      const ext = g?.getExtension('WEBGL_debug_renderer_info');
+      if (ext) renderer = g.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+    } catch {}
     try {
       const m = window.sheetsMap;
-      if (!m) return { error: 'no sheetsMap' };
+      if (!m) return { error: 'no sheetsMap', renderer };
       const feats = m.queryRenderedFeatures();
       const layers = new Set(feats.map((f) => f.layer.id));
-      return { features: feats.length, layers: layers.size };
-    } catch (e) { return { error: String(e) }; }
+      return { features: feats.length, layers: layers.size, renderer };
+    } catch (e) { return { error: String(e), renderer }; }
   }).catch((e) => ({ error: String(e) }));
   let shot = null;
   if (SHOTS) {
