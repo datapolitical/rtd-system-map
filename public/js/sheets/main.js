@@ -934,7 +934,12 @@ const nameBase = new Map();
  * active drawing let the neighbour's copy run under the search bar (#926). */
 function namesOffChromeFor(drawing, rects, box) {
   const n = drawing.id;
-  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`, `pointer-${n}`].filter((id) => map.getLayer(id));
+  // On the whole-district sheet every chip belongs to a line's far end, and the chip is
+  // what names the line there (sizes.js: a letter at each rail line's end). The name may
+  // be dropped (under the chrome, or past the screen edge), and the chip with it would
+  // leave the line unnamed (#925: N and W at z9). The chip itself is held at its station,
+  // so it stays on the map even when its name is dropped; only the names are filtered.
+  const ids = [`name-${n}`, `letter-${n}`, ...(drawing.whole ? [] : [`letter-chip-${n}`, `letter-square-${n}`]), `pointer-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
   const source = `sheet-${n}`;
   const names = map.getSource(source)
