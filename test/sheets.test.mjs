@@ -1431,6 +1431,9 @@ test('route numbers go on the side of their street with room: not on a street th
   assert.equal(labelSide(right, [left, right, squeezed], 8.5, 1, null, -1), 0, 'a chosen side that is crowded here does not force lettering onto a street');
   assert.deepEqual(labelFeasibleSides(far, [far, left, right], 8.5), [1, -1], 'both sides are feasible where no street runs close');
   assert.deepEqual(labelFeasibleSides(right, [far, left, right], 8.5), [-1], 'only below is feasible beside a close street above');
+  // A two-row stack takes a band twice as tall, and a street inside that band is under its figures
+  // even where it falls between the probes the check used to sample: 7 px off the middle is not seen.
+  assert.deepEqual(labelFeasibleSides(right, [far, left, right], 8.5, 2), [-1], 'a stack sees the street 7 px off, not only the samples of its band');
   const { sheetStyle } = await import('../public/js/sheets/style.js');
   const numbers = sheetStyle('dark').layers.find((l) => l.id === 'bus-number-2');
   const [, test, below, above] = numbers.layout['text-offset'];

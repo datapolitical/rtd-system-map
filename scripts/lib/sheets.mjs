@@ -4594,13 +4594,19 @@ function sideCrowding(street, streets, size, rows = 1, index = null) {
   const inside = (o) => o !== street && o.path.some((p) => p[0] > box[0] - pad && p[0] < box[2] + pad && p[1] > box[1] - pad && p[1] < box[3] + pad);
   // With an index of `streets` (streetIndex), only the streets with a point near the block are tested.
   const others = index ? index.near([box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad]).filter(inside) : streets.filter(inside);
+  // Every 2 px across the band the lettering takes, not a few samples of it: a street
+  // between two samples is still under the figures (a two-row stack spans 20 px, and
+  // its neighbour 7 px off the middle fell between the old probes).
+  const band = [];
+  for (let r = reach[0]; r < reach[1]; r += 2) band.push(r);
+  band.push(reach[1]);
   const crowded = (sign) => {
     let hits = 0;
     let probes = 0;
     for (let at = margin; at <= len - margin; at += 3) {
       const p = pointAlong(street.path, at);
       probes++;
-      if ([reach[0], (reach[0] + reach[1]) / 2, reach[1]].some((r) => {
+      if (band.some((r) => {
         const q = [p[0] + sign * up[0] * r, p[1] + sign * up[1] * r];
         return others.some((o) => nearerThan(o.path, q, 1.5));
       })) hits++;

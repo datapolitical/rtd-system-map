@@ -2295,8 +2295,13 @@ both that file's and `scripts/lib/sheets.mjs`'s `SHEETS`): beside each bus
 street, on the side the build chose for that stretch, sits the list of
 every route that street carries, in one row, or in two stacked rows where
 one row is too long for its stretch, set clear of the line itself so no
-figure is cut by it. Below zoom 12 there are no such layers, the lines'
-weight says how often a bus comes, and a tap on a line says which route it
+figure is cut by it. A stack's side is judged over the whole band its rows
+take, not the middle row alone, so a parallel street under either row
+counts as crowding it; where neither side is clear, the list is set in its
+shorter form in one row if that fits, else the street is not labelled on
+that sheet and a tap gives the list. Below zoom 12 there are no such
+layers, the lines' weight says how often a bus comes, and a tap on a line
+says which route it
 is and where it goes. The list is tied to one street, not to one line
 picked out of the lines sharing it, which is what the earlier schemes
 could not do. From zoom 14 (`scripts/lib/sheets.mjs`,
