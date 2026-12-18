@@ -1,0 +1,31 @@
+run  1: 123 long tasks, max first-party 23 ms, flagged 0
+run  2: 124 long tasks, max first-party 5 ms, flagged 0
+run  3: 127 long tasks, max first-party 6 ms, flagged 0
+run  4: 125 long tasks, max first-party 5 ms, flagged 0
+run  5: 125 long tasks, max first-party 5 ms, flagged 0
+run  6: 82 long tasks, max first-party 6 ms, flagged 0
+run  7: 49 long tasks, max first-party 14 ms, flagged 0
+run  8: 64 long tasks, max first-party 5 ms, flagged 0
+run  9: 32 long tasks, max first-party 0 ms, flagged 0
+run 10: 29 long tasks, max first-party 5 ms, flagged 0
+run 11: 11 long tasks, max first-party 5 ms, flagged 0
+run 12: 8 long tasks, max first-party 0 ms, flagged 0
+run 13: 40 long tasks, max first-party 5 ms, flagged 0
+run 14: 17 long tasks, max first-party 0 ms, flagged 0
+run 15: 4 long tasks, max first-party 0 ms, flagged 0
+run 16: 5 long tasks, max first-party 0 ms, flagged 0
+run 17: 1 long tasks, max first-party 0 ms, flagged 0
+run 18: 1 long tasks, max first-party 0 ms, flagged 0
+run 19: 1 long tasks, max first-party 0 ms, flagged 0
+run 20: 1 long tasks, max first-party 0 ms, flagged 0
+run 21: 1 long tasks, max first-party 0 ms, flagged 0
+run 22: 2 long tasks, max first-party 0 ms, flagged 0
+run 23: 4 long tasks, max first-party 0 ms, flagged 0
+run 24: 1 long tasks, max first-party 0 ms, flagged 0
+run 25: 0 long tasks, max first-party 0 ms, flagged 0
+
+first-party scripts seen in flagged frames:
+
+flagged tasks:
+
+feed message handler, 26 pushes: median 6.1 ms, p90 8 ms, max 11.7 ms; >=25 ms: 0; all: 1 5 5 6 6 6 6 6 6 6 6 6 6 6 6 6 7 7 7 7 7 7 8 8 12 12

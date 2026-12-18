@@ -650,15 +650,22 @@
     // as soon as it runs, and defining it starts no fetch. The warm-up fetches themselves
     // wait for maplibre (#587), as the loose fetches do.
     const warmed = (window.__pmtilesWarmed ??= new Map());
-    const rangeFetch = (window.__pmtilesRange = (url, range) => {
-      const key = `${url}|${range}`;
+    const rangeFetch = (window.__pmtilesRange = (url, range, priority = 'default') => {
+      // One key per byte range however the caller spells the URL: the loader asks with
+      // the absolute address, the warm-up below with a site path. Without this the
+      // loader fetched the same opening ranges a second time (post-main profile: the
+      // warm-up ranges were sent at ~2.2 s, then re-requested by the loader at ~4.2 s).
+      let path = url;
+      try { path = new URL(url, location.href).pathname; } catch {}
+      const key = `${path}|${range}`;
       let p = warmed.get(key);
       if (!p) {
-        // Normal priority (#589): the opening tiles are on the ready path at typical 4G
-        // once the gate has passed (low priority regressed Typical ready, qa/589-fix);
-        // the range helper itself is defined before the gate, but no warm-up fetch
-        // starts until the gate passes (the .then below).
-        p = fetch(url, { headers: { range }, priority: 'default' }).then(async (r) => {
+        // Normal priority by default (#589): the opening tiles are on the ready path at
+        // typical 4G once the gate has passed (low priority regressed Typical ready,
+        // qa/589-fix); the range helper itself is defined before the gate, but no
+        // warm-up fetch starts until the gate passes (the .then below). The stamped
+        // opening ranges ask for 'high' instead (below): they are the sheet's own bytes.
+        p = fetch(url, { headers: { range }, priority }).then(async (r) => {
           if (!r.ok && r.status !== 206) return null;
           const buf = await r.arrayBuffer();
           if (!buf.byteLength) return null;
@@ -681,7 +688,15 @@
     (window.maplibreLoaded ?? Promise.resolve()).then(() => {
     const early = (window.early ??= {});
     const paths = [];
-    for (const [name, tz] of Object.entries(JSON.parse(poster.dataset.early || '{}'))) {
+    const families = Object.entries(JSON.parse(poster.dataset.early || '{}'));
+    // Only the opening drawing's own sheet is drawn: the coarser sheets in data-early are
+    // fallbacks, and warming them spends the opening's bandwidth on bytes nothing reads
+    // (post-main profile: ~26 KB in the rtd:main -> rtd:load window for sheet-0). The
+    // opening drawing is the finest sheet the opening view uses.
+    const sheetZooms = families.filter(([name]) => name.startsWith('sheet-')).map(([, tz]) => tz);
+    const openingSheetZoom = sheetZooms.length ? Math.max(...sheetZooms) : null;
+    for (const [name, tz] of families) {
+      if (name.startsWith('sheet-') && tz < openingSheetZoom) continue;
       const n = 2 ** tz;
       const size = (512 * 2 ** z) / n; // a tile's width on the screen
       const cx = ((lon + 180) / 360) * n;
@@ -719,23 +734,31 @@
     // straight out with no header->directory chain. Unrealised tiles fall back below.
     let stampedRanges = {};
     try { stampedRanges = JSON.parse(poster.dataset.ranges || '{}'); } catch { stampedRanges = {}; }
-    const direct = new Set();
-    for (const [path, [file, start, end, tc]] of Object.entries(stampedRanges)) {
-      if (!paths.includes(path)) continue;
-      direct.add(path);
-      window.__pmtilesEarly[path] = rangeFetch(`/tiles/${file}`, `bytes=${start}-${end}`).then(async (buf) => {
-        if (!buf) return new ArrayBuffer(0);
-        return infl(buf, tc ?? 0); // decompress exactly as the discovery chain below does
-      });
-    }
-    // Warm each opening archive's index (16 KiB header, then root directory) in parallel
-    // with the direct tile ranges above, so tiles MapLibre asks for beyond the stamped
+    // Started by main.js at rtd:map-made (window.__startEarlyTiles), not here: at
+    // 'default' these queued behind the map loader's later header reads for ~2 s,
+    // and at 'high' this early they took the pipe from the modules main.js still
+    // needs before the map exists (+0.9 s to map-made for a 1.2 s shorter sheet
+    // chain). At map-made every module has run, so they go first for free.
+    const startDirect = () => {
+      for (const [path, [file, start, end, tc]] of Object.entries(stampedRanges)) {
+        if (!paths.includes(path)) continue;
+        window.__pmtilesEarly[path] = rangeFetch(`/tiles/${file}`, `bytes=${start}-${end}`, 'high').then(async (buf) => {
+          if (!buf) return new ArrayBuffer(0);
+          return infl(buf, tc ?? 0); // decompress exactly as the discovery chain below does
+        });
+      }
+    };
+    window.__startEarlyTiles = startDirect;
+    // Warm each opening archive's index (16 KiB header, then root directory) beside the
+    // direct tile ranges, so tiles MapLibre asks for beyond the stamped
     // set (overscan, a nearby zoom) resolve in the loader with no serial discovery
     // after map-made (#510 prototype). Same ranges the loader asks for, so they are reused.
     // Only when some opening tile has no exact range: with every tile stamped, the
     // header and root are bytes nothing on the first view reads (measured: two 16 KiB
     // headers plus both directories before ready).
-    if (paths.some((path) => !direct.has(path))) (async () => {
+    // The stamped set, not `direct` (which fills at rtd:map-made): a path with an exact
+    // range never needs the header and root.
+    if (paths.some((path) => !stampedRanges[path])) (async () => {
       const files = new Set(Object.values(stampedRanges).map(([file]) => file));
       await Promise.all([...files].map(async (file) => {
         const headBuf = await rangeFetch(`/tiles/${file}`, 'bytes=0-16383');
@@ -764,7 +787,7 @@
           const [minX, minY, maxX, maxY] = e.bounds;
           return rx >= minX && rx < maxX && ry >= minY && ry < maxY;
         })()));
-        if (!a || direct.has(path)) continue;
+        if (!a || stampedRanges[path]) continue;
         byFile.set(a.file, a);
         if (!need.has(a.file)) need.set(a.file, []);
         need.get(a.file).push({ path, z: tz, x: tx, y: ty });

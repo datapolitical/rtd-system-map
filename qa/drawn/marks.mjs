@@ -18,31 +18,13 @@ const distToSeg = ([px, py], a, b) => {
 const routesOf = (v) => String(v ?? '').split(/\s+/).filter(Boolean);
 
 /**
- * @param {{marks: Array, lines: Array, areas: Array}} frame
+ * The stop half of the mark faults: a stop whose routes are drawn, but none of
+ * their lines come near it.
+ * @param {{marks: Array, lines: Array}} frame
  * @param {{maxStray?: number}} opts px from any line of the stop's routes
  */
-export function markFaults(frame, { maxStray = 50 } = {}) {
+export function stopFaults(frame, { maxStray = 50 } = {}) {
   const faults = [];
-
-  // One mark per station: two station marks for the same id at one place.
-  const byId = new Map();
-  for (const m of frame.marks) {
-    if (!/^stations/.test(m.layer)) continue;
-    const id = m.properties?.id;
-    if (id == null) continue;
-    if (!byId.has(id)) byId.set(id, []);
-    byId.get(id).push(m);
-  }
-  for (const [id, list] of byId) {
-    for (let i = 1; i < list.length; i++) {
-      const a = list[i - 1], b = list[i];
-      if (Math.hypot(b.at[0] - a.at[0], b.at[1] - a.at[1]) < 3) {
-        faults.push({ kind: 'duplicate', layer: b.layer, id, px: b.at, msg: `station ${id} is drawn twice (${a.layer} and ${b.layer})` });
-      }
-    }
-  }
-
-  // A stop whose routes are drawn, but none of their lines come near it.
   const routeLines = frame.lines.filter((l) => l.route != null || routesOf(l.properties?.routes).length);
   for (const m of frame.marks) {
     if (m.layer !== 'stops') continue;
@@ -65,6 +47,59 @@ export function markFaults(frame, { maxStray = 50 } = {}) {
       faults.push({ kind: 'stray-stop', layer: m.layer, id: m.properties?.id, px: m.at, msg: `stop "${m.properties?.name}" is ${best.toFixed(0)} px from every line it rides` });
     }
   }
+  return faults;
+}
+
+/**
+ * The stops a whole-district pass should report: flagged at both z16 and z17.
+ * A stop really off its line keeps the same ground distance at every zoom, so
+ * it clears the 50 px rule at both. One only just over the rule at z17 (a curb
+ * or bay offset, 23-45 m) does not, and a pass that reported it would be a
+ * flood of marginal findings rather than a fault list.
+ * @param {Array<{z: number, frame: {marks: Array, lines: Array}}>} layers
+ * @returns {Array} stop faults tagged with the zoom they are reported at
+ */
+export function consistentStops(layers, opts) {
+  const byZoom = new Map(layers.map(({ z, frame }) => [z, new Map(stopFaults(frame, opts).filter((f) => f.id != null).map((f) => [String(f.id), f]))]));
+  const a = byZoom.get(16), b = byZoom.get(17);
+  if (!a || !b) return [];
+  return [...b.values()].filter((f) => a.has(String(f.id))).map((f) => ({ ...f, zoom: 17 }));
+}
+
+/**
+ * @param {{marks: Array, lines: Array, areas: Array}} frame
+ * @param {{maxStray?: number}} opts px from any line of the stop's routes
+ */
+export function markFaults(frame, { maxStray = 50 } = {}) {
+  const faults = [];
+
+  // One mark per station: two station marks for the same id. They are a fault
+  // when they are drawn from two different source features (a station feature
+  // repeated in the data, which at z16/z17 can sit tens of px apart), and also
+  // when one feature is drawn twice at the same place by two layers.
+  const byId = new Map();
+  for (const m of frame.marks) {
+    if (!/^stations/.test(m.layer)) continue;
+    const id = m.properties?.id;
+    if (id == null) continue;
+    if (!byId.has(id)) byId.set(id, []);
+    byId.get(id).push(m);
+  }
+  for (const [id, list] of byId) {
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i], b = list[j];
+        const apart = Math.hypot(b.at[0] - a.at[0], b.at[1] - a.at[1]);
+        const sameFeature = a.source === b.source && a.index === b.index;
+        if (apart < 3 || !sameFeature) {
+          faults.push({ kind: 'duplicate', layer: b.layer, id, px: b.at, msg: `station ${id} is drawn twice (${a.layer} and ${b.layer}${sameFeature ? '' : ', from two source features'})` });
+        }
+      }
+    }
+  }
+
+  // A stop whose routes are drawn, but none of their lines come near it.
+  faults.push(...stopFaults(frame, { maxStray }));
 
   // A translucent fill over the network: a lead, not a fault.
   for (const area of frame.areas) {
