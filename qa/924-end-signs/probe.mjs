@@ -13,10 +13,14 @@ const OUT = new URL('./', import.meta.url);
 const ZOOMS = [9, 10];
 const CENTRE = [39.74, -104.99];
 
-const labels = JSON.parse(await readFile(new URL('../../public/data/labels.geojson', import.meta.url), 'utf8'));
+const read = async (name) => JSON.parse(await readFile(new URL(`../../public/data/${name}.geojson`, import.meta.url), 'utf8'));
+const place = (p) => p.map((v) => Math.round(v * 1e5)).join(',');
+// Each end sign's station id, so its chips are read by nid, not by being near it.
+const stationId = new Map((await read('stations')).features.map((f) => [place(f.geometry.coordinates), f.properties.id]));
+const labels = await read('labels');
 const ends = labels.features
   .filter((f) => f.properties?.kind === 'end' && f.properties.anchor)
-  .map((f) => ({ name: f.properties.name, at: f.geometry.coordinates, anchor: f.properties.anchor }));
+  .map((f) => ({ name: f.properties.name, at: f.geometry.coordinates, anchor: f.properties.anchor, id: stationId.get(place(f.geometry.coordinates)) }));
 
 const phone = { ...devices['iPhone 14'], browserName: 'chromium' };
 delete phone.defaultBrowserType;
@@ -34,6 +38,10 @@ for (const theme of ['light', 'dark']) {
     await page.goto(`${BASE}/#${zoom}/${CENTRE[0]}/${CENTRE[1]}`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => Boolean(window.sheetsMap), null, { timeout: 120_000 });
     await page.waitForFunction(() => window.sheetsMap.loaded(), null, { timeout: 120_000 }).catch(() => {});
+    await page.evaluate(({ zoom, centre }) => {
+      const m = window.sheetsMap;
+      if (Math.abs(m.getZoom() - zoom) > 0.01) m.jumpTo({ center: [centre[1], centre[0]], zoom });
+    }, { zoom, centre: CENTRE });
     await page.waitForTimeout(3000);
     const found = await page.evaluate(({ ends }) => {
       const map = window.sheetsMap;
@@ -43,17 +51,16 @@ for (const theme of ['light', 'dark']) {
       const letterLayers = ids(/^letter/);
       const transit = map.queryRenderedFeatures({ layers: transitLayers });
       const all = map.queryRenderedFeatures({ layers: letterLayers });
+      // A station's chips carry the nid of its name (drawSheet sets it on both).
+      const nidOf = new Map(all.filter((f) => f.properties.shape === 'name' && f.properties.id !== undefined).map((f) => [f.properties.id, f.properties.nid]));
       const out = {};
       for (const e of ends) {
         const s = map.project(e.at);
-        const near = all.filter((f) => {
-          const q = f.geometry.type === 'Point' ? map.project(f.geometry.coordinates) : s;
-          const px = f.properties.px ?? [0, 0];
-          return Math.hypot(q.x + px[0] - s.x, q.y + px[1] - s.y) < 130;
-        });
+        const nid = nidOf.get(e.id);
+        const near = nid === undefined ? [] : all.filter((f) => f.properties.nid === nid);
         const chips = near.map((f) => {
           const q = f.geometry.type === 'Point' ? map.project(f.geometry.coordinates) : s;
-          const px = f.properties.px ?? [0, 0];
+          const px = f.properties.held ? (f.properties.px ?? [0, 0]) : [0, 0];
           return { route: f.properties.route, held: f.properties.held ?? false, screen: [Math.round((q.x + px[0]) * 10) / 10, Math.round((q.y + px[1]) * 10) / 10] };
         });
         let minPair = Infinity;
