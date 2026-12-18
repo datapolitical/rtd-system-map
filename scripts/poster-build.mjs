@@ -15,6 +15,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { prepareStamp } from './lib/page-stamp.mjs';
 
 const ROOT = fileURLToPath(new URL('../public/', import.meta.url));
 const TYPES = {
@@ -33,7 +34,17 @@ const server = createServer(async (req, res) => {
     if (path.endsWith('/')) path += 'index.html';
     const file = join(ROOT, path);
     if (!(await stat(file)).isFile()) throw new Error('not a file');
-    const bytes = await readFile(file);
+    let bytes = await readFile(file);
+    // The tracked index.html carries #poster's stamp from the last deploy, not this
+    // build; serving it unchanged made the recording read archives that are not on
+    // disk (PMTiles wrong magic, no transit). Strip a mismatched stamp; poster.mjs
+    // writes the fresh one afterwards.
+    if (extname(file) === '.html') {
+      try {
+        const { archives } = JSON.parse(await readFile(join(ROOT, 'tiles/archives.json'), 'utf8'));
+        bytes = Buffer.from(prepareStamp(bytes.toString('utf8'), archives, { label: 'poster-build' }).html);
+      } catch (err) { if (err instanceof SyntaxError || err.code === 'ENOENT') { /* loose build: no stamp to check */ } else throw err; }
+    }
     // Range, as a browser's PMTiles reader asks: without a 206 and a
     // Content-Length the reader refuses the archive and the recording
     // comes back with no tiles (the page then asks for none at once).
