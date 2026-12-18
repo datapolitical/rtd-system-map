@@ -1,0 +1,34 @@
+run  1: 121 long tasks, max first-party 20 ms, flagged 0
+run  2: 125 long tasks, max first-party 10 ms, flagged 0
+run  3: 126 long tasks, max first-party 7 ms, flagged 0
+run  4: 119 long tasks, max first-party 9 ms, flagged 0
+run  5: 124 long tasks, max first-party 7 ms, flagged 0
+run  6: 67 long tasks, max first-party 6 ms, flagged 0
+run  7: 62 long tasks, max first-party 7 ms, flagged 0
+run  8: 37 long tasks, max first-party 5 ms, flagged 0
+run  9: 21 long tasks, max first-party 0 ms, flagged 0
+run 10: 15 long tasks, max first-party 8 ms, flagged 0
+run 11: 9 long tasks, max first-party 0 ms, flagged 0
+run 12: 11 long tasks, max first-party 0 ms, flagged 0
+run 13: 12 long tasks, max first-party 0 ms, flagged 0
+run 14: 6 long tasks, max first-party 0 ms, flagged 0
+run 15: 6 long tasks, max first-party 5 ms, flagged 0
+run 16: 4 long tasks, max first-party 0 ms, flagged 0
+run 17: 2 long tasks, max first-party 0 ms, flagged 0
+run 18: 1 long tasks, max first-party 0 ms, flagged 0
+run 19: 3 long tasks, max first-party 0 ms, flagged 0
+run 20: 1 long tasks, max first-party 0 ms, flagged 0
+run 21: 1 long tasks, max first-party 0 ms, flagged 0
+run 22: 1 long tasks, max first-party 0 ms, flagged 0
+run 23: 3 long tasks, max first-party 0 ms, flagged 0
+run 24: 1 long tasks, max first-party 0 ms, flagged 0
+run 25: 1 long tasks, max first-party 0 ms, flagged 0
+run 26: 1 long tasks, max first-party 0 ms, flagged 0
+run 27: 1 long tasks, max first-party 0 ms, flagged 0
+run 28: 2 long tasks, max first-party 0 ms, flagged 0
+run 29: 0 long tasks, max first-party 0 ms, flagged 0
+run 30: 0 long tasks, max first-party 0 ms, flagged 0
+
+first-party scripts seen in flagged frames:
+
+flagged tasks:
