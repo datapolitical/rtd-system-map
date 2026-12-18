@@ -283,7 +283,7 @@ try {
       profile.samples.forEach((id, i) => { dt[id] = (dt[id] || 0) + (profile.timeDeltas[i] || 0); });
       const by = {};
       for (const n of profile.nodes) { const ms = (dt[n.id] || 0) / 1000; if (!ms) continue; const f = n.callFrame, k = `${f.functionName || '(anon)'} ${(f.url || '').replace(/^https?:\/\/[^/]+/, '')}:${f.lineNumber + 1}`; by[k] = (by[k] || 0) + ms; }
-      row.profileTop = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v) => `${Math.round(v)} ms  ${k}`);
+      row.profileTop = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${Math.round(v)} ms  ${k}`);
     }
     result.refresh.push(row);
     if (row.p90Ms > BUDGET.refreshMs) fail(`${mode} refresh`, `p90 ${row.p90Ms} ms of main-thread time in handlers and timers (budget ${BUDGET.refreshMs} ms), median ${row.medianMs} ms`);
