@@ -24,11 +24,11 @@ function headScript() {
   assert.ok(s, 'head opening-tile warm-up script exists');
   return s;
 }
-function runHead({ search = '', hash = '', fetchImpl }) {
+function runHead({ search = '', hash = '', fetchImpl, early = '{"ground":10,"sheet-1":9}', ranges = null }) {
   const calls = [];
   const context = {
     URLSearchParams, location: { search, hash }, window: {}, innerWidth: 390, innerHeight: 664,
-    document: { getElementById: () => ({ dataset: { view: '10/39.747/-104.98', early: '{"ground":10,"sheet-1":9}', archives: JSON.stringify([{ family: 'ground', file: 'g.pmtiles', minZoom: 10, maxZoom: 10 }]) } }) },
+    document: { getElementById: () => ({ dataset: { view: '10/39.747/-104.98', early, archives: JSON.stringify([{ family: 'ground', file: 'g.pmtiles', minZoom: 10, maxZoom: 10 }]), ...(ranges ? { ranges: JSON.stringify(ranges) } : {}) } }) },
     fetch: (url, opts) => { calls.push({ url: String(url), opts }); return fetchImpl(url, opts); },
     Response, Uint8Array, ArrayBuffer, JSON, Math, Number, encodeURIComponent, DecompressionStream,
   };
@@ -50,6 +50,38 @@ test('head script warms PMTiles ranges for the opening view by default', async (
   assert.ok(!calls.some((c) => c.url.endsWith('/tiles/archives.json')), 'no archives.json fetch when the build-time stamp is present (that round-trip is the first-visit gap, #297): ' + calls.map((c) => c.url).join(', '));
   assert.ok(calls.some((c) => c.url.endsWith('/tiles/g.pmtiles')), 'header range starts at once from the stamped archive list');
   assert.ok(window.__pmtilesRange, 'warm range helper exposed for the loader');
+});
+
+// The tile paths the head script computes for the opening view, from data-early.
+function openingPaths(early, z = 10, lat = 39.747, lon = -104.98, w = 390, h = 664) {
+  const out = [];
+  for (const [name, tz] of Object.entries(early)) {
+    const n = 2 ** tz, size = (512 * 2 ** z) / n;
+    const cx = ((lon + 180) / 360) * n;
+    const cy = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2) * n;
+    for (let x = Math.floor(cx - w / 2 / size); x <= Math.floor(cx + w / 2 / size); x++)
+      for (let y = Math.floor(cy - h / 2 / size); y <= Math.floor(cy + h / 2 / size); y++) out.push([name, `/tiles/${name}/${tz}/${x}/${y}.pbf`]);
+  }
+  return out;
+}
+
+test('stamped opening ranges warm only the opening drawing\'s sheet, not coarser fallbacks', async () => {
+  const early = { ground: 10, 'sheet-0': 8, 'sheet-1': 10 };
+  const ranges = {};
+  for (const [name, path] of openingPaths(early)) ranges[path] = [`${name}.pmtiles`, 1, 2, 0];
+  assert.ok(Object.keys(ranges).some((k) => k.includes('/sheet-0/')), 'fixture has a coarser sheet path');
+  const { calls, window } = runHead({
+    early: JSON.stringify(early), ranges,
+    fetchImpl: async () => new Response(new Uint8Array(16), { status: 206, headers: { 'content-range': 'bytes 0-15/1000' } }),
+  });
+  await new Promise((r) => setTimeout(r, 10)); // let the gate's .then define it
+  assert.equal(typeof window.__startEarlyTiles, 'function', 'main.js can start the stamped ranges');
+  window.__startEarlyTiles();
+  await new Promise((r) => setTimeout(r, 50));
+  const files = calls.map((c) => c.url);
+  assert.ok(files.some((u) => u.includes('/tiles/ground.pmtiles')), 'opening ground is warmed');
+  assert.ok(files.some((u) => u.includes('/tiles/sheet-1.pmtiles')), 'opening sheet is warmed');
+  assert.ok(!files.some((u) => u.includes('/tiles/sheet-0.pmtiles')), 'coarser fallback sheet is not warmed: ' + files.join(', '));
 });
 
 test('head script does not warm PMTiles ranges in loose mode', async () => {
