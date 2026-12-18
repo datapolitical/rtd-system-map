@@ -59,7 +59,10 @@ done
 use "$FINAL_SHA"
 
 # 4. Curated evidence for the branch.
-cp "$OUT"/out/sweep*.log "$OUT"/out/*-summary.json qa/handoff-blank/evidence/ 2>/dev/null
+cp "$OUT"/out/sweep*.log qa/handoff-blank/evidence/ 2>/dev/null
+for f in "$OUT"/out/*.json; do
+  case "$f" in *-frames.json) ;; *) cp "$f" qa/handoff-blank/evidence/ ;; esac
+done
 cp "$OUT"/captures/*.png "$OUT"/captures/*.json qa/handoff-blank/evidence/ 2>/dev/null
-cp "$OUT"/paired/*.json qa/handoff-blank/evidence/ 2>/dev/null
+cp "$OUT"/paired/pinch-*.json "$OUT"/paired/first-*.txt qa/handoff-blank/evidence/ 2>/dev/null
 echo done
