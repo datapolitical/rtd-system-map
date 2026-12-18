@@ -87,8 +87,14 @@ async function labelCharacters(dir) {
   for (let id = 32; id <= 126; id++) chars.add(id);
   for (const id of PUNCTUATION) chars.add(id);
   const walk = (v) => {
-    if (typeof v === 'string') { for (const ch of v) chars.add(ch.codePointAt(0)); }
-    else if (Array.isArray(v)) v.forEach(walk);
+    if (typeof v === 'string') {
+      for (const ch of v) {
+        chars.add(ch.codePointAt(0));
+        // The style uppercases some names (place labels), so a lowercase
+        // letter in the data also needs its uppercase glyph (and back).
+        for (const c of [ch.toUpperCase(), ch.toLowerCase()]) if ([...c].length === 1) chars.add(c.codePointAt(0));
+      }
+    } else if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === 'object') Object.values(v).forEach(walk);
   };
   const read = async (d) => {

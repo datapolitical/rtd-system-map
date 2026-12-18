@@ -32,7 +32,7 @@ for (const [name, from] of Object.entries(FILES)) {
 // fflate is 22 KB on the first visit's critical path otherwise.
 let pmtilesEsm = await readFile(path.join(ROOT, 'node_modules/pmtiles/dist/esm/index.js'), 'utf8');
 pmtilesEsm = pmtilesEsm.replace('import{decompressSync as W}from"fflate";', '')
-  .replace('return W(new Uint8Array(o));', 'return (await import("./fflate.mjs")).decompressSync(new Uint8Array(o));');
+  .replace('return W(new Uint8Array(o));', 'return import("./fflate.mjs").then((m) => m.decompressSync(new Uint8Array(o)));');
 if (pmtilesEsm.includes('from"fflate"') || !pmtilesEsm.includes('import("./fflate.mjs")')) throw new Error('vendor: pmtiles gzip fallback changed; update the lazy-fflate rewrite');
 await writeFile(path.join(OUT, 'pmtiles.mjs'), pmtilesEsm);
 const glyphs = await buildGlyphs(path.join(OUT, 'glyphs'), { dataDir: path.join(ROOT, 'public/data') });
