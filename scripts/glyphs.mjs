@@ -3,7 +3,7 @@
 // protobuf files, one per font and range of 256 characters; this renders them
 // from the pinned font package with MapLibre's own SDF method.
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { GlobalFonts, createCanvas } from '@napi-rs/canvas';
 import TinySDF from '@mapbox/tiny-sdf';
@@ -77,7 +77,40 @@ function writeStack(stack, pbf) {
   for (const g of stack.glyphs) pbf.writeMessage(3, writeGlyph, g);
 }
 
-function rangeFile(name, { weight, italic }, start) {
+// Every character a label can show, from the built data's strings: names, refs,
+// labels, and the text the style builds from them. Over-including a string that
+// is never drawn is safe; missing one would drop a letter from the map. Printable
+// ASCII and the punctuation set above are always kept (the style writes some of
+// them itself, such as the em space in a route list).
+async function labelCharacters(dir) {
+  const chars = new Set();
+  for (let id = 32; id <= 126; id++) chars.add(id);
+  for (const id of PUNCTUATION) chars.add(id);
+  const walk = (v) => {
+    if (typeof v === 'string') {
+      for (const ch of v) {
+        chars.add(ch.codePointAt(0));
+        // The style uppercases some names (place labels), so a lowercase
+        // letter in the data also needs its uppercase glyph (and back).
+        for (const c of [ch.toUpperCase(), ch.toLowerCase()]) if ([...c].length === 1) chars.add(c.codePointAt(0));
+      }
+    } else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  const read = async (d) => {
+    for (const entry of await readdir(d, { withFileTypes: true })) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) await read(full);
+      else if (/\.(json|geojson)$/.test(entry.name)) {
+        try { walk(JSON.parse(await readFile(full, 'utf8'))); } catch { /* not one of ours */ }
+      }
+    }
+  };
+  await read(dir);
+  return chars;
+}
+
+function rangeFile(name, { weight, italic }, start, chars) {
   const sdf = new NodeSDF({
     fontSize: SIZE,
     buffer: BUFFER,
@@ -93,7 +126,8 @@ function rangeFile(name, { weight, italic }, start) {
   for (let id = start; id < start + 256; id++) {
     // Control characters have no glyph.
     if (id < 32 || (id >= 127 && id < 160)) continue;
-    if (start === 8192 && !PUNCTUATION.has(id)) continue;
+    if (chars) { if (!chars.has(id)) continue; }
+    else if (start === 8192 && !PUNCTUATION.has(id)) continue;
     const g = sdf.draw(String.fromCharCode(id));
     const ink = g.glyphWidth > 0 && g.glyphHeight > 0;
     glyphs.push({
@@ -135,14 +169,18 @@ export function textWidth(text, font, size, spacing = 0) {
   return ((sum + spacing * SIZE * Math.max(0, chars.length - 1)) * size) / SIZE;
 }
 
-export async function buildGlyphs(out) {
+export async function buildGlyphs(out, { dataDir } = {}) {
   registerFonts();
+  let chars;
+  if (dataDir) {
+    try { chars = await labelCharacters(dataDir); } catch { chars = undefined; }
+  }
   let files = 0;
   for (const [name, style] of Object.entries(STACKS)) {
     const dir = path.join(out, name);
     await mkdir(dir, { recursive: true });
     for (const start of RANGES) {
-      await writeFile(path.join(dir, `${start}-${start + 255}.pbf`), rangeFile(name, style, start));
+      await writeFile(path.join(dir, `${start}-${start + 255}.pbf`), rangeFile(name, style, start, chars));
       files++;
     }
   }
