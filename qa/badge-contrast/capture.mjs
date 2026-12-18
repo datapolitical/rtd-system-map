@@ -266,20 +266,46 @@ async function pageDiagnostics(page) {
     const layers = m.getStyle()?.layers ?? [];
     const ids = layers.map((l) => l.id);
     const transitIds = ids.filter((id) => TRANSIT_PREFIXES_FOR_DIAG.some((p) => id.startsWith(p)) && m.getLayer(id));
+    const n = Math.round(m.getZoom());
     Object.assign(out, {
       zoom: m.getZoom(), loaded: m.loaded(), styleLoaded: m.isStyleLoaded(), moving: m.isMoving(),
       canvas: [m.getCanvas().width, m.getCanvas().height], layerCount: layers.length,
       transitIds: transitIds.length, firstTransit: transitIds.slice(0, 4),
       allRendered: m.queryRenderedFeatures().length,
-      singleRail: m.getLayer('rail-0') ? m.queryRenderedFeatures({ layers: ['rail-0'] }).length : 'no rail-0',
+      live: localStorage.getItem('live'), themeSaved: localStorage.getItem('theme'),
       stage: document.documentElement.dataset.stage ?? null, theme: document.documentElement.dataset.theme ?? null,
+      activeDrawing: window.sheetsDrawing?.id ?? null,
+      sourceKeys: Object.keys(m.getStyle().sources).slice(0, 12),
+      liveErrs: (window.__errs ?? []).slice(0, 8),
     });
+    for (const src of ['ground', 'sheet-0', 'sheet-1', 'sheet-1.5', 'routes-1']) {
+      try {
+        out['feat_' + src] = m.getSource(src) ? m.querySourceFeatures(src).length : 'no source';
+        out['url_' + src] = m.getStyle().sources[src]?.tiles?.[0] ?? m.getStyle().sources[src]?.url ?? null;
+      } catch (e) { out['feat_' + src] = 'err ' + String(e?.message ?? e).slice(0, 80); }
+    }
+    for (const id of ['rail-1', 'bus-1', 'rail-1.5', 'name-1', 'letter-1', 'place-1']) {
+      if (!m.getLayer(id)) { out['vis_' + id] = 'missing'; continue; }
+      try {
+        out['vis_' + id] = {
+          vis: m.getLayoutProperty(id, 'visibility') ?? 'default',
+          hidden: m.getLayer(id).isHidden(m.getZoom()),
+          rendered: m.queryRenderedFeatures({ layers: [id] }).length,
+        };
+      } catch (e) { out['vis_' + id] = 'err ' + String(e?.message ?? e).slice(0, 80); }
+    }
+    out.sheet1TilesLoaded = (() => {
+      try { const c = m.style.sourceCaches['sheet-1']; return c ? { loaded: c.loaded(), tiles: Object.keys(c._tiles ?? {}).length, renderable: c.getRenderableIds().length } : null; } catch (e) { return String(e?.message ?? e); }
+    })();
+    out.groundTilesLoaded = (() => {
+      try { const c = m.style.sourceCaches['ground']; return c ? { loaded: c.loaded(), tiles: Object.keys(c._tiles ?? {}).length, renderable: c.getRenderableIds().length } : null; } catch (e) { return String(e?.message ?? e); }
+    })();
     try { out.bigQuery = m.queryRenderedFeatures({ layers: transitIds }).length; } catch (e) { out.bigQueryError = String(e?.message ?? e); }
     return out;
   }, TRANSIT_LAYER_PREFIXES).catch((e) => ({ evalError: String(e?.message ?? e) }));
 }
 
-async function waitTransit(page, label, errors, consoleErrors, failedRequests) {
+async function waitTransit(page, label, diag = {}) {
   let n = await transitCount(page);
   for (let waited = 0; n === 0 && waited < 30_000; waited += 1_000) {
     await page.waitForTimeout(1_000);
@@ -287,7 +313,13 @@ async function waitTransit(page, label, errors, consoleErrors, failedRequests) {
   }
   if (n === 0) {
     const d = await pageDiagnostics(page);
-    console.error(`transit diagnostics (${label}): ${JSON.stringify({ ...d, pageErrors: errors.slice(0, 6), consoleErrors: consoleErrors.slice(0, 8), failedRequests: failedRequests.slice(0, 8) })}`);
+    console.error(`transit diagnostics (${label}): ${JSON.stringify({
+      ...d,
+      pageErrors: (diag.errors ?? []).slice(0, 6),
+      consoleErrors: (diag.consoleErrors ?? []).slice(0, 8),
+      failedRequests: (diag.failedRequests ?? []).slice(0, 8),
+      tileResponses: diag.tileResponses ?? {},
+    })}`);
   }
   return assertTransitDrawn(n);
 }
@@ -409,15 +441,40 @@ async function runTheme(browser, theme, targets) {
   const c = PALETTES[theme];
   const ctx = await browser.newContext({
     viewport: VIEWPORT, deviceScaleFactor: DPR, isMobile: true, hasTouch: true,
-    browserName: 'chromium', colorScheme: theme, serviceWorkers: 'allow',
+    browserName: 'chromium', colorScheme: theme, serviceWorkers: 'block',
   });
   const page = await ctx.newPage();
   const errors = [];
   const consoleErrors = [];
   const failedRequests = [];
+  const tileResponses = {};
   page.on('pageerror', (e) => errors.push(String(e?.message ?? e)));
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') consoleErrors.push(`${m.type()}: ${m.text()}`.slice(0, 300)); });
   page.on('requestfailed', (r) => failedRequests.push(`${r.url()} ${r.failure()?.errorText ?? ''}`.slice(0, 300)));
+  page.on('response', (res) => {
+    const u = res.url();
+    if (!u.includes('/tiles/')) return;
+    const range = res.request().headers().range;
+    const k = `${res.status()} range=${range ? (range.startsWith('bytes=0-') ? 'from0' : 'mid') : 'none'} content-range=${res.headers()['content-range'] ? 'yes' : 'no'} rangebody=${res.headers()['content-range'] ?? res.headers()['content-length'] ?? ''}`;
+    tileResponses[k] = (tileResponses[k] ?? 0) + 1;
+  });
+  // Matches the other local captures: no Live relay on this server, and no worker cache in front of tiles.
+  await page.addInitScript(() => {
+    try { localStorage.setItem('live', 'off'); } catch {}
+    window.__errs = [];
+    const ce = console.error;
+    console.error = (...a) => {
+      try {
+        window.__errs.push(a.map((x) => {
+          if (x instanceof Error) return `${x.name}: ${x.message} ${String(x.stack || '').split('\n')[0]}`.slice(0, 400);
+          if (typeof x === 'string') return x.slice(0, 400);
+          try { return JSON.stringify(x).slice(0, 300); } catch { return String(x).slice(0, 300); }
+        }).join(' ').slice(0, 500));
+      } catch {}
+      ce.apply(console, a);
+    };
+    window.addEventListener('unhandledrejection', (e) => window.__errs.push('unhandledrejection: ' + String(e.reason?.message ?? e.reason).slice(0, 300)));
+  });
   await stubAnalytics(page);
   const t0 = Date.now();
   await page.goto(`${BASE}/?theme=${theme}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
@@ -426,7 +483,8 @@ async function runTheme(browser, theme, targets) {
   await waitSheetsAll(page);
   await waitDrawingLayers(page);
   await settled(page);
-  const openingTransit = await waitTransit(page, `${theme} opening`, errors, consoleErrors, failedRequests);
+  const diag = { errors, consoleErrors, failedRequests, tileResponses };
+  const openingTransit = await waitTransit(page, `${theme} opening`, diag);
 
   const records = [];
   for (const target of targets.filter((t) => t.themes.includes(theme))) {
@@ -463,7 +521,7 @@ async function runTheme(browser, theme, targets) {
     }
     await settled(page);
     await page.waitForTimeout(500);
-    const transit = await waitTransit(page, `${theme} ${target.id}`, errors, consoleErrors, failedRequests);
+    const transit = await waitTransit(page, `${theme} ${target.id}`, diag);
     const file = `${PHASE}-${theme}-${target.id}.png`;
     await page.screenshot({ path: path.join(HERE, file) });
     const points = info.map((p, idx) => {
