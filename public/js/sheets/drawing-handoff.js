@@ -38,6 +38,14 @@ function warm(needed, target, active, moving) {
   if (next) needed.add(next);
   const previous = DRAWINGS[index - 1];
   if (!moving && previous) needed.add(previous);
+  // A jump of more than one band (a pinch) keeps coarse cover: the drawing the
+  // camera lands on can take a while over a slow link, and a wide drawing that is
+  // already loaded is what stays on screen meanwhile.
+  const activeIndex = DRAWINGS.indexOf(active);
+  if (moving && Math.abs(index - activeIndex) >= 2) {
+    needed.add(DRAWINGS[0]);
+    needed.add(DRAWINGS[1]);
+  }
 }
 
 // Start before the boundary, while limiting how much closer detail a wide view requests.
