@@ -3,7 +3,7 @@ import * as maplibregl from '../vendor/maplibre-gl.mjs';
 import { liveFeed } from './live-feed.js';
 import { liveStatus, vehicleSnapshot, zoomGuidance, normalizeStopName, TRAINS_FROM, NUMBERS_FROM, OFF_TRACK_OPACITY, REST_MS, NOTE_MS } from './live-state.js';
 import { placeNumbers } from './live-numbers.js';
-import { settleMarks, nameLayerIds } from './live-places.js';
+import { settleMarks, settleText, nameLayerIds } from './live-places.js';
 import { trackIndex } from './track.js';
 import { PALETTES, railInk, DRAWINGS } from './sheets/style.js';
 import { tierOrder, tipFor } from './go.js';
@@ -69,23 +69,46 @@ export function vehicleLayers() {
     layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': dotTipOffset(r), 'icon-size': scaled(ramp, DOT_TIP) },
     paint: { 'icon-opacity': offOpacity } });
   // The pointer of a capsule: per-point scale and offset (tipFor, from the capsule's own measured size); `ramp` shrinks both together.
-  const capTip = (id, mode, ramp, extra) => base(id, { ...extra, filter: ['all', hasMode(mode, 'pill'), ['==', ['get', 'headingKnown'], true]],
+  // A capsule drawn as a dot in a pile (`plain`) has no capsule edge, so it keeps no separate pointer.
+  const capTip = (id, mode, ramp, extra) => base(id, { ...extra, filter: ['all', hasMode(mode, 'pill'), ['==', ['get', 'headingKnown'], true], ['!=', ['get', 'plain'], true]],
     layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(ramp, ['get', 'tip']) },
     paint: { 'icon-opacity': offOpacity } });
-  const capsule = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
-    layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['get', 'pill'], 'icon-size': scaled(ramp, 1), 'symbol-sort-key': ['get', 'z'] }, // the route's text is in the image
+  // A capsule in a pile drops its badge, never its vehicle or point: `plain` draws the same
+  // vehicle as the round body it has below the capsule zooms (settleText, live-places.js).
+  const plain = ['boolean', ['get', 'plain'], false];
+  // One zoom ramp whose output depends on `plain`: MapLibre allows only one zoom-based
+  // subexpression per expression, so the two ramps' stops are merged and each is read at
+  // every stop (both stay exactly the curves they were).
+  const at = (ramp, z) => {
+    if (z <= ramp[0][0]) return ramp[0][1];
+    for (let i = 1; i < ramp.length; i++) {
+      const [z1, k1] = ramp[i], [z0, k0] = ramp[i - 1];
+      if (z <= z1) return k0 + ((k1 - k0) * (z - z0)) / (z1 - z0);
+    }
+    return ramp[ramp.length - 1][1];
+  };
+  const eitherSize = (dotRamp, capRamp) => {
+    const stops = [...new Set([...dotRamp, ...capRamp].map(([z]) => z))].sort((a, b) => a - b);
+    return ['interpolate', ['linear'], ['zoom'], ...stops.flatMap((z) => [z, ['case', plain, at(dotRamp, z), at(capRamp, z)]])];
+  };
+  const capsule = (id, mode, ramp, extra, dotImage, dotRamp, rotate = false) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
+    layout: { ...draws, 'icon-ignore-placement': false,
+      'icon-image': ['case', plain, dotImage, ['get', 'pill']],
+      'icon-size': eitherSize(dotRamp, ramp),
+      ...(rotate ? { 'icon-rotate': ['case', ['all', plain, ['has', 'dotHeading']], ['get', 'bearing'], 0], 'icon-rotation-alignment': 'map' } : {}),
+      'symbol-sort-key': ['get', 'z'] }, // the route's text is in the image
     paint: { 'icon-opacity': offOpacity } });
   return [
     // Buses. Below NUMBERS_FROM a small round body, from there the capsule with its number in it.
     dot('live-bus-dots', 'bus', BUS_DOT_RAMP, { maxzoom: DOT_TIPS_FROM }),
     busHeading,
     capTip('live-bus-tips', 'bus', BUS_CAP_RAMP, { minzoom: NUMBERS_FROM }),
-    capsule('live-buses', 'bus', BUS_CAP_RAMP, { minzoom: NUMBERS_FROM }),
+    capsule('live-buses', 'bus', BUS_CAP_RAMP, { minzoom: NUMBERS_FROM }, ['case', ['has', 'dotHeading'], ['get', 'dotHeading'], ['get', 'dot']], BUS_DOT_RAMP, true),
     // Trains: the same capsule, the line's colour and letter; drawn after (over) the buses.
     dotTip('live-train-dot-tips', 'rail', DOT.rail, TRAIN_DOT_RAMP, { minzoom: DOT_TIPS_FROM - 1, maxzoom: TRAINS_FROM }),
     dot('live-train-dots', 'rail', TRAIN_DOT_RAMP, { maxzoom: TRAINS_FROM }),
     capTip('live-train-tips', 'rail', TRAIN_CAP_RAMP, { minzoom: TRAINS_FROM }),
-    capsule('live-trains', 'rail', TRAIN_CAP_RAMP, { minzoom: TRAINS_FROM }),
+    capsule('live-trains', 'rail', TRAIN_CAP_RAMP, { minzoom: TRAINS_FROM }, ['get', 'dot'], TRAIN_DOT_RAMP),
   ];
 }
 // Zoom ramps: [zoom, factor] stops. A round body grows into the size where the capsule takes over; a capsule is smaller when the map
@@ -384,6 +407,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
         setVehicles: () => map.getSource('live-vehicles')?.setData(positions),
         setAlerts: () => map.getSource('live-alerts')?.setData(alertData),
       });
+      // The camera moved since the last draw: the pile that is on screen changed, so the
+      // text drop is worked out again for this view (one setData, on idle only).
+      if (settleText(map, positions.features)) map.getSource('live-vehicles')?.setData(positions);
     });
   }
 
@@ -585,7 +611,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     try {
       const ratio = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
       const isRail = routes?.get(route)?.mode === 'rail';
-      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size, ...(gold ? { ring: '#caa116' } : {}) }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
+      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size, ...(gold ? { ring: '#caa116' } : {}) }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, tw: c.tw, th: c.th, c,
         dot: `dot-${isRail ? 'r' : 'b'}-${theme()}-${fill.slice(1)}`, ...(isRail ? {} : { dotHeading: `dot-heading-${theme()}-${fill.slice(1)}` }) }; })();
       if (!map.hasImage(name)) map.addImage(name, made.c.data, { pixelRatio: made.c.pixelRatio });
       const r = isRail ? DOT.rail : DOT.bus, dotTheme = isRail ? 'light' : theme();
@@ -596,7 +622,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       return made;
     } catch { return null; } // a style still loading: the next refresh draws it
   }
-  const decorate = (data) => decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
+  const decorate = (data) => { decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor); settleText(map, data.features); };
   // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and lettered stops step back so
   // the vehicles heading their way are what the eye lands on. Paint only. It is applied when Go starts and again by install()
   // (a drawing or a style was added: its layers are new), never on a refresh; leaving Go puts each value back.

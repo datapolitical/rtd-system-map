@@ -468,6 +468,14 @@ map for right now:
   street and route names, line letters and badges), so a capsule never covers
   a name. The vehicle's reported position and heading do not move (Principle 1);
   only the paint order changes.
+- **A badge in a pile keeps its vehicle, not its text (#920):** where vehicle
+  capsules overlap, the capsule drawn on top keeps its route text, and the
+  others are drawn as the round body they have below the capsule zooms, in the
+  same service colour (a bus keeps its joined heading nose where the heading is
+  known), at their reported points. Every vehicle is still drawn at every zoom,
+  at its place; only the text of a badge that would pile is dropped. The choice
+  is made from the camera each time positions settle, so it costs no extra
+  redraw.
 - **Vehicle-marker v5 (choice pending):** Live and Go use level-text capsules
   with slightly tighter, even side padding. At zoom 10 until bus capsules
   take over at 12, a bus dot has a short attached nose on its reported

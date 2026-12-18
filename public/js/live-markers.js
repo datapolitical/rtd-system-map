@@ -53,7 +53,7 @@ export function capsuleImage(text, { fill, ink, theme, size, ring = null }, rati
   ctx.lineJoin = 'round'; ctx.lineWidth = ring ? 2.4 : 1.1; ctx.strokeStyle = ring ?? (theme === 'dark' ? 'rgba(240,244,250,0.92)' : 'rgba(12,18,26,0.85)'); ctx.stroke(); // a gold ring (Go, #535) replaces the usual ring: readable on light and dark, still a ring, not a fill
   ctx.font = FONT(size); ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.fillText(text, m + w / 2, y + size * 0.355);
-  return { data: ctx.getImageData(0, 0, canvas.width, canvas.height), pixelRatio: ratio, hw: w / 2, hh: h / 2 };
+  return { data: ctx.getImageData(0, 0, canvas.width, canvas.height), pixelRatio: ratio, hw: w / 2, hh: h / 2, tw, th: size };
 }
 /** A small service-colour body, with an attached nose when heading is known. The circle stays centred on the reported position.
  * Principles 2 and 5: a softer dark rim balances the field without fading the fill; one joined silhouette avoids detached white grit. */
@@ -97,10 +97,36 @@ export const dotTipOffset = (r) => [0, -(r + 3.2) / DOT_TIP];
 export function decorateVehicles(data, pillOf, tipFor, sizes = LIVE_TEXT) {
   for (const f of data.features) {
     const p = f.properties, size = sizes[p.mode] ?? sizes.bus, text = shortRoute(p.route), made = pillOf(p.route, text, size);
-    if (!made) { delete p.pill; delete p.dot; delete p.dotHeading; continue; }
-    Object.assign(p, { pill: made.name, dot: made.dot, text, z: -f.geometry.coordinates[1] }, tipFor(text, p.bearing, size, [made.hw, made.hh])); // further south draws over: a pile reads like a stack
+    if (!made) { delete p.pill; delete p.dot; delete p.dotHeading; delete p.box; continue; }
+    // `box` is what chooseTexts needs to tell a readable badge from one in a pile: the
+    // capsule's half size and the text's own measured width and height.
+    Object.assign(p, {
+      pill: made.name, dot: made.dot, text, z: -f.geometry.coordinates[1],
+      box: [made.hw, made.hh, made.tw ?? text.length * size * 0.64, made.th ?? size],
+    }, tipFor(text, p.bearing, size, [made.hw, made.hh])); // further south draws over: a pile reads like a stack
     if (made.dotHeading && p.headingKnown !== false && Number.isFinite(p.bearing)) p.dotHeading = made.dotHeading;
     else delete p.dotHeading;
   }
   return data;
+}
+
+const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+/** Which capsules in a pile keep their route text. Every vehicle keeps its body and its
+ * reported point; only the text inside a capsule may drop (Principle 1: nothing a rider acts
+ * on moves; #418/#422: text yields, marks do not). Taken in draw order, topmost first, a
+ * capsule keeps its text when the text box meets no capsule body drawn over it and no text
+ * already kept; the rest draw the same capsule without text. `items` are
+ * { x, y, hw, hh, tw, th, order, id }; returns the indexes that keep text. */
+export function chooseTexts(items) {
+  const textBox = (it) => [it.x - it.tw / 2 - 1, it.y - it.th * 0.55, it.x + it.tw / 2 + 1, it.y + it.th * 0.45];
+  const bodyBox = (it) => [it.x - it.hw, it.y - it.hh, it.x + it.hw, it.y + it.hh];
+  const order = items.map((_, i) => i).sort((a, b) => (items[b].order - items[a].order) || String(items[a].id ?? '').localeCompare(String(items[b].id ?? '')));
+  const bodies = [], texts = [], keep = new Set();
+  for (const i of order) {
+    const it = items[i], box = textBox(it);
+    if (!bodies.some((b) => meets(box, b)) && !texts.some((t) => meets(box, t))) { keep.add(i); texts.push(box); }
+    bodies.push(bodyBox(it));
+  }
+  return keep;
 }

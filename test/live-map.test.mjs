@@ -208,18 +208,26 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
     assert.equal(busHeadings.maxzoom, NUMBERS_FROM);
     assert.equal(bus.minzoom, NUMBERS_FROM);
     for (const d of [busDots, trainDots]) assert.equal(d.layout['text-field'], undefined, 'a round body carries no text');
-    // Text stays level; the plain circles are symmetric. The joined heading silhouette rotates as one image, with no text.
-    for (const l of [bus, train, busDots, trainDots]) assert.equal(l.layout['icon-rotate'], undefined, `${l.id} does not rotate`);
+    // Text stays level; the plain circles are symmetric. A bus drawn as a dot in a pile (#920) keeps the joined heading
+    // silhouette, which rotates as one image, with no text; the capsule never rotates.
+    for (const l of [train, busDots, trainDots]) assert.equal(l.layout['icon-rotate'], undefined, `${l.id} does not rotate`);
+    assert.deepEqual(bus.layout['icon-rotate'], ['case', ['all', ['boolean', ['get', 'plain'], false], ['has', 'dotHeading']], ['get', 'bearing'], 0], 'only a piled bus dot turns to its heading');
+    assert.equal(bus.layout['icon-rotation-alignment'], 'map');
     for (const id of ['live-bus-tips', 'live-train-tips', 'live-train-dot-tips']) {
       assert.deepEqual(L(id).layout['icon-rotate'], ['get', 'bearing'], `${id} turns to the reported bearing`);
       assert.equal(L(id).layout['icon-rotation-alignment'], 'map');
     }
     for (const l of [bus, train]) {
-      assert.deepEqual(l.layout['icon-image'], ['get', 'pill'], 'the capsule is one image, its route text drawn into it: the text can neither rotate nor be hidden apart from its body');
+      const image = l.layout['icon-image'];
+      assert.equal(image[0], 'case', 'a piled badge and a labelled one are chosen per point');
+      assert.deepEqual(image[1], ['boolean', ['get', 'plain'], false]);
+      assert.deepEqual(image[3], ['get', 'pill'], 'the labelled badge is one image, its route text drawn into it');
       assert.equal(l.layout['text-field'], undefined);
       assert.equal(l.layout['icon-allow-overlap'], true, 'the capsule always draws, at the true place');
       assert.deepEqual(l.filter[2], ['has', 'pill']);
     }
+    assert.deepEqual(bus.layout['icon-image'][2], ['case', ['has', 'dotHeading'], ['get', 'dotHeading'], ['get', 'dot']], 'a piled bus keeps its joined heading dot');
+    assert.deepEqual(train.layout['icon-image'][2], ['get', 'dot'], 'a piled train keeps its round body');
     assert.deepEqual(bus.paint['icon-opacity'], ['case', ['boolean', ['get', 'off'], false], 0.45, 1]);
     assert.deepEqual(busDots.paint['icon-opacity'], bus.paint['icon-opacity']);
     assert.equal(train.paint['icon-opacity'][2], 0.45);

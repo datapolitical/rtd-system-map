@@ -5,6 +5,7 @@
 // within reach is left out (`hide`), because the name wins. All geometry is in screen px.
 
 import { isBadgeDisc } from './live-numbers.js';
+import { chooseTexts } from './live-markers.js';
 
 /** Preferred offset (px) for each kind of mark, as the layers draw it when nothing is in the way. */
 export const HOME = { route: [0, 0], closed: [10, -10], elevator: [10, 10] };
@@ -84,6 +85,38 @@ export function placeAlerts(map, features, { tagFrom = [1.1, -0.4], em = 10, lay
       p.off = next; p.toff = toff; p.hide = hide; changed++;
     }
   }
+  return changed;
+}
+
+/**
+ * Keeps route text only where it does not pile: a capsule whose text would meet a capsule
+ * drawn over it or another text already kept draws its same capsule with no text (`plain`).
+ * Every vehicle keeps its body, its size and its reported point; only text drops. Works from
+ * the current camera, so it needs no rendered-label query and can run on each new position.
+ * Returns how many capsules changed.
+ */
+export function settleText(map, features) {
+  const c = map.getCanvas?.();
+  if (!c || !map.project || !Array.isArray(features)) return 0;
+  const W = c.clientWidth, H = c.clientHeight;
+  const items = [], at = [];
+  features.forEach((f, i) => {
+    const p = f?.properties ?? {};
+    if (!p.pill || !Array.isArray(p.box)) return;
+    const { x, y } = map.project(f.geometry.coordinates);
+    if (x < -80 || y < -40 || x > W + 80 || y > H + 40) return; // off screen: no pile to read
+    const [hw, hh, tw, th] = p.box;
+    items.push({ x, y, hw, hh, tw, th, order: p.z ?? -f.geometry.coordinates[1], id: p.id });
+    at.push(i);
+  });
+  const keep = chooseTexts(items);
+  let changed = 0;
+  at.forEach((fi, k) => {
+    const p = features[fi].properties, next = !keep.has(k);
+    if (Boolean(p.plain) === next) return;
+    if (next) p.plain = true; else delete p.plain;
+    changed++;
+  });
   return changed;
 }
 

@@ -1,7 +1,7 @@
 // #366: Live's alert marks never sit on a name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { candidates, chooseOffset, boxAt, HALF, AIR, HOME, TAG, nameLayerIds, placeAlerts, settleMarks, VEHICLE_LAYERS } from '../public/js/live-places.js';
+import { candidates, chooseOffset, boxAt, HALF, AIR, HOME, TAG, nameLayerIds, placeAlerts, settleMarks, settleText, VEHICLE_LAYERS } from '../public/js/live-places.js';
 
 const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
@@ -164,4 +164,26 @@ test('an alert mark steps off a train capsule, not only off names (#366)', () =>
   placeAlerts(map, [f], { layers: ['names'] });
   assert.ok(queries.flat().includes('live-trains'), 'placement checks vehicle layers');
   assert.equal(meets(boxAt(100, 100, f.properties.off, HALF.closed), trainBox), false);
+});
+
+// #920: in a Live pile the route text drops; the vehicle's body, size and point never do.
+const capsule = (id, x, y, order) => ({ properties: { id, pill: `cap-${id}`, dot: `dot-${id}`, z: order, box: [24, 10, 20, 12] }, geometry: { coordinates: [x, y] } });
+const textMap = () => ({ getCanvas: () => ({ clientWidth: 390, clientHeight: 844 }), project: ([x, y]) => ({ x, y }) });
+
+test('settleText marks the capsules under a pile, keeping every vehicle and point', () => {
+  const features = [capsule('top', 100, 100, 9), capsule('under', 108, 98, 3), capsule('far', 300, 300, 1)];
+  const before = features.map((f) => JSON.stringify(f.geometry.coordinates));
+  assert.equal(settleText(textMap(), features), 1);
+  assert.deepEqual(features.map((f) => f.properties.plain), [undefined, true, undefined]);
+  assert.deepEqual(features.map((f) => f.properties.pill), ['cap-top', 'cap-under', 'cap-far'], 'every capsule keeps its own body and route image');
+  assert.deepEqual(features.map((f) => JSON.stringify(f.geometry.coordinates)), before, 'no vehicle moves');
+  assert.equal(settleText(textMap(), features), 0, 'a second pass over the same view changes nothing');
+});
+
+test('settleText leaves an off-screen capsule and one with no capsule alone', () => {
+  const off = capsule('off', 5000, 5000, 9);
+  const dot = { properties: { id: 'dot', z: 1 }, geometry: { coordinates: [100, 100] } };
+  assert.equal(settleText(textMap(), [off, dot]), 0);
+  assert.equal(off.properties.plain, undefined);
+  assert.equal(dot.properties.plain, undefined);
 });

@@ -84,6 +84,16 @@ test('buses, trains and Go pills are drawn at their reported coordinates, whatev
   assert.deepEqual(go.features[0].geometry.coordinates, [-104.99, 39.75], 'Go\'s pill sits on the reported place');
 });
 
+test('a capsule in a pile draws as a dot under one zoom expression (#920)', () => {
+  for (const id of ['live-buses', 'live-trains']) {
+    const l = vehicleLayers().find((x) => x.id === id);
+    const image = JSON.stringify(l.layout['icon-image']), size = JSON.stringify(l.layout['icon-size']);
+    assert.ok(image.includes('"plain"') && image.includes('"dot"'), `${id} chooses the dot for a plain badge`);
+    assert.equal((size.match(/"zoom"/g) ?? []).length, 1, `${id} has one zoom subexpression: MapLibre rejects two`);
+    assert.ok(size.includes('"plain"'), `${id} sizes the dot and the capsule from the same expression`);
+  }
+});
+
 test('a train layer draws each capsule at its reported place: no offset (#426)', () => {
   const l = vehicleLayers('light').find((x) => x.id === 'live-trains');
   assert.equal(l.layout['icon-offset'], undefined);

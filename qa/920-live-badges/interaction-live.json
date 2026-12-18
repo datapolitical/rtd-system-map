@@ -1,0 +1,101 @@
+{
+ "at": "2026-12-18T19:56:07.242Z",
+ "cpu": 4,
+ "theme": "light",
+ "base": "",
+ "budgets": {
+  "longTaskMs": 50,
+  "refreshMs": 16,
+  "cameraMoves": 1
+ },
+ "vehiclesInFeed": 583,
+ "scenarios": [
+  {
+   "mode": "live",
+   "zoom": 12,
+   "gestures": {
+    "pan1": {
+     "frames": 147,
+     "p50": 50,
+     "p95": 99.9,
+     "max": 183.3,
+     "over50": 60,
+     "longTasks": 81,
+     "longOurs": 0,
+     "longestMs": 138,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 169,
+     "p50": 49.9,
+     "p95": 66.7,
+     "max": 116.6,
+     "over50": 23,
+     "longTasks": 26,
+     "longOurs": 0,
+     "longestMs": 120,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 159,
+     "p50": 33.4,
+     "p95": 66.6,
+     "max": 133.3,
+     "over50": 26,
+     "longTasks": 15,
+     "longOurs": 0,
+     "longestMs": 125,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 60,
+     "p50": 49.9,
+     "p95": 116.6,
+     "max": 133.3,
+     "over50": 16,
+     "longTasks": 19,
+     "longOurs": 0,
+     "longestMs": 122,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 71,
+     "p50": 33.3,
+     "p95": 116.6,
+     "max": 116.7,
+     "over50": 18,
+     "longTasks": 16,
+     "longOurs": 0,
+     "longestMs": 110,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   },
+   "offscreen": {
+    "ring": 176,
+    "missing": 0
+   },
+   "moved": {
+    "duringPan": 583,
+    "afterPan": 583,
+    "vehicles": 583
+   }
+  }
+ ],
+ "refresh": [
+  {
+   "mode": "live",
+   "refreshes": 12,
+   "medianMs": 11.9,
+   "p90Ms": 13.9,
+   "maxMs": 36.4,
+   "rendersPerUpdate": 3
+  }
+ ],
+ "entering": [],
+ "failures": []
+}
