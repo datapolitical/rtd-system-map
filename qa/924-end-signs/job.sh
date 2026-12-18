@@ -3,7 +3,8 @@
 # BEFORE (mini's public build, made from main) and AFTER rebuilding the sheets
 # with the fix, so the two can be compared picture by picture.
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+# mac-job runs this script from the checkout root (it sends its text, not the path).
+cd "${GITHUB_WORKSPACE:-$PWD}"
 export PORT=18788
 BASE="http://localhost:$PORT"
 
