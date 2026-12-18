@@ -14,7 +14,7 @@ async function serve(page, entry, vendor = 'export {};') {
   await page.route('**/*', (route) => {
     switch (new URL(route.request().url()).pathname) {
       case '/': return route.fulfill({ contentType: 'text/html', body: html });
-      case '/js/sheets/main.js': return route.fulfill({ contentType: 'text/javascript', body: entry });
+      case '/js/sheets/first.js': return route.fulfill({ contentType: 'text/javascript', body: entry });
       case '/js/sheets/startup.js': return route.fulfill({ contentType: 'text/javascript', body: startup });
       case '/js/loadlog.js': return route.fulfill({ contentType: 'text/javascript', body: loadlog });
       case '/vendor/maplibre-gl.mjs': return route.fulfill({ contentType: 'text/javascript', body: vendor });
