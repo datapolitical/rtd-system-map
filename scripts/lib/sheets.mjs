@@ -2012,29 +2012,6 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // not, it also gives way to lines. A name whose glyphs a neighbouring chip would cover
     // at the rested zoom gives way either way (#682).
     if (!must && (best.hits || best.chipHits || (minor && best.score >= SIZES.nameCrowd))) continue;
-    // A name is scored at the drawing's own zoom, but the page keeps its text
-    // one size while the ground shrinks: at the lowest zoom a corner can still
-    // land on a rail core the scored box missed. Nudge the chosen name by a few
-    // pixels (never more than 6) until its box at the lowest zoom is clear too,
-    // keeping it off the other names. Its side and its row do not change.
-    if (sheet.whole && !pointer && best.railHits === 0) {
-      const low = (b) => b.map((v, i) => pin[i % 2] + (v - pin[i % 2]) / lowestScale);
-      const clear = (b) => inkedClear(low(b), 4) === 0 && hardInk(b) === 0 && !set.some((o) => o !== best && touch(b, o.box));
-      if (!clear(best.box)) {
-        let shift = null;
-        for (let n = 1; n <= 6 && !shift; n++) {
-          const ring = [];
-          for (let x = -n; x <= n; x++) for (let y = -n; y <= n; y++) if (Math.max(Math.abs(x), Math.abs(y)) === n) ring.push([x, y]);
-          ring.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-          for (const [dx, dy] of ring) if (clear([best.box[0] + dx, best.box[1] + dy, best.box[2] + dx, best.box[3] + dy])) { shift = [dx, dy]; break; }
-        }
-        if (shift) {
-          best.box = [best.box[0] + shift[0], best.box[1] + shift[1], best.box[2] + shift[0], best.box[3] + shift[1]];
-          best.textBox = [best.textBox[0] + shift[0], best.textBox[1] + shift[1], best.textBox[2] + shift[0], best.textBox[3] + shift[1]];
-          best.offset = [best.offset[0] + shift[0] / size, best.offset[1] + shift[1] / size];
-        }
-      }
-    }
     const finish = (b) => {
       const justify = b.anchor.includes('left') ? 'left' : b.anchor.includes('right') ? 'right' : 'center';
       // The letters stand under the text, not the arrow.
