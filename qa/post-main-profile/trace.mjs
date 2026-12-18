@@ -87,6 +87,19 @@ const OBSERVER = () => {
     patch: { at: null, done: false },
   };
   const now = () => performance.now();
+  // Every tile fetch the page starts (the head script's early ranges and the loader's), with
+  // its time: to tell a late call from a fetch queued behind the module graph.
+  q.fetches = [];
+  const realFetch = window.fetch;
+  window.fetch = function (input, init) {
+    try {
+      const url = typeof input === 'string' ? input : input?.url;
+      const headers = init?.headers;
+      const range = headers?.range ?? headers?.Range ?? (typeof headers?.get === 'function' ? headers.get('range') : null) ?? input?.headers?.get?.('range');
+      if (url && String(url).includes('/tiles/')) q.fetches.push({ t: Math.round(now()), url: String(url).replace(location.origin, ''), range: range ?? null });
+    } catch {}
+    return realFetch.apply(this, arguments);
+  };
   const marks = () => { q.marks = Object.fromEntries(performance.getEntriesByType('mark').filter((m) => m.name.startsWith('rtd:')).map((m) => [m.name.slice(4), Math.round(m.startTime)])); };
   addEventListener('sheetsready', () => { q.ready = now(); marks(); }, { once: true });
   addEventListener('sheetsidle', () => { q.idle = now(); marks(); }, { once: true });
@@ -412,6 +425,8 @@ async function once(browser, { rep }) {
         poster: ['view', 'early', 'ranges', 'archives'].map((k) => [k, document.getElementById('poster')?.dataset?.[k]?.length ?? null]),
         tiles: performance.getEntriesByType('resource').filter((e) => e.name.includes('/tiles/')).map((e) => ({ n: e.name.replace(location.origin, ''), s: Math.round(e.startTime), e: Math.round(e.responseEnd), kb: Math.round((e.transferSize || 0) / 1024) })),
         maplibreSet: window.__pmp?.maplibreSet ?? null, maplibreDone: window.__pmp?.maplibreDone ?? null,
+        fetches: (window.__pmp?.fetches ?? []).slice(0, 80),
+        layerCount: (() => { try { return window.sheetsMap?.getStyle?.().layers.length ?? null; } catch { return null; } })(),
       },
     };
   });
