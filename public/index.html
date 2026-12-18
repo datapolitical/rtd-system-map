@@ -650,15 +650,22 @@
     // as soon as it runs, and defining it starts no fetch. The warm-up fetches themselves
     // wait for maplibre (#587), as the loose fetches do.
     const warmed = (window.__pmtilesWarmed ??= new Map());
-    const rangeFetch = (window.__pmtilesRange = (url, range) => {
-      const key = `${url}|${range}`;
+    const rangeFetch = (window.__pmtilesRange = (url, range, priority = 'default') => {
+      // One key per byte range however the caller spells the URL: the loader asks with
+      // the absolute address, the warm-up below with a site path. Without this the
+      // loader fetched the same opening ranges a second time (post-main profile: the
+      // warm-up ranges were sent at ~2.2 s, then re-requested by the loader at ~4.2 s).
+      let path = url;
+      try { path = new URL(url, location.href).pathname; } catch {}
+      const key = `${path}|${range}`;
       let p = warmed.get(key);
       if (!p) {
-        // Normal priority (#589): the opening tiles are on the ready path at typical 4G
-        // once the gate has passed (low priority regressed Typical ready, qa/589-fix);
-        // the range helper itself is defined before the gate, but no warm-up fetch
-        // starts until the gate passes (the .then below).
-        p = fetch(url, { headers: { range }, priority: 'default' }).then(async (r) => {
+        // Normal priority by default (#589): the opening tiles are on the ready path at
+        // typical 4G once the gate has passed (low priority regressed Typical ready,
+        // qa/589-fix); the range helper itself is defined before the gate, but no
+        // warm-up fetch starts until the gate passes (the .then below). The stamped
+        // opening ranges ask for 'high' instead (below): they are the sheet's own bytes.
+        p = fetch(url, { headers: { range }, priority }).then(async (r) => {
           if (!r.ok && r.status !== 206) return null;
           const buf = await r.arrayBuffer();
           if (!buf.byteLength) return null;
@@ -723,7 +730,9 @@
     for (const [path, [file, start, end, tc]] of Object.entries(stampedRanges)) {
       if (!paths.includes(path)) continue;
       direct.add(path);
-      window.__pmtilesEarly[path] = rangeFetch(`/tiles/${file}`, `bytes=${start}-${end}`).then(async (buf) => {
+      // High priority: these are the opening sheet's own bytes, and at 'default' they
+      // queued behind the map loader's later header reads for ~2 s (post-main profile).
+      window.__pmtilesEarly[path] = rangeFetch(`/tiles/${file}`, `bytes=${start}-${end}`, 'high').then(async (buf) => {
         if (!buf) return new ArrayBuffer(0);
         return infl(buf, tc ?? 0); // decompress exactly as the discovery chain below does
       });
