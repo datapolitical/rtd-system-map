@@ -16,7 +16,7 @@ import { chromiumArgs } from '../../scripts/lib/browser-args.mjs';
 const [urlA, urlB, pairsArg = '6', out] = process.argv.slice(2);
 if (!urlA || !urlB) { console.error('usage: pair-load.mjs <urlA> <urlB> [pairs=6] [out.json]'); process.exit(2); }
 const pairs = Number(pairsArg);
-const NET = { latency: 150, down: 9e6 / 8, up: 3e6 / 8 };
+const NET = { latency: 150, downloadThroughput: 9e6 / 8, uploadThroughput: 3e6 / 8 };
 const CPU = 4;
 const median = (a) => { const s = a.filter((x) => x != null).sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
 
