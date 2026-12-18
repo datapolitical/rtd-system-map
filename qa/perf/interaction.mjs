@@ -1,6 +1,6 @@
 // The interaction speed check (#471): is the map smooth while it is in use?
 // Budgets are DESIGN.md "Quality floor" > "Smooth in use". Runs as a Mac job (the Mac's GPU, CPU slowed 4x):
-//   node qa/perf/interaction.mjs [--modes network,live,go] [--zooms 11,14.5,16] [--cpu 4] [--out FILE] [--url URL] [--theme light|dark]
+//   node qa/perf/interaction.mjs [--modes network,live,go] [--zooms 11,14.5,16] [--cpu 4] [--out FILE] [--url URL] [--theme light|dark] [--dump-long]
 // Without --url it serves public/ itself (PORT, default 8788). The feed is recorded, not live: a WebSocket stand-in
 // sends vehicles from qa/fade-review/recorded, and moves them a little on every push, so runs repeat.
 // Exit 0 when every budget holds, 1 when one breaks (the JSON lists each), 2 when the check itself could not run.
@@ -26,6 +26,7 @@ const DOWNTOWN = { lat: 39.7470, lon: -104.9930 };
 const BUDGET = { longTaskMs: 50, refreshMs: 16, cameraMoves: 1 };
 const RECORDING = path.join(ROOT, 'qa/fade-review/recorded/VehiclePosition-2026-10-13T1650-MDT.pb');
 const THEME = arg('theme', 'light'); // 'light' or 'dark'
+const DUMP_LONG = process.argv.includes('--dump-long'); // record the script breakdown of each long task flagged ours (#901): a diagnostic only, budgets and counting unchanged
 
 // ---- the recorded feed: rows in the relay's column order, moved a little on every push
 const recorded = vehiclesFrom(decodeFeed(new Uint8Array(fs.readFileSync(RECORDING))));
@@ -164,27 +165,46 @@ async function view(h, zoom) {
 
 // ---- reading the page's own records for a window of performance.now() time
 const now = (page) => page.evaluate(() => performance.now());
-async function window_(page, t0, t1) {
+async function window_(page, t0, t1, dumpLong = false) {
   await wait(200); // observers deliver a little after the fact
-  return page.evaluate(({ t0, t1 }) => {
+  return page.evaluate(({ t0, t1, dumpLong }) => {
     const q = window.__q;
     const f = q.raf.filter((t) => t >= t0 && t <= t1 + 300);
     const gaps = f.slice(1).map((t, i) => t - f[i]);
     const loaf = q.loaf.filter((e) => e.s < t1 && e.s + e.d > t0);
+    const firstParty = (scripts) => scripts.filter((s) => s.u && s.u.startsWith(location.origin) && !/\/vendor\//.test(s.u));
+    const fpMs = (e) => firstParty(e.scripts).reduce((t, s) => t + s.d, 0);
     // A long task is ours when our own scripts (not vendor/) account for at least half of the 50 ms threshold of it.
-    const ours = (e) => e.scripts.filter((s) => s.u && s.u.startsWith(location.origin) && !/\/vendor\//.test(s.u)).reduce((t, s) => t + s.d, 0) >= 25;
+    const ours = (e) => fpMs(e) >= 25;
     const long = q.long.filter((e) => e.s < t1 + 300 && e.s + e.d > t0).map((e) => {
-      const l = q.noLoaf ? null : loaf.find((x) => x.s <= e.s + e.d && x.s + x.d >= e.s);
+      const over = loaf.filter((x) => x.s <= e.s + e.d && x.s + x.d >= e.s);
+      const l = over[0];
       const sc = l ? l.scripts.filter((s) => s.u).sort((a, b) => b.d - a.d)[0] : null;
-      return { ms: Math.round(e.d), ours: q.noLoaf ? true : (l ? ours(l) : false), by: sc ? `${(sc.u || '').split('/').slice(-2).join('/')} ${sc.f || sc.i || ''}`.trim() : null };
+      const out = { ms: Math.round(e.d), ours: q.noLoaf ? true : (l ? ours(l) : false), by: sc ? `${(sc.u || '').split('/').slice(-2).join('/')} ${sc.f || sc.i || ''}`.trim() : null };
+      if (dumpLong && out.ours) {
+        // Every long-animation-frame entry the task overlaps, with its whole script list: the first one
+        // (what `ours` above reads) can be a neighbouring frame when a task spans several (#901).
+        const share = (x) => Math.round(fpMs(x));
+        out.at = Math.round(e.s - t0); // ms into the gesture
+        out.frames = over.map((x) => ({
+          at: Math.round(x.s - t0), ms: Math.round(x.d), oursMs: share(x),
+          scripts: x.scripts.filter((s) => s.u).sort((a, b) => b.d - a.d).map((s) => ({ u: s.u.replace(location.origin, ''), f: s.f || s.i || '', ms: Math.round(s.d * 10) / 10 })),
+        }));
+        out.firstOursMs = l ? share(l) : 0;
+        out.maxOursMs = Math.max(0, ...over.map(share));
+        const best = over.length ? over.reduce((a, b) => (share(b) > share(a) ? b : a)) : null;
+        out.maxByName = best ? [...new Set(firstParty(best.scripts).sort((a, b) => b.d - a.d).map((s) => `${s.u.replace(location.origin, '')} ${s.f || s.i || ''}`.trim()))] : [];
+      }
+      return out;
     });
     return { frames: f.length, gaps, long };
-  }, { t0, t1 });
+  }, { t0, t1, dumpLong });
 }
 const gestureStats = (w) => ({
   frames: w.frames, p50: r1(median(w.gaps)), p95: r1(pct(w.gaps, 0.95)), max: r1(Math.max(0, ...w.gaps)), over50: w.gaps.filter((g) => g > 50).length,
   longTasks: w.long.length, longOurs: w.long.filter((l) => l.ours).length, longestMs: Math.max(0, ...w.long.map((l) => l.ms)), longestOursMs: Math.max(0, ...w.long.filter((l) => l.ours).map((l) => l.ms)),
   culprits: [...new Set(w.long.filter((l) => l.ours && l.by).map((l) => l.by))].slice(0, 4),
+  ...(w.long.some((l) => l.frames) ? { longDump: w.long.filter((l) => l.frames) } : {}),
 });
 
 async function pan(h, dx, dy, mid = null) {
@@ -226,7 +246,7 @@ const missingOffscreen = (page, src) => page.evaluate((src) => {
   return { ring: ring.length, missing: ring.filter((f) => !have.has(f.properties.id)).length };
 }, src);
 
-const result = { at: new Date().toISOString(), cpu: CPU, theme: THEME, base: BASE.replace(/^https?:\/\/[^/]+/, ''), budgets: BUDGET, vehiclesInFeed: rows0.length, scenarios: [], refresh: [], entering: [], failures: [] };
+const result = { at: new Date().toISOString(), cpu: CPU, theme: THEME, ...(DUMP_LONG ? { dumpLong: true } : {}), base: BASE.replace(/^https?:\/\/[^/]+/, ''), budgets: BUDGET, vehiclesInFeed: rows0.length, scenarios: [], refresh: [], entering: [], failures: [] };
 const fail = (where, what) => { result.failures.push(`${where}: ${what}`); };
 
 try {
@@ -246,7 +266,7 @@ try {
       }
       const before = mode === 'network' ? {} : await positions(h.page, src);
       let during = null;
-      const run = async (name, p) => { const t = await p; row.gestures[name] = gestureStats(await window_(h.page, t.t0, t.t1)); };
+      const run = async (name, p) => { const t = await p; row.gestures[name] = gestureStats(await window_(h.page, t.t0, t.t1, DUMP_LONG)); };
       await run('pan1', pan(h, 340, 0));
       await run('pan2', pan(h, 0, 300, mode === 'network' ? null : async () => { await h.push(); await wait(250); during = await positions(h.page, src); }));
       await run('pan3', pan(h, -340, 0));
@@ -315,6 +335,8 @@ line(`interaction check, CPU x${CPU}, ${rows0.length} recorded vehicles, theme: 
 for (const s of result.scenarios) {
   const g = Object.values(s.gestures);
   line(`  ${s.mode.padEnd(7)} z${String(s.zoom).padEnd(4)} frame gap p95 ${Math.max(...g.map((x) => x.p95))} ms, worst ${Math.max(...g.map((x) => x.max))} ms; long tasks ${g.reduce((a, x) => a + x.longTasks, 0)} (ours ${g.reduce((a, x) => a + x.longOurs, 0)}, longest ${Math.max(...g.map((x) => x.longestMs))} ms)` + (s.offscreen ? `; off-screen missing ${s.offscreen.missing}/${s.offscreen.ring}` : '') + (s.moved ? `; moved in pan ${s.moved.duringPan}/${s.moved.vehicles}` : ''));
+  if (DUMP_LONG) for (const [name, x] of Object.entries(s.gestures)) for (const l of x.longDump ?? [])
+    line(`    dump ${s.mode} z${s.zoom} ${name} +${l.at} ms: task ${l.ms} ms; first overlapping frame ${l.firstOursMs} ms ours, largest ${l.maxOursMs} ms (${l.maxByName.join('; ') || 'no first-party script'})`);
 }
 for (const r of result.refresh) line(`  ${r.mode} refresh (message + timers, 2.5 s after a push): median ${r.medianMs} ms, p90 ${r.p90Ms} ms, max ${r.maxMs} ms, ${r.rendersPerUpdate} redraws per update`);
 for (const e of result.entering) line(`  entering Go, location ${e.location}: ${e.cameraMoves} camera move(s)`);
