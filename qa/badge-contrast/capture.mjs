@@ -34,7 +34,8 @@ import { loadImage, createCanvas } from '@napi-rs/canvas';
 import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { contrastRatio } from '../screen/lib/colour.mjs';
-import { assertTransitDrawn, TRANSIT_LAYER_PREFIXES } from '../journeys/prototype.mjs';
+import { TRANSIT_LAYER_PREFIXES } from '../journeys/prototype.mjs';
+import { assertTransitRendered, countTransitFeatures } from '../lib/transit-guard.mjs';
 import { chromiumArgs } from '../perf/browser-args.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { PALETTES, railInk, SHEETS, drawingAt } from '../../public/js/sheets/style.js';
@@ -245,14 +246,9 @@ const waitDrawingLayers = (page) => page.waitForFunction((id) => {
   return Boolean(m && m.getLayer(`letter-${id}`) && m.getLayer(`letter-chip-${id}`) && m.getLayer(`hall-${id}`));
 }, SHEET_ID, { timeout: 120_000 });
 
-async function transitCount(page) {
-  return page.evaluate((prefixes) => {
-    const map = window.sheetsMap;
-    if (!map) return 0;
-    const ids = map.getStyle().layers.map((l) => l.id).filter((id) => prefixes.some((p) => id.startsWith(p)) && map.getLayer(id));
-    return ids.length ? map.queryRenderedFeatures({ layers: ids }).length : 0;
-  }, TRANSIT_LAYER_PREFIXES).catch(() => 0);
-}
+// The shared capture guard (qa/lib/transit-guard.mjs, #884) counts features from the
+// map's transit sources; it reads window.sheetsMap like the rest of this page.
+const transitCount = (page) => page.evaluate(countTransitFeatures).catch(() => 0);
 async function pageDiagnostics(page) {
   return page.evaluate(async (TRANSIT_PREFIXES_FOR_DIAG) => {
     const m = window.sheetsMap;
@@ -337,7 +333,7 @@ async function waitTransit(page, label, diag = {}) {
       tileResponses: diag.tileResponses ?? {},
     })}`);
   }
-  return assertTransitDrawn(n);
+  return assertTransitRendered(page, { label });
 }
 
 // ---- real-pixel measurement --------------------------------------------------

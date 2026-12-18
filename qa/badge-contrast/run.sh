@@ -46,10 +46,18 @@ trap cleanup EXIT
 # build (scripts/poster.mjs rewrites it at deploy time), and the live build unpacked here
 # carries only data/poster/tiles/vendor, not the page. The head script trusts the stamp and
 # asks for archives this build no longer has ("Wrong magic number for PMTiles archive").
-# Strip the stamp for the run: the page then falls back to this build's archives.json.
+# scripts/lib/page-stamp.mjs (#884) strips a stamp that does not match the archives on disk;
+# the page then falls back to this build's archives.json. Restored afterwards.
 cp "$PAGE" "$ORIGINAL_PAGE"
-node -e "const fs=require('fs'); const p='$PAGE'; const h=fs.readFileSync(p,'utf8'); const out=h.replace(/ data-(archives|ranges|early)=\"[^\"]*\"/g,''); if (out===h) throw new Error('no stamped attributes found in '+p); fs.writeFileSync(p,out);"
-grep -c 'data-archives' "$PAGE" || true
+node --input-type=module -e "
+import { readFileSync, writeFileSync } from 'node:fs';
+import { prepareStamp } from './scripts/lib/page-stamp.mjs';
+const page = '$PAGE';
+const archives = JSON.parse(readFileSync('public/tiles/archives.json', 'utf8')).archives ?? [];
+const { html, stale } = prepareStamp(readFileSync(page, 'utf8'), archives, { label: 'badge-contrast' });
+if (!stale) console.log('badge-contrast: #poster stamp matches this build (or is absent)');
+writeFileSync(page, html);
+"
 
 run_phase() {
   local phase="$1" src="$2"
