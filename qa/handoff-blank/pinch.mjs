@@ -82,6 +82,7 @@ try {
         zoom0, zoom1: window.sheetsMap.getZoom(), drawn, blank,
         meanGapMs: Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length),
         p95GapMs: Math.round(sorted[Math.floor((sorted.length - 1) * 0.95)]),
+        maxGapMs: Math.round(sorted.at(-1)),
         over50: gaps.filter((g) => g > 50).length,
       };
     });
