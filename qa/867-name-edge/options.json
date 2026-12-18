@@ -1,0 +1,762 @@
+[
+  {
+    "drawing": 1.5,
+    "nameLayer": "name-1.5",
+    "targets": [
+      {
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "text": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": [
+          -1.760329442926298,
+          0
+        ],
+        "point": [
+          137.44967913203894,
+          495.9404686917249
+        ],
+        "box": [
+          -28.450320867961068,
+          489.5404686917249,
+          117.24967913203893,
+          502.3404686917249
+        ],
+        "flippedAnchor": "left",
+        "flippedJustify": "left",
+        "flippedOffset": [
+          1.760329442926298,
+          0
+        ],
+        "flippedBox": [
+          157.64967913203895,
+          489.5404686917249,
+          303.34967913203894,
+          502.3404686917249
+        ],
+        "shift": 32.45032086796107,
+        "movedBox": [
+          4,
+          489.5404686917249,
+          149.7,
+          502.3404686917249
+        ],
+        "flipOverlaps": [
+          "Auraria West Campus",
+          "Auraria West Campus"
+        ],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "bottom-left",
+          "box": [
+            157.64967913203895,
+            483.14046869172495,
+            303.34967913203894,
+            495.9404686917249
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          1.7603294429262977,
+          0
+        ]
+      },
+      {
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "text": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": [
+          -2.6247779260257906,
+          -2.6247779260257906
+        ],
+        "point": [
+          152.49483612057347,
+          462.9344266159651
+        ],
+        "box": [
+          -22.90516387942654,
+          419.83442661596507,
+          122.29483612057346,
+          432.7344266159651
+        ],
+        "flippedAnchor": "bottom-left",
+        "flippedJustify": "left",
+        "flippedOffset": [
+          2.6247779260257906,
+          -2.6247779260257906
+        ],
+        "flippedBox": [
+          182.69483612057348,
+          419.83442661596507,
+          327.8948361205735,
+          432.7344266159651
+        ],
+        "shift": 26.90516387942654,
+        "movedBox": [
+          4,
+          419.83442661596507,
+          149.2,
+          432.7344266159651
+        ],
+        "flipOverlaps": [
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station"
+        ],
+        "moveOverlaps": [
+          "Union Station",
+          "Union Station"
+        ],
+        "best": {
+          "anchor": "left",
+          "box": [
+            182.69483612057348,
+            456.48442661596505,
+            327.8948361205735,
+            469.3844266159651
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          2.6247779260257906,
+          0
+        ]
+      },
+      {
+        "nid": "15.1",
+        "name": "Ball Arena / Elitch Gardens",
+        "text": "Ball Arena /\nElitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": [
+          -2.6247779260257906,
+          -2.6247779260257906
+        ],
+        "point": [
+          152.49483612057347,
+          462.9344266159651
+        ],
+        "box": [
+          44.19483612057347,
+          407.0344266159651,
+          122.29483612057346,
+          432.7344266159651
+        ],
+        "flippedAnchor": "bottom-left",
+        "flippedJustify": "left",
+        "flippedOffset": [
+          2.6247779260257906,
+          -2.6247779260257906
+        ],
+        "flippedBox": [
+          182.69483612057348,
+          407.0344266159651,
+          260.79483612057345,
+          432.7344266159651
+        ],
+        "shift": 0,
+        "movedBox": [
+          44.19483612057347,
+          407.0344266159651,
+          122.29483612057346,
+          432.7344266159651
+        ],
+        "flipOverlaps": [
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station"
+        ],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "left",
+          "box": [
+            182.69483612057348,
+            450.08442661596507,
+            260.79483612057345,
+            475.78442661596506
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          2.6247779260257906,
+          0
+        ]
+      }
+    ],
+    "theme": "dark",
+    "view": "empower-ball-11.9-dark",
+    "errors": []
+  },
+  {
+    "drawing": 1.5,
+    "nameLayer": "name-1.5",
+    "targets": [
+      {
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "text": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": [
+          -1.760329442926298,
+          0
+        ],
+        "point": [
+          137.44967913203894,
+          495.9404686917249
+        ],
+        "box": [
+          -28.450320867961068,
+          489.5404686917249,
+          117.24967913203893,
+          502.3404686917249
+        ],
+        "flippedAnchor": "left",
+        "flippedJustify": "left",
+        "flippedOffset": [
+          1.760329442926298,
+          0
+        ],
+        "flippedBox": [
+          157.64967913203895,
+          489.5404686917249,
+          303.34967913203894,
+          502.3404686917249
+        ],
+        "shift": 32.45032086796107,
+        "movedBox": [
+          4,
+          489.5404686917249,
+          149.7,
+          502.3404686917249
+        ],
+        "flipOverlaps": [
+          "Auraria West Campus",
+          "Auraria West Campus"
+        ],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "bottom-left",
+          "box": [
+            157.64967913203895,
+            483.14046869172495,
+            303.34967913203894,
+            495.9404686917249
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          1.7603294429262977,
+          0
+        ]
+      },
+      {
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "text": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": [
+          -2.6247779260257906,
+          -2.6247779260257906
+        ],
+        "point": [
+          152.49483612057347,
+          462.9344266159651
+        ],
+        "box": [
+          -22.90516387942654,
+          419.83442661596507,
+          122.29483612057346,
+          432.7344266159651
+        ],
+        "flippedAnchor": "bottom-left",
+        "flippedJustify": "left",
+        "flippedOffset": [
+          2.6247779260257906,
+          -2.6247779260257906
+        ],
+        "flippedBox": [
+          182.69483612057348,
+          419.83442661596507,
+          327.8948361205735,
+          432.7344266159651
+        ],
+        "shift": 26.90516387942654,
+        "movedBox": [
+          4,
+          419.83442661596507,
+          149.2,
+          432.7344266159651
+        ],
+        "flipOverlaps": [
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station"
+        ],
+        "moveOverlaps": [
+          "Union Station",
+          "Union Station"
+        ],
+        "best": {
+          "anchor": "left",
+          "box": [
+            182.69483612057348,
+            456.48442661596505,
+            327.8948361205735,
+            469.3844266159651
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          2.6247779260257906,
+          0
+        ]
+      },
+      {
+        "nid": "15.1",
+        "name": "Ball Arena / Elitch Gardens",
+        "text": "Ball Arena /\nElitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": [
+          -2.6247779260257906,
+          -2.6247779260257906
+        ],
+        "point": [
+          152.49483612057347,
+          462.9344266159651
+        ],
+        "box": [
+          44.19483612057347,
+          407.0344266159651,
+          122.29483612057346,
+          432.7344266159651
+        ],
+        "flippedAnchor": "bottom-left",
+        "flippedJustify": "left",
+        "flippedOffset": [
+          2.6247779260257906,
+          -2.6247779260257906
+        ],
+        "flippedBox": [
+          182.69483612057348,
+          407.0344266159651,
+          260.79483612057345,
+          432.7344266159651
+        ],
+        "shift": 0,
+        "movedBox": [
+          44.19483612057347,
+          407.0344266159651,
+          122.29483612057346,
+          432.7344266159651
+        ],
+        "flipOverlaps": [
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station",
+          "Union Station"
+        ],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "left",
+          "box": [
+            182.69483612057348,
+            450.08442661596507,
+            260.79483612057345,
+            475.78442661596506
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          2.6247779260257906,
+          0
+        ]
+      }
+    ],
+    "theme": "light",
+    "view": "empower-ball-11.9-light",
+    "errors": []
+  },
+  {
+    "drawing": 1.5,
+    "nameLayer": "name-1.5",
+    "targets": [
+      {
+        "nid": "60.0",
+        "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "text": "48th Ave / Brighton Blvd Nat'l Western Ctr",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": [
+          -1.2051559053260186,
+          -1.2051559053260186
+        ],
+        "point": [
+          262.3631652102557,
+          259.643901213368
+        ],
+        "box": [
+          20.863165210255715,
+          232.943901213368,
+          248.4631652102557,
+          245.743901213368
+        ],
+        "flippedAnchor": "bottom-left",
+        "flippedJustify": "left",
+        "flippedOffset": [
+          1.2051559053260186,
+          -1.2051559053260186
+        ],
+        "flippedBox": [
+          276.2631652102557,
+          232.943901213368,
+          503.8631652102557,
+          245.743901213368
+        ],
+        "shift": 0,
+        "movedBox": [
+          20.863165210255715,
+          232.943901213368,
+          248.4631652102557,
+          245.743901213368
+        ],
+        "flipOverlaps": [],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "bottom",
+          "box": [
+            148.5631652102557,
+            232.943901213368,
+            376.16316521025567,
+            245.743901213368
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          0,
+          -1.2051559053260186
+        ]
+      },
+      {
+        "nid": "60.1",
+        "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "text": "48th Ave / Brighton Blvd Nat'l Western Ctr",
+        "anchor": "bottom-left",
+        "justify": "left",
+        "offset": [
+          1.2051559053260186,
+          -1.2051559053260186
+        ],
+        "point": [
+          262.3631652102557,
+          259.643901213368
+        ],
+        "box": [
+          276.2631652102557,
+          232.943901213368,
+          503.8631652102557,
+          245.743901213368
+        ],
+        "flippedAnchor": "bottom-right",
+        "flippedJustify": "right",
+        "flippedOffset": [
+          -1.2051559053260186,
+          -1.2051559053260186
+        ],
+        "flippedBox": [
+          20.863165210255715,
+          232.943901213368,
+          248.46316521025574,
+          245.743901213368
+        ],
+        "shift": 0,
+        "movedBox": [
+          276.2631652102557,
+          232.943901213368,
+          503.8631652102557,
+          245.743901213368
+        ],
+        "flipOverlaps": [],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "bottom",
+          "box": [
+            148.5631652102557,
+            232.94390121336804,
+            376.1631652102557,
+            245.74390121336802
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          0,
+          -1.2051559053260186
+        ]
+      },
+      {
+        "nid": "60.2",
+        "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "text": "48th Ave / Brighton Blvd\nNat'l Western Ctr",
+        "anchor": "bottom-left",
+        "justify": "left",
+        "offset": [
+          0.6025779526630093,
+          -0.6025779526630093
+        ],
+        "point": [
+          262.3631652102557,
+          259.643901213368
+        ],
+        "box": [
+          269.2631652102557,
+          226.943901213368,
+          403.46316521025574,
+          252.743901213368
+        ],
+        "flippedAnchor": "bottom-right",
+        "flippedJustify": "right",
+        "flippedOffset": [
+          -0.6025779526630093,
+          -0.6025779526630093
+        ],
+        "flippedBox": [
+          121.26316521025569,
+          226.943901213368,
+          255.46316521025574,
+          252.743901213368
+        ],
+        "shift": 0,
+        "movedBox": [
+          269.2631652102557,
+          226.943901213368,
+          403.46316521025574,
+          252.743901213368
+        ],
+        "flipOverlaps": [],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "bottom",
+          "box": [
+            195.2631652102557,
+            226.94390121336804,
+            329.46316521025574,
+            252.74390121336802
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          0,
+          -0.6025779526630093
+        ]
+      }
+    ],
+    "theme": "dark",
+    "view": "48th-11.1-dark",
+    "errors": []
+  },
+  {
+    "drawing": 1.5,
+    "nameLayer": "name-1.5",
+    "targets": [
+      {
+        "nid": "60.0",
+        "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "text": "48th Ave / Brighton Blvd Nat'l Western Ctr",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": [
+          -1.2051559053260186,
+          -1.2051559053260186
+        ],
+        "point": [
+          262.3631652102557,
+          259.643901213368
+        ],
+        "box": [
+          20.863165210255715,
+          232.943901213368,
+          248.4631652102557,
+          245.743901213368
+        ],
+        "flippedAnchor": "bottom-left",
+        "flippedJustify": "left",
+        "flippedOffset": [
+          1.2051559053260186,
+          -1.2051559053260186
+        ],
+        "flippedBox": [
+          276.2631652102557,
+          232.943901213368,
+          503.8631652102557,
+          245.743901213368
+        ],
+        "shift": 0,
+        "movedBox": [
+          20.863165210255715,
+          232.943901213368,
+          248.4631652102557,
+          245.743901213368
+        ],
+        "flipOverlaps": [],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "bottom",
+          "box": [
+            148.5631652102557,
+            232.943901213368,
+            376.16316521025567,
+            245.743901213368
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          0,
+          -1.2051559053260186
+        ]
+      },
+      {
+        "nid": "60.1",
+        "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "text": "48th Ave / Brighton Blvd Nat'l Western Ctr",
+        "anchor": "bottom-left",
+        "justify": "left",
+        "offset": [
+          1.2051559053260186,
+          -1.2051559053260186
+        ],
+        "point": [
+          262.3631652102557,
+          259.643901213368
+        ],
+        "box": [
+          276.2631652102557,
+          232.943901213368,
+          503.8631652102557,
+          245.743901213368
+        ],
+        "flippedAnchor": "bottom-right",
+        "flippedJustify": "right",
+        "flippedOffset": [
+          -1.2051559053260186,
+          -1.2051559053260186
+        ],
+        "flippedBox": [
+          20.863165210255715,
+          232.943901213368,
+          248.46316521025574,
+          245.743901213368
+        ],
+        "shift": 0,
+        "movedBox": [
+          276.2631652102557,
+          232.943901213368,
+          503.8631652102557,
+          245.743901213368
+        ],
+        "flipOverlaps": [],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "bottom",
+          "box": [
+            148.5631652102557,
+            232.94390121336804,
+            376.1631652102557,
+            245.74390121336802
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          0,
+          -1.2051559053260186
+        ]
+      },
+      {
+        "nid": "60.2",
+        "name": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+        "text": "48th Ave / Brighton Blvd\nNat'l Western Ctr",
+        "anchor": "bottom-left",
+        "justify": "left",
+        "offset": [
+          0.6025779526630093,
+          -0.6025779526630093
+        ],
+        "point": [
+          262.3631652102557,
+          259.643901213368
+        ],
+        "box": [
+          269.2631652102557,
+          226.943901213368,
+          403.46316521025574,
+          252.743901213368
+        ],
+        "flippedAnchor": "bottom-right",
+        "flippedJustify": "right",
+        "flippedOffset": [
+          -0.6025779526630093,
+          -0.6025779526630093
+        ],
+        "flippedBox": [
+          121.26316521025569,
+          226.943901213368,
+          255.46316521025574,
+          252.743901213368
+        ],
+        "shift": 0,
+        "movedBox": [
+          269.2631652102557,
+          226.943901213368,
+          403.46316521025574,
+          252.743901213368
+        ],
+        "flipOverlaps": [],
+        "moveOverlaps": [],
+        "best": {
+          "anchor": "bottom",
+          "box": [
+            195.2631652102557,
+            226.94390121336804,
+            329.46316521025574,
+            252.74390121336802
+          ],
+          "onScreen": true,
+          "hits": []
+        },
+        "bestOffset": [
+          0,
+          -0.6025779526630093
+        ]
+      }
+    ],
+    "theme": "light",
+    "view": "48th-11.1-light",
+    "errors": []
+  }
+]
