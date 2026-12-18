@@ -1932,17 +1932,17 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           // In reference pixels, a fixed-size word sweeps away from its anchor as
           // the map zooms out. Reserve that swept box, including its halo. Rail,
           // station marks and existing letters (cost 4) take priority over the
-          // softer street/placement costs for an off-map destination, whose arrow
-          // preserves its association (its own line excepted: it stands on it, #579).
-          // Names beside a station retain their existing
-          // association costs: forcing rail clearance must not send a hub's name
-          // away from its mark (#466).
+          // softer street/placement costs. A pointing name's own line is excepted
+          // (it stands on it, #579); every other name must keep its swept box off
+          // rail at every zoom the drawing serves (#890). The association costs
+          // below stay in the score, so a hub's name is not sent away from its
+          // mark to win that (#466).
           const words = [x0 + (pointer < 0 ? arrowRoom : 0), y0, x0 + w - (pointer > 0 ? arrowRoom : 0), y0 + tall];
           const atLowest = words.map((v, i) => c[i % 2] + (v - c[i % 2]) / lowestScale);
           const air = 2 / lowestScale;
           const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
             Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
-          const railHits = sheet.whole && pointer ? inkedClear(swept, 4) : 0;
+          const railHits = sheet.whole ? inkedClear(swept, 4) : 0;
           // Another far end's held chip at swept scale (#682): in sheet pixels at the lowest
           // zoom the disc's centre stands (at-base)/lowestScale from its station — its held
           // offset does not shrink with the ground — and its radius is r/lowestScale. The
