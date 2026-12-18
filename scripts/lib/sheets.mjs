@@ -1942,8 +1942,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           const air = 2 / lowestScale;
           const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
             Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
-          // The drawn text's halo reaches past its box: keep 2 px of air clear too.
-          const railHits = sheet.whole ? inkedClear(pointer ? swept : [box[0] - 2, box[1] - 2, box[2] + 2, box[3] + 2], 4) : 0;
+          // The drawn text's halo reaches past its box: keep 4 px of air clear too.
+          const railHits = sheet.whole ? inkedClear(pointer ? swept : [box[0] - 4, box[1] - 4, box[2] + 4, box[3] + 4], 4) : 0;
           // Another far end's held chip at swept scale (#682): in sheet pixels at the lowest
           // zoom the disc's centre stands (at-base)/lowestScale from its station — its held
           // offset does not shrink with the ground — and its radius is r/lowestScale. The
