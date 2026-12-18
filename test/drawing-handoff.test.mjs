@@ -232,10 +232,30 @@ test('#331: inside the fade window the neighbouring drawing\'s fading layers sho
   const far = drawingAt(zoom).zoom + 0.1;
   update(far);
   assert.equal(byId[`name-${third.id}`].minzoom, 24, 'outside the window the fade layers hide');
-  // Past the edge the outgoing names keep their fade-out gate while the incoming drawing is active.
-  update(third.zoom + LETTER_FADE / 2);
-  assert.equal(byId[`name-${third.id}`].minzoom, 0, 'the next drawing is active past its edge');
-  assert.equal(byId[`name-${drawingAt(zoom).id}`].minzoom, third.zoom - LETTER_FADE, 'outgoing names keep their fade-out gate');
+  // Past the edge, starting from the drawing below: the next drawing is active and the
+  // outgoing names keep their fade-out gate.
+  const past = fakeMap(third.zoom + LETTER_FADE / 2, DRAWINGS.find((d) => d.id === 1), { moving: false });
+  past.update(third.zoom + LETTER_FADE / 2);
+  const pastById = Object.fromEntries(past.layers.map((l) => [l.id, l]));
+  assert.equal(pastById[`name-${third.id}`].minzoom, 0, 'the next drawing is active past its edge');
+  assert.equal(pastById['name-1'].minzoom, third.zoom - LETTER_FADE, 'outgoing names keep their fade-out gate');
+});
+
+test('#891: an uncovered incoming drawing never replaces the one on screen', () => {
+  // A throttled cold pinch: nothing at the target zoom is in yet. The handoff must
+  // keep drawing the outgoing drawing rather than hide it for the band's empty one.
+  const zoom = third.zoom + LETTER_FADE / 2;
+  const { handoff, update } = fakeMap(zoom, DRAWINGS[1], { covered: [], moving: false });
+  update(zoom);
+  assert.equal(handoff.debug().activeAfter, DRAWINGS[1].id, 'the outgoing drawing stays active');
+});
+
+test('#891: the incoming drawing takes over once its tiles are in', () => {
+  const zoom = third.zoom + LETTER_FADE / 2;
+  const zoom12 = DRAWINGS.find((d) => d.id === 2);
+  const { handoff, update } = fakeMap(zoom, zoom12, { covered: [third.id], moving: false });
+  update(zoom);
+  assert.equal(handoff.debug().activeAfter, third.id, 'the covered band drawing becomes active');
 });
 
 test('#331: inside the fade window the needed neighbour resolves as best when the target is not covered', () => {
@@ -253,4 +273,26 @@ test('#331: inside the fade window the needed neighbour resolves as best when th
   const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
   assert.equal(byId[`name-${third.id}`].minzoom, 0, 'the neighbour shows');
   assert.equal(byId[`name-${second.id}`].minzoom, third.zoom - LETTER_FADE, 'the outgoing names keep their fade-out gate');
+});
+
+test('show() writes a layer gate only when it changes, so a move does not keep the style dirty', () => {
+  // _updateSources runs show() every frame of a move. Assigning an unchanged
+  // minzoom/maxzoom still marks the style changed, keeps isStyleLoaded() false and
+  // forces symbol re-placement; the gates are constant inside a fade window, so a
+  // repeated show() must write nothing.
+  const zoom = third.zoom - LETTER_FADE / 2;
+  const { layers, update } = fakeMap(zoom, drawingAt(zoom));
+  let writes = 0;
+  for (const layer of layers) {
+    for (const key of ['minzoom', 'maxzoom']) {
+      let value = layer[key];
+      Object.defineProperty(layer, key, { configurable: true, get: () => value, set: (next) => { writes++; value = next; } });
+    }
+  }
+  update(zoom);
+  const first = writes;
+  assert.ok(first > 0, 'the first update establishes the gates');
+  update(zoom);
+  update(zoom);
+  assert.equal(writes, first, 'showing the same drawing at the same zoom writes no gate again');
 });
