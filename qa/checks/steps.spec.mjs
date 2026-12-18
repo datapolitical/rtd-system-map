@@ -141,8 +141,15 @@ test('a continuous zoom sweep keeps a transit drawing visible through the handof
       const at = map.getZoom();
       const id = ids[Math.max(0, zooms.findLastIndex((z) => z <= at))];
       const ink = map.queryRenderedFeatures({ layers: [`rail-${id}`, `bus-${id}`] }).length;
-      const anyInk = ink ? null : map.queryRenderedFeatures({ layers: allLayers }).length;
-      frames.push({ zoom: at, ink, anyInk, band: id, active: window.__handoffDebug?.().active });
+      if (ink) { frames.push({ zoom: at, ink }); return; }
+      const active = window.__handoffDebug?.().active;
+      const sources = {};
+      for (const layerId of [`rail-${id}`, `bus-${id}`, `rail-${active}`, `bus-${active}`]) {
+        const layer = map.getLayer(layerId);
+        if (!layer || sources[layer.source] != null) continue;
+        try { sources[layer.source] = map.querySourceFeatures(layer.source).length; } catch { sources[layer.source] = -1; }
+      }
+      frames.push({ zoom: at, ink, anyInk: map.queryRenderedFeatures({ layers: allLayers }).length, band: id, active, tilesLoaded: map.areTilesLoaded(), sources });
     };
     map.on('render', measure);
     const ended = map.once('moveend');

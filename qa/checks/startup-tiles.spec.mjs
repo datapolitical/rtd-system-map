@@ -13,9 +13,10 @@ test('cold opening shares its tiles and defers neighbouring drawings until movem
   network.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => {
     if (ground.has(requestId)) ground.get(requestId).bytes = encodedDataLength;
   });
+  const raw = [];
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname;
-    if (path.startsWith('/tiles/')) requests.push(path);
+    if (path.startsWith('/tiles/')) { requests.push(path); raw.push({ path, range: request.headers()['range'] ?? '' }); }
   });
   await page.goto('/');
   await page.waitForFunction(() => window.sheetsReady);
@@ -24,7 +25,7 @@ test('cold opening shares its tiles and defers neighbouring drawings until movem
   const opening = drawingAt(await page.evaluate(() => window.sheetsMap.getZoom()));
   const sheets = requests.filter((path) => path.startsWith('/tiles/sheet-'));
   await testInfo.attach('opening-tile-requests', { body: JSON.stringify(requests, null, 2), contentType: 'application/json' });
-  console.log('DIAG-TILE-REQUESTS', JSON.stringify([...new Set(requests)]));
+  console.log('DIAG-TILE-REQUESTS', JSON.stringify(raw));
   const transfers = [...ground.values()];
   await testInfo.attach('opening-ground-transfers', { body: JSON.stringify(transfers, null, 2), contentType: 'application/json' });
   expect(transfers.length).toBeGreaterThan(0);
@@ -48,13 +49,17 @@ test('a district opening prepares only its local lettering fallback', async ({ p
   const { hub } = await response.json();
   const [district, local] = DRAWINGS;
   const sources = new Set();
+  const allPaths = new Set();
   page.on('request', (request) => {
-    const source = new URL(request.url()).pathname.match(/^\/tiles\/(sheet-[^/]+)\//)?.[1];
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/tiles/')) allPaths.add(path);
+    const source = path.match(/^\/tiles\/(sheet-[^/]+)\//)?.[1];
     if (source) sources.add(source);
   });
   await page.goto(`/#${district.zoom}/${hub[1]}/${hub[0]}`);
   await page.waitForFunction(() => window.sheetsReady);
   await testInfo.attach('district-opening-sources', { body: JSON.stringify([...sources]), contentType: 'application/json' });
   console.log('DIAG-DISTRICT-SOURCES', JSON.stringify([...sources]), page.url());
+  console.log('DIAG-DISTRICT-ALL', JSON.stringify([...allPaths]));
   expect([...sources].sort()).toEqual([`sheet-${district.id}`, `sheet-${local.id}`].sort());
 });
