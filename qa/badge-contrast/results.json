@@ -2,7 +2,7 @@
   "before": {
     "phase": "before",
     "base": "http://127.0.0.1:8788",
-    "capturedAt": "2026-12-18T07:44:34.310Z",
+    "capturedAt": "2026-12-18T09:47:31.963Z",
     "viewport": {
       "width": 390,
       "height": 844
@@ -298,8 +298,8 @@
         "target": "water-1",
         "kind": "water",
         "file": "before-light-water-1.png",
-        "transit": 40,
-        "openingTransit": 2176,
+        "transit": 54,
+        "openingTransit": 2508,
         "camera": {
           "center": [
             -104.977949,
@@ -336,8 +336,8 @@
         "target": "water-2",
         "kind": "water",
         "file": "before-light-water-2.png",
-        "transit": 8,
-        "openingTransit": 2176,
+        "transit": 19,
+        "openingTransit": 2508,
         "camera": {
           "center": [
             -104.952278,
@@ -374,8 +374,8 @@
         "target": "land-1",
         "kind": "land",
         "file": "before-light-land-1.png",
-        "transit": 19,
-        "openingTransit": 2176,
+        "transit": 45,
+        "openingTransit": 2508,
         "camera": {
           "center": [
             -105.014049,
@@ -418,8 +418,8 @@
         "target": "land-2",
         "kind": "land",
         "file": "before-light-land-2.png",
-        "transit": 2,
-        "openingTransit": 2176,
+        "transit": 7,
+        "openingTransit": 2508,
         "camera": {
           "center": [
             -105.201446,
@@ -462,8 +462,8 @@
         "target": "hall-group",
         "kind": "hall",
         "file": "before-dark-hall-group.png",
-        "transit": 105,
-        "openingTransit": 2001,
+        "transit": 156,
+        "openingTransit": 2333,
         "camera": {
           "center": [
             -105.000544,
@@ -545,8 +545,8 @@
         "target": "flag-T",
         "kind": "land",
         "file": "before-dark-flag-T.png",
-        "transit": 98,
-        "openingTransit": 2001,
+        "transit": 131,
+        "openingTransit": 2333,
         "camera": {
           "center": [
             -104.992541,
@@ -589,8 +589,8 @@
         "target": "land-1",
         "kind": "land",
         "file": "before-dark-land-1.png",
-        "transit": 18,
-        "openingTransit": 2001,
+        "transit": 44,
+        "openingTransit": 2333,
         "camera": {
           "center": [
             -105.014049,
@@ -633,8 +633,8 @@
         "target": "land-2",
         "kind": "land",
         "file": "before-dark-land-2.png",
-        "transit": 2,
-        "openingTransit": 2001,
+        "transit": 7,
+        "openingTransit": 2333,
         "camera": {
           "center": [
             -105.201446,
@@ -677,7 +677,7 @@
   "after": {
     "phase": "after",
     "base": "http://127.0.0.1:8788",
-    "capturedAt": "2026-12-18T07:45:20.574Z",
+    "capturedAt": "2026-12-18T09:48:45.417Z",
     "viewport": {
       "width": 390,
       "height": 844
@@ -973,8 +973,8 @@
         "target": "water-1",
         "kind": "water",
         "file": "after-light-water-1.png",
-        "transit": 40,
-        "openingTransit": 2176,
+        "transit": 54,
+        "openingTransit": 2508,
         "camera": {
           "center": [
             -104.977949,
@@ -1020,8 +1020,8 @@
         "target": "water-2",
         "kind": "water",
         "file": "after-light-water-2.png",
-        "transit": 8,
-        "openingTransit": 2176,
+        "transit": 19,
+        "openingTransit": 2508,
         "camera": {
           "center": [
             -104.952278,
@@ -1067,8 +1067,8 @@
         "target": "land-1",
         "kind": "land",
         "file": "after-light-land-1.png",
-        "transit": 19,
-        "openingTransit": 2176,
+        "transit": 45,
+        "openingTransit": 2508,
         "camera": {
           "center": [
             -105.014049,
@@ -1114,8 +1114,8 @@
         "target": "land-2",
         "kind": "land",
         "file": "after-light-land-2.png",
-        "transit": 2,
-        "openingTransit": 2176,
+        "transit": 7,
+        "openingTransit": 2508,
         "camera": {
           "center": [
             -105.201446,
@@ -1161,8 +1161,8 @@
         "target": "hall-group",
         "kind": "hall",
         "file": "after-dark-hall-group.png",
-        "transit": 105,
-        "openingTransit": 2001,
+        "transit": 156,
+        "openingTransit": 2333,
         "camera": {
           "center": [
             -105.000544,
@@ -1268,8 +1268,8 @@
         "target": "flag-T",
         "kind": "land",
         "file": "after-dark-flag-T.png",
-        "transit": 98,
-        "openingTransit": 2001,
+        "transit": 131,
+        "openingTransit": 2333,
         "camera": {
           "center": [
             -104.992541,
@@ -1315,8 +1315,8 @@
         "target": "land-1",
         "kind": "land",
         "file": "after-dark-land-1.png",
-        "transit": 18,
-        "openingTransit": 2001,
+        "transit": 44,
+        "openingTransit": 2333,
         "camera": {
           "center": [
             -105.014049,
@@ -1362,8 +1362,8 @@
         "target": "land-2",
         "kind": "land",
         "file": "after-dark-land-2.png",
-        "transit": 2,
-        "openingTransit": 2001,
+        "transit": 7,
+        "openingTransit": 2333,
         "camera": {
           "center": [
             -105.201446,
