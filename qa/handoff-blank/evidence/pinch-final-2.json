@@ -4,26 +4,28 @@
   {
    "zoom0": 11,
    "zoom1": 11.756074417113911,
-   "drawn": 0,
+   "drawn": 24,
    "blank": 0,
-   "meanGapMs": null,
-   "p95GapMs": null,
-   "over50": 0
+   "meanGapMs": 39,
+   "p95GapMs": 91,
+   "maxGapMs": 147,
+   "over50": 5
   },
   {
    "zoom0": 11,
    "zoom1": 11.756074417113911,
-   "drawn": 0,
+   "drawn": 26,
    "blank": 0,
-   "meanGapMs": null,
-   "p95GapMs": null,
-   "over50": 0
+   "meanGapMs": 33,
+   "p95GapMs": 63,
+   "maxGapMs": 106,
+   "over50": 5
   }
  ],
  "median": {
-  "meanGapMs": null,
-  "p95GapMs": null,
-  "over50": 0,
+  "meanGapMs": 33,
+  "p95GapMs": 63,
+  "over50": 5,
   "blank": 0
  }
 }

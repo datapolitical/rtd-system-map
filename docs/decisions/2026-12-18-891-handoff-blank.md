@@ -58,6 +58,8 @@ sweep; tiles were requested, dropped and requested again.
   and dark, 2 reps each. Handoff captures at z11 and z13, in and out, in both
   engines and themes all draw transit. Paired strict-4G first visit: main
   3199 ms ready (median of 3), this build 3214 ms, same bytes and requests.
+  Paired Union pinch (5 reps, median): main mean gap 33 ms, p95 84 ms, longest
+  frame ~139 ms, 0 blank; this build 34 ms, p95 63 ms, ~140 ms, 0 blank.
 - **GitHub software-GL runner:** the same build measures very differently from
   job to job (main itself has recorded 0 to 31 zero-ink frames per theme). In
   the paired confirmation runs main failed all 3 and this build passed 2 of 3.

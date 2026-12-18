@@ -24,8 +24,11 @@ drawing above it.
   main 3199 ms ready (3199 / 3169 / 3261), this build 3214 ms
   (3214 / 3153 / 3247); same 833 KB and 34 requests. +15 ms is inside the
   run-to-run spread.
-- Paired Union Station pinch (`pinch-*.json`): see the latest run's numbers
-  in the pull request.
+- Paired Union Station pinch (`pinch-*.json`, 5 reps each, median):
+  main mean gap 33 ms, p95 84 ms, longest frame ~139 ms, 3 frames over 50 ms,
+  0 blank; this build 34 ms, p95 63 ms, longest frame ~140 ms, 4 over 50 ms,
+  0 blank. p95 moved both ways run to run (main 51-84, this build 57-108); the
+  longest frame is the same. No pinch regression, no blank frame.
 
 ## GitHub software-GL runner (supplementary)
 
