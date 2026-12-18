@@ -4355,6 +4355,11 @@ export function through(streets) {
   return out;
 }
 
+/** A list's identity for a wider drawing's prior: one token order however the rows, commas
+ * or non-breaking spaces spell it. Routes are already in `inOrder`, and a street name is
+ * keyed the same way `labelRuns` keys its run (`inOrder` of its words), so a copy matches. */
+const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[\s,]+/).filter(Boolean)).join(' ');
+
 /**
  * Where streets carry their label, each a stretch of street for the label to run along. A
  * label is the street's whole list of routes, never part of one. Pieces that carry straight on
@@ -4370,7 +4375,7 @@ export function through(streets) {
  * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
  * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true, repeats = null } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true, repeats = null, prior = null } = {}) {
   const out = [];
   const named = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
@@ -4404,9 +4409,28 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
         const blocks = run.pieces.filter((q) => q.len >= span).sort((a, b) => Math.abs(a.from + a.len / 2 - want) - Math.abs(b.from + b.len / 2 - want));
         const [lo, hi] = blocks.length ? [blocks[0].from, blocks[0].from + blocks[0].len] : [0, run.len];
         const first = Math.min(hi - span / 2, Math.max(lo + span / 2, want));
+        // A copy of this list on the wider drawing (#331): where it stood there is within half
+        // this drawing's spacing of the free choice, try that same place first, so a shared copy
+        // keeps one place across the band edge instead of jumping to a fresh chainage. It goes
+        // through every check below like any other try; where it no longer fits, the drawing's
+        // own choice is the fallback and nothing is lost (the snap is within half a spacing).
+        let snap = null;
+        if (prior) {
+          let best = null;
+          for (const a of prior.get(priorKey(run.list)) ?? []) {
+            const near = nearest(run.path, a);
+            if (near.d > 2) continue;
+            const d = Math.abs(near.along - first);
+            if (d * 2 <= every && (!best || d < best.d)) best = { d, mid: near.along };
+          }
+          // Keep it inside the block this drawing already chose: the prior may adjust the
+          // chainage along that block, never relocate the list to another one and take
+          // room a street name there needed (a lost name is worse than a moved list).
+          if (best && best.mid >= lo + span / 2 && best.mid <= hi - span / 2) snap = best.mid;
+        }
         // Where it may go: its place, then (sliding) every few pixels of each block that holds it,
         // nearest first, then anywhere along the run.
-        const tries = [first];
+        const tries = snap == null ? [first] : [snap, first];
         if (slide) {
           const along = (from, to) => { const xs = []; for (let x = from; x <= to + 1e-6; x += SIZES.labelSlide) xs.push(x); return xs; };
           const near = (xs) => xs.sort((x, y) => Math.abs(x - want) - Math.abs(y - want));
@@ -5766,7 +5790,10 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
     return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
   };
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 } })) {
+  // The wider drawing's anchors for route lists and street names (#331), so a shared copy
+  // keeps its place across the band edge. Null on the widest drawing, which has none.
+  const listPrior = wider ? listPriors(wider, sheet.zoom) : null;
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);
@@ -5878,7 +5905,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     // Use the repeat spacing separately for each name on that alignment.
     for (const [name, streets] of Map.groupBy(namedStreets, (st) => st.routes)) {
       const label = name.replace(/\u00a0/g, ' ');
-      for (const run of labelRuns(streets, SIZES.streetEvery[sheet.id], wide, fits, { slide: true })) {
+      for (const run of labelRuns(streets, SIZES.streetEvery[sheet.id], wide, fits, { slide: true, prior: listPrior })) {
         if (!again(label, run.path)) nameStreet(run, label);
       }
     }
@@ -6276,6 +6303,29 @@ export function letterPriors(wider, zoom) {
     byRoute.get(p.route).push(toPx(geometry.coordinates, zoom));
   }
   return byRoute;
+}
+
+/** The wider drawing's route-list and street-name anchors, per list identity, in the pixels of
+ * `zoom` (#331): where each shared copy stood, so `labelRuns` can try the same place first within
+ * half a spacing. A bus list's anchor is its stretch's middle; a stack's is its point. */
+export function listPriors(wider, zoom) {
+  const out = new Map();
+  const add = (text, at) => {
+    const key = priorKey(text);
+    out.set(key, [...(out.get(key) ?? []), at]);
+  };
+  for (const { properties: p, geometry } of wider.features) {
+    if (p.kind === 'bus-label' && geometry.type === 'LineString') {
+      const path = geometry.coordinates.map((c) => toPx(c, zoom));
+      add(p.label, pointAlong(path, length(path) / 2));
+    } else if (p.kind === 'bus-stack' && geometry.type === 'Point') {
+      add(p.label, toPx(geometry.coordinates, zoom));
+    } else if (p.kind === 'bus-street' && geometry.type === 'LineString') {
+      const path = geometry.coordinates.map((c) => toPx(c, zoom));
+      add(p.label, pointAlong(path, length(path) / 2));
+    }
+  }
+  return out;
 }
 
 /** The street names a drawing shows, alone or leading a route list, each at its stretch's
