@@ -97,11 +97,15 @@ export function setPass({ mode, colours, classOf, routeColours, keep }) {
         set(l.id, 'text-opacity', 0);
         continue;
       }
-      // The no-text pass measures what names cover: station and place name text is
-      // hidden, while a line letter stays whole. A rail letter sits on its line by
-      // design ("Only what names a line sits on it"), and its badge must be the same
-      // in both passes so it cancels instead of counting as a covered rail core.
-      if (mode === 'T') { if (classOf[l.id] === 'name') set(l.id, 'text-opacity', 0); continue; }
+      // Two no-text passes. T keeps everything but station/place names: the rail-core
+      // comparison wants a line letter whole, because a rail letter sits on its line by
+      // design ("Only what names a line sits on it") and must cancel rather than count
+      // as a covered core. T2 hides every label text and is what the glyph-coverage
+      // measure uses as the ground under a letter.
+      if (mode === 'T' || mode === 'T2') {
+        if (mode === 'T2' || classOf[l.id] === 'name') set(l.id, 'text-opacity', 0);
+        continue;
+      }
       if (mode === 'B') { set(l.id, 'text-opacity', 0); set(l.id, 'icon-opacity', 0); continue; }
       const cur = map.getPaintProperty(l.id, 'text-opacity');
       set(l.id, 'text-opacity', typeof cur === 'number' ? (cur > 0.01 ? 1 : 0) : ['case', ['>', cur ?? 1, 0.01], 1, 0]);
@@ -110,7 +114,7 @@ export function setPass({ mode, colours, classOf, routeColours, keep }) {
       set(l.id, 'icon-opacity', 0);
       continue;
     }
-    if (mode === 'B' || mode === 'T') continue;
+    if (mode === 'B' || mode === 'T' || mode === 'T2') continue;
     if (l.type === 'background') { set(l.id, 'background-color', '#000000'); set(l.id, 'background-opacity', 1); }
     else if (l.type === 'fill') set(l.id, 'fill-opacity', 0);
     else if (l.type === 'line') set(l.id, 'line-opacity', 0);

@@ -115,6 +115,9 @@ export async function captureView(session, view, dir) {
   await page.evaluate(setPass, { mode: 'restore' });
   await stage(page, 'T', `${dir}/T.png`, { colours, classOf });
   await page.evaluate(setPass, { mode: 'restore' });
+  // Every label text off (T keeps line letters): the ground the glyph measure reads.
+  await stage(page, 'T2', `${dir}/T2.png`, { colours, classOf });
+  await page.evaluate(setPass, { mode: 'restore' });
   await stage(page, 'C', `${dir}/C.png`, { colours, classOf });
   await page.evaluate(setPass, { mode: 'restore' });
   await stage(page, 'K', `${dir}/K.png`, { colours, classOf });
