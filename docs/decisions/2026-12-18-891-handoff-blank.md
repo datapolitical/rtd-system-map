@@ -36,11 +36,20 @@ sweep; tiles were requested, dropped and requested again.
   size changes. The request set is the boundary viewport's tiles, stable
   through the sweep, so requests are not cancelled and restarted. The live
   camera is still kept for coverage and rendering (`manager.projectedCamera`).
+- **Never switch to a drawing that cannot draw yet.** Inside a fade window
+  the handoff re-gated the neighbour's labels by making the incoming drawing
+  active, even when its tiles were not in; if the outgoing drawing was not
+  covered either, every transit layer was hidden for a frame (the throttled
+  cold pinch's blank frame). The active drawing now stays, the fade layers are
+  re-gated, and the band's drawing takes over as soon as it is covered; only
+  while it is not does the adjacent drawing get to be best.
 - **Warm only the band and the drawing above it during a move** (`warm`). The
   drawing below is the outgoing one, already painted, and a reversal makes it
   the next drawing again, so one step covers both directions. Nothing extra is
   downloaded on a first visit: warming still starts only after the page is
-  ready and only while the map moves (#380).
+  ready and only while the map moves (#380). A jump of more than one band (a
+  pinch) still keeps coarse cover, so an already-loaded wide drawing stays on
+  screen while the target loads.
 
 ## Principles
 
@@ -69,8 +78,18 @@ sweep; tiles were requested, dropped and requested again.
 - No drawing is shown twice and no frame is left without transit in
   `zoom-handoff.spec.mjs`; its deep tests fail the same way on main in this
   environment.
-- `npm test`: 2063 of 2064 pass, the failure being the pre-existing stale
-  `qa/operate/COVERAGE.md`.
+- `npm test` on the final branch: 2069 of 2070 pass, the failure being the
+  pre-existing stale `qa/operate/COVERAGE.md`.
+
+## Not ended by this change
+
+The ghost-doubled names and chips (#922, #923; Union Station at z12 and z14,
+48th/Brighton at z11, both themes) are still there: at rest on a drawing
+boundary the ±LETTER_FADE crossfade keeps both drawings' copies of a label
+visible at half opacity, and the copies are baked at slightly different
+places. The handoff switch is not their cause (the after-captures under
+`qa/handoff-blank/evidence/` look the same as before), so they need their own
+change: snapping shared copies, or showing one drawing's labels at rest.
 
 ## Limits
 
