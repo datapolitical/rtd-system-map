@@ -61,8 +61,14 @@ const sourceOf = (f) => {
   const u = (f.url || '').replace(/^https?:\/\/[^/]+/, '');
   const map = MAPS[u];
   if (map && f.lineNumber != null) {
-    const hit = originalPositionFor(map, { line: f.lineNumber + 1, column: f.columnNumber ?? 0 });
-    if (hit.source) return { url: hit.source.replace(/^\.\.\//, 'maplibre/'), line: hit.line, name: hit.name || f.functionName };
+    // The served vendor copy can differ from node_modules by a line or two of
+    // header, so try the exact line and its neighbours.
+    for (const delta of [0, -1, 1, -2, 2]) {
+      const line = f.lineNumber + 1 + delta;
+      if (line < 1) continue;
+      const hit = originalPositionFor(map, { line, column: f.columnNumber ?? 0 });
+      if (hit.source) return { url: hit.source.replace(/^\.\.\//, 'maplibre/'), line: hit.line, name: hit.name || f.functionName };
+    }
   }
   return { url: u, line: (f.lineNumber ?? 0) + 1, name: f.functionName };
 };
@@ -388,7 +394,7 @@ async function once(browser, { rep }) {
       placements: (q.placements ?? []).map((p) => ({ s: p.s, d: Math.round(p.d) })),
       renders: (q.renders ?? []).map((p) => ({ s: p.s, d: Math.round(p.d) })),
       gl: q.gl ? { compile: Math.round(q.gl.compile), link: Math.round(q.gl.link), programs: q.gl.programs, firstDraw: q.gl.firstDraw == null ? null : Math.round(q.gl.firstDraw), eachMs: q.gl.each.map((e) => Math.round(e.ms)) } : null,
-      patch: q.patch ?? null,
+      patch: q.patch ?? null, warmed: window.warmed ?? null,
       nav: nav ? { responseStart: Math.round(nav.responseStart), responseEnd: Math.round(nav.responseEnd), domInteractive: Math.round(nav.domInteractive) } : null,
       fcp: Math.round(performance.getEntriesByType('paint').find((p) => p.name === 'first-contentful-paint')?.startTime ?? 0) || null,
     };
@@ -430,7 +436,7 @@ async function once(browser, { rep }) {
       style: data.style, layers: data.layers,
       placements: { n: placementWin.length, totalMs: Math.round(sum(placementWin.map((p) => p.d))) },
       renders: { n: renderWin.length, totalMs: Math.round(sum(renderWin.map((p) => p.d))) },
-      gl: data.gl, patch: data.patch,
+      gl: data.gl, patch: data.patch, warmed: data.warmed,
     },
     trace,
   };
