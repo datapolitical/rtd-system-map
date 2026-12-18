@@ -5,6 +5,7 @@ import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TI
 import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
+import { prewarmPrograms } from './programs.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels, letteringScale } from './keepout.js';
@@ -272,6 +273,7 @@ function addOtherSheets() {
   liveView?.styleChanged({ replaced: false });
   locateView?.raise(); // layers added after the dot never cover it (#467)
   map._update(true);
+  programWarm.schedule(handoff.active(), true);
 }
 
 // On a fast visit the sketch may still be drawing in. Show its finished lines before the map
@@ -359,6 +361,12 @@ const handoff = drawingHandoff(map, initialDrawing, {
 });
 const activeDrawing = handoff.active;
 window.__handoffDebug = () => handoff.debug();
+// Link the next handoff's programs in the map's own context while the map is idle
+// (#885): the worker prewarm compiles them, but the first draw of drawing 4 still
+// linked five in one frame. One program per step, and a pinch drops the rest.
+const programWarm = prewarmPrograms(map);
+map.on('idle', () => programWarm.schedule(handoff.active()));
+window.__programWarm = programWarm;
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // Locate (#386): opt-in only; nothing is asked of the browser until its button is tapped.
