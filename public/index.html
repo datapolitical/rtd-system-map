@@ -688,7 +688,15 @@
     (window.maplibreLoaded ?? Promise.resolve()).then(() => {
     const early = (window.early ??= {});
     const paths = [];
-    for (const [name, tz] of Object.entries(JSON.parse(poster.dataset.early || '{}'))) {
+    const families = Object.entries(JSON.parse(poster.dataset.early || '{}'));
+    // Only the opening drawing's own sheet is drawn: the coarser sheets in data-early are
+    // fallbacks, and warming them spends the opening's bandwidth on bytes nothing reads
+    // (post-main profile: ~26 KB in the rtd:main -> rtd:load window for sheet-0). The
+    // opening drawing is the finest sheet the opening view uses.
+    const sheetZooms = families.filter(([name]) => name.startsWith('sheet-')).map(([, tz]) => tz);
+    const openingSheetZoom = sheetZooms.length ? Math.max(...sheetZooms) : null;
+    for (const [name, tz] of families) {
+      if (name.startsWith('sheet-') && tz < openingSheetZoom) continue;
       const n = 2 ** tz;
       const size = (512 * 2 ** z) / n; // a tile's width on the screen
       const cx = ((lon + 180) / 360) * n;
