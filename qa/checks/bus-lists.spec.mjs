@@ -134,7 +134,7 @@ test('planted drop is caught: hiding a rendered list layer reports its labels', 
   }, 4);
   const [layer, labels] = Object.entries(byLayer)[0] ?? [];
   expect(layer, 'a bus list layer renders something to plant a drop on').toBeTruthy();
-  await page.evaluate((id) => window.sheetsMap.setLayoutProperty(id, 'visibility', 'none'), layer);
+  await page.evaluate((id) => { window.sheetsMap.setLayoutProperty(id, 'visibility', 'none'); }, layer);
   await page.waitForTimeout(1000);
   const planted = await lists(page, 4);
   const lost = labels.filter((label) => !planted.rendered.includes(label));
