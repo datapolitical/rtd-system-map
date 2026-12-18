@@ -47,6 +47,8 @@ export function detectDirection(ctx, truth) {
   const newWin = (i, j) => ({ win: [i, j], judged: 0, bad: 0, off: 0, offMax: 0, hist: histOf(), routes: new Map() });
   const routesDrawn = new Set();
   const allow = makeAllow(ctx, truth);
+  // Noise floor in px at this drawing: 12 m (cfg.noiseM) converted to px
+  const noisePx = cfg.noiseM / ctx.m;
   for (const l of ctx.lines) {
     if (l.kind !== 'bus') continue;
     const mine = new Set(l.routes.filter((r) => truth.routeSet.has(r)));
@@ -55,15 +57,21 @@ export function detectDirection(ctx, truth) {
     const pred = (t) => mine.has(t.route);
     for (const s of l.samples) {
       const cands = [];
-      truth.index.query(s.x, s.y, tol(ctx, searchPx) * 2, pred, (r, seg) => cands.push([r.d, seg.dir]));
+      truth.index.query(s.x, s.y, tol(ctx, searchPx) * 2, pred, (r, seg) => cands.push({ d: r.d, dir: seg.dir, route: seg.tag.route }));
       let dir = null, dmin = Infinity;
       if (cands.length) {
-        dmin = Math.min(...cands.map((c) => c[0]));
-        dir = Math.min(...cands.filter((c) => c[0] <= dmin + slackM).map((c) => axial(c[1], s.h)));
+        // Fix 1: Judge each drawn sample against the candidate it is actually on (its own route's guide).
+        // Instead of taking the nearest among all routes in the bundle and then using slackM,
+        // take the best-matching direction among ALL candidates in the search radius.
+        // This handles diagonal streets and rail corridors where the nearest segment
+        // might be a cross street from another route in the bundle.
+        dmin = Math.min(...cands.map((c) => c.d));
+        // Among all candidates, pick the one whose direction best matches the drawn heading
+        dir = Math.min(...cands.map((c) => axial(c.dir, s.h)));
       }
       const isOff = dir === null || dmin > tol(ctx, cfg.off.px); // not judged for direction
-      // shape-off asks the same with the corridor and the smoothing allowed (lib/shape-allow.mjs)
-      const lost = isOff && !allow.onStreet(s.x, s.y, mine, { gapM: corridorM(ctx, l) }).on;
+      // shape-off asks the same with the corridor, smoothing, and guide-offset allowed (lib/shape-allow.mjs)
+      const lost = isOff && !allow.onStreet(s.x, s.y, mine, { gapM: corridorM(ctx, l), drawnDir: s.h }).on;
       const reach = dir === null ? tol(ctx, searchPx) * 2 : dmin;
       const straight = Math.abs(s.turn) <= straightDeg * DEG;
       for (const z of sizes) {

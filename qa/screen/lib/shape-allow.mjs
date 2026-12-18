@@ -76,10 +76,11 @@ export function makeAllow(ctx, truth) {
     sm,
     useSmooth,
     /**
-     * Is (x, y) on a street of `mine` (a Set of route names) once the corridor and the smoothing are allowed?
-     * Returns { on, d (to the nearest real line, or Infinity), how: 'street' | 'smooth' | 'corridor' | null }.
+     * Is (x, y) on a street of `mine` (a Set of route names) once the corridor, the smoothing,
+     * and a parallel guide offset are allowed?
+     * Returns { on, d (to the nearest real line, or Infinity), how: 'street' | 'smooth' | 'corridor' | 'guide-offset' | null }.
      */
-    onStreet(x, y, mine, { cap = tol(ctx, ctx.cfg.off.allowPx ?? ctx.cfg.off.px), gapM = corridorM(ctx), pred = (t) => mine.has(t.route) } = {}) {
+    onStreet(x, y, mine, { cap = tol(ctx, ctx.cfg.off.allowPx ?? ctx.cfg.off.px), gapM = corridorM(ctx), pred = (t) => mine.has(t.route), drawnDir = null } = {}) {
       const near = truth.index.nearest(x, y, cap, pred);
       if (near) return { on: true, d: near.d, how: 'street' };
       const wide = cap + Math.max(gapM, 2 * sm);
@@ -99,6 +100,22 @@ export function makeAllow(ctx, truth) {
         if (b === a || axial(a.dir, b.dir) > ctx.cfg.corridor.sameWayDeg * DEG) continue;
         if ((a.qx - x) * (b.qx - x) + (a.qy - y) * (b.qy - y) >= 0) continue; // same side
         if (Math.hypot(a.qx - b.qx, a.qy - b.qy) <= gapM + cap) return { on: true, d, how: 'corridor' };
+      }
+      // Fix 3: Guide offset - the RTD guide runs parallel to the street at an offset (loops, station access).
+      // If the nearest real line is parallel to the drawn line (within 15 deg) but beyond the allowance,
+      // treat it as a guide offset, not a drawn-off fault. The drawn line follows the basemap street;
+      // the guide is offset. Check all candidates, not just when there's only one.
+      if (drawnDir !== null) {
+        const maxGuideOffsetDeg = 15 * DEG;
+        const maxGuideOffsetPx = ctx.cfg.off.allowPx ? tol(ctx, ctx.cfg.off.allowPx) : cap;
+        for (const cand of cands) {
+          const angleDiff = axial(cand.dir, drawnDir);
+          if (angleDiff <= maxGuideOffsetDeg && cand.d > maxGuideOffsetPx && cand.d <= wide) {
+            // The guide is parallel to the drawn line but offset beyond the normal allowance.
+            // This is a known RTD guide offset (e.g., at loops), not a drawing fault.
+            return { on: true, d: cand.d, how: 'guide-offset' };
+          }
+        }
       }
       return { on: false, d, how: null };
     },

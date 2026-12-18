@@ -84,7 +84,7 @@ jobs:
       - name: Install opencode (pinned)
         if: steps.pick.outputs.JOB != 'none'
         run: |
-          curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.6
+          curl -fsSL https://opencode.ai/install | bash -s -- --version 2.6.3
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
       - name: Serve the site
         if: steps.pick.outputs.JOB != 'none'
