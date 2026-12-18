@@ -39,6 +39,7 @@ const RECORD_PROGRAMS = () => {
   };
 };
 const programs = new Map();
+let deep = false;
 
 const browser = await chromium.launch({ args: chromiumArgs() });
 const views = new Set();
@@ -109,6 +110,28 @@ try {
         earlies.add(JSON.stringify(early));
         drawings.add(drawing);
         views.add(view);
+        // The deepest drawing's programs too (#870): the map builds the programs it is
+        // handed ahead of time, but the opening view only ever draws the district
+        // drawing. The first pinch into the deepest drawing linked five more programs
+        // in one frame (257 ms on an iPhone 17 Pro), so record them here with the rest.
+        // Once is enough: a program is its shader source, not its theme, size or scale.
+        if (!deep) {
+          deep = true;
+          const before = programs.size;
+          await page.evaluate(() => {
+            const map = window.sheetsMap;
+            map.jumpTo({ center: map.getCenter(), zoom: map.getMaxZoom() });
+          });
+          await page.waitForFunction(() => {
+            const map = window.sheetsMap;
+            return !map.isMoving() && map.areTilesLoaded();
+          }, null, { timeout: 180_000, polling: 250 }).catch(() => {});
+          await page.waitForTimeout(500);
+          const linked = await page.evaluate(() => window.linkedPrograms);
+          for (const p of linked) if (p.vertex && p.fragment) programs.set(`${p.vertex}\0${p.fragment}`, p);
+          console.log(`poster: deepest drawing recorded (${linked.length} programs linked on that page, ${programs.size - before} new)`);
+          if (programs.size === before) console.log('poster: WARNING the deepest drawing added no new programs; is the deep view drawing?');
+        }
         await page.close();
       }
     }
