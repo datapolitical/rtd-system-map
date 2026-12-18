@@ -732,7 +732,10 @@
     // with the direct tile ranges above, so tiles MapLibre asks for beyond the stamped
     // set (overscan, a nearby zoom) resolve in the loader with no serial discovery
     // after map-made (#510 prototype). Same ranges the loader asks for, so they are reused.
-    (async () => {
+    // Only when some opening tile has no exact range: with every tile stamped, the
+    // header and root are bytes nothing on the first view reads (measured: two 16 KiB
+    // headers plus both directories before ready).
+    if (paths.some((path) => !direct.has(path))) (async () => {
       const files = new Set(Object.values(stampedRanges).map(([file]) => file));
       await Promise.all([...files].map(async (file) => {
         const headBuf = await rangeFetch(`/tiles/${file}`, 'bytes=0-16383');

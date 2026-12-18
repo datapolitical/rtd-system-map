@@ -27,10 +27,15 @@ await mkdir(OUT, { recursive: true });
 for (const [name, from] of Object.entries(FILES)) {
   await copyFile(path.join(ROOT, 'node_modules', from), path.join(OUT, name));
 }
-// pmtiles's ESM bundle imports bare "fflate"; point it at the vendored fflate.mjs beside it.
-const pmtilesEsm = await readFile(path.join(ROOT, 'node_modules/pmtiles/dist/esm/index.js'), 'utf8');
-await writeFile(path.join(OUT, 'pmtiles.mjs'), pmtilesEsm.replaceAll('"fflate"', '"./fflate.mjs"'));
-const glyphs = await buildGlyphs(path.join(OUT, 'glyphs'));
+// pmtiles's ESM bundle imports fflate for its gzip fallback. Browsers with
+// DecompressionStream never take that path, so load the fallback only then:
+// fflate is 22 KB on the first visit's critical path otherwise.
+let pmtilesEsm = await readFile(path.join(ROOT, 'node_modules/pmtiles/dist/esm/index.js'), 'utf8');
+pmtilesEsm = pmtilesEsm.replace('import{decompressSync as W}from"fflate";', '')
+  .replace('return W(new Uint8Array(o));', 'return (await import("./fflate.mjs")).decompressSync(new Uint8Array(o));');
+if (pmtilesEsm.includes('from"fflate"') || !pmtilesEsm.includes('import("./fflate.mjs")')) throw new Error('vendor: pmtiles gzip fallback changed; update the lazy-fflate rewrite');
+await writeFile(path.join(OUT, 'pmtiles.mjs'), pmtilesEsm);
+const glyphs = await buildGlyphs(path.join(OUT, 'glyphs'), { dataDir: path.join(ROOT, 'public/data') });
 
 // The one file main.js cannot run without, precompressed as hard as brotli goes
 // (#587). Pages compresses it itself, but at its own setting: 306 KB on the wire
