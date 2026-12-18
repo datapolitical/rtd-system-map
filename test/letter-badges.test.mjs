@@ -40,7 +40,7 @@ function badgeRims(theme, color, route, state = NONE) {
   return out;
 }
 
-test('a cased line\'s letter discs take the line casing as their rim; a line with no casing keeps the ground rim', () => {
+test('a cased line\'s letter discs take the line casing as their rim; a line with no casing keeps the adjusted ground rim (badgeRim)', () => {
   const c = PALETTES.light;
   const paleInk = railInk('light', PALE);
   const darkInk = railInk('light', DARK);
@@ -52,16 +52,16 @@ test('a cased line\'s letter discs take the line casing as their rim; a line wit
   const dark = badgeRims('light', DARK, 'Y');
   for (const name of ['letter', 'letter-chip']) {
     assert.equal(pale[name], paleInk.casing, `${name}: the pale disc is rimmed with the line casing`);
-    assert.equal(dark[name], c.ground, `${name}: the dark disc keeps the ground as its rim`);
+    assert.equal(dark[name], c.badgeRim, `${name}: the dark disc keeps the adjusted ground rim (badgeRim)`);
   }
 });
 
-test('in the dark theme every letter disc keeps the ground rim (nothing is cased there)', () => {
+test('in the dark theme every letter disc keeps the adjusted ground rim (badgeRim) (nothing is cased there)', () => {
   const c = PALETTES.dark;
   assert.equal(railInk('dark', PALE).casing, null, 'the light theme\'s casing is gone in the dark');
   for (const name of ['letter', 'letter-chip']) {
-    assert.equal(badgeRims('dark', PALE, 'X')[name], c.ground, `${name}: the pale disc keeps the ground rim in dark`);
-    assert.equal(badgeRims('dark', DARK, 'Y')[name], c.ground, `${name}: the dark disc keeps the ground rim in dark`);
+    assert.equal(badgeRims('dark', PALE, 'X')[name], c.badgeRim, `${name}: the pale disc keeps the badgeRim in dark`);
+    assert.equal(badgeRims('dark', DARK, 'Y')[name], c.badgeRim, `${name}: the dark disc keeps the badgeRim in dark`);
   }
 });
 

@@ -1,0 +1,1409 @@
+{
+  "before": {
+    "phase": "before",
+    "base": "http://127.0.0.1:8788",
+    "capturedAt": "2026-12-18T09:47:31.963Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "dpr": 2,
+    "zoom": 16,
+    "palette": {
+      "light": {
+        "ground": "#f5f3ef",
+        "water": "#d3e1ec",
+        "hall": "#dcd8cf",
+        "badgeRim": null
+      },
+      "dark": {
+        "ground": "#0e141d",
+        "water": "#15202f",
+        "hall": "#243147",
+        "badgeRim": null
+      }
+    },
+    "placements": {
+      "A": {
+        "water": 1,
+        "hall": 1,
+        "land": 136
+      },
+      "B": {
+        "water": 0,
+        "hall": 1,
+        "land": 34
+      },
+      "C": {
+        "water": 0,
+        "hall": 0,
+        "land": 82
+      },
+      "E": {
+        "water": 0,
+        "hall": 0,
+        "land": 132
+      },
+      "G": {
+        "water": 0,
+        "hall": 1,
+        "land": 68
+      },
+      "N": {
+        "water": 3,
+        "hall": 1,
+        "land": 82
+      },
+      "R": {
+        "water": 0,
+        "hall": 0,
+        "land": 146
+      },
+      "T": {
+        "water": 0,
+        "hall": 0,
+        "land": 111
+      },
+      "W": {
+        "water": 0,
+        "hall": 0,
+        "land": 83
+      }
+    },
+    "flaggedPlacements": {
+      "B": {
+        "water": 0,
+        "hall": 1,
+        "land": 34
+      },
+      "R": {
+        "water": 0,
+        "hall": 0,
+        "land": 146
+      },
+      "T": {
+        "water": 0,
+        "hall": 0,
+        "land": 111
+      }
+    },
+    "targets": [
+      {
+        "id": "water-1",
+        "kind": "water",
+        "themes": [
+          "light"
+        ],
+        "center": [
+          -104.977949,
+          39.77745
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "N",
+            "color": "#9F26B5",
+            "coord": [
+              -104.977949,
+              39.77745
+            ],
+            "px": [
+              0,
+              0
+            ],
+            "ground": "water"
+          }
+        ]
+      },
+      {
+        "id": "water-2",
+        "kind": "water",
+        "themes": [
+          "light"
+        ],
+        "center": [
+          -104.952278,
+          39.805854
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "N",
+            "color": "#9F26B5",
+            "coord": [
+              -104.952278,
+              39.805854
+            ],
+            "px": [
+              0,
+              0
+            ],
+            "ground": "water"
+          }
+        ]
+      },
+      {
+        "id": "hall-group",
+        "kind": "hall",
+        "themes": [
+          "dark"
+        ],
+        "center": [
+          -105.000544,
+          39.75376
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "A",
+            "color": "#57C1E9",
+            "coord": [
+              -105.000544,
+              39.75376
+            ],
+            "px": [
+              -25.2,
+              0
+            ],
+            "ground": "hall"
+          },
+          {
+            "route": "B",
+            "color": "#4E9D2D",
+            "coord": [
+              -105.000544,
+              39.75376
+            ],
+            "px": [
+              -8.4,
+              0
+            ],
+            "ground": "hall"
+          },
+          {
+            "route": "G",
+            "color": "#F6B221",
+            "coord": [
+              -105.000544,
+              39.75376
+            ],
+            "px": [
+              8.4,
+              0
+            ],
+            "ground": "hall"
+          },
+          {
+            "route": "N",
+            "color": "#9F26B5",
+            "coord": [
+              -105.000544,
+              39.75376
+            ],
+            "px": [
+              25.2,
+              0
+            ],
+            "ground": "hall"
+          }
+        ]
+      },
+      {
+        "id": "flag-T",
+        "kind": "land",
+        "themes": [
+          "dark"
+        ],
+        "center": [
+          -104.992541,
+          39.707954
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "T",
+            "color": "#B71318",
+            "coord": [
+              -104.992541,
+              39.707954
+            ],
+            "px": [
+              0,
+              0
+            ],
+            "ground": "land"
+          }
+        ]
+      },
+      {
+        "id": "land-1",
+        "kind": "land",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "center": [
+          -105.014049,
+          39.745613
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "E",
+            "color": "#552683",
+            "coord": [
+              -105.014049,
+              39.745613
+            ],
+            "px": [
+              10.05,
+              3.03
+            ],
+            "ground": "land"
+          }
+        ]
+      },
+      {
+        "id": "land-2",
+        "kind": "land",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "center": [
+          -105.201446,
+          39.726538
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "W",
+            "color": "#009DAA",
+            "coord": [
+              -105.201446,
+              39.726538
+            ],
+            "px": [
+              0,
+              0
+            ],
+            "ground": "land"
+          }
+        ]
+      }
+    ],
+    "themes": [
+      {
+        "theme": "light",
+        "target": "water-1",
+        "kind": "water",
+        "file": "before-light-water-1.png",
+        "transit": 54,
+        "openingTransit": 2508,
+        "camera": {
+          "center": [
+            -104.977949,
+            39.77745
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "before-light-water-1-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "N",
+            "groundRole": "water",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#d3e1ec",
+            "rimHex": "#f5f3ef",
+            "nominalContrast": 1.2,
+            "error": "no before image for a paired measurement",
+            "contrast": null
+          }
+        ]
+      },
+      {
+        "theme": "light",
+        "target": "water-2",
+        "kind": "water",
+        "file": "before-light-water-2.png",
+        "transit": 19,
+        "openingTransit": 2508,
+        "camera": {
+          "center": [
+            -104.952278,
+            39.805854
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "before-light-water-2-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "N",
+            "groundRole": "water",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#d3e1ec",
+            "rimHex": "#f5f3ef",
+            "nominalContrast": 1.2,
+            "error": "no before image for a paired measurement",
+            "contrast": null
+          }
+        ]
+      },
+      {
+        "theme": "light",
+        "target": "land-1",
+        "kind": "land",
+        "file": "before-light-land-1.png",
+        "transit": 45,
+        "openingTransit": 2508,
+        "camera": {
+          "center": [
+            -105.014049,
+            39.745613
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "before-light-land-1-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "E",
+            "groundRole": "land",
+            "cx": 205.05,
+            "cy": 425.03,
+            "groundHex": "#f5f3ef",
+            "rimHex": "#f5f3ef",
+            "nominalContrast": 1,
+            "equalsGround": true,
+            "contrast": 1,
+            "minContrast": 1,
+            "maxContrast": 1,
+            "anglesMatched": 0,
+            "groundPixelsMatch": 0.51,
+            "rimRgb": "#f5f3ef",
+            "groundRgb": "#f5f3ef"
+          }
+        ]
+      },
+      {
+        "theme": "light",
+        "target": "land-2",
+        "kind": "land",
+        "file": "before-light-land-2.png",
+        "transit": 7,
+        "openingTransit": 2508,
+        "camera": {
+          "center": [
+            -105.201446,
+            39.726538
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "before-light-land-2-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "W",
+            "groundRole": "land",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#f5f3ef",
+            "rimHex": "#f5f3ef",
+            "nominalContrast": 1,
+            "equalsGround": true,
+            "contrast": 1,
+            "minContrast": 1,
+            "maxContrast": 1,
+            "anglesMatched": 0,
+            "groundPixelsMatch": 0.9,
+            "rimRgb": "#f5f3ef",
+            "groundRgb": "#f5f3ef"
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "target": "hall-group",
+        "kind": "hall",
+        "file": "before-dark-hall-group.png",
+        "transit": 156,
+        "openingTransit": 2333,
+        "camera": {
+          "center": [
+            -105.000544,
+            39.75376
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "before-dark-hall-group-crop.png",
+          "width": 516,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "A",
+            "groundRole": "hall",
+            "cx": 169.8,
+            "cy": 422,
+            "groundHex": "#243147",
+            "rimHex": "#0e141d",
+            "nominalContrast": 1.41,
+            "error": "no before image for a paired measurement",
+            "contrast": null
+          },
+          {
+            "route": "B",
+            "groundRole": "hall",
+            "cx": 186.6,
+            "cy": 422,
+            "groundHex": "#243147",
+            "rimHex": "#0e141d",
+            "nominalContrast": 1.41,
+            "error": "no before image for a paired measurement",
+            "contrast": null
+          },
+          {
+            "route": "G",
+            "groundRole": "land",
+            "cx": 203.4,
+            "cy": 422,
+            "groundHex": "#0e141d",
+            "rimHex": "#0e141d",
+            "nominalContrast": 1,
+            "equalsGround": true,
+            "contrast": 1,
+            "minContrast": 1,
+            "maxContrast": 1,
+            "anglesMatched": 0,
+            "groundPixelsMatch": 0.16,
+            "rimRgb": "#0e141d",
+            "groundRgb": "#0e141d"
+          },
+          {
+            "route": "N",
+            "groundRole": "land",
+            "cx": 220.2,
+            "cy": 422,
+            "groundHex": "#0e141d",
+            "rimHex": "#0e141d",
+            "nominalContrast": 1,
+            "equalsGround": true,
+            "contrast": 1,
+            "minContrast": 1,
+            "maxContrast": 1,
+            "anglesMatched": 0,
+            "groundPixelsMatch": 0.25,
+            "rimRgb": "#0e141d",
+            "groundRgb": "#0e141d"
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "target": "flag-T",
+        "kind": "land",
+        "file": "before-dark-flag-T.png",
+        "transit": 131,
+        "openingTransit": 2333,
+        "camera": {
+          "center": [
+            -104.992541,
+            39.707954
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "before-dark-flag-T-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "T",
+            "groundRole": "land",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#0e141d",
+            "rimHex": "#0e141d",
+            "nominalContrast": 1,
+            "equalsGround": true,
+            "contrast": 1,
+            "minContrast": 1,
+            "maxContrast": 1,
+            "anglesMatched": 0,
+            "groundPixelsMatch": 0.49,
+            "rimRgb": "#0e141d",
+            "groundRgb": "#0e141d"
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "target": "land-1",
+        "kind": "land",
+        "file": "before-dark-land-1.png",
+        "transit": 44,
+        "openingTransit": 2333,
+        "camera": {
+          "center": [
+            -105.014049,
+            39.745613
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "before-dark-land-1-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "E",
+            "groundRole": "land",
+            "cx": 205.05,
+            "cy": 425.03,
+            "groundHex": "#0e141d",
+            "rimHex": "#0e141d",
+            "nominalContrast": 1,
+            "equalsGround": true,
+            "contrast": 1,
+            "minContrast": 1,
+            "maxContrast": 1,
+            "anglesMatched": 0,
+            "groundPixelsMatch": 0.56,
+            "rimRgb": "#0e141d",
+            "groundRgb": "#0e141d"
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "target": "land-2",
+        "kind": "land",
+        "file": "before-dark-land-2.png",
+        "transit": 7,
+        "openingTransit": 2333,
+        "camera": {
+          "center": [
+            -105.201446,
+            39.726538
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "before-dark-land-2-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "W",
+            "groundRole": "land",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#0e141d",
+            "rimHex": "#0e141d",
+            "nominalContrast": 1,
+            "equalsGround": true,
+            "contrast": 1,
+            "minContrast": 1,
+            "maxContrast": 1,
+            "anglesMatched": 0,
+            "groundPixelsMatch": 0.9,
+            "rimRgb": "#0e141d",
+            "groundRgb": "#0e141d"
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "phase": "after",
+    "base": "http://127.0.0.1:8788",
+    "capturedAt": "2026-12-18T09:48:45.417Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "dpr": 2,
+    "zoom": 16,
+    "palette": {
+      "light": {
+        "ground": "#f5f3ef",
+        "water": "#d3e1ec",
+        "hall": "#dcd8cf",
+        "badgeRim": "#7b7a76"
+      },
+      "dark": {
+        "ground": "#0e141d",
+        "water": "#15202f",
+        "hall": "#243147",
+        "badgeRim": "#737b86"
+      }
+    },
+    "placements": {
+      "A": {
+        "water": 1,
+        "hall": 1,
+        "land": 136
+      },
+      "B": {
+        "water": 0,
+        "hall": 1,
+        "land": 34
+      },
+      "C": {
+        "water": 0,
+        "hall": 0,
+        "land": 82
+      },
+      "E": {
+        "water": 0,
+        "hall": 0,
+        "land": 132
+      },
+      "G": {
+        "water": 0,
+        "hall": 1,
+        "land": 68
+      },
+      "N": {
+        "water": 3,
+        "hall": 1,
+        "land": 82
+      },
+      "R": {
+        "water": 0,
+        "hall": 0,
+        "land": 146
+      },
+      "T": {
+        "water": 0,
+        "hall": 0,
+        "land": 111
+      },
+      "W": {
+        "water": 0,
+        "hall": 0,
+        "land": 83
+      }
+    },
+    "flaggedPlacements": {
+      "B": {
+        "water": 0,
+        "hall": 1,
+        "land": 34
+      },
+      "R": {
+        "water": 0,
+        "hall": 0,
+        "land": 146
+      },
+      "T": {
+        "water": 0,
+        "hall": 0,
+        "land": 111
+      }
+    },
+    "targets": [
+      {
+        "id": "water-1",
+        "kind": "water",
+        "themes": [
+          "light"
+        ],
+        "center": [
+          -104.977949,
+          39.77745
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "N",
+            "color": "#9F26B5",
+            "coord": [
+              -104.977949,
+              39.77745
+            ],
+            "px": [
+              0,
+              0
+            ],
+            "ground": "water"
+          }
+        ]
+      },
+      {
+        "id": "water-2",
+        "kind": "water",
+        "themes": [
+          "light"
+        ],
+        "center": [
+          -104.952278,
+          39.805854
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "N",
+            "color": "#9F26B5",
+            "coord": [
+              -104.952278,
+              39.805854
+            ],
+            "px": [
+              0,
+              0
+            ],
+            "ground": "water"
+          }
+        ]
+      },
+      {
+        "id": "hall-group",
+        "kind": "hall",
+        "themes": [
+          "dark"
+        ],
+        "center": [
+          -105.000544,
+          39.75376
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "A",
+            "color": "#57C1E9",
+            "coord": [
+              -105.000544,
+              39.75376
+            ],
+            "px": [
+              -25.2,
+              0
+            ],
+            "ground": "hall"
+          },
+          {
+            "route": "B",
+            "color": "#4E9D2D",
+            "coord": [
+              -105.000544,
+              39.75376
+            ],
+            "px": [
+              -8.4,
+              0
+            ],
+            "ground": "hall"
+          },
+          {
+            "route": "G",
+            "color": "#F6B221",
+            "coord": [
+              -105.000544,
+              39.75376
+            ],
+            "px": [
+              8.4,
+              0
+            ],
+            "ground": "hall"
+          },
+          {
+            "route": "N",
+            "color": "#9F26B5",
+            "coord": [
+              -105.000544,
+              39.75376
+            ],
+            "px": [
+              25.2,
+              0
+            ],
+            "ground": "hall"
+          }
+        ]
+      },
+      {
+        "id": "flag-T",
+        "kind": "land",
+        "themes": [
+          "dark"
+        ],
+        "center": [
+          -104.992541,
+          39.707954
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "T",
+            "color": "#B71318",
+            "coord": [
+              -104.992541,
+              39.707954
+            ],
+            "px": [
+              0,
+              0
+            ],
+            "ground": "land"
+          }
+        ]
+      },
+      {
+        "id": "land-1",
+        "kind": "land",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "center": [
+          -105.014049,
+          39.745613
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "E",
+            "color": "#552683",
+            "coord": [
+              -105.014049,
+              39.745613
+            ],
+            "px": [
+              10.05,
+              3.03
+            ],
+            "ground": "land"
+          }
+        ]
+      },
+      {
+        "id": "land-2",
+        "kind": "land",
+        "themes": [
+          "light",
+          "dark"
+        ],
+        "center": [
+          -105.201446,
+          39.726538
+        ],
+        "zoom": 16,
+        "points": [
+          {
+            "route": "W",
+            "color": "#009DAA",
+            "coord": [
+              -105.201446,
+              39.726538
+            ],
+            "px": [
+              0,
+              0
+            ],
+            "ground": "land"
+          }
+        ]
+      }
+    ],
+    "themes": [
+      {
+        "theme": "light",
+        "target": "water-1",
+        "kind": "water",
+        "file": "after-light-water-1.png",
+        "transit": 54,
+        "openingTransit": 2508,
+        "camera": {
+          "center": [
+            -104.977949,
+            39.77745
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "after-light-water-1-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "N",
+            "groundRole": "water",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#d3e1ec",
+            "rimHex": "#7b7a76",
+            "nominalContrast": 3.22,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 1.69,
+            "minContrast": 1.54,
+            "maxContrast": 1.69,
+            "anglesMatched": 15,
+            "anglesAtLeast3": 0,
+            "anglesTotal": 32,
+            "edges": 19,
+            "rimRgb": "#a7aeb1",
+            "groundRgb": "#d3e1ec"
+          }
+        ]
+      },
+      {
+        "theme": "light",
+        "target": "water-2",
+        "kind": "water",
+        "file": "after-light-water-2.png",
+        "transit": 19,
+        "openingTransit": 2508,
+        "camera": {
+          "center": [
+            -104.952278,
+            39.805854
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "after-light-water-2-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "N",
+            "groundRole": "water",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#d3e1ec",
+            "rimHex": "#7b7a76",
+            "nominalContrast": 3.22,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 2.16,
+            "minContrast": 2.15,
+            "maxContrast": 2.29,
+            "anglesMatched": 4,
+            "anglesAtLeast3": 0,
+            "anglesTotal": 32,
+            "edges": 8,
+            "rimRgb": "#969998",
+            "groundRgb": "#d3e1ec"
+          }
+        ]
+      },
+      {
+        "theme": "light",
+        "target": "land-1",
+        "kind": "land",
+        "file": "after-light-land-1.png",
+        "transit": 45,
+        "openingTransit": 2508,
+        "camera": {
+          "center": [
+            -105.014049,
+            39.745613
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "after-light-land-1-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "E",
+            "groundRole": "land",
+            "cx": 205.05,
+            "cy": 425.03,
+            "groundHex": "#f5f3ef",
+            "rimHex": "#7b7a76",
+            "nominalContrast": 3.88,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 1.83,
+            "minContrast": 1.64,
+            "maxContrast": 7.44,
+            "anglesMatched": 15,
+            "anglesAtLeast3": 3,
+            "anglesTotal": 32,
+            "edges": 29,
+            "rimRgb": "#b7b5b1",
+            "groundRgb": "#f4f2ee"
+          }
+        ]
+      },
+      {
+        "theme": "light",
+        "target": "land-2",
+        "kind": "land",
+        "file": "after-light-land-2.png",
+        "transit": 7,
+        "openingTransit": 2508,
+        "camera": {
+          "center": [
+            -105.201446,
+            39.726538
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "after-light-land-2-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "W",
+            "groundRole": "land",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#f5f3ef",
+            "rimHex": "#7b7a76",
+            "nominalContrast": 3.88,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 1.81,
+            "minContrast": 1.81,
+            "maxContrast": 3.44,
+            "anglesMatched": 26,
+            "anglesAtLeast3": 1,
+            "anglesTotal": 32,
+            "edges": 30,
+            "rimRgb": "#b8b7b3",
+            "groundRgb": "#f5f3ef"
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "target": "hall-group",
+        "kind": "hall",
+        "file": "after-dark-hall-group.png",
+        "transit": 156,
+        "openingTransit": 2333,
+        "camera": {
+          "center": [
+            -105.000544,
+            39.75376
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "after-dark-hall-group-crop.png",
+          "width": 516,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "A",
+            "groundRole": "hall",
+            "cx": 169.8,
+            "cy": 422,
+            "groundHex": "#243147",
+            "rimHex": "#737b86",
+            "nominalContrast": 3.06,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 1.76,
+            "minContrast": 1.76,
+            "maxContrast": 1.84,
+            "anglesMatched": 22,
+            "anglesAtLeast3": 0,
+            "anglesTotal": 32,
+            "edges": 27,
+            "rimRgb": "#4c5666",
+            "groundRgb": "#243147"
+          },
+          {
+            "route": "B",
+            "groundRole": "hall",
+            "cx": 186.6,
+            "cy": 422,
+            "groundHex": "#243147",
+            "rimHex": "#737b86",
+            "nominalContrast": 3.06,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 1.76,
+            "minContrast": 1.56,
+            "maxContrast": 1.76,
+            "anglesMatched": 17,
+            "anglesAtLeast3": 0,
+            "anglesTotal": 32,
+            "edges": 18,
+            "rimRgb": "#4c5666",
+            "groundRgb": "#243147"
+          },
+          {
+            "route": "G",
+            "groundRole": "land",
+            "cx": 203.4,
+            "cy": 422,
+            "groundHex": "#0e141d",
+            "rimHex": "#737b86",
+            "nominalContrast": 4.32,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 3.86,
+            "minContrast": 1.99,
+            "maxContrast": 9.79,
+            "anglesMatched": 8,
+            "anglesAtLeast3": 5,
+            "anglesTotal": 32,
+            "edges": 17,
+            "rimRgb": "#587b58",
+            "groundRgb": "#0e141d"
+          },
+          {
+            "route": "N",
+            "groundRole": "land",
+            "cx": 220.2,
+            "cy": 422,
+            "groundHex": "#0e141d",
+            "rimHex": "#737b86",
+            "nominalContrast": 4.32,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 4.63,
+            "minContrast": 1.99,
+            "maxContrast": 9.79,
+            "anglesMatched": 14,
+            "anglesAtLeast3": 8,
+            "anglesTotal": 32,
+            "edges": 24,
+            "rimRgb": "#6281ad",
+            "groundRgb": "#0e141d"
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "target": "flag-T",
+        "kind": "land",
+        "file": "after-dark-flag-T.png",
+        "transit": 131,
+        "openingTransit": 2333,
+        "camera": {
+          "center": [
+            -104.992541,
+            39.707954
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "after-dark-flag-T-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "T",
+            "groundRole": "land",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#0e141d",
+            "rimHex": "#737b86",
+            "nominalContrast": 4.32,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 2.47,
+            "minContrast": 1.99,
+            "maxContrast": 6.92,
+            "anglesMatched": 6,
+            "anglesAtLeast3": 2,
+            "anglesTotal": 32,
+            "edges": 30,
+            "rimRgb": "#645052",
+            "groundRgb": "#0e141d"
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "target": "land-1",
+        "kind": "land",
+        "file": "after-dark-land-1.png",
+        "transit": 44,
+        "openingTransit": 2333,
+        "camera": {
+          "center": [
+            -105.014049,
+            39.745613
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "after-dark-land-1-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "E",
+            "groundRole": "land",
+            "cx": 205.05,
+            "cy": 425.03,
+            "groundHex": "#0e141d",
+            "rimHex": "#737b86",
+            "nominalContrast": 4.32,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 2.05,
+            "minContrast": 1.83,
+            "maxContrast": 7.73,
+            "anglesMatched": 18,
+            "anglesAtLeast3": 5,
+            "anglesTotal": 32,
+            "edges": 30,
+            "rimRgb": "#424a52",
+            "groundRgb": "#0e141d"
+          }
+        ]
+      },
+      {
+        "theme": "dark",
+        "target": "land-2",
+        "kind": "land",
+        "file": "after-dark-land-2.png",
+        "transit": 7,
+        "openingTransit": 2333,
+        "camera": {
+          "center": [
+            -105.201446,
+            39.726538
+          ],
+          "zoom": 16
+        },
+        "png": {
+          "width": 780,
+          "height": 1688
+        },
+        "crop": {
+          "file": "after-dark-land-2-crop.png",
+          "width": 216,
+          "height": 216,
+          "scale": 3
+        },
+        "measurements": [
+          {
+            "route": "W",
+            "groundRole": "land",
+            "cx": 195,
+            "cy": 422,
+            "groundHex": "#0e141d",
+            "rimHex": "#737b86",
+            "nominalContrast": 4.32,
+            "equalsGround": false,
+            "method": "before-after-difference",
+            "contrast": 1.99,
+            "minContrast": 1.99,
+            "maxContrast": 3.71,
+            "anglesMatched": 26,
+            "anglesAtLeast3": 2,
+            "anglesTotal": 32,
+            "edges": 30,
+            "rimRgb": "#404852",
+            "groundRgb": "#0e141d"
+          }
+        ]
+      }
+    ]
+  }
+}

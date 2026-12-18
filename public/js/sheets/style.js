@@ -3,7 +3,7 @@
 // The build draws the geometry for each sheet (scripts/lib/sheets.mjs); this
 // file is only ink.
 import { directionLayer, streetNames, STREET_LEVEL, LANDMARK_KEEP_OFF } from './zoomin.js';
-import { contrast, darkenTo, liftTo, lightness, toOklch, fromOklch } from '../color.js';
+import { contrast, darkenTo, lightenTo, liftTo, lightness, toOklch, fromOklch } from '../color.js';
 
 // Sheet 0 is the whole district on one screen (#152), one step wider than the sheet the page opens
 // on: stepping out to it frames the whole network (main.js), and it names only the towns in RTD's district.
@@ -309,6 +309,17 @@ export const PALETTES = {
   },
 };
 
+// A badge rim colour for non-cased lines: the theme's ground colour adjusted to
+// clear 3:1 against both water and hall (WCAG 1.4.11). Light theme needs a dark
+// rim; dark theme needs a light rim. Computed once at module load.
+for (const theme of ['dark', 'light']) {
+  const c = PALETTES[theme];
+  const target = contrast(c.ground, c.hall) > contrast(c.ground, c.water) ? c.hall : c.water;
+  c.badgeRim = theme === 'dark'
+    ? lightenTo(c.ground, target, 3)
+    : darkenTo(c.ground, target, 3);
+}
+
 // Landmark grounds (DESIGN.md, "Basemap"): the areas tinted so a rider can find the places people
 // give directions by. The rule is over OpenStreetMap's tags as OpenMapTiles reads them into the
 // ground tiles, never a list of places. An OpenMapTiles `landuse` area counts when its `class` is
@@ -608,16 +619,17 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
   const cased = inks.filter((x) => x.casing);
   // A pale line the light theme cases keeps RTD's colour; its letter disc takes the same
   // casing as a rim, so the disc stands off the ground beside it (the line's own outline,
-  // railInk), fading with the line off a pick. A line with no casing keeps the ground as its
-  // rim, as every disc did before. The rim the eye actually sees is the pure-casing band
-  // left after the SDF's antialiased edges eat into the halo (about a pixel at each edge),
-  // so a cased disc's halo is wider: the 1.5 px halo left a one-device-pixel blended
-  // edge on the small station chips, under 3:1 against every light ground, even though
-  // the casing colour itself is 3.8:1 or better. Fading (a pick) keeps the width rule
-  // but blends the colour, so a faded rim is a deliberate wash, not a hard ring.
+  // railInk), fading with the line off a pick. A line with no casing keeps an adjusted ground
+  // colour as its rim (badgeRim), so the disc clears 3:1 against water and hall in both themes
+  // (WCAG 1.4.11). The rim the eye actually sees is the pure-casing band left after the SDF's
+  // antialiased edges eat into the halo (about a pixel at each edge), so a cased disc's halo
+  // is wider: the 1.5 px halo left a one-device-pixel blended edge on the small station chips,
+  // under 3:1 against every light ground, even though the casing colour itself is 3.8:1 or
+  // better. Fading (a pick) keeps the width rule but blends the colour, so a faded rim is a
+  // deliberate wash, not a hard ring.
   const badgeRim = (t) => (inks.length
-    ? ['match', ['get', 'color'], ...inks.flatMap((x) => [x.color, x.casing ? (t ? fadeTo(x.casing, t) : x.casing) : c.ground]), c.ground]
-    : c.ground);
+    ? ['match', ['get', 'color'], ...inks.flatMap((x) => [x.color, x.casing ? (t ? fadeTo(x.casing, t) : x.casing) : c.badgeRim]), c.badgeRim]
+    : c.badgeRim);
   const badgeCasing = unless(onRail, badgeRim(0), badgeRim(FADE.line));
   const badgeRimWidth = inks.length && cased.length
     ? ['match', ['get', 'color'], ...cased.flatMap((x) => [x.color, BADGE_CASING_RIM]), BADGE_RIM]
