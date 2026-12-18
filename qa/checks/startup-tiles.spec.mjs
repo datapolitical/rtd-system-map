@@ -20,23 +20,10 @@ function familyOf(families, url) {
   return families.get(path.slice('/tiles/'.length)) ?? null;
 }
 
-test('cold opening shares its tiles and defers neighbouring drawings until movement', async ({ page, context }, testInfo) => {
+test('cold opening shares its tiles and defers neighbouring drawings until movement', async ({ page }, testInfo) => {
   const families = await archiveFamilies(page);
   // Every archive read by the page: which family, which file, which bytes.
   const reads = [];
-  // Bytes of each ground range, from the network level (the page's own range
-  // fetches are indistinguishable from the loader's, and both are transfers).
-  const ground = new Map();
-  const network = await context.newCDPSession(page);
-  await network.send('Network.enable');
-  network.on('Network.requestWillBeSent', ({ requestId, request }) => {
-    if (familyOf(families, request.url) !== 'ground') return;
-    ground.set(requestId, { range: request.headers.Range ?? request.headers.range ?? '', bytes: null });
-  });
-  network.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => {
-    const transfer = ground.get(requestId);
-    if (transfer) transfer.bytes = encodedDataLength;
-  });
   page.on('request', (request) => {
     const family = familyOf(families, request.url());
     if (!family) return;
@@ -48,11 +35,17 @@ test('cold opening shares its tiles and defers neighbouring drawings until movem
   await page.waitForTimeout(6000);
   const opening = drawingAt(await page.evaluate(() => window.sheetsMap.getZoom()));
   await testInfo.attach('opening-archive-reads', { body: JSON.stringify(reads, null, 2), contentType: 'application/json' });
-  const transfers = [...ground.values()];
-  await testInfo.attach('opening-ground-transfers', { body: JSON.stringify(transfers, null, 2), contentType: 'application/json' });
-  expect(transfers.length).toBeGreaterThan(0);
-  expect(transfers.every(({ bytes }) => bytes !== null), 'all basemap transfers finished').toBe(true);
-  expect(transfers.reduce((total, { bytes }) => total + bytes, 0), 'cold basemap byte budget').toBeLessThan(300_000);
+  // What the page asks for, not what the host sends: a host may answer a
+  // range request with the whole archive (Cloudflare Pages does, pmtiles.js),
+  // and the loader slices it. The ranges are the bytes the page needs.
+  const groundReads = reads.filter(({ family }) => family === 'ground');
+  const width = (range) => {
+    const match = /bytes=(\d+)-(\d+)/.exec(range);
+    return match ? Number(match[2]) - Number(match[1]) + 1 : 0;
+  };
+  expect(groundReads.length).toBeGreaterThan(0);
+  expect(groundReads.every(({ range }) => width(range) > 0), 'every ground read is a byte range').toBe(true);
+  expect(groundReads.reduce((total, { range }) => total + width(range), 0), 'cold basemap byte budget').toBeLessThan(300_000);
   const sheets = [...new Set(reads.filter(({ family }) => family.startsWith('sheet-')).map(({ family }) => family))];
   expect(sheets.length).toBeGreaterThan(0);
   // The opening drawing and the coarse coverage warmed beside it (drawing-handoff.js,
