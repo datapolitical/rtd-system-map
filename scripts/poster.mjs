@@ -46,17 +46,27 @@ let deep = false;
 // instead of 18), and a silently partial recording is worse than a failed build.
 const DRAWN = () => {
   const m = window.sheetsMap;
-  if (!m || !m.loaded() || m.isMoving() || !m.areTilesLoaded()) { window.__stable = 0; return false; }
-  const layers = m.getStyle().layers
-    .filter((l) => /^(rail|bus|pair|station|stop-letter|letter|group-stop|name|route)-/.test(l.id) && m.getLayer(l.id))
-    .map((l) => l.id);
+  if (!m) { window.__drawnWhy = { map: false }; window.__stable = 0; return false; }
+  // Tiles of the sources actually on screen (the poster env can leave an unused
+  // source pending forever, which makes the map-wide areTilesLoaded() never true).
+  const on = m.getStyle().layers.filter((l) => l.source && m.getLayer(l.id) && !m.getLayer(l.id).isHidden(m.getZoom()));
+  const sources = [...new Set(on.map((l) => l.source))];
+  const tiles = sources.every((id) => { const tm = m.style.tileManagers[id]; return !tm || tm.areTilesLoaded(); });
+  const layers = m.getStyle().layers.filter((l) => l.source && l.source.startsWith('sheet-') && m.getLayer(l.id)).map((l) => l.id);
   let n = 0;
   try { n = m.queryRenderedFeatures({ layers }).length; } catch { n = 0; }
-  window.__stable = n > 0 ? (window.__stable || 0) + 1 : 0;
+  const ok = m.loaded() && !m.isMoving() && tiles && n > 0;
+  window.__drawnWhy = { map: true, loaded: m.loaded(), moving: m.isMoving(), tiles, transit: n };
+  window.__stable = ok ? (window.__stable || 0) + 1 : 0;
   return window.__stable >= 3;
 };
-const waitDrawn = (page, what) => page.waitForFunction(DRAWN, null, { timeout: 90_000, polling: 'raf' })
-  .catch(() => { throw new Error(`poster: ${what} never finished drawing (idle, tiles loaded, transit drawn) within 90 s`); });
+const waitDrawn = async (page, what) => {
+  try { await page.waitForFunction(DRAWN, null, { timeout: 90_000, polling: 'raf' }); }
+  catch {
+    const why = await page.evaluate(() => window.__drawnWhy).catch(() => null);
+    throw new Error(`poster: ${what} never finished drawing within 90 s (${JSON.stringify(why)})`);
+  }
+};
 
 const browser = await chromium.launch({ args: chromiumArgs() });
 const views = new Set();
