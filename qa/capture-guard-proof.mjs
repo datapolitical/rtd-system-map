@@ -77,7 +77,8 @@ try {
   assert.throws(() => prepareStamp(stale, archives, { mode: 'fail' }), /stale tile stamp/);
   const stripped = prepareStamp(stale, archives);
   assert.equal(stripped.stale, true);
-  assert.ok(!/data-archives|data-ranges|data-early/.test(stripped.html));
+  const posterTag = /<div id="poster"[^>]*>/.exec(stripped.html)[0];
+  assert.ok(!/data-archives|data-ranges|data-early/.test(posterTag), 'the stamp is gone from #poster (the page may still mention these names in comments)');
   console.log(`PASS stamp: stale fails loudly, fresh passes (checked-in page is ${stampMismatch(html, archives) ? 'stale' : 'fresh'})`);
 } catch (err) {
   failed = true;
