@@ -58,7 +58,7 @@ try {
     return file.startsWith('ground-') ? route.continue() : route.abort();
   });
   await blocked.goto(`${BASE}/${UNION}`, { waitUntil: 'domcontentloaded' });
-  await blocked.waitForFunction(() => window.sheetsMap, null, { timeout: 120000 });
+  await blocked.waitForFunction(() => Boolean(window.sheetsMap), null, { timeout: 120000 });
   await blocked.waitForTimeout(4000);
   await assert.rejects(assertTransitRendered(blocked, { label: 'transit blocked' }), /no transit drew/);
   console.log('PASS blocked: the guard refused a page with transit blocked');
