@@ -85,12 +85,17 @@ test('maplibre downloads first; the early work that can wait for it starts after
     (html.match(/fetch\(path, \{ priority: 'low' \}\)/g) || []).length >= 1,
     'the glyph early fetch in the head is low priority',
   );
-  // Tiles: main's packed early fetch (range reads after the poster) runs inside
-  // the same gate, so it cannot take link share ahead of maplibre either. Once
-  // past the gate they fetch at normal (default) priority — never low (which
-  // regressed Typical ready, qa/589-fix) and never ahead of the gate.
-  assert.match(html, /maplibreLoaded \?\? Promise\.resolve\(\)\)\.then\(\(\) => \{[\s\S]*?__pmtilesRange/, 'the packed tile warm-up runs inside the gate');
-  assert.match(html, /fetch\(url, \{ headers: \{ range \}, priority: 'default' \}\)/, 'the packed tile range fetch is normal priority, not low');
+  // Tiles: the packed ranges are read inside the same gate (their paths come from
+  // #poster there), at normal (default) priority — never low (which regressed
+  // Typical ready, qa/589-fix) and never ahead of the gate. The stamped ranges
+  // themselves start at rtd:map-made, from main.js, at 'high': started at the gate
+  // they took the pipe from modules main.js still needed (+0.9 s to map-made for a
+  // 1.2 s shorter sheet chain, post-main profile).
+  assert.match(html, /maplibreLoaded \?\? Promise\.resolve\(\)\)\.then\(\(\) => \{[\s\S]*?stampedRanges/, 'the packed tile warm-up runs inside the gate');
+  assert.match(html, /\(url, range, priority = 'default'\)/, 'the packed tile range fetch is normal priority unless asked otherwise');
+  assert.match(html, /rangeFetch\(`\/tiles\/\$\{file\}`, `bytes=\$\{start\}-\$\{end\}`, 'high'\)/, 'stamped opening ranges are high priority');
+  assert.match(html, /window\.__startEarlyTiles = startDirect/, 'the stamped ranges are exposed for main.js to start');
+  assert.match(main, /performance\.mark\('rtd:map-made'\);\s*\/\/[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*window\.__startEarlyTiles\?\.\(\);/, 'main.js starts the stamped ranges at rtd:map-made');
   assert.match(html, /early\[path\] = fetch\(path, \{ priority: 'default' \}\)/, 'the loose tile fetch is normal priority, not low');
   assert.match(html, /font-display: swap/, 'the UI font swaps in, it does not block');
   assert.match(html, /import\('\/js\/loadlog\.js'\)/, 'loadlog loads dynamically after the gate, not as a head script');

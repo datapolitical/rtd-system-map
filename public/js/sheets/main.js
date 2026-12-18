@@ -318,6 +318,11 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
+// Load speed: the opening view's stamped tile ranges start now (index.html defines
+// this). Every module has run, so the pipe is free for the sheet's own bytes; started
+// earlier they competed with the module graph (post-main profile), and left at the
+// loader's 'default' they queued behind its header reads for ~2 s.
+window.__startEarlyTiles?.();
 // The chosen time (#11) once the style is in: MapLibre will not take global state before it.
 map.once('load', () => map.setGlobalStateProperty('time', chosenTime));
 // A WebGL context lost mid-session is not the no-WebGL startup failure (#548): the
