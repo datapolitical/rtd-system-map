@@ -6,6 +6,10 @@ steps a rule cannot do, on one model named once in `config.mjs` (`look.model`), 
 engines' premium models, but only one listed in `look.premium`; any other premium name is refused, and the routine run never loads the model code.
 Only the map's own captures are sent.
 
+## Route change (2026-12-18): Ember retired
+
+The owner's earlier pick, `opencode-go/muse-ember-1.1-free`, was retired by its provider (that route family is gone and `mac-job` now refuses it), so `look.model` had to move. This keeps the owner's choice of a free model and does not overrule it; no paid model is used. `look.model` is now `opencode/deepseek-v4.1-flash-free`, the first free route in mac-job's `config.toml`, and its catalog entry accepts pictures (`input.image: true`). It is not measured yet: the weekly drift check on the frozen answer key is what will show whether it meets the floors (34 of 40 right, 17 of 20 caught). Every measurement below stays as it was made, on the model named in its row.
+
 ## Stronger model (4d)
 
 **Astra 6.3 is ready but not switched on (2026-12-12).** `look.premium` lists only `gpt-6.3-astra` and `look.effort` pins its reasoning level (`xhigh`, the level the Mac's Codex config set during the measurement; about 2% of the Codex plan's weekly limit per run), so choosing it is one line: `look.model`. `look.model` stays Ember for now; the owner decides after the evaluation. The table below is the measurement.
