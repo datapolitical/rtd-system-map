@@ -60,14 +60,14 @@ export function detectDirection(ctx, truth) {
       truth.index.query(s.x, s.y, tol(ctx, searchPx) * 2, pred, (r, seg) => cands.push({ d: r.d, dir: seg.dir, route: seg.tag.route }));
       let dir = null, dmin = Infinity;
       if (cands.length) {
-        // Fix 1: Judge each drawn sample against the candidate it is actually on (its own route's guide).
-        // Instead of taking the nearest among all routes in the bundle and then using slackM,
-        // take the best-matching direction among ALL candidates in the search radius.
-        // This handles diagonal streets and rail corridors where the nearest segment
-        // might be a cross street from another route in the bundle.
+        // The direction is that of the street the line is actually on: the nearest candidate,
+        // and any other within slackM of it (a bundle's several routes, or a divided road).
+        // Not the best-matching direction among every candidate in the search radius: that lets
+        // a far-away street running the way the drawing is drawn excuse a real fault. #880 did
+        // that and lost the known downtown direction faults at drawings 1 and 1.5 (pins
+        // d01/d02, qa/screen-1216), 28 findings in all.
         dmin = Math.min(...cands.map((c) => c.d));
-        // Among all candidates, pick the one whose direction best matches the drawn heading
-        dir = Math.min(...cands.map((c) => axial(c.dir, s.h)));
+        dir = Math.min(...cands.filter((c) => c.d <= dmin + slackM).map((c) => axial(c.dir, s.h)));
       }
       const isOff = dir === null || dmin > tol(ctx, cfg.off.px); // not judged for direction
       // shape-off asks the same with the corridor, smoothing, and guide-offset allowed (lib/shape-allow.mjs)
