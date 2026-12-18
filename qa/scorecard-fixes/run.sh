@@ -11,6 +11,10 @@ while [ "$#" -gt 0 ]; do
   case "$1" in --before) before=$2; shift 2;; *) args+=("$1"); shift;; esac
 done
 bash scripts/job-prepare.sh
+# A cached public/data and public/tiles can come from different builds, and then the
+# page draws a blank band (dev.mjs warns about exactly this). Recut both from the data
+# on disk so the capture is of the code, not of a mismatched cache.
+npm run build:sheets
 PORT="${PORT:-8799}" LIVE_PORT="${LIVE_PORT:-8800}"
 dev=""
 stop() { [ -n "$dev" ] && kill "$dev" 2>/dev/null || true; pkill -f "wrangler pages dev public --port $PORT" 2>/dev/null || true; dev=""; }
