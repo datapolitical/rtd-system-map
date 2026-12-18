@@ -253,7 +253,7 @@ async function transitCount(page) {
   }, TRANSIT_LAYER_PREFIXES).catch(() => 0);
 }
 async function pageDiagnostics(page) {
-  return page.evaluate((TRANSIT_PREFIXES_FOR_DIAG) => {
+  return page.evaluate(async (TRANSIT_PREFIXES_FOR_DIAG) => {
     const m = window.sheetsMap;
     const out = {
       href: location.href, title: document.title, vt: window.innerWidth + 'x' + window.innerHeight,
@@ -300,6 +300,21 @@ async function pageDiagnostics(page) {
     out.groundTilesLoaded = (() => {
       try { const c = m.style.sourceCaches['ground']; return c ? { loaded: c.loaded(), tiles: Object.keys(c._tiles ?? {}).length, renderable: c.getRenderableIds().length } : null; } catch (e) { return String(e?.message ?? e); }
     })();
+    const byLayer = {};
+    for (const f of m.queryRenderedFeatures()) byLayer[f.layer.id] = (byLayer[f.layer.id] ?? 0) + 1;
+    out.topLayers = Object.entries(byLayer).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    out.routeCounts = Object.fromEntries(['route-1', 'rail-1', 'bus-1', 'bus-spine-1', 'rail-rim-1'].map((id) => [id, m.getLayer(id) ? m.queryRenderedFeatures({ layers: [id] }).length : 'missing']));
+    // Fetch the first 16 bytes of every archive the page knows about: a bad one shows a
+    // wrong magic, a status other than 200/206, or a content-type that is not the archive.
+    let archives = [];
+    try { archives = JSON.parse(document.getElementById('poster')?.dataset.archives || '[]').map((a) => a.file); } catch { archives = []; }
+    out.archiveProbe = Object.fromEntries(await Promise.all(archives.map(async (file) => {
+      try {
+        const res = await fetch('/tiles/' + file, { headers: { range: 'bytes=0-15' } });
+        const b = new Uint8Array(await res.arrayBuffer());
+        return [file, `${res.status} ${res.headers.get('content-type')} ${b.length}b ${String.fromCharCode(...b.slice(0, 8))}`];
+      } catch (e) { return [file, 'err ' + String(e?.message ?? e)]; }
+    })));
     try { out.bigQuery = m.queryRenderedFeatures({ layers: transitIds }).length; } catch (e) { out.bigQueryError = String(e?.message ?? e); }
     return out;
   }, TRANSIT_LAYER_PREFIXES).catch((e) => ({ evalError: String(e?.message ?? e) }));
@@ -455,7 +470,7 @@ async function runTheme(browser, theme, targets) {
     const u = res.url();
     if (!u.includes('/tiles/')) return;
     const range = res.request().headers().range;
-    const k = `${res.status()} range=${range ? (range.startsWith('bytes=0-') ? 'from0' : 'mid') : 'none'} content-range=${res.headers()['content-range'] ? 'yes' : 'no'} rangebody=${res.headers()['content-range'] ?? res.headers()['content-length'] ?? ''}`;
+    const k = `${res.status()} range=${range ? (range.startsWith('bytes=0-') ? 'from0' : 'mid') : 'none'} content-range=${res.headers()['content-range'] ? 'yes' : 'no'} len=${res.headers()['content-length'] ?? ''} ${u.split('/').pop()}`;
     tileResponses[k] = (tileResponses[k] ?? 0) + 1;
   });
   // Matches the other local captures: no Live relay on this server, and no worker cache in front of tiles.
