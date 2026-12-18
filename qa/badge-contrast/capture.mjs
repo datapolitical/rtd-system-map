@@ -252,11 +252,42 @@ async function transitCount(page) {
     return ids.length ? map.queryRenderedFeatures({ layers: ids }).length : 0;
   }, TRANSIT_LAYER_PREFIXES).catch(() => 0);
 }
-async function waitTransit(page) {
+async function pageDiagnostics(page) {
+  return page.evaluate((TRANSIT_PREFIXES_FOR_DIAG) => {
+    const m = window.sheetsMap;
+    const out = {
+      href: location.href, title: document.title, vt: window.innerWidth + 'x' + window.innerHeight,
+      sheetsReady: !!window.sheetsReady, sheetsAll: !!window.sheetsAll,
+      webgl: (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return String(e); } })(),
+      mapError: (document.querySelector('#map-error')?.innerText ?? '').slice(0, 300),
+      poster: !!document.querySelector('#poster'),
+    };
+    if (!m) return { ...out, map: null };
+    const layers = m.getStyle()?.layers ?? [];
+    const ids = layers.map((l) => l.id);
+    const transitIds = ids.filter((id) => TRANSIT_PREFIXES_FOR_DIAG.some((p) => id.startsWith(p)) && m.getLayer(id));
+    Object.assign(out, {
+      zoom: m.getZoom(), loaded: m.loaded(), styleLoaded: m.isStyleLoaded(), moving: m.isMoving(),
+      canvas: [m.getCanvas().width, m.getCanvas().height], layerCount: layers.length,
+      transitIds: transitIds.length, firstTransit: transitIds.slice(0, 4),
+      allRendered: m.queryRenderedFeatures().length,
+      singleRail: m.getLayer('rail-0') ? m.queryRenderedFeatures({ layers: ['rail-0'] }).length : 'no rail-0',
+      stage: document.documentElement.dataset.stage ?? null, theme: document.documentElement.dataset.theme ?? null,
+    });
+    try { out.bigQuery = m.queryRenderedFeatures({ layers: transitIds }).length; } catch (e) { out.bigQueryError = String(e?.message ?? e); }
+    return out;
+  }, TRANSIT_LAYER_PREFIXES).catch((e) => ({ evalError: String(e?.message ?? e) }));
+}
+
+async function waitTransit(page, label, errors, consoleErrors, failedRequests) {
   let n = await transitCount(page);
   for (let waited = 0; n === 0 && waited < 30_000; waited += 1_000) {
     await page.waitForTimeout(1_000);
     n = await transitCount(page);
+  }
+  if (n === 0) {
+    const d = await pageDiagnostics(page);
+    console.error(`transit diagnostics (${label}): ${JSON.stringify({ ...d, pageErrors: errors.slice(0, 6), consoleErrors: consoleErrors.slice(0, 8), failedRequests: failedRequests.slice(0, 8) })}`);
   }
   return assertTransitDrawn(n);
 }
@@ -382,7 +413,11 @@ async function runTheme(browser, theme, targets) {
   });
   const page = await ctx.newPage();
   const errors = [];
+  const consoleErrors = [];
+  const failedRequests = [];
   page.on('pageerror', (e) => errors.push(String(e?.message ?? e)));
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') consoleErrors.push(`${m.type()}: ${m.text()}`.slice(0, 300)); });
+  page.on('requestfailed', (r) => failedRequests.push(`${r.url()} ${r.failure()?.errorText ?? ''}`.slice(0, 300)));
   await stubAnalytics(page);
   const t0 = Date.now();
   await page.goto(`${BASE}/?theme=${theme}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
@@ -391,7 +426,7 @@ async function runTheme(browser, theme, targets) {
   await waitSheetsAll(page);
   await waitDrawingLayers(page);
   await settled(page);
-  const openingTransit = await waitTransit(page);
+  const openingTransit = await waitTransit(page, `${theme} opening`, errors, consoleErrors, failedRequests);
 
   const records = [];
   for (const target of targets.filter((t) => t.themes.includes(theme))) {
@@ -428,7 +463,7 @@ async function runTheme(browser, theme, targets) {
     }
     await settled(page);
     await page.waitForTimeout(500);
-    const transit = await waitTransit(page);
+    const transit = await waitTransit(page, `${theme} ${target.id}`, errors, consoleErrors, failedRequests);
     const file = `${PHASE}-${theme}-${target.id}.png`;
     await page.screenshot({ path: path.join(HERE, file) });
     const points = info.map((p, idx) => {
@@ -461,7 +496,9 @@ async function main() {
   console.log(`targets (${PHASE}): ${targets.map((t) => `${t.id}[${t.kind}:${t.points.map((p) => p.route).join('+')}]`).join(' ')}`);
   console.log(`flagged routes placement in sheet-4: ${JSON.stringify(flaggedPlacements)}`);
 
-  const browser = await chromium.launch({ args: chromiumArgs() });
+  // MAC_GPU asks for ANGLE Metal, meant for the physical Mac; GitHub's macOS runner is a
+  // VM without Metal, where that leaves WebGL unavailable. Use Chromium's default there.
+  const browser = await chromium.launch({ args: process.env.CI ? [] : chromiumArgs() });
   const themes = [];
   try {
     for (const theme of ['light', 'dark']) themes.push(await runTheme(browser, theme, targets));
