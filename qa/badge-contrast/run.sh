@@ -37,8 +37,12 @@ cleanup() { if [ -n "$DEV" ]; then kill "$DEV" 2>/dev/null || true; fi; }
 trap cleanup EXIT
 
 run_phase() {
-  local phase="$1" src="$2" log="/tmp/wrangler-badge-$phase.log"
+  local phase="$1" src="$2"
+  local log="/tmp/wrangler-badge-$phase.log"
   cp "$src" public/js/sheets/style.js
+  # The page runs the packed first-frame bundle, which inlines style.js (#587):
+  # rebuild it from the swapped style or the page would keep the old one.
+  node scripts/bundle-first.mjs
   npx wrangler pages dev public --port "$PORT" --inspector-port 0 > "$log" 2>&1 &
   DEV=$!
   local up=0
@@ -58,9 +62,12 @@ run_phase() {
 run_phase before "$BEFORE"
 run_phase after "$AFTER"
 
-# The branch's style.js must be back and identical to the checkout.
+# The branch's style.js and its committed first-frame bundle must be back and identical to the checkout.
 cp "$AFTER" public/js/sheets/style.js
-git diff --quiet -- public/js/sheets/style.js || { echo "style.js changed by the capture run" >&2; git diff --stat -- public/js/sheets/style.js; exit 1; }
+node scripts/bundle-first.mjs
+for f in public/js/sheets/style.js public/js/sheets/first.js; do
+  git diff --quiet -- "$f" || { echo "$f changed by the capture run" >&2; git diff --stat -- "$f"; exit 1; }
+done
 
 node --test test/letter-badges.test.mjs
 ls -la qa/badge-contrast | head -80
