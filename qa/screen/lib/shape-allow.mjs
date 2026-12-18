@@ -103,16 +103,18 @@ export function makeAllow(ctx, truth) {
       }
       // Fix 3: Guide offset - the RTD guide runs parallel to the street at an offset (loops, station access).
       // If the nearest real line is parallel to the drawn line (within 15 deg) but beyond the allowance,
-      // and this is consistent (the real line is the only candidate for these routes), treat it as a
-      // guide offset, not a drawn-off fault. The drawn line follows the basemap street; the guide is offset.
-      if (drawnDir !== null && cands.length === 1) {
-        const angleDiff = axial(a.dir, drawnDir);
+      // treat it as a guide offset, not a drawn-off fault. The drawn line follows the basemap street;
+      // the guide is offset. Check all candidates, not just when there's only one.
+      if (drawnDir !== null) {
         const maxGuideOffsetDeg = 15 * DEG;
         const maxGuideOffsetPx = ctx.cfg.off.allowPx ? tol(ctx, ctx.cfg.off.allowPx) : cap;
-        if (angleDiff <= maxGuideOffsetDeg && d > maxGuideOffsetPx && d <= wide) {
-          // The guide is parallel to the drawn line but offset beyond the normal allowance.
-          // This is a known RTD guide offset (e.g., at loops), not a drawing fault.
-          return { on: true, d, how: 'guide-offset' };
+        for (const cand of cands) {
+          const angleDiff = axial(cand.dir, drawnDir);
+          if (angleDiff <= maxGuideOffsetDeg && cand.d > maxGuideOffsetPx && cand.d <= wide) {
+            // The guide is parallel to the drawn line but offset beyond the normal allowance.
+            // This is a known RTD guide offset (e.g., at loops), not a drawing fault.
+            return { on: true, d: cand.d, how: 'guide-offset' };
+          }
         }
       }
       return { on: false, d, how: null };
