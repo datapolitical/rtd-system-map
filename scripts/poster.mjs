@@ -157,7 +157,10 @@ if (drawings.size !== 1) throw new Error('The views were captured from different
 }
 // Recorded with the drawing and MapLibre's version, which the publish check compares.
 const maplibre = JSON.parse(await readFile(new URL('../node_modules/maplibre-gl/package.json', import.meta.url), 'utf8')).version;
-await writeFile(new URL('../public/data/programs.json', import.meta.url), JSON.stringify({ drawing: [...drawings][0], maplibre, programs: [...programs.values()] }));
+// Sorted by shader source: the order programs are linked in depends on frame timing, so a
+// build recorded a different order each run (queue task 860). The set is what the page builds.
+const ordered = [...programs.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, p]) => p);
+await writeFile(new URL('../public/data/programs.json', import.meta.url), JSON.stringify({ drawing: [...drawings][0], maplibre, programs: ordered }));
 console.log(`wrote public/data/programs.json (${programs.size} programs)`);
 const [view] = views; // first recorded (light/phone) view; see tolerance check above
 const [drawing] = drawings;
