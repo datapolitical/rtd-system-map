@@ -98,7 +98,7 @@ export function decorateVehicles(data, pillOf, tipFor, sizes = LIVE_TEXT) {
   for (const f of data.features) {
     const p = f.properties, size = sizes[p.mode] ?? sizes.bus, text = shortRoute(p.route), made = pillOf(p.route, text, size);
     if (!made) { delete p.pill; delete p.dot; delete p.dotHeading; continue; }
-    Object.assign(p, { pill: made.name, dot: made.dot, text, z: -f.geometry.coordinates[1] }, tipFor(text, p.bearing, size, [made.hw, made.hh])); // further south draws over: a pile reads like a stack
+    Object.assign(p, { pill: made.name, dot: made.dot, text, pillW: made.hw, pillH: made.hh, z: -f.geometry.coordinates[1] }, tipFor(text, p.bearing, size, [made.hw, made.hh])); // further south draws over: a pile reads like a stack
     if (made.dotHeading && p.headingKnown !== false && Number.isFinite(p.bearing)) p.dotHeading = made.dotHeading;
     else delete p.dotHeading;
   }
