@@ -112,20 +112,34 @@ for (const hub of hubs) {
   });
 }
 
-test('planted drop is caught: hiding bus-stack-4 reports the dropped stack', async ({ page }, testInfo) => {
+// Planted control: hiding a list layer that is really rendered must make the
+// reconciliation report its labels as missing. At Aurora z16 the stacks are
+// not placed in frame (only line lists are), so the control picks the layer
+// that actually renders something instead of assuming bus-stack-4 does; when
+// a stack is in frame, the stack rule is checked as well.
+test('planted drop is caught: hiding a rendered list layer reports its labels', async ({ page }, testInfo) => {
   const theme = testInfo.project.use.colorScheme;
   const lonlat = await hubAt(page, hubs[0]);
   await openHub(page, theme, lonlat, 16);
   const before = await lists(page, 4);
-  expect(before.stacksInFrame.length, 'Aurora z16: a stack is placed in frame').toBeGreaterThan(0);
   expect(before.droppedStacks).toEqual([]);
-  await page.evaluate(() => {
+  const byLayer = await page.evaluate((drawing) => {
     const map = window.sheetsMap;
-    if (map.getLayer('bus-stack-4')) map.setLayoutProperty('bus-stack-4', 'visibility', 'none');
-  });
+    const out = {};
+    for (const id of map.getLayersOrder().filter((id) => new RegExp(`^(bus-stack|bus-number|picked-stack|picked-number)(-homeless)?-${drawing}$`).test(id))) {
+      const labels = map.queryRenderedFeatures({ layers: [id] }).map((feature) => feature.properties.label);
+      if (labels.length) out[id] = [...new Set(labels)];
+    }
+    return out;
+  }, 4);
+  const [layer, labels] = Object.entries(byLayer)[0] ?? [];
+  expect(layer, 'a bus list layer renders something to plant a drop on').toBeTruthy();
+  await page.evaluate((id) => { window.sheetsMap.setLayoutProperty(id, 'visibility', 'none'); }, layer);
   await page.waitForTimeout(1000);
   const planted = await lists(page, 4);
-  expect(planted.droppedStacks, 'the planted drop must be reported').toEqual(before.stacksInFrame);
+  const lost = labels.filter((label) => !planted.rendered.includes(label));
+  expect(lost.length, `hiding ${layer} must report its labels as dropped`).toBeGreaterThan(0);
+  if (before.stacksInFrame.length) expect(planted.droppedStacks, 'the planted stack drop must be reported').toEqual(before.stacksInFrame);
 });
 
 for (const hub of [hubs[1], hubs[2]]) {

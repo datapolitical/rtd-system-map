@@ -1,0 +1,226 @@
+[
+  {
+    "id": "bus-close",
+    "theme": "dark",
+    "url": "https://map.chrisfnicholson.com/#14/39.7406/-104.9878",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -104.9878,
+        39.7406
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/bus-close-dark.png"
+  },
+  {
+    "id": "bus-close",
+    "theme": "light",
+    "url": "https://map.chrisfnicholson.com/#14/39.7406/-104.9878",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -104.9878,
+        39.7406
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/bus-close-light.png"
+  },
+  {
+    "id": "district",
+    "theme": "dark",
+    "url": "https://map.chrisfnicholson.com/#11/39.745/-104.995",
+    "camera": {
+      "zoom": 11,
+      "center": [
+        -104.995,
+        39.745
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/district-dark.png"
+  },
+  {
+    "id": "district",
+    "theme": "light",
+    "url": "https://map.chrisfnicholson.com/#11/39.745/-104.995",
+    "camera": {
+      "zoom": 11,
+      "center": [
+        -104.995,
+        39.745
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/district-light.png"
+  },
+  {
+    "id": "downtown-union",
+    "theme": "dark",
+    "url": "https://map.chrisfnicholson.com/#12/39.7529/-105.0002",
+    "camera": {
+      "zoom": 12,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/downtown-union-dark.png"
+  },
+  {
+    "id": "downtown-union",
+    "theme": "light",
+    "url": "https://map.chrisfnicholson.com/#12/39.7529/-105.0002",
+    "camera": {
+      "zoom": 12,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/downtown-union-light.png"
+  },
+  {
+    "id": "live",
+    "theme": "dark",
+    "url": "https://map.chrisfnicholson.com/#12/39.749/-104.995?mode=live",
+    "camera": {
+      "zoom": 12,
+      "center": [
+        -104.995,
+        39.749
+      ]
+    },
+    "liveOn": "true",
+    "vehicles": 236,
+    "errors": [],
+    "file": "shots/live-dark.png"
+  },
+  {
+    "id": "live",
+    "theme": "light",
+    "url": "https://map.chrisfnicholson.com/#12/39.749/-104.995?mode=live",
+    "camera": {
+      "zoom": 12,
+      "center": [
+        -104.995,
+        39.749
+      ]
+    },
+    "liveOn": "true",
+    "vehicles": 229,
+    "errors": [],
+    "file": "shots/live-light.png"
+  },
+  {
+    "id": "opening",
+    "theme": "dark",
+    "url": "https://map.chrisfnicholson.com/",
+    "camera": {
+      "zoom": 10.25,
+      "center": [
+        -105.001777,
+        39.74593199061688
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/opening-dark.png"
+  },
+  {
+    "id": "opening",
+    "theme": "light",
+    "url": "https://map.chrisfnicholson.com/",
+    "camera": {
+      "zoom": 10.25,
+      "center": [
+        -105.001777,
+        39.74593199061688
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/opening-light.png"
+  },
+  {
+    "id": "rail-close",
+    "theme": "dark",
+    "url": "https://map.chrisfnicholson.com/#14/39.7529/-105.0002",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/rail-close-dark.png"
+  },
+  {
+    "id": "rail-close",
+    "theme": "light",
+    "url": "https://map.chrisfnicholson.com/#14/39.7529/-105.0002",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/rail-close-light.png"
+  },
+  {
+    "id": "regional",
+    "theme": "dark",
+    "url": "https://map.chrisfnicholson.com/#9/39.74/-104.99",
+    "camera": {
+      "zoom": 9,
+      "center": [
+        -104.99,
+        39.74
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/regional-dark.png"
+  },
+  {
+    "id": "regional",
+    "theme": "light",
+    "url": "https://map.chrisfnicholson.com/#9/39.74/-104.99",
+    "camera": {
+      "zoom": 9,
+      "center": [
+        -104.99,
+        39.74
+      ]
+    },
+    "liveOn": "false",
+    "vehicles": 0,
+    "errors": [],
+    "file": "shots/regional-light.png"
+  }
+]

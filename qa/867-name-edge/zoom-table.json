@@ -1,0 +1,527 @@
+[
+  {
+    "zoom": 11,
+    "names": [
+      {
+        "drawing": "1",
+        "nid": "14.0",
+        "name": "Southmoor",
+        "anchor": "top-right",
+        "justify": "right",
+        "offset": "-1.0619322550002834,0.9128512904688251",
+        "box": [
+          388.5,
+          830.5,
+          438.9,
+          841.7
+        ],
+        "rendered": true
+      },
+      {
+        "drawing": "1",
+        "nid": "15.0",
+        "name": "Lone Tree City Center",
+        "anchor": "left",
+        "justify": "left",
+        "offset": "1.174916037733783,0",
+        "box": [
+          604.1,
+          1274.3,
+          686.6,
+          1285.5
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-1.760329442926298,0",
+        "box": [
+          -1.7,
+          455.2,
+          144,
+          468
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-2.6247779260257906,-2.6247779260257906",
+        "box": [
+          -3.2,
+          400.8,
+          142,
+          413.7
+        ],
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.1,
+    "names": [
+      {
+        "drawing": "1",
+        "nid": "14.0",
+        "name": "Southmoor",
+        "anchor": "top-right",
+        "justify": "right",
+        "offset": "-1.0619322550002834,0.9128512904688251",
+        "box": [
+          406.8,
+          859.2,
+          457.2,
+          870.4
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1",
+        "nid": "15.0",
+        "name": "Lone Tree City Center",
+        "anchor": "left",
+        "justify": "left",
+        "offset": "1.174916037733783,0",
+        "box": [
+          632.6,
+          1335.9,
+          715.1,
+          1347.1
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-1.760329442926298,0",
+        "box": [
+          -4,
+          458.1,
+          141.7,
+          470.9
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-2.6247779260257906,-2.6247779260257906",
+        "box": [
+          -4.8,
+          402.4,
+          140.4,
+          415.3
+        ],
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.25,
+    "names": [
+      {
+        "drawing": "1",
+        "nid": "14.0",
+        "name": "Southmoor",
+        "anchor": "top-right",
+        "justify": "right",
+        "offset": "-1.0619322550002834,0.9128512904688251",
+        "box": [
+          436.7,
+          906.1,
+          487.1,
+          917.3
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1",
+        "nid": "15.0",
+        "name": "Lone Tree City Center",
+        "anchor": "left",
+        "justify": "left",
+        "offset": "1.174916037733783,0",
+        "box": [
+          679.3,
+          1436.7,
+          761.8,
+          1447.9
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-1.760329442926298,0",
+        "box": [
+          -7.6,
+          462.7,
+          138.1,
+          475.5
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-2.6247779260257906,-2.6247779260257906",
+        "box": [
+          -7.5,
+          405,
+          137.7,
+          417.9
+        ],
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.5,
+    "names": [
+      {
+        "drawing": "1.5",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-1.760329442926298,0",
+        "box": [
+          -14.5,
+          471.6,
+          131.2,
+          484.4
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-2.6247779260257906,-2.6247779260257906",
+        "box": [
+          -12.6,
+          409.9,
+          132.6,
+          422.8
+        ],
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.75,
+    "names": [
+      {
+        "drawing": "1.5",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-1.760329442926298,0",
+        "box": [
+          -22.8,
+          482.2,
+          122.9,
+          495
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-2.6247779260257906,-2.6247779260257906",
+        "box": [
+          -18.7,
+          415.8,
+          126.5,
+          428.7
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-2.3791675533461585,0",
+        "box": [
+          34.9,
+          476.5,
+          114.4,
+          502.3
+        ],
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-0.9919513294615013,-0.9919513294615013",
+        "box": [
+          -0.4,
+          434.1,
+          144.8,
+          447
+        ],
+        "rendered": true
+      }
+    ]
+  },
+  {
+    "zoom": 11.9,
+    "names": [
+      {
+        "drawing": "1.5",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-1.760329442926298,0",
+        "box": [
+          -28.5,
+          489.5,
+          117.2,
+          502.3
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-2.6247779260257906,-2.6247779260257906",
+        "box": [
+          -22.9,
+          419.8,
+          122.3,
+          432.7
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-2.3791675533461585,0",
+        "box": [
+          29.1,
+          483.9,
+          108.6,
+          509.7
+        ],
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-0.9919513294615013,-0.9919513294615013",
+        "box": [
+          -4.7,
+          438.1,
+          140.5,
+          451
+        ],
+        "rendered": true
+      }
+    ]
+  },
+  {
+    "zoom": 11.95,
+    "names": [
+      {
+        "drawing": "1.5",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-1.760329442926298,0",
+        "box": [
+          -30.5,
+          492.1,
+          115.2,
+          504.9
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-2.6247779260257906,-2.6247779260257906",
+        "box": [
+          -24.4,
+          421.3,
+          120.8,
+          434.2
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-2.3791675533461585,0",
+        "box": [
+          27,
+          486.6,
+          106.5,
+          512.4
+        ],
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-0.9919513294615013,-0.9919513294615013",
+        "box": [
+          -6.2,
+          439.5,
+          139,
+          452.4
+        ],
+        "rendered": true
+      }
+    ]
+  },
+  {
+    "zoom": 12,
+    "names": [
+      {
+        "drawing": "1.5",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-1.760329442926298,0",
+        "box": [
+          -32.6,
+          494.8,
+          113.1,
+          507.6
+        ],
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-2.6247779260257906,-2.6247779260257906",
+        "box": [
+          -26,
+          422.8,
+          119.2,
+          435.7
+        ],
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-2.3791675533461585,0",
+        "box": [
+          24.9,
+          489.3,
+          104.4,
+          515.1
+        ],
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-0.9919513294615013,-0.9919513294615013",
+        "box": [
+          -7.8,
+          440.9,
+          137.4,
+          453.8
+        ],
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 12.5,
+    "names": [
+      {
+        "drawing": "2",
+        "nid": "14.0",
+        "name": "Empower Field at Mile High",
+        "anchor": "right",
+        "justify": "right",
+        "offset": "-2.3791675533461585,0",
+        "box": [
+          -1.3,
+          522.5,
+          78.2,
+          548.3
+        ],
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "nid": "15.0",
+        "name": "Ball Arena / Elitch Gardens",
+        "anchor": "bottom-right",
+        "justify": "right",
+        "offset": "-0.9919513294615013,-0.9919513294615013",
+        "box": [
+          -26.9,
+          458.9,
+          118.3,
+          471.8
+        ],
+        "rendered": false
+      }
+    ]
+  }
+]

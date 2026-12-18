@@ -1,0 +1,37 @@
+run  1: 120 long tasks, max first-party 25 ms, flagged 1
+run  2: 118 long tasks, max first-party 6 ms, flagged 0
+run  3: 123 long tasks, max first-party 7 ms, flagged 0
+run  4: 118 long tasks, max first-party 7 ms, flagged 0
+run  5: 124 long tasks, max first-party 5 ms, flagged 0
+run  6: 75 long tasks, max first-party 5 ms, flagged 0
+run  7: 62 long tasks, max first-party 5 ms, flagged 0
+run  8: 39 long tasks, max first-party 12 ms, flagged 0
+run  9: 24 long tasks, max first-party 5 ms, flagged 0
+run 10: 12 long tasks, max first-party 5 ms, flagged 0
+run 11: 8 long tasks, max first-party 0 ms, flagged 0
+run 12: 10 long tasks, max first-party 0 ms, flagged 0
+run 13: 10 long tasks, max first-party 5 ms, flagged 0
+run 14: 5 long tasks, max first-party 0 ms, flagged 0
+run 15: 9 long tasks, max first-party 0 ms, flagged 0
+run 16: 3 long tasks, max first-party 0 ms, flagged 0
+run 17: 2 long tasks, max first-party 0 ms, flagged 0
+run 18: 0 long tasks, max first-party 0 ms, flagged 0
+run 19: 2 long tasks, max first-party 0 ms, flagged 0
+run 20: 2 long tasks, max first-party 0 ms, flagged 0
+run 21: 1 long tasks, max first-party 0 ms, flagged 0
+run 22: 1 long tasks, max first-party 0 ms, flagged 0
+run 23: 3 long tasks, max first-party 0 ms, flagged 0
+run 24: 2 long tasks, max first-party 0 ms, flagged 0
+run 25: 0 long tasks, max first-party 0 ms, flagged 0
+run 26: 1 long tasks, max first-party 0 ms, flagged 0
+run 27: 0 long tasks, max first-party 0 ms, flagged 0
+run 28: 1 long tasks, max first-party 0 ms, flagged 0
+run 29: 0 long tasks, max first-party 0 ms, flagged 0
+run 30: 0 long tasks, max first-party 0 ms, flagged 0
+
+first-party scripts seen in flagged frames:
+  25 ms max, 25 ms total over 1 frames: /js/live-feed.js EventTargetImpl.onmessage
+
+flagged tasks:
+  run 1: task 89 ms at +5593, max first-party 25 ms
+    frame 167 ms, first-party 25 ms: /js/live-feed.js EventTargetImpl.onmessage

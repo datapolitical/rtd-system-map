@@ -1,0 +1,171 @@
+{
+ "when": "2026-12-18T16:51:30.183Z",
+ "harness": "qa/post-main-profile/trace.mjs",
+ "profile": {
+  "platform": "GitHub macOS runner, ANGLE Metal (Apple Paravirtual), 390x844@2x, CPU 4x, strict 4G, cold visit",
+  "job": "mac-job 1870",
+  "live_light": {
+   "rtd_main": 2262,
+   "rtd_map_made": 3192,
+   "rtd_load": 5693,
+   "window": 3454,
+   "post_map": 2581,
+   "main_busy": 2157,
+   "main_idle": 1274,
+   "style_build": 312,
+   "layer_install": 226,
+   "placement": 298,
+   "render": 855,
+   "gl_link": 178,
+   "loaf_script": 1618,
+   "loaf_render": 1130,
+   "errors": 0,
+   "drawn_features": 3288
+  },
+  "opening_style_layers": 413,
+  "rendered_layers": 27
+ },
+ "fix": {
+  "summary": "Start the stamped opening tile ranges at rtd:map-made instead of rtd:main, at high priority, and key the range memo by pathname so the loader reuses them.",
+  "files": [
+   "public/index.html",
+   "public/js/sheets/main.js",
+   "public/js/sheets/first.js"
+  ]
+ },
+ "beforeAfter": {
+  "platform": "GitHub ubuntu-24.04 runner (SwiftShader), same harness/profile, local build with #poster stamp regenerated for the served tiles",
+  "job": "mac-job 1898",
+  "note": "The macOS A/B could not run: three attempts (mac-jobs 1884, 1893, 1902) were cancelled by GitHub while queued for a macOS runner.",
+  "light": {
+   "before": {
+    "rtd_main": 2315,
+    "rtd_map_made": 3730,
+    "rtd_load": 6715,
+    "window": 4405,
+    "post_map": 2960,
+    "main_busy": 2877,
+    "main_idle": 1518,
+    "style_build": 184,
+    "layer_install": 146,
+    "placement": 202,
+    "render": 571,
+    "gl_link": 112,
+    "loaf_script": 898,
+    "loaf_render": 638,
+    "errors": 11,
+    "drawn_features": 3421
+   },
+   "after": {
+    "rtd_main": 2312,
+    "rtd_map_made": 3729,
+    "rtd_load": 6080,
+    "window": 3769,
+    "post_map": 2344,
+    "main_busy": 2570,
+    "main_idle": 1202,
+    "style_build": 183,
+    "layer_install": 148,
+    "placement": 185,
+    "render": 557,
+    "gl_link": 114,
+    "loaf_script": 908,
+    "loaf_render": 670,
+    "errors": 12,
+    "drawn_features": 3421
+   },
+   "delta": {
+    "main": -3,
+    "mapMade": -1,
+    "load": -635,
+    "window": -636,
+    "windowMinusMapMade": -616,
+    "traceBusy": -307,
+    "traceIdle": -316
+   },
+   "loads_before": [
+    6867,
+    6504,
+    6668,
+    6795,
+    6715
+   ],
+   "loads_after": [
+    6302,
+    6066,
+    6144,
+    6060,
+    6080
+   ]
+  },
+  "dark": {
+   "before": {
+    "rtd_main": 2320,
+    "rtd_map_made": 3752,
+    "rtd_load": 6750,
+    "window": 4426,
+    "post_map": 2982,
+    "main_busy": 2885,
+    "main_idle": 1525,
+    "style_build": 178,
+    "layer_install": 138,
+    "placement": 189,
+    "render": 579,
+    "gl_link": 116,
+    "loaf_script": 918,
+    "loaf_render": 640,
+    "errors": 14,
+    "drawn_features": 3246
+   },
+   "after": {
+    "rtd_main": 2317,
+    "rtd_map_made": 3738,
+    "rtd_load": 6109,
+    "window": 3792,
+    "post_map": 2364,
+    "main_busy": 2609,
+    "main_idle": 1183,
+    "style_build": 187,
+    "layer_install": 149,
+    "placement": 187,
+    "render": 614,
+    "gl_link": 116,
+    "loaf_script": 1010,
+    "loaf_render": 767,
+    "errors": 10,
+    "drawn_features": 3246
+   },
+   "delta": {
+    "main": -3,
+    "mapMade": -14,
+    "load": -641,
+    "window": -634,
+    "windowMinusMapMade": -618,
+    "traceBusy": -276,
+    "traceIdle": -342
+   },
+   "loads_before": [
+    6729,
+    6754,
+    6688,
+    6811,
+    6750
+   ],
+   "loads_after": [
+    6245,
+    6301,
+    6109,
+    6075,
+    6052
+   ]
+  }
+ },
+ "pixels": {
+  "method": "qa/post-main-profile/compare.mjs on rep1 captures",
+  "identical": false,
+  "changed_px": 3176,
+  "of": 1316640,
+  "max_channel_diff": 79,
+  "note": "All lines, stations and labels are in the same places; the differing pixels are one label crossfade opacity (the same difference appears between two reps of the same build, e.g. dark before rep1 vs rep2: 2948 px, max 69)."
+ }
+}

@@ -318,6 +318,11 @@ const map = new maplibregl.Map({
   zoomLevelsToOverscale: undefined,
 });
 performance.mark('rtd:map-made');
+// Load speed: the opening view's stamped tile ranges start now (index.html defines
+// this). Every module has run, so the pipe is free for the sheet's own bytes; started
+// earlier they competed with the module graph (post-main profile), and left at the
+// loader's 'default' they queued behind its header reads for ~2 s.
+window.__startEarlyTiles?.();
 // The chosen time (#11) once the style is in: MapLibre will not take global state before it.
 map.once('load', () => map.setGlobalStateProperty('time', chosenTime));
 // A WebGL context lost mid-session is not the no-WebGL startup failure (#548): the
@@ -923,13 +928,19 @@ map.on('idle', townsOnScreen);
 // (PR709 evidence, residuals 19 and 40: "Eastlake / 124th Ave", "Wheat Ridge / Ward Road"
 // and the AURORA / Peoria / Thornton Crossroads edges). Panning or zooming brings it back.
 const nameBase = new Map();
-function namesOffChrome() {
-  const n = activeDrawing().id;
-  const ids = [`name-${n}`, `letter-${n}`, `letter-chip-${n}`, `letter-square-${n}`, `pointer-${n}`].filter((id) => map.getLayer(id));
+/** Keep one drawing's station names and their letters off the controls.
+ * Every drawing in the crossfade is filtered, not just the active one: at a band edge the
+ * neighbouring drawing's names are still drawn (fadesAtEdge), and filtering only the
+ * active drawing let the neighbour's copy run under the search bar (#926). */
+function namesOffChromeFor(drawing, rects, box) {
+  const n = drawing.id;
+  // On the whole-district sheet every chip belongs to a line's far end, and the chip is
+  // what names the line there (sizes.js: a letter at each rail line's end). The name may
+  // be dropped (under the chrome, or past the screen edge), and the chip with it would
+  // leave the line unnamed (#925: N and W at z9). The chip itself is held at its station,
+  // so it stays on the map even when its name is dropped; only the names are filtered.
+  const ids = [`name-${n}`, `letter-${n}`, ...(drawing.whole ? [] : [`letter-chip-${n}`, `letter-square-${n}`]), `pointer-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
-  for (const id of ids) nameBase.set(id, map.getFilter(id) ?? null);
-  const box = map.getContainer().getBoundingClientRect();
-  const rects = controlRects(chromeElements(), box);
   const source = `sheet-${n}`;
   const names = map.getSource(source)
     ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
@@ -939,7 +950,6 @@ function namesOffChrome() {
   // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
   // (10 px at every drawing), so this ratio, theirs included, overstates them by at most
   // the regular size's growth across a band.
-  const drawing = activeDrawing();
   const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
   const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
   const at = (c) => map.project(c);
@@ -961,6 +971,12 @@ function namesOffChrome() {
     if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
     map.setFilter(id, filter);
   }
+}
+function namesOffChrome() {
+  const box = map.getContainer().getBoundingClientRect();
+  const rects = controlRects(chromeElements(), box);
+  const i = DRAWINGS.indexOf(activeDrawing());
+  for (const drawing of [DRAWINGS[i - 1], DRAWINGS[i], DRAWINGS[i + 1]].filter(Boolean)) namesOffChromeFor(drawing, rects, box);
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
