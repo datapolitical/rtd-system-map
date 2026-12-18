@@ -97,7 +97,11 @@ export function setPass({ mode, colours, classOf, routeColours, keep }) {
         set(l.id, 'text-opacity', 0);
         continue;
       }
-      if (mode === 'T') { set(l.id, 'text-opacity', 0); continue; }
+      // The no-text pass measures what names cover: station and place name text is
+      // hidden, while a line letter stays whole. A rail letter sits on its line by
+      // design ("Only what names a line sits on it"), and its badge must be the same
+      // in both passes so it cancels instead of counting as a covered rail core.
+      if (mode === 'T') { if (classOf[l.id] === 'name') set(l.id, 'text-opacity', 0); continue; }
       if (mode === 'B') { set(l.id, 'text-opacity', 0); set(l.id, 'icon-opacity', 0); continue; }
       const cur = map.getPaintProperty(l.id, 'text-opacity');
       set(l.id, 'text-opacity', typeof cur === 'number' ? (cur > 0.01 ? 1 : 0) : ['case', ['>', cur ?? 1, 0.01], 1, 0]);
