@@ -1,0 +1,50 @@
+[
+ {
+  "boundary": 11,
+  "dir": 1,
+  "zoom": 11.004142857142858,
+  "band": 1.5,
+  "active": 1.5,
+  "activeAfter": null,
+  "target": 1.5,
+  "bandInk": 850,
+  "allInk": 850,
+  "file": "chromium-light-z11-in.png"
+ },
+ {
+  "boundary": 11,
+  "dir": -1,
+  "zoom": 10.99482857145582,
+  "band": 1,
+  "active": 1,
+  "activeAfter": null,
+  "target": 1,
+  "bandInk": 661,
+  "allInk": 661,
+  "file": "chromium-light-z11-out.png"
+ },
+ {
+  "boundary": 13,
+  "dir": 1,
+  "zoom": 13.003285714285715,
+  "band": 2.5,
+  "active": 2.5,
+  "activeAfter": null,
+  "target": 2.5,
+  "bandInk": 453,
+  "allInk": 453,
+  "file": "chromium-light-z13-in.png"
+ },
+ {
+  "boundary": 13,
+  "dir": -1,
+  "zoom": 12.996685714176722,
+  "band": 2,
+  "active": 2,
+  "activeAfter": null,
+  "target": 2,
+  "bandInk": 419,
+  "allInk": 419,
+  "file": "chromium-light-z13-out.png"
+ }
+]

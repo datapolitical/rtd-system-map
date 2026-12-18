@@ -52,18 +52,23 @@ sweep; tiles were requested, dropped and requested again.
 
 ## Evidence
 
-- The unmodified sweep check: on main it failed every run (0 of 3 runs, both
-  themes). With this change it passed 2 of 3 runs in one batch and 2 of 4 in a
-  later one; the software-GL GitHub runner's timing varies so much between jobs
-  that the same build measures differently run to run (main itself has measured
-  0 to 31 zero-ink frames per theme). On the Mac, where the check also runs,
-  it passed 6 of 6 runs across builds and the per-frame diagnostic recorded no
-  zero-ink frame in Chromium (Metal GPU) or WebKit in either theme.
+- **Mac (the named target environment):** the unmodified sweep check passed
+  both runs (`phone-light`, `phone-dark`), and the per-frame diagnostic
+  recorded 0 zero-ink frames in Chromium on the Metal GPU and in WebKit, light
+  and dark, 2 reps each. Handoff captures at z11 and z13, in and out, in both
+  engines and themes all draw transit. Paired strict-4G first visit: main
+  3199 ms ready (median of 3), this build 3214 ms, same bytes and requests.
+- **GitHub software-GL runner:** the same build measures very differently from
+  job to job (main itself has recorded 0 to 31 zero-ink frames per theme). In
+  the paired confirmation runs main failed all 3 and this build passed 2 of 3.
+  Every zero-ink frame records the band drawing hidden while the previous
+  drawing is painted: no rider-visible blank, but the incoming drawing can lag
+  its band on a loaded runner.
 - No drawing is shown twice and no frame is left without transit in
   `zoom-handoff.spec.mjs`; its deep tests fail the same way on main in this
   environment.
-- First-visit load on strict 4G and a pinch at Union Station are measured
-  paired against main in the same job; see the pull request.
+- `npm test`: 2063 of 2064 pass, the failure being the pre-existing stale
+  `qa/operate/COVERAGE.md`.
 
 ## Limits
 
