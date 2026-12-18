@@ -13,8 +13,8 @@ import { codexWeeklyPercent, guardDecision } from '../qa/screen/usage-guard.mjs'
 
 const S = (f) => readFileSync(new URL(`../qa/screen/${f}`, import.meta.url), 'utf8');
 
-test('config: Opus 5.5 is the only premium name (the fallback), with a pinned Codex reasoning level kept; look.model is a free model for now', () => {
-  assert.equal(CONFIG.look.model, 'opencode-go/muse-ember-1.1-free');
+test('config: Opus 5.5 is the only premium name (the fallback), with a pinned Codex reasoning level kept; look.model is a free model', () => {
+  assert.equal(CONFIG.look.model, 'opencode/deepseek-v4.1-flash-free');
   assert.deepEqual(CONFIG.look.premium, ['claude-opus-5-5']);
   assert.equal(CONFIG.look.effort, 'xhigh');
 });
@@ -52,12 +52,13 @@ test('usage guard CLI: unset variables, or an unreachable URL, mean run (exit 0)
   assert.equal(run({ RTD_USAGE_URL: 'http://127.0.0.1:9/nothing' }), '');
 });
 
-test('weekly start: submits the weekly brief on the free model with no session, guards first, and keeps no addresses', () => {
+test('weekly start: submits the weekly brief on the free route mac-job picks, with no session, guards first, and keeps no addresses', () => {
   const s = S('weekly-start.sh'), after = S('weekly-after.sh');
   assert.ok(s.indexOf('usage-guard.mjs') < s.indexOf('git pull'), 'the guard runs before anything is started');
   assert.match(s, /branch="mac\/screen-weekly-\$day"/);
   assert.match(s, /--brief-file qa\/screen\/weekly-job\.md --session none/);
-  assert.match(s, /--engine opencode --model opencode-go\/muse-ember-1\.1-free/);
+  assert.match(s, /--engine opencode 2>&1/);
+  assert.doesNotMatch(s, /--model/);
   assert.match(after, /archive "refs\/heads\/\$branch" weekly-results/);
   assert.match(after, /findings-list\.mjs" --weekly/);
   for (const f of ['weekly-start.sh', 'weekly-after.sh', 'usage-guard.mjs', 'systemd/rtd-screen-weekly.service', 'systemd/rtd-screen-weekly.timer']) {

@@ -13,7 +13,8 @@ and reports only what is new.
 1. **The timer on the server** (`qa/screen/systemd/rtd-screen-nightly.timer`, 01:20 Denver) runs
    `qa/screen/nightly-start.sh`. It first brings the checkout up to date (`git pull --ff-only`), then submits the Mac
    job (`mac-job submit` with `--session none`, so the job's own result message goes to nobody; the engine `opencode`
-   with `opencode-go/muse-ember-1.1-free`; base the commit it just pulled) whose brief is `qa/screen/nightly-job.md`. It
+   with no `--model`, so mac-job picks the first healthy free route from its route list; base the commit it just pulled)
+   whose brief is `qa/screen/nightly-job.md`. It
    takes the job number from the submit output and checks `mac-job status N` every 5 minutes, up to the job's limit
    (60 minutes) plus 15 minutes.
 2. **The Mac job** follows `nightly-job.md` word for word: `npm ci`, `npm run check:nightly`, then commits the small
@@ -35,7 +36,7 @@ the timer is a separate step (copy the two units to the user's systemd directory
 
 No model is called and no Claude: the checks are rules only. `nightly.test.mjs` walks every file the nightly path loads
 and fails if one is in `look/` or is `model.mjs`, and fails if the nightly or its brief mention the weekly step. The Mac
-job's agent is Ember (a free model); it only types the commands in the brief.
+job's agent is a free model (mac-job's first healthy free route); it only types the commands in the brief.
 
 ## A group, and its key
 
@@ -83,7 +84,7 @@ output with no checking: `npm run check:nightly -- --out DIR --from-data DATADIR
 
 ## What it costs
 
-No model, no Claude, no GitHub minutes. About 20 minutes of the Mac, a few MB on the server a night, and one Ember
+No model, no Claude, no GitHub minutes. About 20 minutes of the Mac, a few MB on the server a night, and one free-model
 agent turn to run the brief.
 
 ## The proof run (2026-12-12)
