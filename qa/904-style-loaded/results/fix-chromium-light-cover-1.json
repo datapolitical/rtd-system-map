@@ -1,0 +1,281 @@
+{
+ "browser": "chromium",
+ "version": "140.0.7339.186",
+ "theme": "light",
+ "variant": "cover-1",
+ "freezeKeepout": false,
+ "viewport": "390x844",
+ "deviceScaleFactor": 3,
+ "place": {
+  "lat": 39.7536,
+  "lon": -105.00067
+ },
+ "at": "2026-12-18T18:22:53.604Z",
+ "sweeps": {
+  "band": {
+   "frames": 103,
+   "seconds": 2.06,
+   "unloadedShare": 0.456,
+   "reasonFrames": {
+    "styleLoaded": 0,
+    "updatedSources": 0,
+    "image": 0,
+    "tileManagers": 47
+   },
+   "failIds": {
+    "sheet-0": 13,
+    "sheet-2": 13,
+    "ground-0": 7,
+    "ground-2": 13,
+    "keep-off-controls": 41
+   },
+   "failingUsedIds": {
+    "sheet-0": 13,
+    "sheet-2": 13,
+    "ground-0": 7,
+    "ground-2": 13,
+    "keep-off-controls": 41
+   },
+   "failReasons": {
+    "tiles-loading": 73,
+    "source-reloading": 14
+   },
+   "usedManagers": {
+    "n": 103,
+    "mean": 12,
+    "p50": 12,
+    "p95": 12,
+    "max": 12
+   },
+   "pendingTiles": {
+    "maxPerFrame": 20,
+    "meanPerFrame": 2.7
+   },
+   "baselineMs": {
+    "n": 6,
+    "mean": 15.35,
+    "p50": 15.9,
+    "p95": 25.3,
+    "max": 25.3
+   },
+   "intervalMs": {
+    "n": 102,
+    "mean": 19.34,
+    "p50": 18.5,
+    "p95": 23.4,
+    "max": 67.1
+   },
+   "renderMs": {
+    "n": 104,
+    "mean": 18.4,
+    "p50": 17.8,
+    "p95": 21.1,
+    "max": 49.1
+   },
+   "timerDelayMs": {
+    "n": 70,
+    "mean": 29.4,
+    "p50": 34.1,
+    "p95": 48.8,
+    "max": 69.7
+   },
+   "longFrames": {
+    "over33": 2,
+    "over50": 1
+   },
+   "loaf": {
+    "n": 2,
+    "maxMs": 66.9,
+    "totalMs": 118.1
+   },
+   "switches": 0,
+   "atSwitch": {
+    "interval": null,
+    "render": null
+   },
+   "awayFromSwitch": {
+    "interval": {
+     "n": 102,
+     "mean": 19.34,
+     "p50": 18.5,
+     "p95": 23.4,
+     "max": 67.1
+    },
+    "render": {
+     "n": 104,
+     "mean": 18.4,
+     "p50": 17.8,
+     "p95": 21.1,
+     "max": 49.1
+    }
+   },
+   "adds": {
+    "setStyle": 0,
+    "addLayer": 0,
+    "removeLayer": 0,
+    "styleAddLayer": 0,
+    "styleRemoveLayer": 0
+   },
+   "setDataCalls": 17,
+   "setDataSkipped": 0,
+   "settleMs": 0
+  },
+  "cross": {
+   "frames": 99,
+   "seconds": 2.06,
+   "unloadedShare": 0.485,
+   "reasonFrames": {
+    "styleLoaded": 0,
+    "updatedSources": 0,
+    "image": 0,
+    "tileManagers": 48
+   },
+   "failIds": {
+    "keep-off-controls": 44,
+    "ground": 6,
+    "sheet-2.5": 11,
+    "ground-2.5": 9
+   },
+   "failingUsedIds": {
+    "keep-off-controls": 44,
+    "ground": 6,
+    "sheet-2.5": 11,
+    "ground-2.5": 9
+   },
+   "failReasons": {
+    "source-reloading": 14,
+    "tiles-loading": 56
+   },
+   "usedManagers": {
+    "n": 99,
+    "mean": 12.71,
+    "p50": 12,
+    "p95": 14,
+    "max": 14
+   },
+   "pendingTiles": {
+    "maxPerFrame": 33,
+    "meanPerFrame": 3
+   },
+   "baselineMs": {
+    "n": 17,
+    "mean": 19.58,
+    "p50": 16.6,
+    "p95": 38,
+    "max": 38
+   },
+   "intervalMs": {
+    "n": 98,
+    "mean": 20.49,
+    "p50": 17.1,
+    "p95": 28.4,
+    "max": 59.8
+   },
+   "renderMs": {
+    "n": 99,
+    "mean": 19.5,
+    "p50": 16.6,
+    "p95": 26.7,
+    "max": 50.3
+   },
+   "timerDelayMs": {
+    "n": 71,
+    "mean": 29.02,
+    "p50": 22.4,
+    "p95": 52,
+    "max": 102.9
+   },
+   "longFrames": {
+    "over33": 3,
+    "over50": 2
+   },
+   "loaf": {
+    "n": 2,
+    "maxMs": 76.9,
+    "totalMs": 129.2
+   },
+   "switches": 1,
+   "atSwitch": {
+    "interval": {
+     "n": 3,
+     "mean": 22.8,
+     "p50": 25.8,
+     "p95": 26,
+     "max": 26
+    },
+    "render": {
+     "n": 3,
+     "mean": 24.47,
+     "p50": 23.9,
+     "p95": 25.8,
+     "max": 25.8
+    }
+   },
+   "awayFromSwitch": {
+    "interval": {
+     "n": 95,
+     "mean": 20.41,
+     "p50": 17.1,
+     "p95": 28.4,
+     "max": 59.8
+    },
+    "render": {
+     "n": 96,
+     "mean": 19.34,
+     "p50": 16.6,
+     "p95": 26.7,
+     "max": 50.3
+    }
+   },
+   "adds": {
+    "setStyle": 0,
+    "addLayer": 0,
+    "removeLayer": 0,
+    "styleAddLayer": 0,
+    "styleRemoveLayer": 0
+   },
+   "setDataCalls": 16,
+   "setDataSkipped": 0,
+   "settleMs": 88
+  }
+ },
+ "errors": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "instrument": {
+  "managerIds": [
+   "ground",
+   "sheet-0",
+   "routes-0",
+   "sheet-1",
+   "routes-1",
+   "sheet-1.5",
+   "routes-1.5",
+   "sheet-2",
+   "routes-2",
+   "sheet-2.5",
+   "routes-2.5",
+   "sheet-3",
+   "routes-3",
+   "sheet-3.5",
+   "routes-3.5",
+   "sheet-4",
+   "routes-4",
+   "route-stops",
+   "route-ends",
+   "keep-off-controls",
+   "landmarks",
+   "ground-0",
+   "ground-1",
+   "ground-1.5",
+   "ground-2",
+   "ground-2.5",
+   "ground-3",
+   "ground-3.5",
+   "ground-4"
+  ],
+  "managers": 29
+ }
+}

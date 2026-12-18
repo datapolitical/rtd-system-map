@@ -1,0 +1,244 @@
+{
+ "browser": "chromium",
+ "version": "140.0.7339.186",
+ "theme": "light",
+ "variant": "normal",
+ "freezeKeepout": false,
+ "viewport": "390x844",
+ "deviceScaleFactor": 3,
+ "place": {
+  "lat": 39.7536,
+  "lon": -105.00067
+ },
+ "at": "2026-12-18T18:30:47.332Z",
+ "sweeps": {
+  "band": {
+   "frames": 92,
+   "seconds": 2.06,
+   "unloadedShare": 0.5,
+   "reasonFrames": {
+    "styleLoaded": 0,
+    "updatedSources": 0,
+    "image": 0,
+    "tileManagers": 46
+   },
+   "failIds": {
+    "sheet-0": 8,
+    "sheet-2": 8,
+    "keep-off-controls": 40,
+    "ground-0": 8,
+    "ground-2": 8,
+    "sheet-2.5": 11,
+    "ground-2.5": 9
+   },
+   "failingUsedIds": {
+    "sheet-0": 8,
+    "sheet-2": 8,
+    "keep-off-controls": 40,
+    "ground-0": 8,
+    "ground-2": 8,
+    "sheet-2.5": 11,
+    "ground-2.5": 9
+   },
+   "failReasons": {
+    "tiles-loading": 76,
+    "source-reloading": 16
+   },
+   "usedManagers": {
+    "n": 92,
+    "mean": 13.74,
+    "p50": 14,
+    "p95": 14,
+    "max": 14
+   },
+   "visibleSymbols": {
+    "n": 92,
+    "mean": 23.63,
+    "p50": 22,
+    "p95": 28,
+    "max": 28
+   },
+   "pendingTiles": {
+    "maxPerFrame": 31,
+    "meanPerFrame": 4.4
+   },
+   "baselineMs": {
+    "n": 6,
+    "mean": 14.23,
+    "p50": 13.3,
+    "p95": 21.5,
+    "max": 21.5
+   },
+   "intervalMs": {
+    "n": 91,
+    "mean": 22.11,
+    "p50": 19.8,
+    "p95": 33.7,
+    "max": 62.9
+   },
+   "renderMs": {
+    "n": 92,
+    "mean": 19.82,
+    "p50": 18.9,
+    "p95": 25.6,
+    "max": 48.5
+   },
+   "updateMs": {
+    "n": 105,
+    "mean": 0.61,
+    "p50": 0.6,
+    "p95": 0.8,
+    "max": 1.6
+   },
+   "paintMs": {
+    "n": 108,
+    "mean": 0.75,
+    "p50": 0.6,
+    "p95": 1.5,
+    "max": 7.3
+   },
+   "styleMs": {
+    "n": 100,
+    "mean": 0.73,
+    "p50": 0.6,
+    "p95": 1,
+    "max": 4.1
+   },
+   "placementMs": {
+    "n": 108,
+    "mean": 5.9,
+    "p50": 6.2,
+    "p95": 7.4,
+    "max": 9.7
+   },
+   "timerDelayMs": {
+    "n": 69,
+    "mean": 29.05,
+    "p50": 23.2,
+    "p95": 51.1,
+    "max": 89.7
+   },
+   "longFrames": {
+    "over33": 5,
+    "over50": 2
+   },
+   "loaf": {
+    "n": 3,
+    "maxMs": 70.7,
+    "totalMs": 186.2
+   },
+   "switches": 0,
+   "atSwitch": {
+    "interval": null,
+    "render": null
+   },
+   "awayFromSwitch": {
+    "interval": {
+     "n": 91,
+     "mean": 22.11,
+     "p50": 19.8,
+     "p95": 33.7,
+     "max": 62.9
+    },
+    "render": {
+     "n": 92,
+     "mean": 19.82,
+     "p50": 18.9,
+     "p95": 25.6,
+     "max": 48.5
+    }
+   },
+   "adds": {
+    "setStyle": 0,
+    "addLayer": 0,
+    "removeLayer": 0,
+    "styleAddLayer": 0,
+    "styleRemoveLayer": 0
+   },
+   "setDataCalls": 17,
+   "setDataSkipped": 0,
+   "managerMs": [
+    [
+     "ground",
+     6.1
+    ],
+    [
+     "keep-off-controls",
+     5.3
+    ],
+    [
+     "sheet-0",
+     4.2
+    ],
+    [
+     "route-stops",
+     3.8
+    ],
+    [
+     "sheet-2",
+     3.6
+    ],
+    [
+     "ground-2.5",
+     3.4
+    ],
+    [
+     "ground-2",
+     3.4
+    ],
+    [
+     "sheet-1.5",
+     3.2
+    ],
+    [
+     "ground-1",
+     2.8
+    ],
+    [
+     "sheet-1",
+     2.8
+    ]
+   ],
+   "settleMs": 21
+  }
+ },
+ "errors": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "instrument": {
+  "managerIds": [
+   "ground",
+   "sheet-0",
+   "routes-0",
+   "sheet-1",
+   "routes-1",
+   "sheet-1.5",
+   "routes-1.5",
+   "sheet-2",
+   "routes-2",
+   "sheet-2.5",
+   "routes-2.5",
+   "sheet-3",
+   "routes-3",
+   "sheet-3.5",
+   "routes-3.5",
+   "sheet-4",
+   "routes-4",
+   "route-stops",
+   "route-ends",
+   "keep-off-controls",
+   "landmarks",
+   "ground-0",
+   "ground-1",
+   "ground-1.5",
+   "ground-2",
+   "ground-2.5",
+   "ground-3",
+   "ground-3.5",
+   "ground-4"
+  ],
+  "managers": 29
+ }
+}

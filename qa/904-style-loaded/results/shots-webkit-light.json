@@ -1,0 +1,258 @@
+{
+ "browser": "webkit",
+ "version": "26.0",
+ "theme": "light",
+ "variant": "normal",
+ "freezeKeepout": false,
+ "viewport": "390x844",
+ "deviceScaleFactor": 3,
+ "place": {
+  "lat": 39.7536,
+  "lon": -105.00067
+ },
+ "at": "2026-12-18T18:37:40.058Z",
+ "sweeps": {
+  "cross": {
+   "frames": 74,
+   "seconds": 2.06,
+   "unloadedShare": 0.635,
+   "reasonFrames": {
+    "styleLoaded": 0,
+    "updatedSources": 0,
+    "image": 0,
+    "tileManagers": 47
+   },
+   "failIds": {
+    "sheet-0": 7,
+    "sheet-1": 5,
+    "sheet-2.5": 7,
+    "keep-off-controls": 45,
+    "ground-0": 6,
+    "ground-1": 7,
+    "ground-2.5": 7,
+    "ground": 3
+   },
+   "failingUsedIds": {
+    "sheet-0": 7,
+    "sheet-1": 5,
+    "sheet-2.5": 7,
+    "keep-off-controls": 45,
+    "ground-0": 6,
+    "ground-1": 7,
+    "ground-2.5": 7,
+    "ground": 3
+   },
+   "failReasons": {
+    "tiles-loading": 71,
+    "source-reloading": 16
+   },
+   "usedManagers": {
+    "n": 74,
+    "mean": 13.92,
+    "p50": 14,
+    "p95": 14,
+    "max": 14
+   },
+   "visibleSymbols": {
+    "n": 74,
+    "mean": 28,
+    "p50": 28,
+    "p95": 28,
+    "max": 28
+   },
+   "pendingTiles": {
+    "maxPerFrame": 27,
+    "meanPerFrame": 3.9
+   },
+   "baselineMs": {
+    "n": 11,
+    "mean": 16.55,
+    "p50": 14,
+    "p95": 37,
+    "max": 37
+   },
+   "intervalMs": {
+    "n": 73,
+    "mean": 27.56,
+    "p50": 27,
+    "p95": 38,
+    "max": 53
+   },
+   "renderMs": {
+    "n": 74,
+    "mean": 23.69,
+    "p50": 24,
+    "p95": 28,
+    "max": 44
+   },
+   "updateMs": {
+    "n": 91,
+    "mean": 0.55,
+    "p50": 0,
+    "p95": 1,
+    "max": 6
+   },
+   "paintMs": {
+    "n": 95,
+    "mean": 1.12,
+    "p50": 1,
+    "p95": 2,
+    "max": 3
+   },
+   "styleMs": {
+    "n": 85,
+    "mean": 1.15,
+    "p50": 1,
+    "p95": 2,
+    "max": 4
+   },
+   "placementMs": {
+    "n": 95,
+    "mean": 7.75,
+    "p50": 9,
+    "p95": 10,
+    "max": 11
+   },
+   "timerDelayMs": {
+    "n": 78,
+    "mean": 26.42,
+    "p50": 26,
+    "p95": 37,
+    "max": 53
+   },
+   "longFrames": {
+    "over33": 7,
+    "over50": 1
+   },
+   "loaf": {
+    "n": 0,
+    "maxMs": 0,
+    "totalMs": 0
+   },
+   "switches": 1,
+   "atSwitch": {
+    "interval": {
+     "n": 3,
+     "mean": 27.67,
+     "p50": 29,
+     "p95": 31,
+     "max": 31
+    },
+    "render": {
+     "n": 3,
+     "mean": 26.67,
+     "p50": 27,
+     "p95": 27,
+     "max": 27
+    }
+   },
+   "awayFromSwitch": {
+    "interval": {
+     "n": 70,
+     "mean": 27.56,
+     "p50": 27,
+     "p95": 38,
+     "max": 53
+    },
+    "render": {
+     "n": 71,
+     "mean": 23.56,
+     "p50": 23,
+     "p95": 28,
+     "max": 44
+    }
+   },
+   "adds": {
+    "setStyle": 0,
+    "addLayer": 0,
+    "removeLayer": 0,
+    "styleAddLayer": 0,
+    "styleRemoveLayer": 0
+   },
+   "setDataCalls": 17,
+   "setDataSkipped": 0,
+   "managerMs": [
+    [
+     "ground",
+     8
+    ],
+    [
+     "route-stops",
+     4
+    ],
+    [
+     "sheet-2.5",
+     3
+    ],
+    [
+     "route-ends",
+     3
+    ],
+    [
+     "ground-2.5",
+     3
+    ],
+    [
+     "keep-off-controls",
+     2
+    ],
+    [
+     "ground-0",
+     1
+    ],
+    [
+     "ground-1.5",
+     1
+    ],
+    [
+     "sheet-0",
+     1
+    ],
+    [
+     "sheet-1",
+     1
+    ]
+   ],
+   "settleMs": 95
+  }
+ },
+ "errors": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "instrument": {
+  "managerIds": [
+   "ground",
+   "sheet-0",
+   "routes-0",
+   "sheet-1",
+   "routes-1",
+   "sheet-1.5",
+   "routes-1.5",
+   "sheet-2",
+   "routes-2",
+   "sheet-2.5",
+   "routes-2.5",
+   "sheet-3",
+   "routes-3",
+   "sheet-3.5",
+   "routes-3.5",
+   "sheet-4",
+   "routes-4",
+   "route-stops",
+   "route-ends",
+   "keep-off-controls",
+   "landmarks",
+   "ground-0",
+   "ground-1",
+   "ground-1.5",
+   "ground-2",
+   "ground-2.5",
+   "ground-3",
+   "ground-3.5",
+   "ground-4"
+  ],
+  "managers": 29
+ }
+}
