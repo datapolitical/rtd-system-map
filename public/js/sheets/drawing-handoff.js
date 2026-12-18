@@ -206,8 +206,12 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       // Unhide the neighbour's fading layers before MapLibre updates its tile managers:
       // it marks a manager used only when a layer of its drawing is visible at this zoom,
       // so unhiding afterwards (the dump at z10.75: sheet-1.5 unused, nothing rendered)
-      // leaves the incoming drawing's tiles unloaded for the whole window.
-      if (atEdge) show(target, camera.zoom);
+      // leaves the incoming drawing's tiles unloaded for the whole window. The active
+      // drawing does not change here: the window is where the neighbour's labels fade,
+      // not where its lines take over. Switching to it before its tiles are in leaves the
+      // map with nothing to draw when the outgoing drawing is not covered either (the
+      // throttled cold pinch: every transit layer hidden for a frame).
+      if (atEdge) show(active, camera.zoom);
       updateSources(camera, coordinates);
       debugState = { atEdge, active: active.id, target: target.id, zoom: camera.zoom, needed: [...needed].map((d) => d.id) };
 
@@ -229,7 +233,9 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       const targetIndex = DRAWINGS.indexOf(target);
       const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom
         || (atEdge && Math.abs(DRAWINGS.indexOf(drawing) - targetIndex) === 1));
-      const best = eligible.sort((a, b) => b.zoom - a.zoom).find(covered);
+      // The band's drawing wins as soon as it can draw. Only while it cannot is the
+      // adjacent drawing (on screen anyway inside the fade window) allowed above it.
+      const best = covered(target) ? target : eligible.sort((a, b) => b.zoom - a.zoom).find(covered);
       debugState.best = best?.id ?? null;
       if (best && (best === target || best.zoom > active.zoom || !covered(active))) show(best, camera.zoom);
       debugState.activeAfter = active.id;
