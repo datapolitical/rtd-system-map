@@ -18,6 +18,55 @@ const distToSeg = ([px, py], a, b) => {
 const routesOf = (v) => String(v ?? '').split(/\s+/).filter(Boolean);
 
 /**
+ * The stop half of the mark faults: a stop whose routes are drawn, but none of
+ * their lines come near it.
+ * @param {{marks: Array, lines: Array}} frame
+ * @param {{maxStray?: number}} opts px from any line of the stop's routes
+ */
+export function stopFaults(frame, { maxStray = 50 } = {}) {
+  const faults = [];
+  const routeLines = frame.lines.filter((l) => l.route != null || routesOf(l.properties?.routes).length);
+  for (const m of frame.marks) {
+    if (m.layer !== 'stops') continue;
+    // A station gate or platform is inside the station, not a street stop.
+    if (/\b(Gate|Track|Platform|Bay)\b/i.test(m.properties?.name ?? '')) continue;
+    const mine = new Set(routesOf(m.properties?.lines));
+    if (!mine.size) continue;
+    let best = Infinity, matched = false;
+    for (const line of routeLines) {
+      if (!routesOf(line.route ?? line.properties?.routes).some((r) => mine.has(r))) continue;
+      matched = true;
+      for (const part of line.parts ?? []) {
+        for (let i = 1; i < part.length; i++) {
+          const d = distToSeg(m.at, part[i - 1], part[i]);
+          if (d < best) best = d;
+        }
+      }
+    }
+    if (matched && best > maxStray) {
+      faults.push({ kind: 'stray-stop', layer: m.layer, id: m.properties?.id, px: m.at, msg: `stop "${m.properties?.name}" is ${best.toFixed(0)} px from every line it rides` });
+    }
+  }
+  return faults;
+}
+
+/**
+ * The stops a whole-district pass should report: flagged at both z16 and z17.
+ * A stop really off its line keeps the same ground distance at every zoom, so
+ * it clears the 50 px rule at both. One only just over the rule at z17 (a curb
+ * or bay offset, 23-45 m) does not, and a pass that reported it would be a
+ * flood of marginal findings rather than a fault list.
+ * @param {Array<{z: number, frame: {marks: Array, lines: Array}}>} layers
+ * @returns {Array} stop faults tagged with the zoom they are reported at
+ */
+export function consistentStops(layers, opts) {
+  const byZoom = new Map(layers.map(({ z, frame }) => [z, new Map(stopFaults(frame, opts).filter((f) => f.id != null).map((f) => [String(f.id), f]))]));
+  const a = byZoom.get(16), b = byZoom.get(17);
+  if (!a || !b) return [];
+  return [...b.values()].filter((f) => a.has(String(f.id))).map((f) => ({ ...f, zoom: 17 }));
+}
+
+/**
  * @param {{marks: Array, lines: Array, areas: Array}} frame
  * @param {{maxStray?: number}} opts px from any line of the stop's routes
  */
@@ -50,28 +99,7 @@ export function markFaults(frame, { maxStray = 50 } = {}) {
   }
 
   // A stop whose routes are drawn, but none of their lines come near it.
-  const routeLines = frame.lines.filter((l) => l.route != null || routesOf(l.properties?.routes).length);
-  for (const m of frame.marks) {
-    if (m.layer !== 'stops') continue;
-    // A station gate or platform is inside the station, not a street stop.
-    if (/\b(Gate|Track|Platform|Bay)\b/i.test(m.properties?.name ?? '')) continue;
-    const mine = new Set(routesOf(m.properties?.lines));
-    if (!mine.size) continue;
-    let best = Infinity, matched = false;
-    for (const line of routeLines) {
-      if (!routesOf(line.route ?? line.properties?.routes).some((r) => mine.has(r))) continue;
-      matched = true;
-      for (const part of line.parts ?? []) {
-        for (let i = 1; i < part.length; i++) {
-          const d = distToSeg(m.at, part[i - 1], part[i]);
-          if (d < best) best = d;
-        }
-      }
-    }
-    if (matched && best > maxStray) {
-      faults.push({ kind: 'stray-stop', layer: m.layer, id: m.properties?.id, px: m.at, msg: `stop "${m.properties?.name}" is ${best.toFixed(0)} px from every line it rides` });
-    }
-  }
+  faults.push(...stopFaults(frame, { maxStray }));
 
   // A translucent fill over the network: a lead, not a fault.
   for (const area of frame.areas) {

@@ -2,7 +2,7 @@
 // translucent fill, on synthetic frames — no browser, no data.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { markFaults } from '../qa/drawn/marks.mjs';
+import { consistentStops, markFaults } from '../qa/drawn/marks.mjs';
 
 const stop = (id, at, lines, name = `Stop ${id}`) => ({ layer: 'stops', at, properties: { id, name, lines } });
 const station = (id, at, layer = 'stations', index = 0) => ({ layer, source: 'stations', index, at, properties: { id } });
@@ -65,4 +65,42 @@ test('a translucent fill over a mark is a lead', () => {
   const frame = { marks: [station(1, [100, 100])], lines: [], areas: [area] };
   const faults = markFaults(frame);
   assert.equal(faults.filter((f) => f.kind === 'translucent').length, 1);
+});
+
+const zline = (y) => ({ layer: 'street', route: '15', parts: [[[0, y], [390, y]]] });
+const zstop = (id, at) => ({ layer: 'stops', at, properties: { id, name: `Stop ${id}`, lines: '15' } });
+
+test('the district pass reports a stop only when it is stray at both z16 and z17', () => {
+  // 60 px off at z16 and 120 at z17: the same ground distance, a real mismatch.
+  const real = consistentStops([
+    { z: 16, frame: { marks: [zstop(7, [100, 240])], lines: [zline(300)] } },
+    { z: 17, frame: { marks: [zstop(7, [100, 480])], lines: [zline(600)] } },
+  ]);
+  assert.equal(real.length, 1);
+  assert.equal(real[0].zoom, 17);
+});
+
+test('the district pass leaves out a stop that is only just over the rule at z17', () => {
+  // 40 px off at z16 (under 50) but 80 at z17: a curb or bay offset, not a fault.
+  const marginal = consistentStops([
+    { z: 16, frame: { marks: [zstop(7, [100, 260])], lines: [zline(300)] } },
+    { z: 17, frame: { marks: [zstop(7, [100, 520])], lines: [zline(600)] } },
+  ]);
+  assert.deepEqual(marginal, []);
+});
+
+test('the district pass does not pair one stop at z16 with another at z17', () => {
+  const mixed = consistentStops([
+    { z: 16, frame: { marks: [zstop(7, [100, 240])], lines: [zline(300)] } },
+    { z: 17, frame: { marks: [zstop(8, [100, 480])], lines: [zline(600)] } },
+  ]);
+  assert.deepEqual(mixed, []);
+});
+
+test('the district pass reports nothing for a stop on its line at both zooms', () => {
+  const clean = consistentStops([
+    { z: 16, frame: { marks: [zstop(7, [100, 295])], lines: [zline(300)] } },
+    { z: 17, frame: { marks: [zstop(7, [100, 590])], lines: [zline(600)] } },
+  ]);
+  assert.deepEqual(clean, []);
 });
