@@ -157,29 +157,37 @@ test('a district opening prepares its local lettering fallback before a cold fas
   assert.deepEqual(sheetUsed(managers), [first, second]);
 });
 
-test('on a fast zoom the staged drawings ahead and behind are requested before the boundary', () => {
+test('on a fast zoom the band and the next drawing are requested before the boundary', () => {
   const zoom = third.zoom - 0.25; // just below the third drawing's boundary
   const { managers, update } = fakeMap(zoom, drawingAt(zoom));
   update(zoom);
   const used = sheetUsed(managers);
   assert.ok(used.includes(drawingAt(zoom)), 'the visible drawing');
   assert.ok(used.includes(third), 'the incoming drawing, ahead of its boundary');
-  assert.ok(used.includes(fourth), 'one step further ahead for a fast pinch');
+  // Nothing two steps ahead is downloaded: the handoff keeps the outgoing drawing
+  // drawn until the incoming one is ready, and a reversal makes the old drawing
+  // the next one again, so one step of look-ahead covers both directions.
+  assert.ok(!used.includes(fourth), 'no speculative drawing further ahead');
 });
 
-test('during a move the coarse drawings stay requested', () => {
+test('during a move the whole-district drawing keeps its first local drawing', () => {
   const zoom = DRAWINGS[last].zoom - 0.1;
-  const { managers, update } = fakeMap(zoom, drawingAt(zoom));
+  const { managers, update } = fakeMap(zoom, first, { moving: true });
   update(zoom);
   const used = sheetUsed(managers);
-  assert.ok(used.includes(first) && used.includes(second), 'coarse fallback during a move');
+  assert.ok(used.includes(first), 'the whole-district drawing');
+  assert.ok(used.includes(second), 'its first local lettering fallback');
+  assert.ok(!used.includes(DRAWINGS[2]), 'no further speculative drawing');
 });
 
 test('a camera that skips ahead still requests the next step above the visible drawing', () => {
   const zoom = DRAWINGS[last - 1].zoom + 0.5;
   const { managers, update } = fakeMap(zoom, third);
   update(zoom);
-  assert.ok(sheetUsed(managers).includes(fourth), 'the step above the drawing still on screen');
+  const used = sheetUsed(managers);
+  assert.ok(used.includes(DRAWINGS[last - 1]), 'the band');
+  assert.ok(used.includes(DRAWINGS[last]), 'the step above the drawing still on screen');
+  assert.ok(!used.includes(fourth), 'and no further');
 });
 
 test('a query naming a layer not in the style (rail-0 race) reaches MapLibre without it', () => {

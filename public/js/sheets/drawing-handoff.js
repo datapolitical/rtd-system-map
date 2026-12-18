@@ -29,17 +29,15 @@ export function installDrawingLayers(map, specs) {
 
 function warm(needed, target, active, moving) {
   const index = DRAWINGS.indexOf(target);
-  // Keep both neighbours ready for a reversal. If the camera skips ahead
-  // while tiles are loading, finish the next step up from the visible drawing.
-  for (const drawing of DRAWINGS.slice(Math.max(0, index - 1), index + 3)) needed.add(drawing);
-  const following = DRAWINGS[DRAWINGS.indexOf(active) + 1];
-  if (following && following.zoom < target.zoom) needed.add(following);
-  // Keep coarse coverage on a multi-band jump. The opening drawing has
-  // local lettering even when the district drawing's labels are offscreen.
-  if (moving) {
-    needed.add(DRAWINGS[0]);
-    needed.add(DRAWINGS[1]);
-  }
+  // Only the band and the one above it: a drawing warmed at its own zoom from a
+  // wide camera covers a huge area, and those requests clog the queue for the
+  // drawing the camera is about to reach. The handoff keeps the outgoing drawing
+  // drawn until the incoming one is ready, so a reversal re-warms as it arrives.
+  needed.add(target);
+  const next = DRAWINGS[index + 1];
+  if (next) needed.add(next);
+  const previous = DRAWINGS[index - 1];
+  if (!moving && previous) needed.add(previous);
 }
 
 // Start before the boundary, while limiting how much closer detail a wide view requests.
@@ -129,16 +127,32 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     const style = map.style;
     const updateSources = style._updateSources.bind(style);
     const managers = style.tileManagers;
+    // The camera a drawing will be shown with: the live view at the drawing's own
+    // zoom. Staging with the live (wider) camera asks for every tile the wide view
+    // could reach at that zoom; the set then shrinks every frame, cancelling and
+    // restarting requests, so the drawing is still loading when its band arrives.
+    const staged = new Map();
+    const cameraFor = (drawing) => {
+      const view = map._camera?._viewAsDrawn?.();
+      if (!view) return null;
+      // The staged camera's zoom is the drawing's, so the live zoom is not part of the key.
+      const key = [view.center.lng, view.center.lat, view.bearingInRadians, view.pitchInRadians, view.rollInRadians, view.width, view.height].join(',');
+      const hit = staged.get(drawing.id);
+      if (hit?.key === key) return hit.camera;
+      const camera = map._camera._projectState({ ...view, zoom: Math.floor(drawing.zoom) });
+      staged.set(drawing.id, { key, camera });
+      return camera;
+    };
     for (const drawing of DRAWINGS) {
       for (const set of ['ground', 'sheet', 'routes']) {
         const manager = managers[`${set}-${drawing.id}`];
         const update = manager.update.bind(manager);
         manager.update = (camera, ...args) => {
           if (!manager.used) return update(camera, ...args);
-          // Select stable overscaled tile IDs for each drawing. Keep the
-          // real camera matrices for coverage, and parse the buckets at the
-          // drawing's zoom so warmed tiles are ready to paint at its boundary.
-          update({ ...camera, zoom: Math.floor(drawing.zoom) }, ...args);
+          // Select tiles from the view this drawing will be shown at: the same
+          // center, bearing and pitch at the drawing's own zoom. The live camera
+          // is kept for coverage and rendering.
+          update(cameraFor(drawing) ?? camera, ...args);
           manager.projectedCamera = camera;
         };
       }
