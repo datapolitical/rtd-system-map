@@ -76,3 +76,28 @@ against RTD's lines and GTFS shapes), `qa/departures.mjs data` (departure
 tables recounted from raw `stop_times`), `qa/screen/data-checks.mjs`
 (`check:screen:data`, the five data families), and `qa/recall/` (detector
 recall against known and planted faults, see its README).
+
+## Capture guards: a picture must show transit
+
+A capture is evidence only if the map's own transit drew in it. Two capture
+jobs on 12-17 saved visual before/after pictures with no transit at all, and
+nothing refused them.
+
+- `qa/lib/transit-guard.mjs` counts rendered features from the map's transit
+  sources (never ground or the keep-off-controls layer) and
+  `assertTransitRendered(page, { label })` throws when the count is 0, before
+  a picture is saved. `qa/lib/page.mjs` runs it for every opened page, and
+  `qa/screen/capture.mjs` runs it before the rider picture.
+- `scripts/lib/page-stamp.mjs` checks `#poster`'s build stamp
+  (`data-archives`, `data-ranges`, `data-early`) against
+  `public/tiles/archives.json`. `public/index.html` is tracked with a stamp
+  from an older build, while `public/tiles` can be the current build, so the
+  page asked for archives that were not on disk (PMTiles "wrong magic") and
+  only controls drew. `qa/perf/serve.mjs`, `qa/perf/serve-range.mjs` and the
+  poster build server strip a mismatched stamp (the page then reads this
+  build's `archives.json`); `prepareStamp(..., { mode: 'fail' })` throws
+  instead, for a build that must not ship a stale stamp.
+- `node qa/capture-guard-proof.mjs` proves both: the transit gate passes at
+  z13 Union and refuses the same page with transit blocked, and a stale stamp
+  fails loudly while a fresh one passes. Unit tests are
+  `test/transit-guard.test.mjs` and `test/page-stamp.test.mjs`.

@@ -7,6 +7,7 @@ import { chromium, devices } from '@playwright/test';
 import { install } from './detect.mjs';
 import { stubAnalytics } from './analytics.mjs';
 import { mapPath } from './where.mjs';
+import { assertTransitRendered } from './transit-guard.mjs';
 
 export const BASE = checkURL();
 const phone = { ...devices['iPhone 14'] };
@@ -14,7 +15,7 @@ delete phone.defaultBrowserType;
 
 export const launch = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
-export async function open(browser, theme, v, { base = BASE } = {}) {
+export async function open(browser, theme, v, { base = BASE, transit = true } = {}) {
   const context = await browser.newContext({ ...phone, colorScheme: theme, baseURL: base });
   const page = await context.newPage();
   const errors = [];
@@ -30,5 +31,7 @@ export async function open(browser, theme, v, { base = BASE } = {}) {
   await page.waitForFunction(() => Boolean(window.__map), null, { timeout: 60_000 });
   await page.waitForFunction(() => window.__map.loaded(), null, { timeout: 60_000 }).catch(() => {});
   await install(page);
+  // A capture with no transit is not evidence (qa/lib/transit-guard.mjs); opt out only for a page that is deliberately not the map.
+  if (transit) await assertTransitRendered(page, { label: `open ${theme} z${v.zoom}` });
   return { context, page, errors };
 }

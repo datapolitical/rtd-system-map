@@ -7,6 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { VIEWPORTS, bands, bandAt } from './grid.mjs';
 import { applyPlant } from './plant.mjs';
+import { assertTransitRendered } from '../lib/transit-guard.mjs';
 import { findControls, glRenderer, goTo, labelLayers, railRoutes, readData, readFeatures, repaint, setPass, settleHere } from './inpage.mjs';
 
 // Directions on the colour cube far enough apart to tell by hue (see pixels.colourMask).
@@ -100,6 +101,8 @@ export async function captureView(session, view, dir) {
   const classOf = Object.fromEntries(layers.map((l) => [l.id, classOfLayer(l.id)]));
   const colours = Object.fromEntries(Object.entries(classes).map(([k, v]) => [k, hex(v.colour)]));
   await page.evaluate((l) => { window.__scrLabels = l; }, layers);
+  // Never save a picture of an empty map as evidence (qa/lib/transit-guard.mjs).
+  await assertTransitRendered(page, { label: `screen ${view.id ?? `${view.camera.zoom}/${view.camera.lat}/${view.camera.lon}`}` });
   await page.screenshot({ path: `${dir}/rider.png` });
   const controls = await page.evaluate(findControls, { hide: false });
   const found = await page.evaluate(readFeatures, { classOf });
