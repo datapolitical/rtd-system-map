@@ -3,7 +3,7 @@
 // train in its own corridor is not judged.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { consistentStreetFaults, streetFaults } from '../qa/drawn/streets.mjs';
+import { consistentStreetFaults, nearBox, nearCells, streetFaults } from '../qa/drawn/streets.mjs';
 
 const street = { parts: [[[0, 100], [390, 100]]] };
 const frame = (line) => ({ lines: [line], basemap: { streets: [street] } });
@@ -66,3 +66,12 @@ test('the district street pass reports nothing for a line on its street at both 
   assert.deepEqual(consistentStreetFaults(district(zroad('15', [[10, 100], [100, 100], [200, 100]]), zroad('15', [[20, 200], [200, 200], [400, 200]]))), []);
 });
 
+
+test('a street just across a cell edge is kept for the vertex beside it', () => {
+  // 64 px cells: the vertex at x=60 is in cell 0; the street from x=70 to
+  // x=100 is in cell 1, ten px away. The vertex's own cell alone dropped it,
+  // and the vertex then read as off every street.
+  const near = nearCells([[[60, 10]]]);
+  assert.equal(nearBox(near, 64, [70, 0, 100, 20]), true);
+  assert.equal(nearBox(near, 64, [300, 0, 350, 20]), false, 'a street far away is not kept');
+});
