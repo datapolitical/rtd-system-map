@@ -207,6 +207,17 @@ test('a one-band pinch keeps the whole-district drawing as fallback cover', () =
   assert.ok(used.includes(drawingAt(zoom)), 'and the band itself is still requested');
 });
 
+test('an uncovered active drawing falls back to the whole-district cover', () => {
+  // The active drawing can lose its tiles (a manager dropped them on a fast
+  // move); the fallback is already loaded, so the map must switch to it
+  // rather than paint nothing.
+  const zoom = DRAWINGS.find((d) => d.id === 3).zoom + 0.25;
+  const active = DRAWINGS.find((d) => d.id === 2.5);
+  const { handoff, update } = fakeMap(zoom, active, { covered: [first.id] });
+  update(zoom);
+  assert.equal(handoff.debug().activeAfter, first.id, 'the loaded cover takes over');
+});
+
 test('a camera that skips ahead still requests the next step above the visible drawing', () => {
   const zoom = DRAWINGS[last - 1].zoom + 0.5;
   const { managers, update } = fakeMap(zoom, third);
