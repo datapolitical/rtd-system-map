@@ -263,15 +263,20 @@ export const SIZES = {
   // than 100 m from any street. The pull is capped toward the kept street's
   // own line instead of being dropped, so a divided road still middles.
   busPullMetres: 20,
-  // The bus street graph is tidied at a drawing's scale by pixel sizes (the
-  // fold distance, the weld snap, the gap reach), which on the wide drawings
-  // come to most of a downtown block: two diagonal streets a block apart were
-  // folded into one and corners that are not there were welded, drawing the
-  // downtown grid at angles the streets do not have (#927). Each is bounded on
-  // the ground, as the pull and rounding are (#516): above the widest divided
-  // road (24 m, streets.mjs) so its carriageways still draw as one line, and
-  // well below the narrowest downtown block so two streets are never one.
-  busGraphMetres: 30,
+  // The bus street graph is tidied at a drawing's scale by pixel sizes, which
+  // on the wide drawings come to most of a downtown block: a diagonal street
+  // was folded into the one a block away, corners that are not there were
+  // welded, and the smoothing window was a kilometre wide, so the downtown
+  // grid was drawn at angles the streets do not have (#927). Each is bounded
+  // on the ground where RTD's route guides are drawn, as the pull and
+  // rounding are (#516): the fold and weld stay above the widest divided road
+  // (24 m, streets.mjs) so its carriageways still draw as one line and a
+  // branch can rejoin its source, and below the narrowest downtown block so
+  // two streets are never made one. The rounding radius is capped separately.
+  busFoldMetres: 60,
+  busSnapMetres: 40,
+  busWeldMetres: 30,
+  busRoundRadiusMetres: 30,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -3394,17 +3399,15 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // ones they come to most of a downtown block, so folding merges streets a
   // block apart and welding joins corners that are not there, and the downtown
   // diagonal grid is drawn at angles it does not have (#927). Bound them on the
-  // ground, as the pull and rounding already are (#516): above the widest
-  // divided road (24 m, streets.mjs) so its two carriageways still draw as one
-  // line, and well below a downtown block so two streets are never made one.
-  // The whole-district drawing is a schematic overview, where a downtown block is two
-  // pixels: its merge distance is deliberately large, so the bounds below do not apply.
-  const ground = sheet.whole ? Infinity : perMetre;
-  const graphMax = Number(process.env.BUS_GRAPH_M || SIZES.busGraphMetres) * ground;
-  const cap = (k) => Number(process.env[k] || process.env.BUS_GRAPH_M || SIZES.busGraphMetres) * ground;
-  const foldMax = Math.min(cell, cap('BUS_FOLD_M'));
-  const snapMax = Math.min(SIZES.busSnap, cap('BUS_SNAP_M'));
-  const reachMax = Math.min(cell, cap('BUS_REACH_M'));
+  // ground wherever a route guide says where the bus really runs, as the pull
+  // and rounding already are (#516). Nothing is bounded on the whole-district
+  // drawing, a schematic overview where a downtown block is two pixels and the
+  // merge distance is deliberately large, or when there is no guide to keep
+  // the drawing on the street (the older, looser strip behavior the tests pin).
+  const ground = sheet.whole || !guidePaths.size ? Infinity : perMetre;
+  const foldMax = Math.min(cell, SIZES.busFoldMetres * ground);
+  const snapMax = Math.min(SIZES.busSnap, SIZES.busSnapMetres * ground);
+  const weldMax = SIZES.busWeldMetres * ground;
   // The merge-distance rounding's reach on the ground (#82 stage 3, #516).
   // It was bounded only on the zoom 14-15 drawings, where the cut was
   // measured. On the wide sheets the merge distance is most of a downtown
@@ -3417,7 +3420,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // its corner is smoothed over the full window; the zoom 12 drawing was
   // verified clean at Union Station as it stands (qa/516-chris-view). On
   // the zoom 14-15 drawings the bound is exactly busRoundMetres, as before.
-  const roundRadius = Math.min(cell, Number(process.env.BUS_ROUND_M || SIZES.busGraphMetres) * ground);
+  const roundRadius = Math.min(cell, SIZES.busRoundRadiusMetres * ground);
   const roundMax = sheet.zoom >= 14 && sheet.zoom <= 15 ? SIZES.busRoundMetres * perMetre
     : (sheet.zoom < 12 || sheet.zoom >= 13) ? Math.max(1, SIZES.busRoundMetres * perMetre)
     : Infinity;
@@ -3629,7 +3632,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
   const separated = [];
-  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, snapMax, reachMax, { tight: graphMax, onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
+  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, snapMax, cell, { tight: weldMax, onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
