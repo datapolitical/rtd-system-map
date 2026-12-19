@@ -979,8 +979,10 @@ function namesOffChromeFor(drawing, rects, box) {
 function namesOffChrome() {
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
-  const i = DRAWINGS.indexOf(activeDrawing());
-  for (const drawing of [DRAWINGS[i - 1], DRAWINGS[i], DRAWINGS[i + 1]].filter(Boolean)) namesOffChromeFor(drawing, rects, box);
+  // Every drawing with a name layer, not only the active one and its neighbours: a
+  // handoff can leave an older drawing's names drawn while the new one settles, and a
+  // name under a control or past the screen edge is judged the same wherever it came from.
+  for (const drawing of DRAWINGS) if (map.getLayer(`name-${drawing.id}`)) namesOffChromeFor(drawing, rects, box);
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
