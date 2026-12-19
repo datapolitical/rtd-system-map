@@ -3397,8 +3397,11 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // ground, as the pull and rounding already are (#516): above the widest
   // divided road (24 m, streets.mjs) so its two carriageways still draw as one
   // line, and well below a downtown block so two streets are never made one.
-  const graphMax = Number(process.env.BUS_GRAPH_M || SIZES.busGraphMetres) * perMetre;
-  const cap = (k) => Number(process.env[k] || process.env.BUS_GRAPH_M || SIZES.busGraphMetres) * perMetre;
+  // The whole-district drawing is a schematic overview, where a downtown block is two
+  // pixels: its merge distance is deliberately large, so the bounds below do not apply.
+  const ground = sheet.whole ? Infinity : perMetre;
+  const graphMax = Number(process.env.BUS_GRAPH_M || SIZES.busGraphMetres) * ground;
+  const cap = (k) => Number(process.env[k] || process.env.BUS_GRAPH_M || SIZES.busGraphMetres) * ground;
   const foldMax = Math.min(cell, cap('BUS_FOLD_M'));
   const snapMax = Math.min(SIZES.busSnap, cap('BUS_SNAP_M'));
   const reachMax = Math.min(cell, cap('BUS_REACH_M'));
@@ -3414,7 +3417,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // its corner is smoothed over the full window; the zoom 12 drawing was
   // verified clean at Union Station as it stands (qa/516-chris-view). On
   // the zoom 14-15 drawings the bound is exactly busRoundMetres, as before.
-  const roundRadius = Math.min(cell, Number(process.env.BUS_ROUND_M || SIZES.busGraphMetres) * perMetre);
+  const roundRadius = Math.min(cell, Number(process.env.BUS_ROUND_M || SIZES.busGraphMetres) * ground);
   const roundMax = sheet.zoom >= 14 && sheet.zoom <= 15 ? SIZES.busRoundMetres * perMetre
     : (sheet.zoom < 12 || sheet.zoom >= 13) ? Math.max(1, SIZES.busRoundMetres * perMetre)
     : Infinity;
@@ -3797,14 +3800,14 @@ export function noded(streets, snap, reach = snap, { onGap = null, guides = null
   // An end within `snap` of one already welded to a corner joins that corner too, so ends a hair
   // apart in a row are one corner, not two a little more than `snap` apart.
   const welded = new Map();
-  const weld = (p, mine) => {
+  const weld = (p, mine = null) => {
     const [x, y] = [Math.floor(p[0] / 16), Math.floor(p[1] / 16)];
-    const joins = (c) => dist(c, p) <= tight || shares(cornerRoutes.get(c), mine);
+    const joins = (c) => !mine || dist(c, p) <= tight || shares(cornerRoutes.get(c), mine);
     // The nearest corner, not the first found: an end between two is not taken from the one it is on.
     let best = null;
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const c of near.get(`${x + dx},${y + dy}`) ?? []) if (dist(c, p) <= snap && joins(c) && (!best || dist(c, p) < dist(best, p))) best = c;
-    if (best) { for (const r of mine) cornerRoutes.get(best).add(r); return best; }
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const w of welded.get(`${x + dx},${y + dy}`) ?? []) if (dist(w.p, p) <= snap && dist(w.c, p) <= 2 * snap && joins(w.c)) { for (const r of mine) cornerRoutes.get(w.c).add(r); return w.c; }
+    if (best) { if (mine) for (const r of mine) cornerRoutes.get(best).add(r); return best; }
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const w of welded.get(`${x + dx},${y + dy}`) ?? []) if (dist(w.p, p) <= snap && dist(w.c, p) <= 2 * snap && joins(w.c)) { if (mine) for (const r of mine) cornerRoutes.get(w.c).add(r); return w.c; }
     const c = [...p];
     near.set(cellOf(c), [...(near.get(cellOf(c)) ?? []), c]);
     cornerRoutes.set(c, new Set(mine));
