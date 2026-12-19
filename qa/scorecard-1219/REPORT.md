@@ -96,7 +96,82 @@ Same camera and drawing in light: pale slab with faint "BUS CONCOURSE", same chi
 
 ## Views 11–20 — shared station, terminal, first seeded samples
 
-(to fill)
+All at scale 14 (drawing 3): the busiest non-hub station (v11/v12), a line end (v13/v14), and the first three seeded served stations (v15–v20), each in dark and light at the same camera.
+
+### v11-dark-shared.png — z14, dark
+Busiest non-hub station camera (39.708681 / -104.993167): Alameda and I-25/Broadway names with C E T chip rows, orange C / purple E / red T rail pack diagonal, vertical blue bus streets (S Broadway, S Cherokee, S Lincoln, S Grant, S Delaware), rotated street and route-number labels, top and bottom chrome.
+
+- **Line letters repeated along the same lines**: E, C and T chips each appear three times within the view (for example E at three points on the purple line, C three times on orange, T three times on red). Place: Alameda–I-25/Broadway corridor. Zoom 14. Theme: both (v11-dark-shared.png, v12-light-shared.png). Breaks Principle 5 (nothing repeated nearby) and 4.
+- **Rotated route numbers and street names are tiny and low-contrast**: "52, ART" vertical on S Cherokee St, "0, 0L, 3, PD" rotated 90°, "11" and "Amtrak" rotated, "S Platte River Dr" etc. are 6–8 px grey; in dark many are barely visible; "52, ART" measured about 1.1:1 from capture pixels (region sampling, orientation-dependent). Place: Cherokee/Lincoln/Broadway streets. Zoom 14. Theme: both (v11-dark-shared.png, v12-light-shared.png). Breaks Principle 2 (Legible gate; everything can be read).
+- **Clipped station and labels at the top-left edge**: a white station pill is cut by the top edge behind the chrome, and the rail pack runs under the search bar. Place: top-left edge. Zoom 14. Theme: both (v11-dark-shared.png, v12-light-shared.png). Breaks Principle 2 (Phone/keepout).
+- **Square blue bus jog at I-25/Broadway**: a thick blue bus line makes a right-angle box/jog east of Broadway beside the dashed blue line, reading as a stray loop/zigzag. Place: east of I-25/Broadway. Zoom 14. Theme: both (v11-dark-shared.png, v12-light-shared.png). Breaks Principle 6 (Drawn on purpose: clean branches/line paths straight and calm).
+
+### v12-light-shared.png — z14, light
+Same camera in light: same names and chip rows, blue streets strong, rail pack red/orange/purple on pale map.
+
+- All v11 findings apply (repeated E/C/T letters, tiny rotated route/street text, clipped top-left station pill, square blue bus jog) (v12-light-shared.png). Breaks Principles 2, 4, 5, 6.
+- **Station chip rows repeat the line letters directly beside the lines**: at Alameda and I-25/Broadway the C E T row sits below the name while the same three chips sit on the lines within ~40 px, doubling the letter marks. Place: Alameda, I-25/Broadway. Zoom 14. Theme: both (v12-light-shared.png, v11-dark-shared.png). Breaks Principle 5 (nothing repeated nearby).
+
+### v13-dark-terminal.png — z14, dark
+Line-end camera (39.923304 / -104.962311): the magenta N line ending at Eastlake / 124th Ave (white dot, name centred above), a blue bus line with a small hook west of the station and "120th Ave 120" along the bottom, two N chips, sparse dark basemap, top/bottom chrome.
+
+- **N letter chip repeated twice on the same line** (once just below the station, once halfway down the view). Place: Eastlake / 124th Ave, N line. Zoom 14. Theme: both (v13-dark-terminal.png, v14-light-terminal.png). Breaks Principle 5 and 4.
+- **"120th Ave 120" runs the street name and route number together** in one tiny rotated string; the route number is not separable from the street name. Place: 120th Ave at bottom. Zoom 14. Theme: both (v13-dark-terminal.png, v14-light-terminal.png). Breaks Principle 4 (Association) and 2 (size).
+- **Small rectangular hook/kink in the blue bus line west of the station**: the blue line makes a hard squared hook (stub/jog) beside the N line. Place: west of Eastlake station. Zoom 14. Theme: both (v13-dark-terminal.png, v14-light-terminal.png). Breaks Principle 6 (no stubs/jogs).
+- **The route-120 bus line and its label nearly vanish in dark**: thin dim blue line and grey "120" on near-black; street labels (Leyden St, York St) are ~6 px rotated grey. Place: terminal view. Zoom 14. Theme: dark (v13-dark-terminal.png; readable in v14-light-terminal.png). Breaks Principle 2 (contrast holds in dark).
+- **Lines run under the bottom chrome**: the N line leaves the bottom edge beneath the Key/theme controls and credit. Place: bottom edge. Zoom 14. Theme: both (v13-dark-terminal.png, v14-light-terminal.png). Breaks Principle 2 (Phone).
+
+### v14-light-terminal.png — z14, light
+Same camera in light: N line magenta on pale basemap, Eastlake / 124th Ave name, same blue hook and "120th Ave 120", very empty pale blocks.
+
+- All v13 findings apply (repeated N chip, fused "120th Ave 120", bus-line hook, bottom-chrome overlap) (v14-light-terminal.png). Breaks Principles 2, 4, 5, 6.
+- **Mostly empty view**: large pale blank blocks around a single line; no place name (no city/neighbourhood label) to orient by, and only tiny rotated street names. Place: Eastlake / 124th Ave. Zoom 14. Theme: both (v14-light-terminal.png, v13-dark-terminal.png). Breaks Principle 6 (Topographicity/balance) mildly.
+
+### v15-dark-sample.png — z14, dark
+Seeded station 59 camera (39.741672 / -105.010795): Ball Arena / Elitch Gardens, Auraria West Campus, 10th / Osage names each with a C E W or C E chip row, C/E/W rail pack curving south-west, W line branching left, faint "Auraria" place word, clipped route lists at left/right edges, bottom chrome.
+
+- **Station chip rows and repeated line letters double up**: the C E W chip row appears under Ball Arena and Auraria West, C E under 10th/Osage, and the same W, C, E chips are repeated 3–5 times on the lines themselves within the view. Place: Ball Arena–10th/Osage corridor. Zoom 14. Theme: both (v15-dark-sample.png, v16-light-sample.png). Breaks Principle 5 (nothing repeated nearby).
+- **Route-number lists clipped at the left and right edges**: ", 20, 23" is cut off at the left edge (leading number missing) and "6, 4..." is cut at the right edge. Place: left edge at ~y455 and right edge at ~y276. Zoom 14. Theme: both (v15-dark-sample.png, v16-light-sample.png). Breaks Principle 2 (a word that can't be read) and 4 (Association: which street owns a cut-off list).
+- **Place name "La Alma–Lincoln Park" clipped by the right edge** (stacked "La A… / Lin… / P…"), and "Auraria" place word is low-contrast (measured 2.61:1 dark, 2.37:1 light). Place: right edge / centre. Zoom 14. Theme: both (v15-dark-sample.png, v16-light-sample.png). Breaks Principle 2 (Legible gate) and 6 (Topographicity).
+- **Tiny boxed "16" route number and dashed blue line**: the "16" in a tiny box beside Auraria West and the faint dashed blue line along the rail are barely legible, especially in dark. Place: Auraria West Campus east side. Zoom 14. Theme: both (v15-dark-sample.png, v16-light-sample.png). Breaks Principle 2.
+- **Rotated street labels very small and faint in dark**: "South Platte River", "Auraria Pkwy", "Tremont Pl", "N Huron St" etc. are 6–7 px grey on near-black. Place: whole view. Zoom 14. Theme: dark (v15-dark-sample.png). Breaks Principle 2.
+
+### v16-light-sample.png — z14, light
+Same camera in light: Ball Arena / Elitch Gardens, Auraria West Campus, 10th / Osage, orange/purple/teal pack on pale background, same clipped edge labels.
+
+- All v15 findings apply (repeated chips, clipped ", 20, 23" and "6, 4…", clipped "La Alma–Lincoln Park", low-contrast "Auraria" 2.37:1, tiny boxed "16") (v16-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- **Two white platform pills at Ball Arena sit at odd angles to the pack**, with the station chip row floating over the curve between them. Place: Ball Arena. Zoom 14. Theme: both (v16-light-sample.png, v15-dark-sample.png). Minor Principle 6/4.
+
+### v17-dark-sample.png — z14, dark
+Seeded station 126 camera (39.668664 / -104.927074): the red T and purple E lines running diagonally, "Yale" station name with an E T chip row, a white station pill on the lines, "Yale Ave 46" along a blue road, "University Hills" place word cut at the left edge, "PD" rotated tiny at right, E and T letters repeated 3–5 times along the lines, mostly empty dark basemap.
+
+- **Clipped labels at the left edge**: "University Hills" loses its leading U (shows "niversity Hills") and the street label shows "le Ave 46" (Yale Ave cut). Place: left edge, Yale Ave / University Hills. Zoom 14. Theme: both (v17-dark-sample.png, v18-light-sample.png). Breaks Principle 2 (a word that can't be read).
+- **Line letters repeated along the lines**: E appears three times and T four to five times within the view on the same two lines. Place: E/T corridor. Zoom 14. Theme: both (v17-dark-sample.png, v18-light-sample.png). Breaks Principle 5.
+- **Tiny rotated "PD" and dashed blue line beside the rail**: a thin dashed blue line runs the whole diagonal beside the E/T lines with a 6 px "PD" label; it is low-contrast and its meaning is unclear. Place: right side along rail. Zoom 14. Theme: both (v17-dark-sample.png, v18-light-sample.png). Breaks Principle 2 and 4.
+- **Rail lines leave under the bottom chrome** and the top-left corners of the lines are cut under the Network pill. Place: top-left / bottom edge. Zoom 14. Theme: both (v17-dark-sample.png, v18-light-sample.png). Breaks Principle 2 (Phone).
+- **Mostly empty view**: large blank areas either side of the two diagonal lines, no street grid weight, Gorgeous sparse. Place: Yale. Zoom 14. Theme: both (v17-dark-sample.png, v18-light-sample.png). Breaks Principle 6 (balance/Coherence) mildly.
+
+### v18-light-sample.png — z14, light
+Same camera in light: red/purple diagonal lines on very pale map, Yale name and E T chips, same edge-clipped words.
+
+- All v17 findings apply (clipped "niversity Hills" and "le Ave 46", repeated E/T letters, tiny "PD" and dashed line, lines under chrome, sparse view) (v18-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- **"Yale Ave" street text is faint**: measured 2.90:1 light (pale grey on pale map). Place: Yale Ave. Zoom 14. Theme: light (v18-light-sample.png). Breaks Principle 2 (Legible gate).
+
+### v19-dark-sample.png — z14, dark
+Seeded station 32 camera (39.657589 / -104.845125): the yellow-green R line ending at Nine Mile with a white dot, R chips twice (one clipped at the left edge), a blue bus line hooking into the station with dashed pieces, rotated "121, 130" on S Peoria St, "133, 13..." clipped at the right edge, top and bottom chrome, half the view empty dark.
+
+- **R chip clipped by the left edge**: the R letter chip halfway down the left edge is cut in half by the screen edge. Place: left edge on the R line. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 2 (a mark that can't be read) and 4.
+- **Route list clipped at the right edge**: "133, 13…" at the right edge is cut mid-number. Place: right edge at Nine Mile. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 2.
+- **Broken-looking blue hook with dashed gaps at Nine Mile**: the blue bus line makes a small rectangular hook west of the station with dashed pieces and gaps at the corners; it reads as a glitch/stub rather than a clean route end. Place: west of Nine Mile station. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 6 (no stubs/knots/wobble) and 4.
+- **"Nine Mile" name sits on the bus/rail junction**: the station name overlaps the blue line bending away from the station and the white dot sits below the text with no line chips. Place: Nine Mile. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 4 (Association) mildly.
+- **Tiny rotated route and street text**: "121, 130" vertical on S Peoria St, "E Cornell Ave", "S Dahlia St", "S Peoria St" are 6–7 px and dim in dark. Place: upper-left quadrant. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 2.
+- **Lower half is empty** (a dark lake/blank area) next to the busy upper half; no place label to identify where the terminal is. Place: Nine Mile. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 6 (balance/Topographicity) and 5 (crowded next to empty).
+
+### v20-light-sample.png — z14, light
+Same camera in light: yellow-green R line on pale map, Nine Mile name, same blue hook and clipped R/route text, large pale lower half.
+
+- All v19 findings apply (R chip clipped at left edge, "133, 13…" clipped at right edge, broken dashed blue hook, Nine Mile name on the junction, tiny rotated text, empty lower half) (v20-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- **Dashed blue lines cross at the station** (one to the right along "133…", one to the left hook) and are almost invisible against the pale background. Place: Nine Mile. Zoom 14. Theme: both (v20-light-sample.png, v19-dark-sample.png). Breaks Principle 2 and 5.
 
 ## Views 21–30 — seeded samples (1)
 
