@@ -11,6 +11,13 @@ The cards dated 2026-11-08 below predate this card (2026-11-10): they score
 Accurate and Legible 0 to 3 as rows and have no Coherence or Topographicity
 row. They are left as they were scored.
 
+## 2026-12-19 — Live map, design-review scorecard (evidence for #947–#955)
+
+**15 / 30.** Accurate pass (captured evidence only), Legible fail, Smooth
+unmeasured. Fails the test; lowest rows Association, Calm, Across zooms, Drawn
+on purpose and Gorgeous. Full report and 40 phone views in
+`qa/scorecard-1219/`.
+
 ## 2026-11-28 — Selected bus line on Alameda Avenue (#288)
 
 The rider needs to follow route 3 after selecting it. On live deployment
