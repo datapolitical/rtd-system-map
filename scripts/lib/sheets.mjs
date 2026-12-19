@@ -263,6 +263,15 @@ export const SIZES = {
   // than 100 m from any street. The pull is capped toward the kept street's
   // own line instead of being dropped, so a divided road still middles.
   busPullMetres: 20,
+  // The bus street graph is tidied at a drawing's scale by pixel sizes (the
+  // fold distance, the weld snap, the gap reach), which on the wide drawings
+  // come to most of a downtown block: two diagonal streets a block apart were
+  // folded into one and corners that are not there were welded, drawing the
+  // downtown grid at angles the streets do not have (#927). Each is bounded on
+  // the ground, as the pull and rounding are (#516): above the widest divided
+  // road (24 m, streets.mjs) so its carriageways still draw as one line, and
+  // well below the narrowest downtown block so two streets are never one.
+  busGraphMetres: 30,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -3381,9 +3390,17 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // (then the longer) is kept and carries the other's routes. Streets that meet end to end
   // are never folded into each other, so no street gains a gap.
   const cell = mergeDistance(sheet, lat);
-  const foldCap = Math.min(cell, process.env.BUS_FOLD_M ? Number(process.env.BUS_FOLD_M) * perMetre : Number(process.env.BUS_FOLD ?? Infinity));
-  const snapCap = process.env.BUS_SNAP_M ? Math.min(SIZES.busSnap, Number(process.env.BUS_SNAP_M) * perMetre) : Number(process.env.BUS_SNAP ?? SIZES.busSnap);
-  const reachCap = process.env.BUS_REACH_M ? Math.min(cell, Number(process.env.BUS_REACH_M) * perMetre) : cell;
+  // The tidies below are pixel sizes, tuned on the close drawings. On the wide
+  // ones they come to most of a downtown block, so folding merges streets a
+  // block apart and welding joins corners that are not there, and the downtown
+  // diagonal grid is drawn at angles it does not have (#927). Bound them on the
+  // ground, as the pull and rounding already are (#516): above the widest
+  // divided road (24 m, streets.mjs) so its two carriageways still draw as one
+  // line, and well below a downtown block so two streets are never made one.
+  const graphMax = SIZES.busGraphMetres * perMetre;
+  const foldMax = Math.min(cell, graphMax);
+  const snapMax = Math.min(SIZES.busSnap, graphMax);
+  const reachMax = Math.min(cell, graphMax);
   // The merge-distance rounding's reach on the ground (#82 stage 3, #516).
   // It was bounded only on the zoom 14-15 drawings, where the cut was
   // measured. On the wide sheets the merge distance is most of a downtown
@@ -3419,7 +3436,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
         const d = dist(hit.p, w.p);
         // Beside means abreast: a street that carries on from this one's end is ahead of it, not beside it.
         const ahead = Math.abs((hit.p[0] - w.p[0]) * w.t[0] + (hit.p[1] - w.p[1]) * w.t[1]);
-        if (d <= foldCap && ahead <= step && Math.abs(hit.t[0] * w.t[0] + hit.t[1] * w.t[1]) > 0.8 && (!best || d < best.d)) best = { ...hit, d };
+        if (d <= foldMax && ahead <= step && Math.abs(hit.t[0] * w.t[0] + hit.t[1] * w.t[1]) > 0.8 && (!best || d < best.d)) best = { ...hit, d };
       }
     }
     return best;
@@ -3461,7 +3478,6 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
       let j = i;
       while (j < pts.length && folded[j] === folded[i]) j++;
       if (folded[i]) for (const into of new Set(hits.slice(i, j).filter(Boolean).map((h) => h.e))) {
-        if (process.env.BUS_STAGES) (globalThis.__busFolds ??= []).push({ sheet: sheet.id, kept: into.routes, folded: e.routes, from: i, to: j, step, d: Math.min(...hits.slice(i, j).filter((h) => h?.e === into).map((h) => h.d)), at: pts[i].p, keptAt: hits[i]?.p });
         // The points it ran beside, and the few between two of them in a row (never across a loop's far side).
         const at = hits.slice(i, j).flatMap((h) => (h?.e === into ? [h.i] : []));
         at.forEach((k, n) => {
@@ -3608,17 +3624,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
   const separated = [];
-  let tidyPass = 0;
-  const tidied = (list) => {
-    const n = ++tidyPass;
-    const tag = (k) => `t${n}-${k}`;
-    let x = dbg(tag('noded-in'), list);
-    x = dbg(tag('noded'), noded(x, snapCap, reachCap, { onGap: (join) => separated.push(join), guides: guidePaths }));
-    x = dbg(tag('unringed'), unringed(x, ring));
-    x = dbg(tag('unslivered'), unslivered(x, 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides));
-    x = dbg(tag('unlooped'), unlooped(x, SIZES.busSlim, SIZES.busSpeck));
-    return dbg(tag('unjogged'), unjogged(x, Number(process.env.BUS_MOST ?? 3 * SIZES.busSlim)));
-  };
+  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, snapMax, reachMax, { onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
@@ -3626,20 +3632,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // of its street on the ground (#516): the clearance in pixels is ~50 m at
   // zoom 14, and a sweep that far off its street draws the route elsewhere.
   const railClear = SIZES.rail[sheet.id] + 1.5 * SIZES.gap[sheet.id] + SIZES.rail[sheet.id] / 2 + 3;
-  const dbg = (name, list) => { if (process.env.BUS_STAGES) (globalThis.__busStages ??= {})[`${sheet.id}:${name}`] = list; return list; };
-  let stage = dbg('00-drawn', drawn);
-  stage = dbg('01-tidied1', tidied(stage));
-  stage = dbg('02-tidied2', tidied(stage));
-  stage = dbg('03-walled', walled(stage, walls));
-  stage = dbg('04-pruned', pruned(stage, stub, walls));
-  stage = dbg('05-straightened', straightened(stage, SIZES.busStraight));
-  stage = dbg('06-evened', evened(stage, SIZES.busRing));
-  stage = dbg('07-arced', arced(stage, railOff, railClear, Math.min(railClear, SIZES.busSweepMetres * perMetre)));
-  stage = dbg('08-filleted', filleted(stage, Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre), SIZES.busBendMetres * perMetre));
-  stage = dbg('09-toStations', toStations(stage, marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]));
-  stage = dbg('10-onWalls', onWalls(stage, walls, SIZES.hallReach));
-  stage = dbg('11-unstubbed', unstubbed(stage, sheet, SIZES.busTick));
-  const result = gathered(stage);
+  const result = gathered(unstubbed(onWalls(toStations(filleted(arced(evened(straightened(pruned(walled(tidied(tidied(drawn)), walls), stub, walls), SIZES.busStraight), SIZES.busRing), railOff, railClear, Math.min(railClear, SIZES.busSweepMetres * perMetre)), Math.min(SIZES.busTurn[sheet.id], SIZES.busCornerMetres * perMetre), SIZES.busBendMetres * perMetre), marks, SIZES.busBridgeMetres * perMetre, walls, SIZES.rail[sheet.id] + SIZES.gap[sheet.id]), walls, SIZES.hallReach), sheet, SIZES.busTick));
   // Restore joins only after the loop/strip cleanup: letting a new link close a strip
   // during that cleanup can move its other routes onto the wrong side. Its source ends
   // were neighbors before welding; find their final ends and keep all existing streets.
