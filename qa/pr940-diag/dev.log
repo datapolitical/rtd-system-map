@@ -1,0 +1,45 @@
+
+> dev
+> NODE_OPTIONS=--max-old-space-size=4096 node scripts/dev.mjs site
+
+dev: tiles on disk do not match drawingTileZooms; recutting with scripts/tiles.mjs first:
+  public/tiles/ground is missing or empty: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-0 needs tile zooms [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-0 needs tile zooms [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-1 needs tile zooms [9, 10], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-1 needs tile zooms [9, 10], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-1.5 needs tile zooms [10, 11], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-1.5 needs tile zooms [10, 11], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-2 needs tile zooms [11, 12], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-2 needs tile zooms [11, 12], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-2.5 needs tile zooms [12], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-2.5 needs tile zooms [12], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-3 needs tile zooms [13], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-3 needs tile zooms [13], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-3.5 needs tile zooms [14], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-3.5 needs tile zooms [14], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/sheet-4 needs tile zooms [15], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+  public/tiles/routes-4 needs tile zooms [15], found [] in folders []: run `node scripts/tiles.mjs`, then `npm run deploy`
+Cut 7791 sheet tiles and unpacked 7733 ground tiles into public/tiles; packed 15516 tiles into 24 PMTiles archives
+
+ ⛅️ wrangler 4.173.1
+────────────────────
+✨ Compiled Worker successfully
+✨ Parsed 3 valid redirect rules.
+The redirect rule /favicon.ico → 200 /icons/favicon-32.png could be made more performant by bringing it above any lines with splats or placeholders.
+✨ Parsed 5 valid header rules.
+Your Worker has access to the following bindings:
+Binding                                                                   Resource                  Mode
+env.LIVE_ROOM (LiveRoom, defined in rtd-system-map-live)                  Durable Object            local [not connected]
+env.CF_PAGES ("1")                                                        Environment Variable      local
+env.CF_PAGES_BRANCH ("jobs/2066")                                         Environment Variable      local
+env.CF_PAGES_COMMIT_SHA ("614f805282c79a5ab0ffb470ecef5fea9ee00...")      Environment Variable      local
+env.CF_PAGES_URL ("https://614f8052.rtd-system-map.pages...")             Environment Variable      local
+
+
+Service bindings, Durable Object bindings, and Tail consumers connect to other Wrangler or Vite dev processes running locally, with their connection status indicated by [connected] or [not connected]. For more details, refer to https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#local-development
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://localhost:8788
+[wrangler:info] GET / 200 OK (13ms)
+[wrangler:info] GET / 200 OK (4ms)
