@@ -69,7 +69,15 @@ try {
         let wanted = null;
         const onRender = () => {
           if (!wanted) return;
-          shots[wanted] = { png: copy(), ink: ink(), zoom: map.getZoom(), active: window.__handoffDebug?.().active ?? null };
+          const dbg = window.__handoffDebug?.() ?? {};
+          const state = (set, id) => {
+            const tm = map.style.tileManagers[`${set}-${id}`];
+            const ts = tm.getIds().map((key) => tm.getTileByID(key));
+            return { used: !!tm.used, n: ts.length, data: ts.filter((t) => t.hasData()).length, hold: ts.filter((t) => t.holdingForSymbolFade()).length };
+          };
+          const ids = [...new Set([0, dbg.active, dbg.activeAfter, dbg.target])].filter((id) => id !== undefined);
+          shots[wanted] = { png: copy(), ink: ink(), zoom: map.getZoom(), active: dbg.active, activeAfter: dbg.activeAfter, target: dbg.target, best: dbg.best, needed: dbg.needed,
+            resting: !map.isMoving(), tiles: Object.fromEntries(ids.map((id) => [id, Object.fromEntries(['ground', 'sheet', 'routes'].map((set) => [set, state(set, id)]))])) };
           wanted = null;
         };
         map.on('render', onRender);
@@ -108,7 +116,7 @@ try {
       for (const [name, shot] of Object.entries(shots)) {
         const file = `${place.toLowerCase()}-${theme}-${name}.png`;
         writeFileSync(join(OUT, file), Buffer.from(shot.png, 'base64'));
-        index[`${place}-${theme}-${name}`] = { file, ink: shot.ink, zoom: shot.zoom, active: shot.active };
+        index[`${place}-${theme}-${name}`] = { file, ink: shot.ink, zoom: shot.zoom, active: shot.active, activeAfter: shot.activeAfter, target: shot.target, best: shot.best, needed: shot.needed, resting: shot.resting, tiles: shot.tiles };
         if (name === 'end' && !(shot.ink > 0)) blankEnds++;
       }
       await page.close();
