@@ -1655,6 +1655,12 @@ const keyClose = document.querySelector('#key-close');
 let keyOpen = false;
 function buildKeyPanel() {
   if (!keyCode) { loadKey().then(() => { if (keyOpen) buildKeyPanel(); }); return; }
+  // The panel is bottom-anchored, so a rebuild that changes its height moves the
+  // close button up under a finger already on it (a rest settle can change the
+  // drawing just after opening). While it is open, keep the outer box as it is
+  // and let new content scroll inside; the first build, before the reveal, sizes
+  // it naturally.
+  const openHeight = keyOpen ? keyPanel.getBoundingClientRect().height : 0;
   keyBody.innerHTML = keyCode.keySectionsHtml(keyCode.keySections({
     theme: theme(), drawingId: activeDrawing().id, colors, rail: meta.rail ?? [],
     groupLetters: groupList(stopGroups[0]?.rows ?? '').map((r) => r.letter),
@@ -1662,6 +1668,7 @@ function buildKeyPanel() {
     time: chosenTime,
   }));
   updateTimeUI();
+  if (openHeight) keyPanel.style.height = `${openHeight}px`;
   // The measured hours the chooser names come from the directory (readDirectory below);
   // once they are in, the words gain them.
   readDirectory().then(() => updateTimeUI()).catch(() => {});
@@ -1740,6 +1747,7 @@ async function setKeyOpen(on, { focus = true } = {}) {
   }
   keyOpen = on;
   keyPanel.hidden = !on;
+  if (!on) keyPanel.style.height = '';
   keyToggle.setAttribute('aria-expanded', String(on));
   if (on) {
     placeKey();
