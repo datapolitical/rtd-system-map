@@ -8,11 +8,33 @@ const memory = initialFaultState();
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
-const roomOf = (env) => env.LIVE_ROOM?.get(env.LIVE_ROOM.idFromName('rtd')) ?? null;
+const roomOf = (env) => {
+  try {
+    return env.LIVE_ROOM?.get(env.LIVE_ROOM.idFromName('rtd')) ?? null;
+  } catch {
+    // Binding exists but worker not running (local dev without live relay)
+    return null;
+  }
+};
 
 export async function onRequest({ request, env }) {
-  const room = roomOf(env);
-  if (room) return room.fetch(new Request('https://live-room.internal/faults', request));
+  console.log('[faults] onRequest called', request.method, request.url);
+  let room = null;
+  try {
+    room = roomOf(env);
+    console.log('[faults] roomOf returned', room ? 'room' : 'null');
+  } catch (e) {
+    console.log('[faults] roomOf threw', e);
+    room = null;
+  }
+  if (room) {
+    try {
+      return room.fetch(new Request('https://live-room.internal/faults', request));
+    } catch (e) {
+      console.log('[faults] room.fetch threw', e);
+      // Live relay not reachable, fall back to in-memory
+    }
+  }
   if (request.method === 'GET') return json({ reports: memory.reports });
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const text = await request.text();
