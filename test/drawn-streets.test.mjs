@@ -46,6 +46,17 @@ test('the district street pass reports a route vertex off every street at both z
   assert.equal(f[0].route, '15');
 });
 
+test('the district street pass may report one vertex when it is off at both zooms', () => {
+  const layers = [
+    { z: 16, frame: { lines: [{ layer: 'street-strand-1', route: '15', parts: [[[10, 100], [100, 200], [200, 100]]] }], basemap: { streets: [zstreet(100)] } } },
+    { z: 17, frame: { lines: [{ layer: 'street-strand-1', route: '15', parts: [[[20, 200], [200, 400], [400, 200]]] }], basemap: { streets: [zstreet(200)] } } },
+  ];
+  assert.equal(streetFaults(layers[0].frame).length, 0);
+  const f = consistentStreetFaults(layers);
+  assert.equal(f.length, 1);
+  assert.equal(f[0].zoom, 17);
+});
+
 test('the district street pass leaves out a vertex only just over the px rule at z17', () => {
   // 10 px off at z16 (under 12) and 20 at z17: the same marginal ground offset.
   assert.deepEqual(consistentStreetFaults(district('15', 110, '15', 220)), []);

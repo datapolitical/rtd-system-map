@@ -42,9 +42,12 @@ const isRoute = (l) => l.route != null || String(l.properties?.routes ?? '').tri
 /**
  * Route vertices that are off every street in the frame.
  * @param {{lines: Array, basemap?: {streets: Array}}} frame
- * @param {{maxOff?: number}} opts px from the nearest street centreline
+ * @param {{maxOff?: number, minRun?: number}} opts px from the nearest street
+ *   centreline; the shortest run reported (2 by default: one stray vertex is a
+ *   clipped end or a corner off the tile; the two-zoom district pass may ask
+ *   for 1, since a vertex must then be off at both zooms)
  */
-export function streetFaults(frame, { maxOff = 12 } = {}) {
+export function streetFaults(frame, { maxOff = 12, minRun = 2 } = {}) {
   const grid = gridOf(frame.basemap?.streets ?? []);
   // A bus inside a terminal or on a platform is where it should be; the
   // street grid does not run through the building.
@@ -67,7 +70,7 @@ export function streetFaults(frame, { maxOff = 12 } = {}) {
       const flush = () => {
         // One stray vertex is a clipped end or a corner off the tile; a run
         // of two or more is a stretch of route with no street under it.
-        if (run.length >= 2) {
+        if (run.length >= minRun) {
           const worst = run.reduce((a, b) => (b.d > a.d ? b : a));
           faults.push({
             kind: 'off-street',
@@ -113,8 +116,9 @@ export function consistentStreetFaults(layers, opts) {
   const a = at(16), b = at(17);
   if (!a || !b) return [];
   const norm = (f, z) => [f.px[0] / 2 ** (z - 16), f.px[1] / 2 ** (z - 16)];
-  const lower = streetFaults(a.frame, opts).map((f) => ({ f, p: norm(f, 16) }));
-  return streetFaults(b.frame, opts)
+  const one = { ...opts, minRun: 1 };
+  const lower = streetFaults(a.frame, one).map((f) => ({ f, p: norm(f, 16) }));
+  return streetFaults(b.frame, one)
     .filter((f) => {
       const p = norm(f, 17);
       return lower.some((g) => g.f.layer === f.layer && (g.f.route ?? '') === (f.route ?? '') && Math.hypot(g.p[0] - p[0], g.p[1] - p[1]) <= 20);
