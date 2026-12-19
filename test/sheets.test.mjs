@@ -770,6 +770,21 @@ test('a route list does not repeat its numbers within a screen (lettering audit 
   assert.deepEqual(half.map((r) => r.routes), ['1']);
 });
 
+test('a route list that leaves out routes a fuller list beside it names says so, so it never reads complete', () => {
+  const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
+  // Two lists set close together, as on neighbouring lines of one street: the shorter is
+  // marked with how many routes it leaves out.
+  const runs = labelRuns([st(0, 200, '1 2'), st(0, 200, '1 2 3', 20)], 200, () => 50);
+  assert.equal(runs.find((r) => r.routes === '1 2')?.omitted, 1, 'the shorter list says one route more is here');
+  assert.equal(runs.find((r) => r.routes === '1 2 3')?.omitted, undefined, 'the fuller list reads complete');
+  // A street away, it stands on its own: only lists read together are marked.
+  const apart = labelRuns([st(0, 200, '1 2'), st(0, 200, '1 2 3', 200)], 200, () => 50);
+  assert.equal(apart.find((r) => r.routes === '1 2')?.omitted, undefined);
+  // A common name stands for its whole family: expanded, it leaves nothing out.
+  const family = labelRuns([st(0, 200, '83'), st(0, 200, '83D 83L', 20)], 200, () => 50, () => true, { expand: (t) => String(t).split(' ').flatMap((r) => (r === '83' ? ['83D', '83L'] : [r])).join(' ') });
+  assert.equal(family.find((r) => r.routes === '83')?.omitted, undefined);
+});
+
 test('a homeless list is set grown only where its glyph carries every route it names (#321)', () => {
   const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
   const wide = (s, rows = 1) => (rows > 1 ? 46 : String(s.routes).split(' ').join(', ').length * 4.25 + 8);
@@ -1431,6 +1446,9 @@ test('route numbers go on the side of their street with room: not on a street th
   assert.equal(labelSide(right, [left, right, squeezed], 8.5, 1, null, -1), 0, 'a chosen side that is crowded here does not force lettering onto a street');
   assert.deepEqual(labelFeasibleSides(far, [far, left, right], 8.5), [1, -1], 'both sides are feasible where no street runs close');
   assert.deepEqual(labelFeasibleSides(right, [far, left, right], 8.5), [-1], 'only below is feasible beside a close street above');
+  // A two-row stack takes a band twice as tall, and a street inside that band is under its figures
+  // even where it falls between the probes the check used to sample: 7 px off the middle is not seen.
+  assert.deepEqual(labelFeasibleSides(right, [far, left, right], 8.5, 2), [-1], 'a stack sees the street 7 px off, not only the samples of its band');
   const { sheetStyle } = await import('../public/js/sheets/style.js');
   const numbers = sheetStyle('dark').layers.find((l) => l.id === 'bus-number-2');
   const [, test, below, above] = numbers.layout['text-offset'];
