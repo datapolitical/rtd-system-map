@@ -1655,6 +1655,12 @@ const keyClose = document.querySelector('#key-close');
 let keyOpen = false;
 function buildKeyPanel() {
   if (!keyCode) { loadKey().then(() => { if (keyOpen) buildKeyPanel(); }); return; }
+  // The panel is bottom-anchored, so a rebuild that changes its height moves the
+  // close button up under a finger already on it (a rest settle can change the
+  // drawing just after opening). While it is open, keep the outer box as it is
+  // and let new content scroll inside; the first build, before the reveal, sizes
+  // it naturally.
+  const openHeight = keyOpen ? keyPanel.getBoundingClientRect().height : 0;
   keyBody.innerHTML = keyCode.keySectionsHtml(keyCode.keySections({
     theme: theme(), drawingId: activeDrawing().id, colors, rail: meta.rail ?? [],
     groupLetters: groupList(stopGroups[0]?.rows ?? '').map((r) => r.letter),
@@ -1662,6 +1668,7 @@ function buildKeyPanel() {
     time: chosenTime,
   }));
   updateTimeUI();
+  if (openHeight) keyPanel.style.height = `${openHeight}px`;
   // The measured hours the chooser names come from the directory (readDirectory below);
   // once they are in, the words gain them.
   readDirectory().then(() => updateTimeUI()).catch(() => {});
@@ -1720,13 +1727,29 @@ function setChosenTime(t) {
   if (keyOpen) buildKeyPanel();
   readDirectory().then(() => { updateTimeUI(); say(`Showing ${timeLabel(t, { midday: timeWindows.midday ?? (meta.window ? [meta.window.from, meta.window.to] : undefined), eve: timeWindows.eve })}`); }).catch(() => say(`Showing ${timeName(t)}`));
 }
-function setKeyOpen(on, { focus = true } = {}) {
+let keyOpenRequest = 0;
+async function setKeyOpen(on, { focus = true } = {}) {
   if (!keyToggle || !keyPanel) return;
+  const request = ++keyOpenRequest;
+  // The panel's body is a dynamic import (#492). Opening before it lands
+  // showed a short panel that then grew by a few hundred pixels, moving the
+  // close button out from under a finger already on it. Wait for the content
+  // first (a later toggle wins if one arrives meanwhile), then reveal once.
+  if (on) {
+    if (!keyCode) { try { await loadKey(); } catch { /* show what we have */ } }
+    // The time chooser's words and buttons come from the directory.
+    try { await readDirectory(); } catch { /* build without it */ }
+    if (request !== keyOpenRequest) return;
+    // Fill the panel before it is shown: it is bottom-anchored, so any content
+    // added after the reveal moves the close button up under the tap that just
+    // opened it.
+    buildKeyPanel();
+  }
   keyOpen = on;
   keyPanel.hidden = !on;
+  if (!on) keyPanel.style.height = '';
   keyToggle.setAttribute('aria-expanded', String(on));
   if (on) {
-    buildKeyPanel();
     placeKey();
     if (focus) keyClose?.focus({ preventScroll: true });
   } else if (focus) keyToggle.focus({ preventScroll: true });
