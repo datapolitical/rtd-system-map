@@ -107,10 +107,17 @@ export function streetFaults(frame, { maxOff = 12 } = {}) {
  */
 export function consistentStreetFaults(layers, opts) {
   // The same ground point is at half the world px at z16, so normalize each
-  // fault to z16 before matching. The reported fault is the z17 one.
-  const key = (f, z) => `${f.layer}|${f.route ?? ''}|${(f.px[0] / 2 ** (z - 16)).toFixed(1)}|${(f.px[1] / 2 ** (z - 16)).toFixed(1)}`;
-  const byZoom = new Map(layers.map(({ z, frame }) => [z, new Map(streetFaults(frame, opts).map((f) => [key(f, z), f]))]));
-  const a = byZoom.get(16), b = byZoom.get(17);
+  // fault to z16 before matching: the same layer and route within 20 px there.
+  // The reported fault is the z17 one.
+  const at = (z) => layers.find((l) => l.z === z);
+  const a = at(16), b = at(17);
   if (!a || !b) return [];
-  return [...b.entries()].filter(([k]) => a.has(k)).map(([, f]) => ({ ...f, zoom: 17 }));
+  const norm = (f, z) => [f.px[0] / 2 ** (z - 16), f.px[1] / 2 ** (z - 16)];
+  const lower = streetFaults(a.frame, opts).map((f) => ({ f, p: norm(f, 16) }));
+  return streetFaults(b.frame, opts)
+    .filter((f) => {
+      const p = norm(f, 17);
+      return lower.some((g) => g.f.layer === f.layer && (g.f.route ?? '') === (f.route ?? '') && Math.hypot(g.p[0] - p[0], g.p[1] - p[1]) <= 20);
+    })
+    .map((f) => ({ ...f, zoom: 17 }));
 }
