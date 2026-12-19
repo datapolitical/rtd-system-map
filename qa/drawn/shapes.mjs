@@ -37,6 +37,15 @@
 //    a bow-tie that reads as two overlapping buildings, so a bay or entrance
 //    looks to be where it is not. Only the terminal polygons are judged (3 in
 //    the data); a self-crossing platform or roof is not one of these.
+//  - slot (part-time off its full-time line): a part-time bus line leaves the
+//    all-day line of its own route for a stretch and returns to it. The
+//    dashed peak line then draws a street no all-day bus runs on, beside a
+//    different street that route does use; a rider following it waits on the
+//    wrong corner (Principle 2). Judged at z17, only against the same
+//    route's full-time line (its all-day streets and its full-time route
+//    features), and only when the line comes back within 2 vertices either
+//    side. A part-time route with no full-time line has nothing to depart
+//    from and is not judged.
 //
 // All of it is measured on what the model draws at one zoom (`model.zoom(z)`),
 // in its screen px, and judged in ground metres (a px is `metresPerPx` m):
@@ -49,9 +58,9 @@
 // (`drawn`, with their offset and width). Nothing names a station, a line or a
 // place: a station is whatever the marks and polygons say, by id.
 
-import { toLonLat } from './mercator.mjs';
+import { toLonLat, toWorld } from './mercator.mjs';
 
-export const SHAPE_KINDS = ['off-platform', 'skew', 'past-roof', 'past-mark', 'walk-bent', 'platform-covered', 'self-crossing'];
+export const SHAPE_KINDS = ['off-platform', 'skew', 'past-roof', 'past-mark', 'walk-bent', 'platform-covered', 'self-crossing', 'slot'];
 
 // Metres unless it says degrees or a share.
 export const LIMITS = {
@@ -82,6 +91,12 @@ export const LIMITS = {
   // Platform under the line: the share of a platform's width the strokes may
   // cover, over this share of its length.
   covered: 0.5, coveredLength: 0.8, coveredFrom: 16,
+  // Slot: a part-time line farther than this (metres) from its own route's
+  // full-time line for at least 2 vertices, with a vertex within half this
+  // distance on each side within `slotWindow` vertices, has left it and come
+  // back. Measured at z17, the deepest drawing, where the dashed part-time
+  // lines and the all-day streets are both drawn at their finest.
+  slotOff: 25, slotWindow: 2, slotFrom: 17,
 };
 
 const metresPerPx = (lat, z) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** z);
@@ -909,22 +924,178 @@ export function terminalSelfCrossings(ctx) {
   return out;
 }
 
+
+// --- slot: a part-time line off the full-time line of its route -----------
+
+// A part-time line is drawn dashed; its full-time counterpart is the all-day
+// bus street that carries the same route and any full-time route feature of
+// that route in the build's `routes` collection. The datum is the street (and
+// the route's full-time line); the part-time line is judged against it.
+const PART_TIME_LINE = new Set(['bus-part-time', 'bus-limited']);
+const isPartTimeLayer = (layer) => PART_TIME_LINE.has(layer) || /part-time|limited/.test(layer);
+const splitRoutes = (v) => String(v ?? '').split(/[\s,]+/).filter(Boolean);
+const lineRoutes = (l) => {
+  const out = new Set();
+  if (l.route) out.add(String(l.route));
+  const p = l.properties ?? {};
+  if (p.route) out.add(String(p.route));
+  for (const r of splitRoutes(p.routes)) out.add(r);
+  return [...out];
+};
+const lineCoords = (geom) => (geom?.type === 'MultiLineString' ? geom.coordinates : geom?.type === 'LineString' ? [geom.coordinates] : []);
+
+const GRID = 64; // px cells: far wider than the 25 m tolerance at z16 and up
+
+function addSegments(segs, parts) {
+  for (const part of parts) {
+    for (let i = 1; i < part.length; i++) segs.push([part[i - 1], part[i]]);
+  }
+}
+
+function segmentGrid(segs) {
+  const cells = new Map();
+  for (const [a, b] of segs) {
+    const x0 = Math.floor(Math.min(a[0], b[0]) / GRID), x1 = Math.floor(Math.max(a[0], b[0]) / GRID);
+    const y0 = Math.floor(Math.min(a[1], b[1]) / GRID), y1 = Math.floor(Math.max(a[1], b[1]) / GRID);
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const k = `${x},${y}`;
+      let cell = cells.get(k);
+      if (!cell) cells.set(k, (cell = []));
+      cell.push([a, b]);
+    }
+  }
+  return cells;
+}
+
+function nearestSegment(p, cells) {
+  const cx = Math.floor(p[0] / GRID), cy = Math.floor(p[1] / GRID);
+  let best = Infinity;
+  for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) {
+    const cell = cells.get(`${x},${y}`);
+    if (!cell) continue;
+    for (const [a, b] of cell) {
+      const d = segDist(p, a, b).d;
+      if (d < best) best = d;
+    }
+  }
+  return best;
+}
+
+// The middle of the run as a point on its polyline (by arc length), so a
+// 100 m stretch held by two sparse vertices still reports at its middle.
+function runMid(run) {
+  const lens = [];
+  let total = 0;
+  for (let i = 1; i < run.length; i++) {
+    const l = dist(run[i - 1], run[i]);
+    lens.push(l);
+    total += l;
+  }
+  if (!total) return run[Math.floor((run.length - 1) / 2)];
+  let left = total / 2, k = 0;
+  while (k < lens.length && left > lens[k]) left -= lens[k++];
+  if (k >= lens.length) return run[run.length - 1];
+  const f = lens[k] ? left / lens[k] : 0;
+  return [run[k][0] + (run[k + 1][0] - run[k][0]) * f, run[k][1] + (run[k + 1][1] - run[k][1]) * f];
+}
+
+/**
+ * Part-time bus lines that leave their own route's full-time line and come
+ * back. `partTime` names the part-time tiers (the style's `rtd:part-time`);
+ * without it the tiers the drawn part-time lines carry are used. Each route
+ * compares only against its own full-time counterpart: the all-day drawn
+ * street lines whose routes include it, plus the build's non-part-time bus
+ * route features of that route.
+ */
+export function slotFaults(ctx, partTime = null) {
+  const { zoom, data, lim } = ctx;
+  const z = zoom.z;
+  if (!(z >= lim.slotFrom)) return [];
+  const pt = (zoom.lines ?? []).filter((l) => PART_TIME_LINE.has(l.layer) && l.parts?.length);
+  if (!pt.length) return [];
+  const needed = new Set(pt.flatMap(lineRoutes));
+  if (!needed.size) return [];
+  const ptTiers = new Set(partTime ?? []);
+  if (!ptTiers.size) {
+    for (const l of pt) {
+      const tier = l.tier ?? l.properties?.tier;
+      if (tier) ptTiers.add(tier);
+    }
+  }
+
+  const segsByRoute = new Map();
+  for (const r of needed) segsByRoute.set(r, []);
+  // The drawn all-day streets of the route: any line layer that is not a
+  // part-time drawing and carries the route in its street properties.
+  for (const l of zoom.lines ?? []) {
+    if (isPartTimeLayer(l.layer)) continue;
+    if (l.mode === 'rail' || String(l.properties?.mode ?? '') === 'rail') continue;
+    const rs = splitRoutes(l.properties?.routes).filter((r) => needed.has(r));
+    if (!rs.length) continue;
+    for (const r of rs) addSegments(segsByRoute.get(r), l.parts ?? []);
+  }
+  // The build's full-time route features of the same route (tiers not part-time).
+  for (const f of data.routes?.features ?? []) {
+    const p = f.properties ?? {};
+    if (p.mode !== 'bus') continue;
+    const r = String(p.route ?? '');
+    if (!needed.has(r) || ptTiers.has(p.tier)) continue;
+    addSegments(segsByRoute.get(r), lineCoords(f.geometry).map((line) => line.map((c) => toWorld(c, z))));
+  }
+
+  const grids = new Map();
+  const out = [];
+  for (const l of pt) {
+    for (const route of lineRoutes(l)) {
+      const segs = segsByRoute.get(route);
+      if (!segs?.length) continue;
+      let cells = grids.get(route);
+      if (!cells) grids.set(route, (cells = segmentGrid(segs)));
+      for (const part of l.parts) {
+        if (part.length < 4) continue; // a run plus a vertex on each side
+        const lat = toLonLat(part[0], z)[1];
+        const mpp = metresPerPx(lat, z);
+        const off = lim.slotOff / mpp, near = off / 2;
+        const ds = part.map((p) => nearestSegment(p, cells));
+        let i = 0;
+        while (i < part.length) {
+          if (!(ds[i] > off)) { i++; continue; }
+          let j = i;
+          while (j + 1 < part.length && ds[j + 1] > off) j++;
+          const n = j - i + 1;
+          const before = ds.slice(Math.max(0, i - lim.slotWindow), i).some((d) => d <= near);
+          const after = ds.slice(j + 1, j + 1 + lim.slotWindow).some((d) => d <= near);
+          if (n >= 2 && before && after) {
+            const run = part.slice(i, j + 1);
+            const worst = Math.max(...ds.slice(i, j + 1)) * mpp;
+            out.push(fault('slot', l.layer, route, runMid(run),
+              `the part-time line of route ${route} runs up to ${worst.toFixed(0)} m off its all-day line over ${n} vertices, then returns`,
+              { route }));
+          }
+          i = j + 1;
+        }
+      }
+    }
+  }
+  return out;
+}
+
 // --- all of it ---------------------------------------------------------------
 
 /**
  * Shape faults at one zoom of the drawn model.
  * @param {{z: number, lines: Array, marks: Array, areas: Array}} zoom model.zoom(z)
- * @param {{data?: object, limits?: object, kinds?: string[]}} opts `data`: the build's collections
- *   `structures` and `terminals` (model.data), read by area index for each
- *   polygon's kind and station; `limits` overrides LIMITS; `kinds` picks the
- *   rules to run (default all); `areas` the polygons to judge instead of the zoom's own
+ * @param {{data?: object, limits?: object, kinds?: string[], partTime?: string[]}} opts `data`: the build's collections
+ *   `structures`, `terminals` and `routes` (model.data), read by area index or by route;
+ *   `limits` overrides LIMITS; `kinds` picks the rules to run (default all); `partTime`
+ *   names the part-time route tiers for the slot rule; `areas` the polygons to judge instead of the zoom's own
  *   (`model.places(z, ['structures', 'terminals']).areas`: the structures layers start at
  *   z14.2, so at z14 nothing is drawn and nothing is judged unless these are given).
  *   Pass `model.zoom(z)`, not a frame(): a frame cuts lines at the screen's edge, and a cut
  *   is not a line's end.
  * @returns {Array<{kind, layer, route, px, msg}>}
  */
-export function shapeFaults(zoom, { data = {}, limits = {}, kinds = SHAPE_KINDS, areas = null } = {}) {
+export function shapeFaults(zoom, { data = {}, limits = {}, kinds = SHAPE_KINDS, areas = null, partTime = null } = {}) {
   const lim = { ...LIMITS, ...limits };
   const ctx = contextOf(areas ? { ...zoom, areas } : zoom, data, lim);
   const want = new Set(kinds);
@@ -935,6 +1106,7 @@ export function shapeFaults(zoom, { data = {}, limits = {}, kinds = SHAPE_KINDS,
   if (want.has('walk-bent')) faults.push(...walkFaults(ctx));
   if (want.has('platform-covered') && zoom.z >= lim.coveredFrom) faults.push(...coveredFaults(ctx));
   if (want.has('self-crossing')) faults.push(...terminalSelfCrossings(ctx));
+  if (want.has('slot')) faults.push(...slotFaults(ctx, partTime));
   return merge(faults, zoom.z);
 }
 
