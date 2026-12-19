@@ -3397,10 +3397,10 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // ground, as the pull and rounding already are (#516): above the widest
   // divided road (24 m, streets.mjs) so its two carriageways still draw as one
   // line, and well below a downtown block so two streets are never made one.
-  const graphMax = SIZES.busGraphMetres * perMetre;
-  const foldMax = Math.min(cell, graphMax);
-  const snapMax = Math.min(SIZES.busSnap, graphMax);
-  const reachMax = Math.min(cell, graphMax);
+  const graphMax = Number(process.env.BUS_GRAPH_M || SIZES.busGraphMetres) * perMetre;
+  const foldMax = Math.min(cell, Number(process.env.BUS_FOLD_M || SIZES.busGraphMetres) * perMetre);
+  const snapMax = Math.min(SIZES.busSnap, Number(process.env.BUS_SNAP_M || SIZES.busGraphMetres) * perMetre);
+  const reachMax = Math.min(cell, Number(process.env.BUS_REACH_M || SIZES.busGraphMetres) * perMetre);
   // The merge-distance rounding's reach on the ground (#82 stage 3, #516).
   // It was bounded only on the zoom 14-15 drawings, where the cut was
   // measured. On the wide sheets the merge distance is most of a downtown
