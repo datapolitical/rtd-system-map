@@ -75,3 +75,10 @@ test('a street just across a cell edge is kept for the vertex beside it', () => 
   assert.equal(nearBox(near, 64, [70, 0, 100, 20]), true);
   assert.equal(nearBox(near, 64, [300, 0, 350, 20]), false, 'a street far away is not kept');
 });
+
+test('one vertex drawn on several layers of a route is one fault', () => {
+  const a = { layer: 'street-strand-1', route: '15', parts: [[[10, 102], [100, 200], [200, 200]]] };
+  const b = { layer: 'street-strand-2', route: '15', parts: [[[10, 102], [100, 200], [200, 200]]] };
+  const faults = streetFaults({ lines: [a, b], basemap: { streets: [street] } });
+  assert.equal(faults.length, 1);
+});

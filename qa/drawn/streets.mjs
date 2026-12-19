@@ -133,7 +133,15 @@ export function streetFaults(frame, { maxOff = 12, minRun = 2, bounded = false }
       flush();
     }
   }
-  return faults;
+  // The same vertex is drawn by several layers of one route (its fill and its
+  // strands); it is one fault, not one per layer. Keep the worst at a place.
+  const once = new Map();
+  for (const f of faults) {
+    const k = `${f.route ?? f.layer}|${f.px[0].toFixed(1)},${f.px[1].toFixed(1)}`;
+    const had = once.get(k);
+    if (!had || (f.off ?? 0) > (had.off ?? 0)) once.set(k, f);
+  }
+  return [...once.values()];
 }
 
 
