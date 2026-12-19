@@ -62,7 +62,7 @@ for (const theme of ['light', 'dark']) {
     console.log(`${id} ${theme} at ${JSON.stringify(actual)}`);
     let n = await session.page.evaluate(countTransitFeatures);
     for (let tries = 0; n < 1 && tries < 10; tries++) {
-      await session.page.evaluate(() => window.sheetsMap.triggerRepaint());
+      await session.page.evaluate(() => { window.sheetsMap.triggerRepaint(); });
       await session.page.waitForTimeout(1000);
       n = await session.page.evaluate(countTransitFeatures);
     }
