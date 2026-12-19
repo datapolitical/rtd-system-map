@@ -42,7 +42,12 @@ const district = (a, b) => [
 ];
 
 test('the district street pass reports a bounded excursion off every street at both z16 and z17', () => {
-  const f = consistentStreetFaults(district(excursion('15', 100), excursion('15', 200)));
+  const layers = district(excursion('15', 100), excursion('15', 200));
+  const low = streetFaults(layers[0].frame, { minRun: 1, bounded: true });
+  const high = streetFaults(layers[1].frame, { minRun: 1, bounded: true });
+  assert.equal(low.length, 1, 'z16 excursion');
+  assert.equal(high.length, 1, 'z17 excursion');
+  const f = consistentStreetFaults(layers);
   assert.equal(f.length, 1);
   assert.equal(f[0].zoom, 17);
   assert.equal(f[0].route, '15');
@@ -69,7 +74,7 @@ test('the district street pass leaves out a long stretch with no street near eit
 
 test('the district street pass may report one vertex when it is off at both zooms', () => {
   const one = (route, y) => zroad(route, [[10, y], [100, y + 100], [200, y]]);
-  assert.equal(streetFaults({ lines: [one('15', 200)], basemap: { streets: [zstreet(100)] } }).length, 0);
+  assert.equal(streetFaults({ lines: [one('15', 100)], basemap: { streets: [zstreet(100)] } }).length, 0);
   const f = consistentStreetFaults(district(one('15', 100), one('15', 200)));
   assert.equal(f.length, 1);
   assert.equal(f[0].zoom, 17);
