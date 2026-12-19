@@ -1,0 +1,7 @@
+
+> build:sheets
+> node scripts/vendor.mjs && node scripts/sheets.mjs && node scripts/tiles.mjs && node scripts/live-tiles.mjs && node scripts/pack-tiles.mjs --remove-loose && node scripts/poster-build.mjs
+
+maplibre-gl.mjs.br: 1106045 -> 245599 bytes (brotli q11)
+Copied 8 files and drew 18 glyph files in public/vendor
+visual fixes: 0 live pins (resolved only, not yet applied to any drawing), 0 skipped
