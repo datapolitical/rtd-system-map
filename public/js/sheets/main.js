@@ -1720,8 +1720,18 @@ function setChosenTime(t) {
   if (keyOpen) buildKeyPanel();
   readDirectory().then(() => { updateTimeUI(); say(`Showing ${timeLabel(t, { midday: timeWindows.midday ?? (meta.window ? [meta.window.from, meta.window.to] : undefined), eve: timeWindows.eve })}`); }).catch(() => say(`Showing ${timeName(t)}`));
 }
-function setKeyOpen(on, { focus = true } = {}) {
+let keyOpenRequest = 0;
+async function setKeyOpen(on, { focus = true } = {}) {
   if (!keyToggle || !keyPanel) return;
+  const request = ++keyOpenRequest;
+  // The panel's body is a dynamic import (#492). Opening before it lands
+  // showed a short panel that then grew by a few hundred pixels, moving the
+  // close button out from under a finger already on it. Wait for the content
+  // first (a later toggle wins if one arrives meanwhile), then reveal once.
+  if (on && !keyCode) {
+    try { await loadKey(); } catch { /* show what we have */ }
+    if (request !== keyOpenRequest) return;
+  }
   keyOpen = on;
   keyPanel.hidden = !on;
   keyToggle.setAttribute('aria-expanded', String(on));
