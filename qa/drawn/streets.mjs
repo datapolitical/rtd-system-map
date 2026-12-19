@@ -42,9 +42,12 @@ const isRoute = (l) => l.route != null || String(l.properties?.routes ?? '').tri
 /**
  * Route vertices that are off every street in the frame.
  * @param {{lines: Array, basemap?: {streets: Array}}} frame
- * @param {{maxOff?: number}} opts px from the nearest street centreline
+ * @param {{maxOff?: number, minRun?: number}} opts px from the nearest street
+ *   centreline; the shortest run reported (2 by default: one stray vertex is a
+ *   clipped end or a corner off the tile; the two-zoom district pass may ask
+ *   for 1, since a vertex must then be off at both zooms)
  */
-export function streetFaults(frame, { maxOff = 12 } = {}) {
+export function streetFaults(frame, { maxOff = 12, minRun = 2, bounded = false } = {}) {
   const grid = gridOf(frame.basemap?.streets ?? []);
   // A bus inside a terminal or on a platform is where it should be; the
   // street grid does not run through the building.
@@ -63,23 +66,7 @@ export function streetFaults(frame, { maxOff = 12 } = {}) {
     // routes are judged against the street grid.
     if (/^rail|(^|-)rail(-|$)/.test(line.layer)) continue;
     for (const part of line.parts ?? []) {
-      let run = [];
-      const flush = () => {
-        // One stray vertex is a clipped end or a corner off the tile; a run
-        // of two or more is a stretch of route with no street under it.
-        if (run.length >= 2) {
-          const worst = run.reduce((a, b) => (b.d > a.d ? b : a));
-          faults.push({
-            kind: 'off-street',
-            layer: line.layer,
-            route: line.route ?? line.properties?.routes ?? null,
-            px: worst.p,
-            msg: `route runs ${run.length} vertices, up to ${worst.d.toFixed(0)} px, off every street`,
-          });
-        }
-        run = [];
-      };
-      for (const p of part) {
+      const ds = part.map((p) => {
         let best = Infinity;
         const cx = Math.floor(p[0] / cell), cy = Math.floor(p[1] / cell);
         for (let dx = -1; dx <= 2 && best > 2; dx++) for (let dy = -1; dy <= 2; dy++) {
@@ -88,10 +75,70 @@ export function streetFaults(frame, { maxOff = 12 } = {}) {
             if (d < best) best = d;
           }
         }
-        if (best > maxOff && !facility.some((b) => inside(p, b))) run.push({ p, d: best }); else flush();
+        return facility.some((b) => inside(p, b)) ? 0 : best;
+      });
+      let run = [];
+      const flush = () => {
+        // One stray vertex is a clipped end or a corner off the tile; a run
+        // of two or more is a stretch of route with no street under it.
+        if (run.length >= minRun) {
+          // A bounded run leaves and rejoins the street grid: the district
+          // pass asks for that, so a route missing from OSM for a long way
+          // (no street near either end) is not reported as a slot.
+          const boundedOk = !bounded || (() => {
+            const a = run[0].i, b = run.at(-1).i, near = maxOff / 2;
+            return ds.slice(Math.max(0, a - 2), a).some((d) => d <= near) && ds.slice(b + 1, b + 3).some((d) => d <= near);
+          })();
+          if (boundedOk) {
+            const worst = run.reduce((a, b) => (b.d > a.d ? b : a));
+            faults.push({
+              kind: 'off-street',
+              layer: line.layer,
+              route: line.route ?? line.properties?.routes ?? null,
+              px: worst.p,
+              off: worst.d,
+              msg: `route runs ${run.length} vertices, up to ${worst.d.toFixed(0)} px, off every street`,
+            });
+          }
+        }
+        run = [];
+      };
+      for (let i = 0; i < part.length; i++) {
+        if (ds[i] > maxOff) run.push({ i, p: part[i], d: ds[i] }); else flush();
       }
       flush();
     }
   }
   return faults;
+}
+
+
+/**
+ * The street faults a whole-district pass should report: the same route
+ * vertex off every street at both z16 and z17. A real gap keeps its ground
+ * position at every zoom, so its px double from z16 to z17; a finding only
+ * just over the px rule at one zoom is not reported.
+ * @param {Array<{z: number, frame: {lines: Array, areas?: Array, basemap?: {streets: Array}}}>} layers
+ * @returns {Array} street faults tagged with the zoom they are reported at
+ */
+export function consistentStreetFaults(layers, opts) {
+  // The same fault is the same layer of the same route at both zooms. A
+  // vertex's exact px differ with the drawing's density, so position is not
+  // part of the identity; the two-zoom requirement is the noise control.
+  const at = (z) => layers.find((l) => l.z === z);
+  const a = at(16), b = at(17);
+  if (!a || !b) return [];
+  const key = (f) => (f.route ? String(f.route) : f.layer);
+  const one = { ...opts, minRun: 1, bounded: true };
+  const lower = new Set(streetFaults(a.frame, one).map(key));
+  // One row per route, at its worst vertex: the district summary says
+  // which line is off the grid, not every vertex or drawing of it.
+  const worst = new Map();
+  for (const f of streetFaults(b.frame, one)) {
+    const k = key(f);
+    if (!lower.has(k)) continue;
+    const had = worst.get(k);
+    if (!had || (f.off ?? 0) > (had.off ?? 0)) worst.set(k, f);
+  }
+  return [...worst.values()].map((f) => ({ ...f, zoom: 17 }));
 }

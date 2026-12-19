@@ -506,6 +506,83 @@ export async function openModel({ root = ROOT, theme = 'dark', tileCache = true,
     return { streets, fills, tiles: seen.size };
   }
 
+  // The basemap's street segments around a set of world-px polylines, at
+  // every vector tile those lines touch (and the ring of tiles beside them,
+  // so a vertex at a tile edge still sees the street across it). The district
+  // street pass needs the whole network's streets, not one screen's, and reads
+  // each tile once: the result is in world px at z, like zoom()'s lines.
+  async function basemapAlong(z, parts) {
+    const t = tileSource();
+    if (!t) return [];
+    const tz = Math.min(Math.floor(z), await t.maxzoom());
+    const span = tileSpan(tz, z);
+    const keys = new Set();
+    // Only the tiles the lines actually enter (and a neighbour when a vertex
+    // is near a tile edge), not every tile in a long line's bounding box.
+    for (const part of parts) {
+      for (const [x, y] of part ?? []) {
+        const tx = Math.floor(x / span), ty = Math.floor(y / span);
+        const ex = x - tx * span, ey = y - ty * span;
+        const xs = ex < 16 ? [tx - 1, tx, tx + 1] : ex > span - 16 ? [tx - 1, tx, tx + 1] : [tx];
+        const ys = ey < 16 ? [ty - 1, ty, ty + 1] : ey > span - 16 ? [ty - 1, ty, ty + 1] : [ty];
+        for (const a of xs) for (const b of ys) keys.add(`${a},${b}`);
+      }
+    }
+    // Street segments are only read near a line: a 64 px cell around every
+    // vertex, so the district grid stays the size of the network's corridor.
+    const cell = 64;
+    const near = new Set();
+    for (const part of parts) for (const [x, y] of part ?? []) near.add(`${Math.floor(x / cell)},${Math.floor(y / cell)}`);
+    const nearBox = ([x0, y0, x1, y1]) => {
+      for (let x = Math.floor(x0 / cell); x <= Math.floor(x1 / cell); x++) {
+        for (let y = Math.floor(y0 / cell); y <= Math.floor(y1 / cell); y++) if (near.has(`${x},${y}`)) return true;
+      }
+      return false;
+    };
+    const streets = [];
+    for (const key of keys) {
+      const [tx, ty] = key.split(',').map(Number);
+      const tile = await t.tile(tz, tx, ty);
+      if (!tile) continue;
+      for (const layer of basemapLayers) {
+        if (layer.type !== 'line' || !inZoom(layer, z)) continue;
+        const vtLayer = tile.layers[layer['source-layer']];
+        if (!vtLayer) continue;
+        const f = filterOf(layer);
+        for (let i = 0; i < vtLayer.length; i++) {
+          const feature = vtLayer.feature(i);
+          const properties = { ...feature.properties, $type: feature.type };
+          if (f && !f(z, properties)) continue;
+          const rings = geometry(feature, tz, z, tx, ty);
+          const kept = [];
+          for (const ring of rings) {
+            let run = [];
+            const flush = () => { if (run.length >= 2) kept.push(run); run = []; };
+            for (let j = 1; j < ring.length; j++) {
+              const [a, b] = [ring[j - 1], ring[j]];
+              if (nearBox([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])])) {
+                if (!run.length) run.push(a);
+                run.push(b);
+              } else flush();
+            }
+            flush();
+          }
+          if (!kept.length) continue;
+          streets.push({
+            layer: layer.id,
+            kind: properties.class ?? properties.subclass ?? '',
+            name: properties.name ?? null,
+            ref: properties.ref ?? null,
+            parts: kept,
+            width: property(layer, 'line-width', 'paint', z, properties, 0),
+            color: css(property(layer, 'line-color', 'paint', z, properties, null)),
+            opacity: property(layer, 'line-opacity', 'paint', z, properties, 1),
+          });
+        }
+      }
+    }
+    return streets;
+  }
   // --- a frame: the model on a screen ------------------------------------
 
   async function frame({ zoom: z, center, width, height, basemap = false }) {
@@ -546,5 +623,5 @@ export async function openModel({ root = ROOT, theme = 'dark', tileCache = true,
     for (const z of zooms) yield zoom(z);
   }
 
-  return { root, theme, style, data, zoom, places, frame, district, ZOOMS, icons: imageSizes };
+  return { root, theme, style, data, zoom, places, frame, basemapAlong, district, ZOOMS, icons: imageSizes };
 }
