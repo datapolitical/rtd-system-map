@@ -8,7 +8,7 @@ import path from 'node:path';
 import { launch, openPage } from './screen/capture.mjs';
 import { goTo } from './screen/inpage.mjs';
 import { bands, bandAt } from './screen/grid.mjs';
-import { assertTransitRendered } from './lib/transit-guard.mjs';
+import { countTransitFeatures } from './lib/transit-guard.mjs';
 
 const label = process.argv[2];
 if (!['before', 'after'].includes(label)) { console.error('usage: node qa/927-capture.mjs before|after'); process.exit(64); }
@@ -60,7 +60,23 @@ for (const theme of ['light', 'dark']) {
     const band = bandAt(bs, zoom);
     const actual = await session.page.evaluate(goTo, { zoom, lat, lon, expectId: band?.id ?? null });
     console.log(`${id} ${theme} at ${JSON.stringify(actual)}`);
-    const n = await assertTransitRendered(session.page, { label: `${id} ${theme}` });
+    let n = await session.page.evaluate(countTransitFeatures);
+    for (let tries = 0; n < 1 && tries < 10; tries++) {
+      await session.page.evaluate(() => window.sheetsMap.triggerRepaint());
+      await session.page.waitForTimeout(1000);
+      n = await session.page.evaluate(countTransitFeatures);
+    }
+    const diag = await session.page.evaluate(() => {
+      const m = window.sheetsMap;
+      const st = m.getStyle();
+      const bySrc = {};
+      for (const l of st.layers ?? []) if (l.source) (bySrc[String(l.source)] ??= []).push(l.id);
+      const counts = {};
+      for (const [src, ids] of Object.entries(bySrc)) { let k = 0; for (const id of ids) { try { k += m.queryRenderedFeatures({ layers: [id] }).length; } catch { /* not drawn */ } } counts[src] = k; }
+      return { zoom: m.getZoom(), center: m.getCenter(), sources: Object.keys(st.sources ?? {}), counts };
+    });
+    console.log(`diag ${id} ${theme}: ${JSON.stringify(diag)}`);
+    if (n < 1) throw new Error(`${id} ${theme}: no transit drew (${n}) at ${JSON.stringify(diag.center)} z${diag.zoom}`);
     await session.page.screenshot({ path: `${out}/${id}-${theme}.png` });
     console.log(`${id} ${theme}: ${n} transit features`);
   }
