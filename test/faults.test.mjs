@@ -106,6 +106,23 @@ test('watchMap samples a transit gap on a moving render frame (isMoving, no map.
   assert.deepEqual(kinds, ['transit-gap']);
 });
 
+test('the base count follows the per-drawing ground sources main.js installs', () => {
+  const handlers = {};
+  // main.js copies the ground source per drawing (`ground-<id>`), so the
+  // base test must match the family, not the bare `ground` name.
+  const layers = [{ id: 'park', type: 'fill', source: 'ground-1' }, { id: 'rail-1', type: 'line', source: 'routes-1' }];
+  const map = {
+    on: (ev, fn) => { handlers[ev] = fn; },
+    getStyle: () => ({ layers }), getLayer: () => true,
+    isMoving: () => true,
+    queryRenderedFeatures: ({ layers: asked }) => asked.filter((id) => !id.startsWith('rail-')).map((id) => ({ layer: { id } })),
+  };
+  const kinds = [];
+  watchMap(map, { report: (k) => kinds.push(k) }, { setIntervalImpl: () => 0, clearIntervalImpl: () => {} });
+  handlers.render(); handlers.render(); handlers.render();
+  assert.deepEqual(kinds, ['transit-gap']);
+});
+
 test('browser family and the off switch', () => {
   assert.equal(browserFamily('Mozilla/5.0 Chrome/120'), 'chrome');
   assert.equal(browserFamily('Mozilla/5.0 Version/17 Safari/605'), 'safari');

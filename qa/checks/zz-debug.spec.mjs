@@ -148,6 +148,7 @@ test('debug faults: transit gap', async ({ page }) => {
   await hookManifest(page, 'dbg-gap-' + Math.random().toString(36).slice(2, 7));
   await page.goto('/?theme=light', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady && window.__faultReporter && window.__manifestRequested);
+  await page.waitForFunction(() => { const m = window.sheetsMap; return m && !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 90_000 });
   const out = await page.evaluate(async () => {
     const map = window.sheetsMap;
     const all = map.getStyle().layers;
