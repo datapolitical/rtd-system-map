@@ -1,0 +1,170 @@
+[
+  {
+    "id": "26096",
+    "name": "Lee Hill Rd & Broadway",
+    "lines": "204 SKIP",
+    "lon": -105.28273,
+    "lat": 40.06186,
+    "px16": 57,
+    "px17": 113,
+    "m16": 52,
+    "m17": 52,
+    "rawRouteM": 7,
+    "drawnM": 52,
+    "otherRouteM": 2272,
+    "otherRoutes": [
+      "205"
+    ],
+    "departedLines": "204 SKIP",
+    "insideTerminal": false
+  },
+  {
+    "id": "34200",
+    "name": "W 17th Ave & Sheridan Blvd",
+    "lines": "23",
+    "lon": -105.05466,
+    "lat": 39.74404,
+    "px16": 136,
+    "px17": 272,
+    "m16": 125,
+    "m17": 125,
+    "rawRouteM": 125,
+    "drawnM": 125,
+    "otherRouteM": 125,
+    "otherRoutes": [
+      "51"
+    ],
+    "departedLines": "23",
+    "insideTerminal": false
+  },
+  {
+    "id": "34847",
+    "name": "Canterbury Dr & Willoughby Blvd",
+    "lines": "225 DASH",
+    "lon": -105.07419,
+    "lat": 39.99169,
+    "px16": 54,
+    "px17": 108,
+    "m16": 49,
+    "m17": 49,
+    "rawRouteM": 49,
+    "drawnM": 50,
+    "otherRouteM": 473,
+    "otherRoutes": [
+      "JUMP"
+    ],
+    "departedLines": "DASH 225",
+    "insideTerminal": false
+  },
+  {
+    "id": "25758",
+    "name": "W Mosier Pl & S Quivas St",
+    "lines": "11",
+    "lon": -105.00766,
+    "lat": 39.695840000000004,
+    "px16": 144,
+    "px17": 289,
+    "m16": 132,
+    "m17": 133,
+    "rawRouteM": 132,
+    "drawnM": 133,
+    "otherRouteM": 100,
+    "otherRoutes": [
+      "14"
+    ],
+    "departedLines": "11",
+    "insideTerminal": false
+  },
+  {
+    "id": "34302",
+    "name": "Lincoln St & 17th Ave",
+    "lines": "MetroRide",
+    "lon": -104.98599,
+    "lat": 39.743379999999995,
+    "px16": 184,
+    "px17": 369,
+    "m16": 169,
+    "m17": 169,
+    "rawRouteM": 168,
+    "drawnM": 169,
+    "otherRouteM": 9,
+    "otherRoutes": [
+      "16",
+      "20"
+    ],
+    "departedLines": "MetroRide",
+    "insideTerminal": false
+  },
+  {
+    "id": "hop:161578",
+    "name": "UMC",
+    "lines": "HOP",
+    "lon": -105.272951139,
+    "lat": 40.006488403,
+    "px16": 76,
+    "px17": 152,
+    "m16": 70,
+    "m17": 70,
+    "rawRouteM": 69,
+    "drawnM": 69,
+    "otherRouteM": 11,
+    "otherRoutes": [
+      "204",
+      "225",
+      "AB",
+      "FF"
+    ],
+    "departedLines": "",
+    "insideTerminal": false
+  },
+  {
+    "id": "hop:161570",
+    "name": "Walnut St & 11th St",
+    "lines": "HOP",
+    "lon": -105.280439327,
+    "lat": 40.016652443999995,
+    "px16": 142,
+    "px17": 285,
+    "m16": 130,
+    "m17": 130,
+    "rawRouteM": 130,
+    "drawnM": 130,
+    "otherRouteM": 74,
+    "otherRoutes": [
+      "204",
+      "208",
+      "225",
+      "AB",
+      "DASH",
+      "FF",
+      "GS",
+      "SKIP"
+    ],
+    "departedLines": "SH",
+    "insideTerminal": false
+  },
+  {
+    "id": "hop:161629",
+    "name": "Walnut St & 14th St (Boulder Station)",
+    "lines": "HOP",
+    "lon": -105.277149081,
+    "lat": 40.017332038999996,
+    "px16": 195,
+    "px17": 391,
+    "m16": 178,
+    "m17": 179,
+    "rawRouteM": 178,
+    "drawnM": 179,
+    "otherRouteM": 6,
+    "otherRoutes": [
+      "204",
+      "208",
+      "225",
+      "AB",
+      "DASH",
+      "SKIP"
+    ],
+    "departedLines": "NL HOP",
+    "insideTerminal": false
+  }
+]

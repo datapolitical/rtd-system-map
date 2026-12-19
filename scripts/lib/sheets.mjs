@@ -1680,6 +1680,9 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
   // The district drawing serves below its reference zoom too. Text stays the same
   // size there while the geography shrinks, so its halo needs room over that range.
   const lowestScale = sheet.whole ? Math.min(1, 2 ** (LOWEST - sheet.zoom)) : 1;
+  // The rest a phone comes to on the whole district (issue #682: #8.3738/39.7775/-105.07284).
+  // A name is read there, so it must clear rail there too, not only at the drawing's own zoom.
+  const restedScale = sheet.whole ? Math.min(1, 2 ** (8.3738 - sheet.zoom)) : 1;
   const stopRoom = (routeStopRadius(SHEETS.find((s) => s.zoom > sheet.zoom)?.zoom ?? sheet.zoom) + ROUTE_STOP_STROKE + 2) / lowestScale;
   const stopsByRoute = new Map();
   if (sheet.whole) for (const stop of stops) for (const route of stop.routes) {
@@ -1963,17 +1966,21 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
           // In reference pixels, a fixed-size word sweeps away from its anchor as
           // the map zooms out. Reserve that swept box, including its halo. Rail,
           // station marks and existing letters (cost 4) take priority over the
-          // softer street/placement costs for an off-map destination, whose arrow
-          // preserves its association (its own line excepted: it stands on it, #579).
-          // Names beside a station retain their existing
-          // association costs: forcing rail clearance must not send a hub's name
-          // away from its mark (#466).
+          // softer street/placement costs. A pointing name's own line is excepted
+          // (it stands on it, #579); every other name must keep its swept box off
+          // rail at every zoom the drawing serves (#890). The association costs
+          // below stay in the score, so a hub's name is not sent away from its
+          // mark to win that (#466).
           const words = [x0 + (pointer < 0 ? arrowRoom : 0), y0, x0 + w - (pointer > 0 ? arrowRoom : 0), y0 + tall];
           const atLowest = words.map((v, i) => c[i % 2] + (v - c[i % 2]) / lowestScale);
           const air = 2 / lowestScale;
           const swept = [Math.min(words[0], atLowest[0]) - air, Math.min(words[1], atLowest[1]) - air,
             Math.max(words[2], atLowest[2]) + air, Math.max(words[3], atLowest[3]) + air];
-          const railHits = sheet.whole && pointer ? inkedClear(swept, 4) : 0;
+          // The drawn text's halo reaches past its box, and the page's text can measure a few px
+          // wider than the build's: keep 8 px of air each side of the width, 4 above and below.
+          const guard = [box[0] - 8, box[1] - 4, box[2] + 8, box[3] + 4];
+          const railHits = sheet.whole ? inkedClear(pointer ? swept : guard, 4)
+            + (!pointer && restedScale < 1 ? inkedClear(guard.map((v, i) => pin[i % 2] + (v - pin[i % 2]) / restedScale), 4) : 0) : 0;
           // Another far end's held chip at swept scale (#682): in sheet pixels at the lowest
           // zoom the disc's centre stands (at-base)/lowestScale from its station — its held
           // offset does not shrink with the ground — and its radius is r/lowestScale. The
