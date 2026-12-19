@@ -38,14 +38,15 @@ function warm(needed, target, active, moving) {
   if (next) needed.add(next);
   const previous = DRAWINGS[index - 1];
   if (!moving && previous) needed.add(previous);
-  // A jump of more than one band (a pinch) keeps coarse cover: the drawing the
-  // camera lands on can take a while over a slow link, and a wide drawing that is
-  // already loaded is what stays on screen meanwhile.
+  // Keep coarse cover through every move, not only a jump of more than one band:
+  // the drawing the camera lands on can take a while over a slow link, and if the
+  // active drawing loses its tiles meanwhile no frame may be left without transit.
+  // The whole-district drawing is already in memory from the opening and costs a
+  // handful of overview tiles, so it is the guaranteed fallback. A multi-band jump
+  // (a pinch) also keeps the first local drawing, which letters the local names.
+  needed.add(DRAWINGS[0]);
   const activeIndex = DRAWINGS.indexOf(active);
-  if (moving && Math.abs(index - activeIndex) >= 2) {
-    needed.add(DRAWINGS[0]);
-    needed.add(DRAWINGS[1]);
-  }
+  if (Math.abs(index - activeIndex) >= 2) needed.add(DRAWINGS[1]);
 }
 
 // Start before the boundary, while limiting how much closer detail a wide view requests.

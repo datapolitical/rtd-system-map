@@ -194,6 +194,19 @@ test('during a move the whole-district drawing keeps its first local drawing', (
   assert.ok(!used.includes(DRAWINGS[2]), 'no further speculative drawing');
 });
 
+test('a one-band pinch keeps the whole-district drawing as fallback cover', () => {
+  // A cold pinch can land on a drawing whose tiles are still loading; the
+  // already-loaded wide drawing must stay requested so no frame is left with
+  // no drawing at all (the dark cold-pinch blanks). It used to be kept only
+  // for a jump of two or more bands.
+  const zoom = third.zoom + 0.25;
+  const { managers, update } = fakeMap(zoom, drawingAt(zoom), { moving: true });
+  update(zoom);
+  const used = sheetUsed(managers);
+  assert.ok(used.includes(first), 'the whole-district drawing stays as cover');
+  assert.ok(used.includes(drawingAt(zoom)), 'and the band itself is still requested');
+});
+
 test('a camera that skips ahead still requests the next step above the visible drawing', () => {
   const zoom = DRAWINGS[last - 1].zoom + 0.5;
   const { managers, update } = fakeMap(zoom, third);
