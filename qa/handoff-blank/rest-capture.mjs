@@ -41,7 +41,7 @@ try {
       const debug = window.__handoffDebug?.();
       // #922/#923: wait for the idle label settle to finish (and its frame to land)
       // before taking the at-rest picture.
-      const atRest = !debug || !('rest' in debug) || (debug.settling == null && debug.rest != null);
+      const atRest = !debug || !('rest' in debug) || (debug.settling == null && debug.rest != null && debug.rest === debug.active);
       return window.sheetsReady && map && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && atRest;
     }, null, { timeout: 120_000 });
     // Two idle frames so any deferred placement has run.

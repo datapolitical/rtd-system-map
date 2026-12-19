@@ -31,7 +31,7 @@ try {
   await page.waitForFunction(() => {
     const map = window.sheetsMap;
     const debug = window.__handoffDebug?.();
-    const atRest = !debug || !('rest' in debug) || (debug.settling == null && debug.rest != null);
+    const atRest = !debug || !('rest' in debug) || (debug.settling == null && debug.rest != null && debug.rest === debug.active);
     return window.sheetsReady && map && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && atRest;
   }, null, { timeout: 120_000 });
 
