@@ -41,7 +41,7 @@
 //    all-day line of its own route for a stretch and returns to it. The
 //    dashed peak line then draws a street no all-day bus runs on, beside a
 //    different street that route does use; a rider following it waits on the
-//    wrong corner (Principle 2). Judged at z16 and up, only against the same
+//    wrong corner (Principle 2). Judged at z17, only against the same
 //    route's full-time line (its all-day streets and its full-time route
 //    features), and only when the line comes back within 2 vertices either
 //    side. A part-time route with no full-time line has nothing to depart
@@ -94,8 +94,9 @@ export const LIMITS = {
   // Slot: a part-time line farther than this (metres) from its own route's
   // full-time line for at least 2 vertices, with a vertex within half this
   // distance on each side within `slotWindow` vertices, has left it and come
-  // back. Measured from z16, where the dashed part-time drawings are on.
-  slotOff: 25, slotWindow: 2, slotFrom: 16,
+  // back. Measured at z17, the deepest drawing, where the dashed part-time
+  // lines and the all-day streets are both drawn at their finest.
+  slotOff: 25, slotWindow: 2, slotFrom: 17,
 };
 
 const metresPerPx = (lat, z) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** z);

@@ -372,10 +372,10 @@ test('slot: a full-time route feature of the same route is a counterpart, but a 
   assert.deepEqual(run(s, ['slot']), []);
 });
 
-test('slot: not judged below zoom 16', () => {
+test('slot: not judged below zoom 17', () => {
   const s = slotScene({ pt: [[0, 0], [0, 100], [100, 130], [100, 170], [0, 200], [0, 300]], streets: [['A', [[0, 0], [0, 300]]]] });
-  assert.deepEqual(run(s, ['slot'], 15), []);
-  assert.deepEqual(kindsOf(run(s, ['slot'], 16)), ['slot']);
+  assert.deepEqual(run(s, ['slot'], 16), []);
+  assert.deepEqual(kindsOf(run(s, ['slot'], 17)), ['slot']);
 });
 
 test('findings are in the shape the other detectors use', () => {
