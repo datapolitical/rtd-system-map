@@ -35,7 +35,7 @@ test('a train in its own corridor is not judged', () => {
 const zroad = (route, points) => ({ layer: 'street-strand-1', route, parts: [points] });
 const zstreet = (y) => ({ parts: [[[0, y], [390, y]]] });
 // The same excursion, doubled from z16 to z17: near, 2 far vertices, near.
-const excursion = (route, y) => zroad(route, [[10, y - 100], [60, y + 100], [100, y + 100], [140, y - 100], [200, y - 100]]);
+const excursion = (route, y) => zroad(route, [[10, y], [60, y + 100], [100, y + 100], [140, y], [200, y]]);
 const district = (a, b) => [
   { z: 16, frame: { lines: [a], basemap: { streets: [zstreet(100)] } } },
   { z: 17, frame: { lines: [b], basemap: { streets: [zstreet(200)] } } },
@@ -68,7 +68,7 @@ test('the district street pass leaves out a long stretch with no street near eit
 });
 
 test('the district street pass may report one vertex when it is off at both zooms', () => {
-  const one = (route, y) => zroad(route, [[10, y - 100], [100, y + 100], [200, y - 100]]);
+  const one = (route, y) => zroad(route, [[10, y], [100, y + 100], [200, y]]);
   assert.equal(streetFaults({ lines: [one('15', 200)], basemap: { streets: [zstreet(100)] } }).length, 0);
   const f = consistentStreetFaults(district(one('15', 100), one('15', 200)));
   assert.equal(f.length, 1);
