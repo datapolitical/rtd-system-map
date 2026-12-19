@@ -697,10 +697,14 @@
     // opening drawing is the finest sheet the opening view uses.
     const sheetZooms = families.filter(([name]) => name.startsWith('sheet-')).map(([, tz]) => tz);
     const openingSheetZoom = sheetZooms.length ? Math.max(...sheetZooms) : null;
+    // The map's opening drawing tile managers select at floor(drawing.zoom) (drawing-handoff.js),
+    // not at the fractional opening zoom a quarter step into the band: cover the staged view, or
+    // the column one tile over is warmed only after the archive header -> directory chain (#968).
+    const stage = Math.floor(z);
     for (const [name, tz] of families) {
       if (name.startsWith('sheet-') && tz < openingSheetZoom) continue;
       const n = 2 ** tz;
-      const size = (512 * 2 ** z) / n; // a tile's width on the screen
+      const size = (512 * 2 ** stage) / n; // a tile's width on the screen
       const cx = ((lon + 180) / 360) * n;
       const cy = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2) * n;
       for (let x = Math.floor(cx - innerWidth / 2 / size); x <= Math.floor(cx + innerWidth / 2 / size); x++) {
