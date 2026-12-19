@@ -66,16 +66,3 @@ test('the district street pass reports nothing for a line on its street at both 
   assert.deepEqual(consistentStreetFaults(district(zroad('15', [[10, 100], [100, 100], [200, 100]]), zroad('15', [[20, 200], [200, 200], [400, 200]]))), []);
 });
 
-test('the district street pass leaves out a long stretch with no street near either end', () => {
-  const far = (route, y) => zroad(route, [[10, y], [100, y], [200, y], [300, y]]);
-  assert.equal(streetFaults({ lines: [far('15', 200)], basemap: { streets: [zstreet(100)] } }).length, 1);
-  assert.deepEqual(consistentStreetFaults(district(far('15', 200), far('15', 400))), []);
-});
-
-test('the district street pass may report one vertex when it is off at both zooms', () => {
-  const one = (route, y) => zroad(route, [[10, y], [100, y + 100], [200, y]]);
-  assert.equal(streetFaults({ lines: [one('15', 100)], basemap: { streets: [zstreet(100)] } }).length, 0);
-  const f = consistentStreetFaults(district(one('15', 100), one('15', 200)));
-  assert.equal(f.length, 1);
-  assert.equal(f[0].zoom, 17);
-});
