@@ -308,6 +308,9 @@ export const SIZES = {
   busLabelSize: { 0: 8.5, 1: 8.5, 2: 8.5, 3: 10, 4: 11.5 },
   // Clear air at each end of a labelled block: the figures' halo and a little more, so they stop short of the cross streets.
   busLabelAir: 4,
+  // A list this close along one street to another list is read with it: if it leaves out routes
+  // that one names, it says `+N` rather than read as the street's whole list.
+  busLabelNear: 40,
   // A list too long for its stretch in one row is stacked in two, this far apart (in ems).
   busRowHeight: 1.15,
   // A bus station's hall is drawn where it is at least this wide; a street that ends this near its wall ends on it.
@@ -4413,7 +4416,7 @@ const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[
  * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
  * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true, repeats = null, prior = null } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, expand = null, clear = () => true, repeats = null, prior = null } = {}) {
   const out = [];
   const named = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
@@ -4571,6 +4574,23 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       grownPlace(seed, { coverage: true });
     }
   }
+  // A list set beside a fuller list would read as the street's whole list: mark it with
+  // the routes it leaves out (`+N` on the page). Measured where each is actually set, in
+  // the drawing's pixels, so a grown list counts at its own place and two lists on
+  // neighbouring lines of one street are read together.
+  const routeSet = (text) => new Set(String(expand ? expand(text) : text).split(' ').filter(Boolean));
+  const middle = (q) => pointAlong(q.path, length(q.path) / 2);
+  for (const q of out) {
+    const own = routeSet(q.routes), at = middle(q), more = new Set();
+    for (const o of out) {
+      if (o === q) continue;
+      const other = routeSet(o.routes);
+      if (other.size <= own.size || [...own].some((r) => !other.has(r))) continue;
+      if (dist(at, middle(o)) > SIZES.busLabelNear) continue;
+      for (const r of other) if (!own.has(r)) more.add(r);
+    }
+    if (more.size) q.omitted = more.size;
+  }
   return out;
 }
 
@@ -4632,13 +4652,19 @@ function sideCrowding(street, streets, size, rows = 1, index = null) {
   const inside = (o) => o !== street && o.path.some((p) => p[0] > box[0] - pad && p[0] < box[2] + pad && p[1] > box[1] - pad && p[1] < box[3] + pad);
   // With an index of `streets` (streetIndex), only the streets with a point near the block are tested.
   const others = index ? index.near([box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad]).filter(inside) : streets.filter(inside);
+  // Every 2 px across the band the lettering takes, not a few samples of it: a street
+  // between two samples is still under the figures (a two-row stack spans 20 px, and
+  // its neighbour 7 px off the middle fell between the old probes).
+  const band = [];
+  for (let r = reach[0]; r < reach[1]; r += 2) band.push(r);
+  band.push(reach[1]);
   const crowded = (sign) => {
     let hits = 0;
     let probes = 0;
     for (let at = margin; at <= len - margin; at += 3) {
       const p = pointAlong(street.path, at);
       probes++;
-      if ([reach[0], (reach[0] + reach[1]) / 2, reach[1]].some((r) => {
+      if (band.some((r) => {
         const q = [p[0] + sign * up[0] * r, p[1] + sign * up[1] * r];
         return others.some((o) => nearerThan(o.path, q, 1.5));
       })) hits++;
@@ -5662,6 +5688,8 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     return rest.length ? [{ ...s, routes: rest.join(' ') }] : [];
   });
   // The figures and their halo, with clear air at each end so they stop short of a cross street.
+  // The `+N` tail a partial list carries is not counted here: it is a few figures in the air the
+  // list already keeps, and counting it pushed the S Broadway list out of its short block.
   const width = (s, rows = 1) => Math.max(...(rows > 1 ? stacked(s.routes) : [listed(s.routes)]).map((row) => row.length)) * size * 0.5 + 2 * SIZES.busLabelAir;
   const sides = new Map();
   const nearBus = streetIndex(bus);
@@ -5845,7 +5873,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   // The wider drawing's anchors for route lists and street names (#331), so a shared copy
   // keeps its place across the band edge. Null on the widest drawing, which has none.
   const listPrior = wider ? listPriors(wider, sheet.zoom) : null;
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);
@@ -5869,7 +5897,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       if (lead) named.push({ name: lead.name, at: pointAlong(lead.path, length(lead.path) / 2) });
       lists.push({ run, rows: 1, path: lead?.path ?? run.path, on: run.path, lead: lead?.name ?? null, at: features.length });
       numbered.push({ path: lead?.path ?? run.path, rows: 1, cls: run.cls, side: below.side ?? 1 });
-      features.push(feature({ kind: 'bus-label', cls: run.cls, ...timesOf(run), label: listed(run.routes), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...below, ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), ...(lead ? { street: lead.name } : {}) },
+      features.push(feature({ kind: 'bus-label', cls: run.cls, ...timesOf(run), label: listed(run.routes), ...allRoutes(run.routes), ...(run.omitted ? { omitted: run.omitted } : {}), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...below, ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), ...(lead ? { street: lead.name } : {}) },
         { type: 'LineString', coordinates: (lead?.path ?? run.path).map(back) }));
       continue;
     }
@@ -5877,7 +5905,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     lists.push({ run, rows: run.rows, path: run.path, on: run.path, lead: null, at: features.length });
     numbered.push({ path: run.path, rows: run.rows, cls: run.cls, side: below.side ?? 1 });
     const [a, b] = [run.path[0], run.path.at(-1)];
-    features.push(feature({ kind: 'bus-stack', cls: run.cls, ...timesOf(run), label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
+    features.push(feature({ kind: 'bus-stack', cls: run.cls, ...timesOf(run), label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), ...(run.omitted ? { omitted: run.omitted } : {}), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
       { type: 'Point', coordinates: back(pointAlong(run.path, length(run.path) / 2)) }));
   }
   // A list's lettering, on the side of its street the page sets it (labelSide's `up`, or below):
