@@ -98,6 +98,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   // so the fallback cover stays requested through this window too, not only
   // while the camera moves.
   let resting = false;
+  // Whether the active drawing could draw on the last update. If it could not
+  // (its tiles were dropped, or an errored tile never arrives) the wide
+  // fallback is kept requested even at rest, so the map cannot stay empty.
+  let activeCovered = true;
 
   function cancelSettle() {
     if (settleTimer !== null) { clearTimeout(settleTimer); settleTimer = null; }
@@ -286,9 +290,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       if (zoomed && map.isMoving() && (restFor !== null || restSettled)) fadeAgain();
       const target = drawingAt(camera.zoom);
       const needed = new Set([active, target]);
-      // The wide fallback stays requested while the camera moves and until the
-      // map is idle after it: the landing drawing's tiles can still be arriving.
-      if (map.isMoving() || resting) needed.add(DRAWINGS[0]);
+      // The wide fallback stays requested while the camera moves, until the
+      // map is idle after it, and whenever the active drawing cannot draw:
+      // the landing drawing's tiles can still be arriving.
+      if (map.isMoving() || resting || !activeCovered) needed.add(DRAWINGS[0]);
       // Inside a drawing edge's fade window (#331) the neighbouring drawing's fading layers
       // show beside the active drawing's, so its tiles must load too, on both sides of the edge.
       const atEdge = DRAWINGS.some((d) => Math.abs(camera.zoom - d.zoom) < LETTER_FADE
@@ -335,6 +340,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         // fading layers (and leaving it must hide them again); their own gates then
         // track the exact zoom. Outside the window this is a no-op re-gate.
         if (atEdge) show(active, camera.zoom);
+        activeCovered = covered(active);
         if (!map.isMoving()) settleOn(active);
         return;
       }
@@ -363,6 +369,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         show(best, camera.zoom);
       }
       debugState.activeAfter = active.id;
+      activeCovered = covered(active);
       if (!map.isMoving()) settleOn(active);
     };
     if (!map.isMoving()) settleOn(active);
