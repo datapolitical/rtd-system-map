@@ -180,6 +180,8 @@
   main { position: absolute; inset: 0; }
   /* A pinch or double tap on the map is the map's, never the page's, even before the map script has run. */
   #map { touch-action: none; }
+  /* The canvas is the map's keyboard control (#974): a themed ring inside its box so #map's overflow cannot clip it. */
+  #map .maplibregl-canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
   /* Nothing that reads as a browser (DESIGN.md): no pull-to-refresh or bounce (iOS needs it on html too), no gray tap flash. */
   html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
   body { font-family: system-ui, sans-serif; }
@@ -300,7 +302,9 @@
   .sr, #card .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #credit { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); font-size: 10px; color: var(--note); padding: 2px 6px; margin-left: -6px; border-radius: 8px; background: color-mix(in srgb, var(--ground) 82%, transparent); }
   #credit a { color: inherit; }
-  #credit:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  /* The credit line itself is not a control (#974); its links and the Details button are, and each gets a themed ring at least 3:1 on the footer. */
+  #credit a:focus-visible, #credit-details:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 4px; }
+  #credit-details { font: inherit; color: inherit; background: none; border: 0; padding: 6px 4px; margin: -6px 0; text-decoration: underline; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   #credit { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   #credit .sep, #card .sep { display: inline-block; margin: 0 0.35em; color: inherit; font: inherit; }
   #card { position: absolute; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px)); max-width: 420px; padding: 12px 14px; background: var(--card); color: var(--ink);
@@ -309,7 +313,8 @@
   /* A picked route's card: one line for its chip and name, one for its ends and how often it runs. */
   #card.route { padding: 6px 10px 7px; max-width: 360px; }
   #card.route .head { display: flex; align-items: center; gap: 8px; padding-right: 30px; }
-  #card.route .head .routes { flex: none; margin: 0; padding: 0; max-height: none; }
+  /* The 5 px padding and matching negative margin leave the chip where it was while giving the overflow box room for a selected rail chip's ring (#974). */
+  #card.route .head .routes { flex: none; margin: -5px; padding: 5px; max-height: none; }
   #card.route .head b { padding-right: 0; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #card.route span { margin-top: 2px; font-size: 12px; }
   /* A vehicle's line (#13) is the card's last line: keep it clear of the Key pill that sits over a short card's bottom-right corner. */
@@ -348,7 +353,8 @@
   #card .routes button.rail { min-width: 32px; padding: 0; box-shadow: none; font-weight: 800; }
   #card .routes button[aria-pressed="true"] { background: var(--ink); color: var(--card); box-shadow: none; }
   #card .routes button.rail[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
-  #card .routes button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* Chips sit in overflow-y:auto rows, so their focus ring is drawn inside the button (#974); currentColor is the chip's own readable ink (--ink on a card, inkOn(colour) on a rail chip), at least 3:1 on its fill. */
+  #card .routes button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
   /* In a stop-group row the routes sit beside their letter, a row of the same buttons. */
   #card .rows .routes { margin: 0; padding: 2px; max-height: none; gap: 5px; }
   #card span.hint { margin-top: 4px; font-size: 11.5px; }
@@ -384,6 +390,7 @@
   /* Alerts in a panel (#13, js/panel/alerts.js): RTD's words where they apply, the live amber at the edge, calm text. */
   #card .card-alerts { margin-top: 8px; }
   #card .card-alerts ul { margin: 4px 0 0; padding: 0; list-style: none; max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
+  #card .card-alerts ul:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 6px; }
   #card.route .card-alerts ul { max-height: 30vh; }
   #card .card-alerts li { border-left: 3px solid var(--live); padding: 2px 0 2px 9px; margin-top: 7px; }
   #card .card-alerts li:first-child { margin-top: 2px; }
@@ -409,7 +416,7 @@
     min-width: 32px; height: 28px; padding: 0 6px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--rim); font-size: 12.5px; font-weight: 700; color: var(--ink); }
   #card .next button.chip.rail { min-width: 28px; width: 28px; padding: 0; box-shadow: none; }
   #card .next button.chip[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
-  #card .next button.chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #card .next button.chip:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
   #card button.all-departures { all: unset; box-sizing: border-box; display: block; min-height: 44px; width: 100%; cursor: pointer; color: var(--ink); font-size: 12.5px; text-decoration: underline; }
   #card button.all-departures:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 4px; }
   #card.arrival .departures p.more { display: none; }
@@ -432,6 +439,7 @@
   #finder .clear[hidden] { display: none; }
   #finder .clear:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
   #finder .pop { margin-top: 6px; padding: 2px 0 6px; max-height: min(64dvh, 468px); overflow-y: auto; overscroll-behavior: contain; background: var(--card); color: var(--ink); border-radius: 14px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
+  #finder .pop:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 14px; }
   #finder .pop[hidden], #finder [role="listbox"][hidden], #finder .empty[hidden] { display: none; }
   #finder .group { padding: 10px 14px 3px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--note); }
   #finder .opt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 8px; cursor: pointer; touch-action: manipulation; }
@@ -574,7 +582,7 @@
       placeholder="Search routes, stations, stops" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
     <button type="button" class="clear" aria-label="Clear search" hidden>&times;</button>
   </div>
-  <div class="pop" hidden>
+  <div class="pop" role="region" aria-label="Search results" tabindex="0" hidden>
     <div id="search-list" role="listbox" aria-label="Search results"></div>
     <p class="empty" hidden></p>
   </div>
