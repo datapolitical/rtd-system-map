@@ -7,7 +7,7 @@
 // function it is given (`open`), which is the only part a different map replaces. The small
 // files load when the box is first used; so does the stops file (1.5 MB), never at page load.
 
-import { buildIndex, find, shortList, describe, result, HEADINGS } from './find.js';
+import { buildIndex, find, shortList, describe, result, crossingOf, HEADINGS } from './find.js';
 import { contrast } from '../color.js';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
@@ -71,7 +71,8 @@ export function initSearch({ root, open }) {
     if (none) {
       empty.textContent = pending ? 'Looking…'
         : failed ? 'Search isn’t loading. Check your connection and try again.'
-          : `Nothing matches “${query.trim()}”. Try a route number, a station or a stop.`;
+          : crossingOf(query) ? `No stop at “${query.trim()}”. Try one street on its own.`
+            : `Nothing matches “${query.trim()}”. Try a route number, a station or a stop.`;
     }
     setActive(none ? -1 : 0);
   }
