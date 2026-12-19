@@ -175,7 +175,82 @@ Same camera in light: yellow-green R line on pale map, Nine Mile name, same blue
 
 ## Views 21–30 — seeded samples (1)
 
-(to fill)
+All at scale 14 (drawing 3), seeded served stations, dark and light per camera.
+
+### v21-dark-sample.png — z14, dark
+Seeded station 129 camera (39.685239 / -104.964701): Univ of Denver station name with an E T chip row, purple E / red T pack diagonal, a white station pill, a dashed blue line parallel with a tiny "PD", the route-11 blue line making a big square step at the top, street labels (S Franklin St, S High St, E Asbury Ave, Evans Ave, S University Blvd 24, E Buchtel Blvd), two E and two T line letters, top and bottom chrome.
+
+- **Line letters repeated along the lines**: E three times and T three times across the view, two of each close together near the station. Place: Univ of Denver corridor. Zoom 14. Theme: both (v21-dark-sample.png, v22-light-sample.png). Breaks Principle 5.
+- **Route-11 blue line makes a large square step** across the top-left quarter (right along one street, 90° up, right again) with the tiny "11" dropped at the corner. Place: top-left, route 11. Zoom 14. Theme: both (v21-dark-sample.png, v22-light-sample.png). Breaks Principle 6 (line paths straight and calm, no jogs) and 4 (the number sits in the corner of the step, not clearly on one street).
+- **Tiny rotated "PD" and dashed blue line**: "PD" is 6 px grey and the dashed line is faint, especially in dark. Place: along the E/T pack. Zoom 14. Theme: both (v21-dark-sample.png, v22-light-sample.png). Breaks Principle 2.
+- **Tiny low-contrast street labels**: S Franklin St, S High St, E Asbury Ave, S University Blvd 24 etc. are 6 px grey and very dim in dark. Place: whole view. Zoom 14. Theme: both (v21-dark-sample.png, v22-light-sample.png). Breaks Principle 2.
+- **Lines run under the top pills and bottom chrome**: the E/T pack enters under the Network/Live/Go pills at left and the route 11 line is cut at the top edge. Place: edges. Zoom 14. Theme: both (v21-dark-sample.png, v22-light-sample.png). Breaks Principle 2 (Phone).
+
+### v22-light-sample.png — z14, light
+Same camera in light: Univ of Denver name and E T chips, pale-blue route 11 step, same edge-to-edge blue lines.
+
+- All v21 findings apply (repeated E/T letters, square route-11 step, tiny "PD"/dashed line, tiny street labels, lines under chrome) (v22-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- **Two blue lines form a large empty rectangle** (E Asbury to Evans, S University Blvd to right) with no route numbers on two sides, leaving the station name islanded among bare boxes. Place: centre-right. Zoom 14. Theme: both (v22-light-sample.png, v21-dark-sample.png). Breaks Principle 6 (balance) mildly.
+
+### v23-dark-sample.png — z14, dark
+Seeded station 34 camera (39.798988 / -105.080247): Olde Town Arvada station on the gold G line (white dot, name above-left), G chips twice (one at the left edge), blue bus routes forming boxes south of the station with a rotated stack "28, 52, 72, 76, 100", street labels, top and bottom chrome.
+
+- **Rotated stacked route-number list is a wall of small digits**: "28, 52, 72, 76, 100" is set on three diagonal lines at ~45° beside a bus line at 6–7 px, hard to tell which line owns it. Place: south-east of Olde Town Arvada. Zoom 14. Theme: both (v23-dark-sample.png, v24-light-sample.png). Breaks Principle 4 (Association), 5 (Calm) and 2 (readability).
+- **G chip clipped/touching the left edge** (half the amber chip sits on the screen border) and **street name clipped**: "ndview Ave" (Grandview Ave) loses its start, and a vertical street label at the left edge is cut. Place: left edge. Zoom 14. Theme: both (v23-dark-sample.png, v24-light-sample.png). Breaks Principle 2.
+- **Boxy bus loop around the station** with sharp 90° corners and a small stub on the south-west corner reads as a rectangle rather than a clean route. Place: south of station. Zoom 14. Theme: both (v23-dark-sample.png, v24-light-sample.png). Breaks Principle 6.
+- **Blue bus lines very faint in dark**: the G line is strong but the bus network is barely visible thin blue threads on black. Place: whole view. Zoom 14. Theme: dark (v23-dark-sample.png). Breaks Principle 2 (contrast in dark).
+- **Station name has no line letter chip directly tied to it** apart from two G chips far away on the line; "Olde Town Arvada" is clear, but the G chip at the right and left are 140–185 px from the station dot. Place: Olde Town Arvada. Zoom 14. Theme: both (v23-dark-sample.png, v24-light-sample.png). Minor Principle 4.
+
+### v24-light-sample.png — z14, light
+Same camera in light: gold G line strong on pale map, Olde Town Arvada name, same diagonal number stack and clipped left-edge labels.
+
+- All v23 findings apply (stacked rotated route numbers, clipped left edge chip/street names, boxy bus loop, distant G chips) (v24-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- **"Olde Town Arvada" name has no chip row** while other z14 samples show one (Univ of Denver, Belleview, Yale); the station where only G stops has no line letters under the name. Place: Olde Town Arvada. Zoom 14. Theme: both (v24-light-sample.png, v23-dark-sample.png). Minor Principle 4 / Across zooms.
+
+### v25-dark-sample.png — z14, dark
+Seeded station 125 camera (39.62771 / -104.904511): Belleview station on the red T / purple E / yellow-green R bundle, with station chip row E R T below the name, R line looping east with five R chips, large blue bus loops with a sharp box below the station, tiny "73" and rotated "AT PD", street labels, top and bottom chrome.
+
+- **The T line chip covers the station name "Belleview"**: the red T chip sits directly on the word (over "ew"), so the name reads "Belle…e" and can't be read cleanly. Place: Belleview station. Zoom 14. Theme: both (v25-dark-sample.png, v26-light-sample.png). Breaks Principle 4 (label ownership) and 2 (Legible gate).
+- **The station chip row sits on top of the R line**: the E R T row below the name overlaps the yellow R line passing beside the station. Place: Belleview station. Zoom 14. Theme: both (v25-dark-sample.png, v26-light-sample.png). Breaks Principle 4 and 5.
+- **R letter repeated five times in one view** (including one chip cut at the bottom-right corner under the chrome). Place: Belleview loops. Zoom 14. Theme: both (v25-dark-sample.png, v26-light-sample.png). Breaks Principle 5 (nothing repeated nearby).
+- **Big rectangular blue bus loop below the station** with straight 90° corners forms a large empty box around several blocks. Place: south-west of Belleview. Zoom 14. Theme: both (v25-dark-sample.png, v26-light-sample.png). Breaks Principle 6 (balance, line paths calm).
+- **"AT PD" and "73" are tiny rotated fragments**: "AT PD" vertical at 6 px beside the rail, "73" dropped on a street; unreadable in dark. Place: Belleview. Zoom 14. Theme: both (v25-dark-sample.png, v26-light-sample.png). Breaks Principle 2 and 4.
+- **Tiny street labels** (S Quebec St, Quincy Ave, E Union Ave, S Monaco St, S Ulster St) nearly invisible in dark. Place: whole view. Zoom 14. Theme: both (v25-dark-sample.png, v26-light-sample.png). Breaks Principle 2.
+
+### v26-light-sample.png — z14, light
+Same camera in light: Belleview name with the T chip on it, bright yellow R loop, same boxy blue loop and stacked E R T row on the line.
+
+- All v25 findings apply (T chip covers Belleview, chip row on R line, five R chips, boxy bus loop, tiny "AT PD"/"73", tiny street labels) (v26-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- **Station name is centred left of the lines while the white platform pill sits 30 px up-right**, with the name partly hidden behind the chip; the dot is not visible under the T chip. Place: Belleview. Zoom 14. Theme: both (v26-light-sample.png, v25-dark-sample.png). Breaks Principle 2/4.
+
+### v27-dark-sample.png — z14, dark
+Seeded station 233 camera (39.673385 / -104.826907): the yellow-green R line running north–south with four R chips, Iliff station dot and name, a blue bus line beside it, place word "Chad…" cut at the right edge, street labels (E Jewell Ave, E Evans Ave, S Monaco Way), mostly empty dark blocks.
+
+- **Place name cut at the right edge**: only "Chad…" shows, the rest is off-screen. Place: right edge at Iliff. Zoom 14. Theme: both (v27-dark-sample.png, v28-light-sample.png). Breaks Principle 2.
+- **R letter repeated four times on the same line** (including two within 200 px). Place: R line through Iliff. Zoom 14. Theme: both (v27-dark-sample.png, v28-light-sample.png). Breaks Principle 5.
+- **Station dot touches the station name**: the white dot sits at the I of "Iliff", so the name starts on the mark. Place: Iliff station. Zoom 14. Theme: both (v27-dark-sample.png, v28-light-sample.png). Breaks Principle 4 (Association).
+- **Tiny low-contrast street labels** (E Jewell Ave, E Evans Ave, S Monaco Way, S Hudson St, S Xenia St) at 6–7 px grey, dim in dark. Place: whole view. Zoom 14. Theme: both (v27-dark-sample.png, v28-light-sample.png). Breaks Principle 2.
+- **Mostly empty view** with the line only slightly curving and no place name in view (cut off). Place: Iliff. Zoom 14. Theme: both (v27-dark-sample.png, v28-light-sample.png). Breaks Principle 6 (Topographicity/balance) mildly.
+
+### v28-light-sample.png — z14, light
+Same camera in light: bright yellow-green R line, Iliff name beside dot, clipped "Chad…" at right edge, pale empty blocks.
+
+- All v27 findings apply (clipped "Chad…", four R chips, dot touching "Iliff", tiny street labels, sparse view) (v28-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- **The R line leaves the bottom-left under the bottom chrome**, and a thin blue line runs the entire right edge with no label. Place: edges. Zoom 14. Theme: both (v28-light-sample.png, v27-dark-sample.png). Breaks Principle 2.
+
+### v29-dark-sample.png — z14, dark
+Seeded station 182 camera (39.71993 / -105.12896): the teal W line looping around Federal Ctr station (dot + name), W chips four times including two flanking the station dot, large blue bus rectangle framing the lower half, a dull maroon Federal Center block in the middle, dashed blue boundary lines crossing, place words West Colfax / Villa Park, street labels, top and bottom chrome.
+
+- **Two W chips flank the Federal Ctr station dot** (one each side within ~20 px) so the same line letter repeats right at the station. Place: Federal Ctr. Zoom 14. Theme: both (v29-dark-sample.png, v30-light-sample.png). Breaks Principle 5 and 4.
+- **Place words very faint**: "West Colfax" and "Villa Park" letter-spaced grey on dark (measured ~2.5–2.65:1) and on pale in light (~2.2:1). Place: centre. Zoom 14. Theme: both (v29-dark-sample.png, v30-light-sample.png). Breaks Principle 2 (Legible gate).
+- **Large empty blue bus rectangle frames the middle/lower half** (straight 90° corners) and the maroon Federal Center block sits blank with no label inside. Place: centre/south. Zoom 14. Theme: both (v29-dark-sample.png, v30-light-sample.png). Breaks Principle 6 (balance) and 5 (crowded next to empty).
+- **Dashed blue boundary lines cross the W loop** in a big X at the top half with no explanation, passing straight through the rail line. Place: upper half. Zoom 14. Theme: both (v29-dark-sample.png, v30-light-sample.png). Breaks Principle 5 (Calm) mildly.
+- **Tiny rotated street labels and the "9" / "16" route numbers** are 6 px and dim, "16" pushed right of "W Colfax Ave" at the street edge. Place: whole view. Zoom 14. Theme: dark (v29-dark-sample.png; faint in v30 too). Breaks Principle 2.
+
+### v30-light-sample.png — z14, light
+Same camera in light: teal W loop around Federal Ctr, two W chips at the dot, pale blue bus rectangle, tan Federal Center block, faint place words.
+
+- All v29 findings apply (two W chips at the dot, faint West Colfax/Villa Park, empty bus rectangle/blank Federal Center block, crossing dashed lines, tiny route numbers) (v30-light-sample.png). Breaks Principles 2, 4, 5, 6.
 
 ## Views 31–40 — seeded samples (2)
 
