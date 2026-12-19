@@ -1732,11 +1732,14 @@ async function setKeyOpen(on, { focus = true } = {}) {
     try { await loadKey(); } catch { /* show what we have */ }
     if (request !== keyOpenRequest) return;
   }
+  // Fill the panel before it is shown: it is bottom-anchored, so any content
+  // added after the reveal moves the close button up under the tap that just
+  // opened it.
+  if (on) buildKeyPanel();
   keyOpen = on;
   keyPanel.hidden = !on;
   keyToggle.setAttribute('aria-expanded', String(on));
   if (on) {
-    buildKeyPanel();
     placeKey();
     if (focus) keyClose?.focus({ preventScroll: true });
   } else if (focus) keyToggle.focus({ preventScroll: true });
