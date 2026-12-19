@@ -106,6 +106,65 @@ test('watchMap samples a transit gap on a moving render frame (isMoving, no map.
   assert.deepEqual(kinds, ['transit-gap']);
 });
 
+test('watchMap reads live layer gates, filters and tile buckets without getStyle or queryRenderedFeatures', () => {
+  const handlers = {};
+  const layers = {
+    park: { id: 'park', type: 'fill', source: 'ground', minzoom: 0, maxzoom: 24 },
+    'roads-0': { id: 'roads-0', type: 'line', source: 'ground', minzoom: 0, maxzoom: 24 },
+    'rail-0': { id: 'rail-0', type: 'line', source: 'sheet-0', minzoom: 0, maxzoom: 24, filter: ['==', ['get', 'kind'], 'rail'] },
+    'bus-0': { id: 'bus-0', type: 'line', source: 'sheet-0', minzoom: 0, maxzoom: 24, filter: ['==', ['get', 'kind'], 'bus'] },
+  };
+  const bucket = { isEmpty: () => false };
+  const tile = { buckets: { park: bucket, 'roads-0': bucket, 'rail-0': bucket, 'bus-0': bucket } };
+  const manager = { getRenderableIds: () => ['t0'], getTileByID: () => tile };
+  const style = {
+    _layers: layers, _order: Object.keys(layers),
+    tileManagers: { ground: manager, 'sheet-0': manager },
+  };
+  const map = {
+    on: (ev, fn) => { handlers[ev] = fn; },
+    style,
+    getZoom: () => 14,
+    isMoving: () => true,
+    getStyle: () => { throw new Error('moving frames must not serialize the style'); },
+    getLayer: () => true,
+    queryRenderedFeatures: () => { throw new Error('moving frames must not query every rendered feature'); },
+  };
+  const kinds = [];
+  const stop = watchMap(map, { report: (k) => kinds.push(k) }, { setIntervalImpl: () => 0, clearIntervalImpl: () => {} });
+  for (let i = 0; i < 5; i++) handlers.render();
+  assert.deepEqual(kinds, [], 'healthy frames stay quiet');
+
+  // The injected gap removes rail and bus with a false filter; stale tile
+  // buckets still exist, so the live filter state must count as no transit.
+  layers['rail-0'].filter = ['boolean', false];
+  layers['bus-0'].filter = ['boolean', false];
+  handlers.render(); handlers.render();
+  assert.deepEqual(kinds, [], 'two false-filter frames are not yet sustained');
+  handlers.render();
+  stop();
+  assert.deepEqual(kinds, ['transit-gap']);
+
+  // Style events drop the cached layer lists for the next style.
+  layers['rail-0'].filter = ['boolean', false];
+  const nextLayers = {
+    park: layers.park,
+    'rail-0': { ...layers['rail-0'], filter: ['boolean', true] },
+    'bus-0': { ...layers['bus-0'], filter: ['boolean', true] },
+  };
+  const nextTile = { buckets: { 'rail-0': bucket, 'bus-0': bucket } };
+  const nextManager = { getRenderableIds: () => ['t1'], getTileByID: () => nextTile };
+  style._layers = nextLayers;
+  style._order = Object.keys(nextLayers);
+  style.tileManagers = { ground: manager, 'sheet-0': nextManager };
+  handlers['style.load']();
+  const kinds2 = [];
+  const stop2 = watchMap(map, { report: (k) => kinds2.push(k) }, { setIntervalImpl: () => 0, clearIntervalImpl: () => {} });
+  handlers.render(); handlers.render(); handlers.render();
+  stop2();
+  assert.deepEqual(kinds2, [], 'the new style has stackable buckets');
+});
+
 test('browser family and the off switch', () => {
   assert.equal(browserFamily('Mozilla/5.0 Chrome/120'), 'chrome');
   assert.equal(browserFamily('Mozilla/5.0 Version/17 Safari/605'), 'safari');
