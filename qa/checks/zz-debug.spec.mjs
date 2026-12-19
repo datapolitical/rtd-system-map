@@ -1,4 +1,5 @@
 import { test } from '@playwright/test';
+import { test as sheetTest } from './sheets-fixture.mjs';
 
 // Temporary diagnostic (not part of the checks): prints page-error stacks for
 // the zoom paths and shows what happens to a touch tap on the Key's close.
@@ -63,7 +64,7 @@ test('debug: key tap hit test', async ({ page }, testInfo) => {
   }, c));
 });
 
-test('debug: key tap with dropped clicks, exactly as key.spec', async ({ sheetPage }) => {
+sheetTest('debug: key tap with dropped clicks, exactly as key.spec', async ({ sheetPage }) => {
   const { page } = sheetPage;
   await page.addInitScript(() => {
     addEventListener('click', (e) => {
