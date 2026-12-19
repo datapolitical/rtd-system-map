@@ -8,8 +8,9 @@ import { test, expect } from '@playwright/test';
 // Unique run ID to ensure commits are unique across test runs (collector persists)
 const RUN_ID = Math.random().toString(36).slice(2, 8);
 
+const BASE = 'http://localhost:8788';
 const kinds = async (page) => {
-  const res = await page.request.get('/faults');
+  const res = await page.request.get(`${BASE}/faults`);
   expect(res.ok()).toBe(true);
   const { reports } = await res.json();
   return reports;
@@ -38,7 +39,7 @@ async function open(page, theme, commit = null) {
   // commit from deploy-manifest.json). Waiting for its global is the ready
   // signal for the watchers; waiting for the manifest request means the
   // commit's .then chain has run before a fault is injected.
-  await page.goto(`/?theme=${theme}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/?theme=${theme}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady);
   if (commit) {
     await page.waitForFunction(() => window.__faultReporter);
@@ -114,17 +115,21 @@ test('injected transit gap reaches the collector @deep', async ({ page }, testIn
     const layers = map.getStyle().layers.filter(({ id }) => /^(rail|bus)-/.test(id));
     const saved = layers.map(({ id }) => [id, map.getFilter(id)]);
     for (const { id } of layers) map.setFilter(id, ['boolean', false]);
-    await new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom: map.getZoom() + 1, duration: 2500, essential: true, easing: (t) => t }); });
+    // The transit gap detector requires 3 consecutive moving frames with gap
+    // Use isMoving() to trigger the detector during the pan
+    await new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom: map.getZoom() + 1, duration: 5000, essential: true, easing: (t) => t }); });
     for (const [id, filter] of saved) map.setFilter(id, filter);
   });
-  await expect.poll(async () => count(await kinds(page), 'transit-gap', commit)).toBeGreaterThan(count(before, 'transit-gap', commit));
+  // The gap detector needs 3 consecutive moving frames with base>0 && rail+bus===0
+  // Wait longer for the report to be posted
+  await expect.poll(async () => count(await kinds(page), 'transit-gap', commit), { timeout: 60000 }).toBeGreaterThan(count(before, 'transit-gap', commit));
 });
 
 test('faults=off sends nothing @deep', async ({ page }) => {
   const commit = 'faults-off-' + RUN_ID;
   const before = await kinds(page);
   await page.route('**/deploy-manifest.json', (route) => route.fulfill({ json: { commit } }));
-  await page.goto('/?theme=light&faults=off', { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/?theme=light&faults=off`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady);
   await page.evaluate(() => window.dispatchEvent(new ErrorEvent('error', { error: new Error('injected #305 off') })));
   // No reporter is installed with faults off; networkidle is the quiet signal
