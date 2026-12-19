@@ -64,7 +64,7 @@ test('debug: key tap hit test', async ({ page }, testInfo) => {
   }, c));
 });
 
-sheetTest('debug: key tap with dropped clicks, exactly as key.spec', async ({ sheetPage }) => {
+sheetTest('debug: key tap with dropped clicks, exactly as key.spec', async ({ sheetPage }, testInfo) => {
   const { page } = sheetPage;
   await page.addInitScript(() => {
     addEventListener('click', (e) => {
@@ -72,29 +72,21 @@ sheetTest('debug: key tap with dropped clicks, exactly as key.spec', async ({ sh
       e.stopImmediatePropagation();
       e.preventDefault();
     }, true);
-    window.__pu = [];
-    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) {
-      document.addEventListener(type, (e) => window.__pu.push([type, e.pointerType ?? '', e.target.id || e.target.tagName, Math.round(e.clientX), Math.round(e.clientY)]), true);
-    }
   });
   await sheetPage.goto('');
-  const panel = page.locator('#key-panel');
-  const toggle = page.locator('#key-toggle');
-  const centre = async (sel) => { const b = await page.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
-  const state = async (label) => console.log('KEY', label, 'hidden', await panel.isHidden(), 'expanded', await toggle.getAttribute('aria-expanded'),
-    'events', JSON.stringify(await page.evaluate(() => { const e = window.__pu; window.__pu = []; return e; })));
-  console.log('KEY initial toggle', await centre('#key-toggle'));
-  await page.touchscreen.tap(...await centre('#key-toggle'));
-  await page.waitForTimeout(200);
-  await state('after open tap');
-  console.log('KEY close top element', await page.evaluate(() => { const b = document.querySelector('#key-close').getBoundingClientRect(); const el = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return el?.id || el?.tagName; }));
-  await page.touchscreen.tap(...await centre('#key-close'));
-  await page.waitForTimeout(200);
-  await state('after close tap');
-  await page.touchscreen.tap(...await centre('#key-toggle'));
-  await page.waitForTimeout(200);
-  await state('after open tap 2');
-  await page.touchscreen.tap(...await centre('#key-toggle'));
-  await page.waitForTimeout(200);
-  await state('after close tap 2');
+  const step = async (label, sel) => {
+    const box = await page.locator(sel).boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const top = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id || document.elementFromPoint(x, y)?.tagName, [x, y]);
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(50);
+    const hidden = await page.evaluate(() => document.querySelector('#key-panel').hidden);
+    console.log('EXACT', testInfo.project.name, label, 'tapAt', JSON.stringify(box), 'topBeforeTap', top, 'hiddenAfter', hidden);
+    if (label.startsWith('open') && hidden) throw new Error('open tap did not open');
+    if (label.startsWith('close') && !hidden) throw new Error('close tap did not close');
+  };
+  await step('open', '#key-toggle');
+  await step('close', '#key-close');
+  await step('open2', '#key-toggle');
+  await step('close2', '#key-toggle');
 });

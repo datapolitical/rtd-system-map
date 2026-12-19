@@ -19,19 +19,30 @@ const count = (reports, kind, commit) => reports.filter((r) => r.kind === kind &
 async function open(page, theme, commit = null) {
   // A unique build commit per test: the collector dedupes by kind+build
   // across page loads, so injections must not collide with each other.
-  if (commit) await page.route('**/deploy-manifest.json', (route) => route.fulfill({ json: { commit } }));
+  // The manifest answer is served from the page's own fetch and flags when
+  // main.js asks for it: the commit is held in a closure there, so this is
+  // the only signal that it is about to be set (a macrotask later).
+  if (commit) {
+    await page.addInitScript((c) => {
+      const original = window.fetch;
+      window.fetch = (input, options) => {
+        const url = String(input?.url ?? input);
+        if (!url.includes('/deploy-manifest.json')) return original(input, options);
+        window.__manifestRequested = true;
+        return Promise.resolve(new Response(JSON.stringify({ commit: c }),
+          { status: 200, headers: { 'content-type': 'application/json' } }));
+      };
+    }, commit);
+  }
   // The reporter loads after sheetsready (a dynamic import, then the build's
   // commit from deploy-manifest.json). Waiting for its global is the ready
-  // signal: it is set only once the watchers are wired. The commit is set by
-  // the manifest's .then chain, so wait for that response too, then one
-  // macrotask so the chain has run before a fault is injected.
-  const manifest = commit ? page.waitForResponse((r) => r.url().includes('/deploy-manifest.json')) : null;
+  // signal for the watchers; waiting for the manifest request means the
+  // commit's .then chain has run before a fault is injected.
   await page.goto(`/?theme=${theme}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady);
-  await page.waitForFunction(() => window.__faultReporter);
-  if (manifest) {
-    await manifest;
-    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)));
+  if (commit) {
+    await page.waitForFunction(() => window.__faultReporter);
+    await page.waitForFunction(() => window.__manifestRequested);
   }
 }
 
