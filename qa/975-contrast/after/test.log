@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: light: pressed mode ring stands 3:1 against the card
+ok 1 - light: pressed mode ring stands 3:1 against the card
+  ---
+  duration_ms: 1.990098
+  type: 'test'
+  ...
+# Subtest: light: the pressed Live dot and the card's live-departure dots stand 3:1
+ok 2 - light: the pressed Live dot and the card's live-departure dots stand 3:1
+  ---
+  duration_ms: 1.68015
+  type: 'test'
+  ...
+# Subtest: light: the credit text meets 4.5:1 over its painted background
+ok 3 - light: the credit text meets 4.5:1 over its painted background
+  ---
+  duration_ms: 0.727555
+  type: 'test'
+  ...
+# Subtest: dark: pressed mode ring stands 3:1 against the card
+ok 4 - dark: pressed mode ring stands 3:1 against the card
+  ---
+  duration_ms: 0.492348
+  type: 'test'
+  ...
+# Subtest: dark: the pressed Live dot and the card's live-departure dots stand 3:1
+ok 5 - dark: the pressed Live dot and the card's live-departure dots stand 3:1
+  ---
+  duration_ms: 1.032533
+  type: 'test'
+  ...
+# Subtest: dark: the credit text meets 4.5:1 over its painted background
+ok 6 - dark: the credit text meets 4.5:1 over its painted background
+  ---
+  duration_ms: 0.837931
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69.672483

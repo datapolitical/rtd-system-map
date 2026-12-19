@@ -171,9 +171,13 @@
      font swapped in. Preloading it took 39 KB of link share from maplibre. -->
 <style>
   @font-face { font-family: Overpass; src: url(/vendor/overpass-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
-  /* --note is the card's and the credit's quieter text, and --rim a route button's ring: AA on the card and the ground in both themes (#14). */
-  :root { color-scheme: light; --ground: #f5f3ef; --card: #ffffff; --ink: #161c28; --quiet: #8b8f98; --note: #656a74; --rim: #8b8f98; }
-  :root[data-theme="dark"] { color-scheme: dark; --ground: #0e141d; --card: #1a222e; --ink: #f3f5f9; --quiet: #5f6b82; --note: #8592a6; --rim: #6c7890; }
+  /* --note is the card's and the credit's quieter text, and --rim a route button's ring: AA on the card and the ground in both themes (#14).
+     --press-ring and --live-dot keep the pressed mode ring and live marks at 3:1 non-text contrast in both themes (#975);
+     --credit-bg is opaque in light so map features cannot show through under the credit text, and keeps the dark glass. */
+  :root { color-scheme: light; --ground: #f5f3ef; --card: #ffffff; --ink: #161c28; --quiet: #8b8f98; --note: #656a74; --rim: #8b8f98;
+    --press-ring: color-mix(in srgb, var(--ink) 55%, transparent); --live-dot: #b26a00; --credit-bg: var(--ground); }
+  :root[data-theme="dark"] { color-scheme: dark; --ground: #0e141d; --card: #1a222e; --ink: #f3f5f9; --quiet: #5f6b82; --note: #8592a6; --rim: #6c7890;
+    --press-ring: color-mix(in srgb, var(--ink) 38%, transparent); --live-dot: #e89a00; --credit-bg: color-mix(in srgb, var(--ground) 82%, transparent); }
   /* --top is where the search bar sits; the loading line and the keyboard's list button sit under it. */
   html { --top: max(12px, calc(env(safe-area-inset-top) + 8px)); --under: calc(var(--top) + 54px); --live: #E89A00; }
   html, body, #map { margin: 0; height: 100%; background: var(--ground); }
@@ -232,10 +236,10 @@
   #mode-control { pointer-events: auto; display: inline-flex; max-width: 100%; box-sizing: border-box; padding: 3px; gap: 2px; background: var(--card); border-radius: 24px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
   #mode-control button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 44px; padding: 0 13px; border-radius: 22px;
     color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; min-width: 0; }
-  #mode-control button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 38%, transparent); }
+  #mode-control button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--press-ring); }
   #mode-control .live-text { overflow: hidden; text-overflow: ellipsis; }
   #live-button::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--note); }
-  #live-button[aria-pressed="true"]::before { background: var(--live); }
+  #live-button[aria-pressed="true"]::before { background: var(--live-dot); }
   #live-button.stale::before { opacity: 0.45; }
   #mode-control button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
   #mode-control button:disabled { opacity: 0.6; cursor: default; }
@@ -298,7 +302,7 @@
   @media (prefers-reduced-motion: reduce) { #live-status { transition: none; } }
   /* Said to a screen reader, not shown. */
   .sr, #card .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  #credit { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); font-size: 10px; color: var(--note); padding: 2px 6px; margin-left: -6px; border-radius: 8px; background: color-mix(in srgb, var(--ground) 82%, transparent); }
+  #credit { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); font-size: 10px; color: var(--note); padding: 2px 6px; margin-left: -6px; border-radius: 8px; background: var(--credit-bg); }
   #credit a { color: inherit; }
   #credit:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   #credit { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -367,7 +371,7 @@
   #card .next .chip.rail { justify-self: center; min-width: 24px; width: 24px; padding: 0; box-shadow: none; font-weight: 800; }
   #card .next .sr { position: absolute; }
   /* A live time carries the live mark, amber like an LED departure sign (DESIGN.md, "Visual tokens": Live). Scheduled times carry none. */
-  #card .next time.live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--live); vertical-align: 0.08em; }
+  #card .next time.live::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--live-dot); vertical-align: 0.08em; }
   #card .departures .kind { font-size: 11.5px; }
   /* A stop's last trip tonight (#333, C3): a plain line after the rows, so a late rider sees when service ends. */
   #card .departures .last-trip { color: var(--ink); }
