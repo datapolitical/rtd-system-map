@@ -43,12 +43,12 @@ function scene({ rails = [], marks = [], structures = [], terminals = [], joins 
   });
   return { zoom: { z: Z, lines, marks: markList, areas }, data };
 }
-const run = (s, kinds, z = Z) => shapeFaults({ ...s.zoom, z }, { data: s.data, kinds });
+const run = (s, kinds, z = Z, more = {}) => shapeFaults({ ...s.zoom, z }, { data: s.data, kinds, ...more });
 const kindsOf = (faults) => faults.map((f) => f.kind).sort();
 const platform = (c, bearing, len = 120, wide = 6, station = 1) => ({ kind: 'platform', station, ring: rect(c, bearing, len, wide) });
 
 test('the kinds the detectors report are the kinds they list', () => {
-  assert.deepEqual(SHAPE_KINDS, ['off-platform', 'skew', 'past-roof', 'past-mark', 'walk-bent', 'platform-covered', 'self-crossing']);
+  assert.deepEqual(SHAPE_KINDS, ['off-platform', 'skew', 'past-roof', 'past-mark', 'walk-bent', 'platform-covered', 'self-crossing', 'slot']);
   assert.ok(LIMITS.skew <= LIMITS.skewThrough);
 });
 
@@ -321,6 +321,61 @@ test('terminal-shape: a second simple terminal shape is quiet too', () => {
   const ring = [[-30, -20], [40, -25], [35, 30], [-35, 22], [-30, -20]];
   const s = scene({ terminals: [{ id: 8, ring }] });
   assert.deepEqual(run(s, ['self-crossing']), []);
+});
+
+
+// --- slot: a part-time line off the full-time line of its route ------------
+
+const busLine = (layer, route, points, tier = 'peak') => ({
+  layer, source: 'routes', index: 0, route, tier, mode: 'bus',
+  properties: { route, mode: 'bus', tier },
+  parts: [points.map(px)], drawn: [points.map(px)], width: 4, drawnWidth: 4, cap: 'round',
+});
+const streetLine = (routes, points) => ({
+  layer: 'street', source: 'streets', index: 0, mode: 'bus',
+  properties: { routes, mode: 'bus', n: routes.split(' ').length },
+  parts: [points.map(px)], drawn: [points.map(px)], width: 8, drawnWidth: 8, cap: 'butt',
+});
+const slotScene = ({ route = 'A', pt, streets = [], tier = 'peak' } = {}) => ({
+  zoom: { z: Z, lines: [busLine('bus-part-time', route, pt, tier), ...streets.map(([r, pts]) => streetLine(r, pts))], marks: [], areas: [] },
+  data: { structures: { type: 'FeatureCollection', features: [] }, terminals: { type: 'FeatureCollection', features: [] } },
+});
+
+test('slot: a part-time line that leaves its all-day street and returns is reported', () => {
+  const s = slotScene({ pt: [[0, 0], [0, 100], [30, 130], [30, 170], [0, 200], [0, 300]], streets: [['A', [[0, 0], [0, 300]]]] });
+  const f = run(s, ['slot']);
+  assert.deepEqual(kindsOf(f), ['slot']);
+  assert.equal(f[0].route, 'A');
+  assert.match(f[0].msg, /part-time line of route A runs up to 30 m off its all-day line/);
+});
+
+test('slot: a part-time line on its all-day street, or off by less than 25 m, is quiet', () => {
+  const line = [[0, 0], [0, 100], [0, 200], [0, 300]];
+  assert.deepEqual(run(slotScene({ pt: line, streets: [['A', line]] }), ['slot']), []);
+  const near = [[0, 0], [0, 100], [20, 130], [20, 170], [0, 200], [0, 300]];
+  assert.deepEqual(run(slotScene({ pt: near, streets: [['A', [[0, 0], [0, 300]]]] }), ['slot']), []);
+});
+
+test('slot: a line that stays away, or departs from another route\'s street, is quiet', () => {
+  const away = slotScene({ pt: [[0, 0], [0, 100], [30, 130], [30, 170], [60, 200]], streets: [['A', [[0, 0], [0, 100]]]] });
+  assert.deepEqual(run(away, ['slot']), []);
+  const other = slotScene({ pt: [[0, 0], [0, 100], [30, 130], [30, 170], [0, 200], [0, 300]], streets: [['B', [[0, 0], [0, 300]]]] });
+  assert.deepEqual(run(other, ['slot']), []);
+});
+
+test('slot: a full-time route feature of the same route is a counterpart, but a part-time tier is not', () => {
+  const pt = [[0, 0], [0, 100], [30, 130], [30, 170], [0, 200], [0, 300]];
+  const s = slotScene({ pt });
+  s.data.routes = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { mode: 'bus', route: 'A', tier: 'frequent' }, geometry: { type: 'LineString', coordinates: [[0, 0], [0, 300]].map(lonlat) } }] };
+  assert.deepEqual(kindsOf(run(s, ['slot'])), ['slot']);
+  s.data.routes.features[0].properties.tier = 'peak';
+  assert.deepEqual(run(s, ['slot']), []);
+});
+
+test('slot: not judged below zoom 16', () => {
+  const s = slotScene({ pt: [[0, 0], [0, 100], [100, 130], [100, 170], [0, 200], [0, 300]], streets: [['A', [[0, 0], [0, 300]]]] });
+  assert.deepEqual(run(s, ['slot'], 15), []);
+  assert.deepEqual(kindsOf(run(s, ['slot'], 16)), ['slot']);
 });
 
 test('findings are in the shape the other detectors use', () => {
