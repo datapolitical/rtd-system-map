@@ -1066,7 +1066,7 @@ export function slotFaults(ctx, partTime = null) {
           const after = ds.slice(j + 1, j + 1 + lim.slotWindow).some((d) => d <= near);
           if (n >= 2 && before && after) {
             const run = part.slice(i, j + 1);
-            const worst = Math.max(...ds.slice(i, j + 1)) / mpp;
+            const worst = Math.max(...ds.slice(i, j + 1)) * mpp;
             out.push(fault('slot', l.layer, route, runMid(run),
               `the part-time line of route ${route} runs up to ${worst.toFixed(0)} m off its all-day line over ${n} vertices, then returns`,
               { route }));
