@@ -121,19 +121,13 @@ export function streetFaults(frame, { maxOff = 12, minRun = 2, bounded = false }
  * @returns {Array} street faults tagged with the zoom they are reported at
  */
 export function consistentStreetFaults(layers, opts) {
-  // The same ground point is at half the world px at z16, so normalize each
-  // fault to z16 before matching: the same layer and route within 20 px there.
-  // The reported fault is the z17 one.
+  // The same fault is the same layer of the same route at both zooms. A
+  // vertex's exact px differ with the drawing's density, so position is not
+  // part of the identity; the two-zoom requirement is the noise control.
   const at = (z) => layers.find((l) => l.z === z);
   const a = at(16), b = at(17);
   if (!a || !b) return [];
-  const norm = (f, z) => [f.px[0] / 2 ** (z - 16), f.px[1] / 2 ** (z - 16)];
-  const one = { ...opts, minRun: 1, bounded: true };
-  const lower = streetFaults(a.frame, one).map((f) => ({ f, p: norm(f, 16) }));
-  return streetFaults(b.frame, one)
-    .filter((f) => {
-      const p = norm(f, 17);
-      return lower.some((g) => g.f.layer === f.layer && (g.f.route ?? '') === (f.route ?? '') && Math.hypot(g.p[0] - p[0], g.p[1] - p[1]) <= 20);
-    })
-    .map((f) => ({ ...f, zoom: 17 }));
+  const key = (f) => `${f.layer}|${f.route ?? ''}`;
+  const lower = new Set(streetFaults(a.frame, opts).map(key));
+  return streetFaults(b.frame, opts).filter((f) => lower.has(key(f))).map((f) => ({ ...f, zoom: 17 }));
 }
