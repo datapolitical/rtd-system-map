@@ -100,6 +100,13 @@ test('injected transit gap reaches the collector @deep', async ({ page }, testIn
   const commit = 'inj-gap-' + testInfo.project.name + '-' + RUN_ID;
   const before = await kinds(page);
   await open(page, 'light', commit);
+  // The gap detector needs the base map actually drawn: it counts rendered
+  // ground/label features and needs them above zero while transit is gone.
+  // Injecting before the opening view has drawn reads as "nothing at all".
+  await page.waitForFunction(() => {
+    const map = window.sheetsMap;
+    return map && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded();
+  }, null, { timeout: 90_000 });
   await page.evaluate(async () => {
     const map = window.sheetsMap;
     // A false filter, not visibility: the drawing handoff owns visibility
