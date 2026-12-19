@@ -4,7 +4,7 @@ import { wholeFit, roomFrom, latShift } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
 import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
-import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
+import { drawingHandoff, drawingId, installDrawingLayersSoon } from './drawing-handoff.js';
 import { prewarmPrograms } from './programs.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
@@ -262,10 +262,13 @@ function mapStyle(t, only = null) {
 }
 // Install the remaining drawing bands after MapLibre has drawn the opening view.
 // test/pages.test.mjs validates the style with MapLibre's style spec.
-function addOtherSheets() {
+// In slices, not one task (#970): adding the other drawings' hundreds of layers took a
+// ~500 ms task at 4x CPU, and taps queued behind it. Each slice attaches what it added,
+// so a new layer is gated as soon as it exists; the map is fully installed when the
+// slices finish, before any drawing they carry can be needed on screen.
+async function addOtherSheets() {
   const all = mapStyle(theme()).layers;
-  installDrawingLayers(map, all);
-  handoff.attachLayers(all);
+  await installDrawingLayersSoon(map, all, { afterSlice: () => handoff.attachLayers(all) });
   // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
   // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
   // in replaces them with the wide-band copies the button path gets. No-op until Live's route
