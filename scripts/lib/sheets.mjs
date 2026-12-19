@@ -263,6 +263,20 @@ export const SIZES = {
   // than 100 m from any street. The pull is capped toward the kept street's
   // own line instead of being dropped, so a divided road still middles.
   busPullMetres: 20,
+  // The bus street graph is tidied at a drawing's scale by pixel sizes, which
+  // on the wide drawings come to most of a downtown block: a diagonal street
+  // was folded into the one a block away, corners that are not there were
+  // welded, and the smoothing window was a kilometre wide, so the downtown
+  // grid was drawn at angles the streets do not have (#927). Each is bounded
+  // on the ground where RTD's route guides are drawn, as the pull and
+  // rounding are (#516): the fold and weld stay above the widest divided road
+  // (24 m, streets.mjs) so its carriageways still draw as one line and a
+  // branch can rejoin its source, and below the narrowest downtown block so
+  // two streets are never made one. The rounding radius is capped separately.
+  busFoldMetres: 60,
+  busSnapMetres: 40,
+  busWeldMetres: 30,
+  busRoundRadiusMetres: 30,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -3387,6 +3401,19 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // (then the longer) is kept and carries the other's routes. Streets that meet end to end
   // are never folded into each other, so no street gains a gap.
   const cell = mergeDistance(sheet, lat);
+  // The tidies below are pixel sizes, tuned on the close drawings. On the wide
+  // ones they come to most of a downtown block, so folding merges streets a
+  // block apart and welding joins corners that are not there, and the downtown
+  // diagonal grid is drawn at angles it does not have (#927). Bound them on the
+  // ground wherever a route guide says where the bus really runs, as the pull
+  // and rounding already are (#516). Nothing is bounded on the whole-district
+  // drawing, a schematic overview where a downtown block is two pixels and the
+  // merge distance is deliberately large, or when there is no guide to keep
+  // the drawing on the street (the older, looser strip behavior the tests pin).
+  const ground = sheet.whole || !guidePaths.size ? Infinity : perMetre;
+  const foldMax = Math.min(cell, SIZES.busFoldMetres * ground);
+  const snapMax = Math.min(SIZES.busSnap, SIZES.busSnapMetres * ground);
+  const weldMax = SIZES.busWeldMetres * ground;
   // The merge-distance rounding's reach on the ground (#82 stage 3, #516).
   // It was bounded only on the zoom 14-15 drawings, where the cut was
   // measured. On the wide sheets the merge distance is most of a downtown
@@ -3399,6 +3426,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // its corner is smoothed over the full window; the zoom 12 drawing was
   // verified clean at Union Station as it stands (qa/516-chris-view). On
   // the zoom 14-15 drawings the bound is exactly busRoundMetres, as before.
+  const roundRadius = Math.min(cell, SIZES.busRoundRadiusMetres * ground);
   const roundMax = sheet.zoom >= 14 && sheet.zoom <= 15 ? SIZES.busRoundMetres * perMetre
     : (sheet.zoom < 12 || sheet.zoom >= 13) ? Math.max(1, SIZES.busRoundMetres * perMetre)
     : Infinity;
@@ -3422,7 +3450,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
         const d = dist(hit.p, w.p);
         // Beside means abreast: a street that carries on from this one's end is ahead of it, not beside it.
         const ahead = Math.abs((hit.p[0] - w.p[0]) * w.t[0] + (hit.p[1] - w.p[1]) * w.t[1]);
-        if (d <= cell && ahead <= step && Math.abs(hit.t[0] * w.t[0] + hit.t[1] * w.t[1]) > 0.8 && (!best || d < best.d)) best = { ...hit, d };
+        if (d <= foldMax && ahead <= step && Math.abs(hit.t[0] * w.t[0] + hit.t[1] * w.t[1]) > 0.8 && (!best || d < best.d)) best = { ...hit, d };
       }
     }
     return best;
@@ -3546,7 +3574,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     // holds that corner too (else rounding drops the tip of a street drawn out and back, leaving a gap).
     const hold = sheet.streets === 'near' ? 1.6 : 0.5;
     const fixed = path.map((p, i) => (i > 0 && i < path.length - 1 && endsNear(p, hold) ? i : -1)).filter((i) => i > 0);
-    e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), cell, roundMax); return n ? part.slice(1) : part; });
+    e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), roundRadius, roundMax); return n ? part.slice(1) : part; });
     e.len = length(e.path);
     // Where the folded routes start and stop along it, by point (the joined-on tails at either end
     // carry the routes of the point they leave from).
@@ -3565,7 +3593,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     e.sets.forEach((set, i) => { if (runs.at(-1)?.set === set) runs.at(-1).to = i; else runs.push({ set, from: i, to: i }); });
     if (runs.length === 1) return [{ routes: runs[0].set, path: e.path }];
     // Each piece runs to the first point of the next, so the pieces meet.
-    return runs.map((r, k) => ({ routes: r.set, path: rounded(e.unrounded.slice(r.from, (k + 1 < runs.length ? runs[k + 1].from : r.to) + 1), cell, roundMax) }))
+    return runs.map((r, k) => ({ routes: r.set, path: rounded(e.unrounded.slice(r.from, (k + 1 < runs.length ? runs[k + 1].from : r.to) + 1), roundRadius, roundMax) }))
       .filter((x) => x.path.length > 1);
   };
   // A ring too small to read as one is not drawn: it is the point where its streets meet. A street
@@ -3610,7 +3638,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
   const separated = [];
-  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
+  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, snapMax, cell, { tight: weldMax, onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
@@ -3765,25 +3793,33 @@ export function unstubbed(streets, sheet, most) {
  * meet at one point. Every later rule reads the drawing by its corners, so it sees what the
  * eye sees: a strip, a ring or a stub is found however the data was cut.
  */
-export function noded(streets, snap, reach = snap, { onGap = null, guides = null } = {}) {
+export function noded(streets, snap, reach = snap, { onGap = null, guides = null, tight = snap } = {}) {
   const paths = streets.map((st) => st.path.map((p) => [...p]));
-  // Ends within `snap` of each other are one corner, at the first of them.
+  // Ends within `snap` of each other are one corner, at the first of them. Beyond `tight`
+  // (a street's scale on the ground) they are one only when they carry a common route: two
+  // unrelated streets a block apart are not a corner, while a branch that rejoins its own
+  // source still is (#927).
   const corners = [];
+  const cornerRoutes = new Map();
+  const routesOf = (si) => new Set(String(streets[si]?.routes ?? '').split(' ').filter(Boolean));
+  const shares = (a, b) => !!a && !!b && [...a].some((r) => b.has(r));
   const cornerAt = (p) => corners.find((c) => Math.abs(c[0] - p[0]) <= snap && Math.abs(c[1] - p[1]) <= snap && dist(c, p) <= snap);
   const near = new Map();
   const cellOf = (p) => `${Math.floor(p[0] / 16)},${Math.floor(p[1] / 16)}`;
   // An end within `snap` of one already welded to a corner joins that corner too, so ends a hair
   // apart in a row are one corner, not two a little more than `snap` apart.
   const welded = new Map();
-  const weld = (p) => {
+  const weld = (p, mine = null) => {
     const [x, y] = [Math.floor(p[0] / 16), Math.floor(p[1] / 16)];
+    const joins = (c) => !mine || dist(c, p) <= tight || shares(cornerRoutes.get(c), mine);
     // The nearest corner, not the first found: an end between two is not taken from the one it is on.
     let best = null;
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const c of near.get(`${x + dx},${y + dy}`) ?? []) if (dist(c, p) <= snap && (!best || dist(c, p) < dist(best, p))) best = c;
-    if (best) return best;
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const w of welded.get(`${x + dx},${y + dy}`) ?? []) if (dist(w.p, p) <= snap && dist(w.c, p) <= 2 * snap) return w.c;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const c of near.get(`${x + dx},${y + dy}`) ?? []) if (dist(c, p) <= snap && joins(c) && (!best || dist(c, p) < dist(best, p))) best = c;
+    if (best) { if (mine) for (const r of mine) cornerRoutes.get(best).add(r); return best; }
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const w of welded.get(`${x + dx},${y + dy}`) ?? []) if (dist(w.p, p) <= snap && dist(w.c, p) <= 2 * snap && joins(w.c)) { if (mine) for (const r of mine) cornerRoutes.get(w.c).add(r); return w.c; }
     const c = [...p];
     near.set(cellOf(c), [...(near.get(cellOf(c)) ?? []), c]);
+    cornerRoutes.set(c, new Set(mine));
     corners.push(c);
     return c;
   };
@@ -3792,18 +3828,19 @@ export function noded(streets, snap, reach = snap, { onGap = null, guides = null
   // read after a nearer corner exists, another for the next, and the links between them (each short,
   // each seeming to start and end at one corner) are all dropped, leaving a hole in the street.
   const placed = new Map();
-  const weldEnd = (p) => {
+  const weldEnd = (p, mine) => {
     const at = `${p[0]},${p[1]}`;
     if (placed.has(at)) return placed.get(at);
-    const c = weld(p);
+    const c = weld(p, mine);
     welded.set(cellOf(p), [...(welded.get(cellOf(p)) ?? []), { p: [...p], c }]);
     placed.set(at, c);
     return c;
   };
-  for (const path of paths) {
-    path[0] = weldEnd(path[0]);
-    path[path.length - 1] = weldEnd(path.at(-1));
-  }
+  paths.forEach((path, si) => {
+    const mine = routesOf(si);
+    path[0] = weldEnd(path[0], mine);
+    path[path.length - 1] = weldEnd(path.at(-1), mine);
+  });
   // Snapping can move originally neighboring ends to different, distant corners. Keep
   // their join when they carry the same service: a chain of short links must not become
   // a hole just because its two sides reached different bounded clusters of ends.
