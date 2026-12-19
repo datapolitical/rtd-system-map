@@ -102,8 +102,10 @@ export function watchMap(map, reporter, { now = () => performance.now(), stallMs
     const ids = (pred) => layers.filter(pred).map(({ id }) => id).filter((id) => map.getLayer?.(id));
     const rail = ids(({ id, type }) => type === 'line' && id.startsWith('rail-'));
     const bus = ids(({ id, type }) => type === 'line' && id.startsWith('bus-'));
+    // Every drawing's ground is its own source (`ground-<id>`; main.js copies
+    // the base source per drawing), so match the family, not the bare name.
     const base = ids(({ id, source, type, layout }) =>
-      (source === 'ground' && !/-[\d.]+$/.test(id)) ||
+      (typeof source === 'string' && source.startsWith('ground')) ||
       (type === 'line' && id.startsWith('roads-')) ||
       (type === 'symbol' && layout?.['text-field'] && !id.startsWith('keep-')));
     const q = (list) => { try { return list.length ? map.queryRenderedFeatures({ layers: list }).length : 0; } catch { return 0; } };
