@@ -153,6 +153,36 @@ test('quiet by the full key too, for a standing group', () => {
   assert.equal(night({ input: mk(f, '02', { baseline: base }), store }).standing.length, 2);
 });
 
+test('quiet: an id-less target covers the named one at the same place and control', () => {
+  const store = emptyStore(), at = { zoom: 12.85, lat: 39.7628, lon: -104.999 };
+  const opts = { kind: 'label-under-control', rule: 'UI-01', drawing: '2', theme: 'dark', view: at, link: '/?theme=dark#12.85/39.76280/-104.99900', measure: { hidden: 0.4, control: '#credit' } };
+  night({ input: mk([finding({ ...opts, target: 'name:?@39.74,-105.00' })], '01'), store });
+  const e = Object.values(store.groups)[0];
+  delete e.place; // a store written before places: the place is read from its text
+  assert.ok(quiet(store, e.id, 'transient under a fixed control'));
+  const named = mk([finding({ ...opts, target: '10th / Osage#66' })], '02').groups[0];
+  const r = night({ input: mk([finding({ ...opts, target: '10th / Osage#66' })], '02'), store });
+  assert.equal(r.fresh, 0, 'not new');
+  assert.equal(store.groups[named.id].state, 'quiet');
+  assert.equal(store.groups[named.id].reason, 'transient under a fixed control');
+});
+
+test('quiet at a place does not cover another control or another camera', () => {
+  const store = emptyStore(), at = { zoom: 12.85, lat: 39.7628, lon: -104.999 };
+  const opts = { kind: 'label-under-control', rule: 'UI-01', drawing: '2', theme: 'dark', view: at, measure: { hidden: 0.4, control: '#credit' } };
+  night({ input: mk([finding({ ...opts, target: 'name:?@39.74,-105.00' })], '01'), store });
+  quiet(store, Object.values(store.groups)[0].id, 'by design');
+  assert.equal(night({ input: mk([finding({ ...opts, measure: { hidden: 0.4, control: '#steps' }, target: 'X#1' })], '02'), store }).fresh, 1, 'another control');
+  const far = { ...at, lat: 39.8 };
+  assert.equal(night({ input: mk([finding({ ...opts, view: far, target: 'Y#2' })], '03'), store }).fresh, 1, 'another camera');
+});
+
+test('quiet: an entry stored under another id is still honoured by its key', () => {
+  const store = emptyStore();
+  store.groups.deadbeef = { id: 'deadbeef', key: 'colour-close|COLOUR|T0', kind: 'colour-close', state: 'quiet', reason: 'by design', text: '' };
+  assert.equal(night({ input: mk(many(1), '01'), store }).fresh, 0);
+});
+
 test('the file store and the command line: two runs, then 0 new; --quiet and --list', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'findings-'));
   const input = path.join(dir, 'nightly.json'), storeFile = path.join(dir, 'store', 'list.json');
