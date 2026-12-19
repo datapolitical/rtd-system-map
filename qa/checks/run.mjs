@@ -19,7 +19,7 @@ import { PLACE_SOURCES, routeFaults } from '../drawn/routes.mjs';
 import { labelFaults } from '../drawn/labels.mjs';
 import { toLonLat, toWorld } from '../drawn/mercator.mjs';
 import { consistentStops, markFaults } from '../drawn/marks.mjs';
-import { streetFaults } from '../drawn/streets.mjs';
+import { consistentStreetFaults, streetFaults } from '../drawn/streets.mjs';
 import { seededViews } from '../lib/views.mjs';
 
 export const SEVERITY = {
@@ -79,9 +79,14 @@ export async function runChecks({ data, meta, root, theme, zooms = ZOOMS, views 
   const covered = [];
   // The whole-district stop pass reads z16 and z17 together (marks.mjs).
   const stopLayers = [];
+  // The whole-district street pass also reads z16 and z17 together.
+  const streetLayers = [];
   for (const zoom of zooms) {
     const at = model.zoom(zoom);
-    if (zoom === 16 || zoom === 17) stopLayers.push({ z: zoom, frame: at });
+    if (zoom === 16 || zoom === 17) {
+      stopLayers.push({ z: zoom, frame: at });
+      streetLayers.push({ z: zoom, frame: at });
+    }
     // Where a line end can be at, as the page draws those marks and halls
     // once their layers are on, so the answer is the same at every zoom.
     const places = model.places(zoom, PLACE_SOURCES);
@@ -116,6 +121,17 @@ export async function runChecks({ data, meta, root, theme, zooms = ZOOMS, views 
     for (const zoom of row.zooms) {
       findings.push({ theme, check: 'covered', kind: row.kind, layer: row.layer ?? null, route: row.route ?? null, zoom, lat: row.lat, lon: row.lon, msg: row.msg, link: linkTo(site, Math.max(...row.zooms), row.lat, row.lon), where: 'district' });
     }
+  }
+
+  // The whole-district street pass: every street-running route vertex against
+  // the basemap's streets, tiled across the district, reported at z17 only
+  // when it is off at z16 too. The places below see only a phone's frame.
+  for (const layer of streetLayers) {
+    layer.streets = await model.basemapAlong(layer.z, layer.frame.lines.flatMap((l) => l.parts ?? []));
+  }
+  for (const fault of consistentStreetFaults(streetLayers.map(({ z, frame, streets }) => ({ z, frame: { ...frame, basemap: { streets } } })))) {
+    const [lon, lat] = toLonLat(fault.px, 17);
+    findings.push({ theme, check: 'streets', kind: fault.kind, layer: fault.layer, route: fault.route ?? null, zoom: 17, lat, lon, msg: fault.msg, link: linkTo(site, 17, lat, lon), where: 'district' });
   }
 
   const places = [...(defaults ? defaultPlaces(model.data, { views }) : []), ...extraPlaces];
