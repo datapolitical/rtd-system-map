@@ -1,10 +1,16 @@
 import { test } from '@playwright/test';
 
-// Temporary diagnostic (not part of the checks). Prints page-error stacks for
-// the zoom paths and shows what sits under the Key's close button.
-test('debug: pageerror stacks and key hit targets', async ({ page }, testInfo) => {
+// Temporary diagnostic (not part of the checks): prints page-error stacks for
+// the zoom paths and shows what happens to a touch tap on the Key's close.
+test('debug: zoom pageerror stacks', async ({ page }, testInfo) => {
   const errors = [];
-  page.on('pageerror', (e) => { errors.push(e.stack || e.message); });
+  page.on('pageerror', (e) => {
+    errors.push(e.stack || e.message);
+    console.log('PAGEERROR', testInfo.project.name, JSON.stringify(e.stack || e.message));
+  });
+  page.on('console', (m) => {
+    if (m.type() === 'error') console.log('CONSOLE-ERROR', testInfo.project.name, m.text());
+  });
   const theme = testInfo.project.name.endsWith('dark') ? 'dark' : 'light';
   await page.goto(`/?theme=${theme}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady && window.sheetsMap?.isStyleLoaded());
@@ -21,28 +27,38 @@ test('debug: pageerror stacks and key hit targets', async ({ page }, testInfo) =
   await settle();
   await page.getByRole('button', { name: 'Zoom out' }).click();
   await settle();
-  console.log('THEME', theme, 'ERRORS', JSON.stringify(errors, null, 1));
+  console.log('THEME', theme, 'ERROR-COUNT', errors.length);
+});
 
+test('debug: key tap hit test', async ({ page }, testInfo) => {
+  const theme = testInfo.project.name.endsWith('dark') ? 'dark' : 'light';
   await page.goto(`/?theme=${theme}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady);
   const centre = async (sel) => {
     const b = await page.locator(sel).boundingBox();
     return [b.x + b.width / 2, b.y + b.height / 2];
   };
-  await page.touchscreen.tap(...await centre('#key-toggle'));
-  await page.waitForFunction(() => !document.querySelector('#key-panel').hidden);
-  const [x, y] = await centre('#key-close');
-  const hit = await page.evaluate(([x, y]) => {
-    const el = document.elementFromPoint(x, y);
-    return el ? (el.id || String(el.className) || el.tagName) : null;
-  }, [x, y]);
-  console.log('KEY close centre', x, y, 'elementFromPoint', hit);
   await page.evaluate(() => {
     window.__pu = [];
-    document.addEventListener('pointerup', (e) => window.__pu.push([e.pointerType, e.target.id, e.clientX, e.clientY]), true);
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) {
+      document.addEventListener(type, (e) => window.__pu.push([type, e.pointerType ?? '', e.target.id || e.target.tagName, Math.round(e.clientX), Math.round(e.clientY)]), true);
+    }
   });
-  await page.touchscreen.tap(x, y);
+  const t = await centre('#key-toggle');
+  console.log('KEY toggle centre', t, 'top', await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, t));
+  await page.touchscreen.tap(...t);
+  await page.waitForFunction(() => !document.querySelector('#key-panel').hidden);
+  const c = await centre('#key-close');
+  console.log('KEY close centre', c, 'top', await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, c),
+    'box', JSON.stringify(await page.locator('#key-close').boundingBox()));
+  await page.touchscreen.tap(...c);
   await page.waitForTimeout(300);
-  console.log('KEY pointerups', JSON.stringify(await page.evaluate(() => window.__pu)));
-  console.log('KEY panel hidden after tap', await page.evaluate(() => document.querySelector('#key-panel').hidden));
+  console.log('KEY events after close tap', JSON.stringify(await page.evaluate(() => window.__pu)));
+  console.log('KEY panel hidden after close tap', await page.evaluate(() => document.querySelector('#key-panel').hidden));
+  // Does the handler itself work if the event is delivered to the button?
+  console.log('KEY dispatch pointerup on close -> hidden', await page.evaluate(([x, y]) => {
+    const el = document.querySelector('#key-close');
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, isPrimary: true, pointerType: 'touch', clientX: x, clientY: y }));
+    return document.querySelector('#key-panel').hidden;
+  }, c));
 });

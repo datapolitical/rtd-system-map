@@ -25,7 +25,11 @@ export async function onRequest({ request, env }) {
       // the fetch (rather than throwing), and the in-memory copy below must
       // still answer both GET and POST. Clone so a failed attempt leaves the
       // request readable.
-      return await room.fetch(new Request('https://live-room.internal/faults', request.clone()));
+      const response = await room.fetch(new Request('https://live-room.internal/faults', request.clone()));
+      // A relay that is up but not serving (a 5xx) is as good as down; the
+      // memory copy below re-validates and answers the same routes. A 429
+      // (rate limited) is the relay's real answer and is kept.
+      if (response.ok || response.status === 429) return response;
     } catch {
       // Live relay unreachable (local dev, tests): fall back to in-memory.
     }
