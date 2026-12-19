@@ -1,0 +1,332 @@
+[
+  {
+    "id": "auraria",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#14/39.7425/-105.012",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -105.012,
+        39.7425
+      ]
+    },
+    "transit": 217,
+    "errors": [],
+    "file": "auraria-dark.png"
+  },
+  {
+    "id": "auraria",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#14/39.7425/-105.012",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -105.012,
+        39.7425
+      ]
+    },
+    "transit": 235,
+    "errors": [],
+    "file": "auraria-light.png"
+  },
+  {
+    "id": "bus-close",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#14/39.7406/-104.9878",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -104.9878,
+        39.7406
+      ]
+    },
+    "transit": 407,
+    "errors": [],
+    "file": "bus-close-dark.png"
+  },
+  {
+    "id": "bus-close",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#14/39.7406/-104.9878",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -104.9878,
+        39.7406
+      ]
+    },
+    "transit": 407,
+    "errors": [],
+    "file": "bus-close-light.png"
+  },
+  {
+    "id": "downtown",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#12/39.7529/-105.0002",
+    "camera": {
+      "zoom": 12,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "transit": 1610,
+    "errors": [],
+    "file": "downtown-dark.png"
+  },
+  {
+    "id": "downtown",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#12/39.7529/-105.0002",
+    "camera": {
+      "zoom": 12,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "transit": 1719,
+    "errors": [],
+    "file": "downtown-light.png"
+  },
+  {
+    "id": "hall",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#16/39.7543/-105.00158",
+    "camera": {
+      "zoom": 16,
+      "center": [
+        -105.00158,
+        39.7543
+      ]
+    },
+    "transit": 115,
+    "errors": [],
+    "file": "hall-dark.png"
+  },
+  {
+    "id": "hall",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#16/39.7543/-105.00158",
+    "camera": {
+      "zoom": 16,
+      "center": [
+        -105.00158,
+        39.7543
+      ]
+    },
+    "transit": 118,
+    "errors": [],
+    "file": "hall-light.png"
+  },
+  {
+    "id": "opening",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/",
+    "camera": {
+      "zoom": 10.25,
+      "center": [
+        -105.001777,
+        39.74593199061688
+      ]
+    },
+    "transit": 2222,
+    "errors": [],
+    "file": "opening-dark.png"
+  },
+  {
+    "id": "opening",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/",
+    "camera": {
+      "zoom": 10.25,
+      "center": [
+        -105.001777,
+        39.74593199061688
+      ]
+    },
+    "transit": 2398,
+    "errors": [],
+    "file": "opening-light.png"
+  },
+  {
+    "id": "regional",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#8.75/39.745/-104.975",
+    "camera": {
+      "zoom": 8.75,
+      "center": [
+        -104.975,
+        39.745
+      ]
+    },
+    "transit": 2656,
+    "errors": [],
+    "file": "regional-dark.png"
+  },
+  {
+    "id": "regional",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#8.75/39.745/-104.975",
+    "camera": {
+      "zoom": 8.75,
+      "center": [
+        -104.975,
+        39.745
+      ]
+    },
+    "transit": 2794,
+    "errors": [],
+    "file": "regional-light.png"
+  },
+  {
+    "id": "street-level",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#16/39.7406/-104.9878",
+    "camera": {
+      "zoom": 16,
+      "center": [
+        -104.9878,
+        39.7406
+      ]
+    },
+    "transit": 204,
+    "errors": [],
+    "file": "street-level-dark.png"
+  },
+  {
+    "id": "street-level",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#16/39.7406/-104.9878",
+    "camera": {
+      "zoom": 16,
+      "center": [
+        -104.9878,
+        39.7406
+      ]
+    },
+    "transit": 204,
+    "errors": [],
+    "file": "street-level-light.png"
+  },
+  {
+    "id": "villa-park",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#13/39.742/-105.035",
+    "camera": {
+      "zoom": 13,
+      "center": [
+        -105.035,
+        39.742
+      ]
+    },
+    "transit": 141,
+    "errors": [],
+    "file": "villa-park-dark.png"
+  },
+  {
+    "id": "villa-park",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#13/39.742/-105.035",
+    "camera": {
+      "zoom": 13,
+      "center": [
+        -105.035,
+        39.742
+      ]
+    },
+    "transit": 141,
+    "errors": [],
+    "file": "villa-park-light.png"
+  },
+  {
+    "id": "west-colfax",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#14/39.74/-105.037",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -105.037,
+        39.74
+      ]
+    },
+    "transit": 41,
+    "errors": [],
+    "file": "west-colfax-dark.png"
+  },
+  {
+    "id": "west-colfax",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#14/39.74/-105.037",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -105.037,
+        39.74
+      ]
+    },
+    "transit": 41,
+    "errors": [],
+    "file": "west-colfax-light.png"
+  },
+  {
+    "id": "yale",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#14/39.667761/-104.838173",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -104.838173,
+        39.667761
+      ]
+    },
+    "transit": 67,
+    "errors": [],
+    "file": "yale-dark.png"
+  },
+  {
+    "id": "yale",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#14/39.667761/-104.838173",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -104.838173,
+        39.667761
+      ]
+    },
+    "transit": 69,
+    "errors": [],
+    "file": "yale-light.png"
+  },
+  {
+    "id": "z10",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/#10/39.745/-105",
+    "camera": {
+      "zoom": 10,
+      "center": [
+        -105,
+        39.745
+      ]
+    },
+    "transit": 2526,
+    "errors": [],
+    "file": "z10-dark.png"
+  },
+  {
+    "id": "z10",
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/#10/39.745/-105",
+    "camera": {
+      "zoom": 10,
+      "center": [
+        -105,
+        39.745
+      ]
+    },
+    "transit": 2706,
+    "errors": [],
+    "file": "z10-light.png"
+  }
+]

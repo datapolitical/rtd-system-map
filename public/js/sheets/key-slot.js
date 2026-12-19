@@ -252,7 +252,9 @@ function routeTextWidth(p, size) {
   const lineWidth = (text, em) => String(text ?? '').length * size * em;
   const rows = String(p?.label ?? '').split('\n');
   const widest = Math.max(0, ...rows.map((row) => lineWidth(row, 0.52)));
-  return widest + (p?.street ? lineWidth(p.street, 0.55) + size : 0);
+  // A list that leaves routes out ends in `+N` (style.js omittedTail), figures like the rest.
+  const tail = p?.omitted ? lineWidth(` +${p.omitted}`, 0.52) : 0;
+  return widest + tail + (p?.street ? lineWidth(p.street, 0.55) + size : 0);
 }
 
 const pointOf = (f, project) => (f.geometry?.type === 'Point' ? project(f.geometry.coordinates) : null);

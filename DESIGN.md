@@ -2295,8 +2295,15 @@ both that file's and `scripts/lib/sheets.mjs`'s `SHEETS`): beside each bus
 street, on the side the build chose for that stretch, sits the list of
 every route that street carries, in one row, or in two stacked rows where
 one row is too long for its stretch, set clear of the line itself so no
-figure is cut by it. Below zoom 12 there are no such layers, the lines'
-weight says how often a bus comes, and a tap on a line says which route it
+figure is cut by it. A stack's side is judged over the whole band its rows
+take, not the middle row alone, so a parallel street under either row
+counts as crowding it; where neither side is clear, the list is set in its
+shorter form in one row if that fits, else the street is not labelled on
+that sheet and a tap gives the list. A list that leaves out routes the same
+stretch carries ends in `+N`, so it never reads as the street's whole list;
+a tap still gives the full list. Below zoom 12 there are no such
+layers, the lines' weight says how often a bus comes, and a tap on a line
+says which route it
 is and where it goes. The list is tied to one street, not to one line
 picked out of the lines sharing it, which is what the earlier schemes
 could not do. From zoom 14 (`scripts/lib/sheets.mjs`,
@@ -2539,7 +2546,7 @@ draws it at its zoom (see "The key"). Nothing in the key is a second drawing.
 
 Basemap tints (light theme; `PALETTES.light` in `public/js/sheets/style.js`):
 land `#f5f3ef`, water `#d3e1ec`, parks `#e7ecdf`, roads `#e9e6e0` (streets
-`#ebe8e3`, freeways `#e0dcd4`), main street names `#8a8d95`.
+`#ebe8e3`, freeways `#e0dcd4`), main street names `#4a4f59`.
 
 **Type:** Overpass, a descendant of Highway Gothic, the US road-sign face.
 Weights 400, 600 and 800, tabular numerals. Scale: 13, 15, 17, 22, 28 px.
@@ -2608,7 +2615,11 @@ state; its icon and tooltip show the mode a tap will choose.
   (land, road, water, park, shield). Five light-theme labels were under it
   until 2026-11-06 (neighborhood 3.9, minor road names 4.0, shield numbers
   3.0, water names 2.8, park names 4.2) and were darkened just to the line,
-  so they stay the quietest text on the map.
+  so they stay the quietest text on the map. On 2026-12-19 (#948) place
+  words, street and bus-street names, water names and landmark names were
+  set to clear 4.5:1 on every ground in both themes, and the hall's length
+  label got its own ink and a ground halo; place words remain quieter than
+  city names and transit (`test/place-label-contrast.test.mjs`).
 - A chosen route's casing is the dark land color instead of white, and the
   20% fade is unchanged.
 - `color-scheme` and `theme-color` metas cover both themes.
