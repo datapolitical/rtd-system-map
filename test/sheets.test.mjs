@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, labelFeasibleSides, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, listPriors, railKeepout, sheetAt } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, labelFeasibleSides, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, listPriors, railKeepout, sheetAt, signChips } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -2458,6 +2458,28 @@ test('chips of lines ending together at one station are spaced, not stacked on t
   for (const c of [a, b]) {
     const cx = at[0] + c.properties.px[0], cy = at[1] + c.properties.px[1];
     assert.ok(cx >= box[0] - 1 && cx <= box[2] + 1 && cy >= box[1] - 1 && cy <= box[3] + 1, 'the measured name box follows the chips as drawn, not the row as first placed');
+  }
+});
+
+test('a line-end sign sets its chips off the line on its chosen side, spaced by their rim (#924)', () => {
+  // RidgeGate: E and R end together. Before, the row was centred on the station, so one
+  // chip sat on the line and its tick (the T at Lincoln did). The build now chooses a side
+  // (labels.mjs) and the sign is laid out there, clear of the line, spaced by the disc as
+  // drawn (casing rim included) so no two chips overlap.
+  const r = 6;
+  const R = r + SIZES.nameLetterRim;
+  const p = [100, 100];
+  const centred = signChips(p, 3, null, r);
+  assert.ok(Math.abs(centred[1][0] - p[0]) < 1e-9 && centred[1][1] === p[1], 'no side: the middle chip sits on the line and its tick');
+  assert.ok(Math.hypot(centred[0][0] - centred[1][0], centred[0][1] - centred[1][1]) >= 2 * R, 'chips are spaced by the disc as drawn, rim included, so they do not overlap');
+  for (const anchor of ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right']) {
+    const row = signChips(p, 3, anchor, r);
+    for (let i = 0; i < row.length; i++) {
+      assert.ok(Math.hypot(row[i][0] - p[0], row[i][1] - p[1]) >= R, `${anchor}: chip ${i} clears the line's end`);
+      for (let j = i + 1; j < row.length; j++) {
+        assert.ok(Math.hypot(row[i][0] - row[j][0], row[i][1] - row[j][1]) >= 2 * R, `${anchor}: chips ${i} and ${j} do not overlap`);
+      }
+    }
   }
 });
 
