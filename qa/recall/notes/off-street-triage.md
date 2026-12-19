@@ -108,7 +108,7 @@ every road: `169L`, `NB`, `BOLT` and `52`.
 
 ## Real faults
 
-Filed in #__ISSUE__ (v3): `NB`, `169L` and `52` are drawn away from every road
+Filed in #957 (v3): `NB`, `169L` and `52` are drawn away from every road
 (pictures: `qa/recall/notes/off-street/{nb,169l,52}.png`). `BOLT` is not in that
 issue: it is 25 m from the Diagonal Highway's mapped carriageway, the likely
 other side of a divided highway, so it is explained here as a road offset.
