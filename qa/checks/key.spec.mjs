@@ -9,7 +9,7 @@ const centre = async (page, selector) => {
   return [b.x + b.width / 2, b.y + b.height / 2];
 };
 
-test('Key opens and closes on touch taps even if Safari drops their clicks', async ({ sheetPage }) => {
+test('Key opens and closes on touch taps even if Safari drops their clicks', async ({ sheetPage }, testInfo) => {
   const { page } = sheetPage;
   await page.addInitScript(() => {
     addEventListener('click', (e) => {
@@ -26,7 +26,11 @@ test('Key opens and closes on touch taps even if Safari drops their clicks', asy
   await expect(panel).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   // The panel's own close button, tapped the same way.
+  const box1 = await page.locator('#key-close').boundingBox();
+  const top1 = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id || document.elementFromPoint(x, y)?.tagName, [box1.x + box1.width / 2, box1.y + box1.height / 2]);
   await page.touchscreen.tap(...await centre(page, '#key-close'));
+  const box2 = await page.locator('#key-close').boundingBox().catch(() => null);
+  console.log('KEYS', testInfo.project.name, 'box1', JSON.stringify(box1), 'top1', top1, 'box2', JSON.stringify(box2), 'hidden', await panel.isHidden());
   await expect(panel).toBeHidden();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   // Toggle again, on and back off, clicks still dropped.
