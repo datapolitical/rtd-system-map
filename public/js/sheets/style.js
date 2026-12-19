@@ -1192,7 +1192,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     layer('name', 'symbol', { filter: kind('station', ['==', ['get', 'shape'], 'name'], ['all', namePlace, fixedName]),
       layout: { 'text-field': ['get', 'text'], 'text-font': ['case', ['get', 'minor'], ['literal', FONT.medium], ['literal', FONT.semibold]], 'text-size': ['case', ['get', 'minor'], 10, sample(NAME_SIZE, sizing)], 'text-max-width': 40, 'text-line-height': 1.12,
         'text-anchor': ['get', 'anchor'], 'text-offset': ['get', 'offset'], 'text-justify': ['get', 'justify'], 'text-allow-overlap': true, 'text-padding': 3 },
-      paint: { 'text-color': textInk(c.name, ['any', atStation, ['!=', BUS, '']]), 'text-halo-color': c.ground, 'text-halo-width': ['case', ['any', nameCovers, sheet.whole], 1.2, 2] } });
+      paint: { 'text-color': textInk(c.name, ['any', atStation, ['!=', BUS, '']]), 'text-halo-color': c.ground, 'text-halo-width': ['case', nameCovers, 1.2, 2] } });
     // Line letters, placed by the build where each line runs alone: a disc in the line's colour.
     const disc = sample(LETTER_DISC, sizing);
     // Beside a station's name the letters are smaller (scripts/lib/sheets.mjs, SIZES.nameLetter).
