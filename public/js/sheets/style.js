@@ -123,10 +123,13 @@ export const OPENING_ZOOM = SHEETS[OPENING].zoom + 0.25;
  * instead of popping at it. Copies present in both drawings (snapped by the build,
  * letterPriors) sit at the same place and crossfade in place. */
 export const LETTER_FADE = 0.5;
-/** Layer bases that crossfade at a drawing edge (#331: line letters in PR #806; bus route
- * lists and station names likewise) instead of popping at full size in the new band. */
-const FADE_BASES = new Set(['letter', 'letter-chip', 'bus-number', 'bus-stack', 'picked-number', 'picked-stack',
-  'bus-number-homeless', 'bus-stack-homeless', 'name', 'hall-label', 'hall-label-var']);
+/** Layer bases that crossfade at a drawing edge (#331: line letters in PR #806; station names
+ * likewise) instead of popping at full size in the new band. Bus route lists are not here: at
+ * a drawing edge their crossfade left the numbers at half opacity in the band they belong to,
+ * which took them under the 4.5:1 text floor (#921). A list appears once, whole, in its own
+ * drawing, so a rider reads it at full contrast wherever the camera rests. */
+const FADE_BASES = new Set(['letter', 'letter-chip', 'picked-number', 'picked-stack',
+  'name', 'hall-label', 'hall-label-var']);
 /** Whether a layer crossfades at a drawing edge (#331), by its id before the drawing number.
  * The drawing handoff (drawing-handoff.js) uses this to let a neighbouring drawing's fading
  * layers show during the fade window; every other layer stays gated to its own drawing. */

@@ -10,6 +10,7 @@ import { railDrawing } from './zoom-rail.mjs';
 // RTD's changes redraw all of them and another sheet is one more row in SHEETS.
 import { sideLines } from './pairs.mjs';
 import { commonNames } from './common-names.mjs';
+import { ANCHORS } from './labels.mjs';
 import { textWidth } from '../glyphs.mjs';
 import { DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT, AIRPORT_PLANE } from '../../public/js/sheets/style.js';
 import { routeLine } from './routeline.mjs';
@@ -209,6 +210,12 @@ export const SIZES = {
   nameKeptReach: 40,
   // Where two or more lines end at a bar, its name carries their letters in a row: each disc this big, this far apart.
   nameLetter: { 0: 5.2, 1: 5.6, 2: 6, 3: 6.6, 4: 7.4 },
+  // The rim a letter chip's disc carries (style.js, BADGE_CASING_RIM: the widest one). A row
+  // of chips spaces by the disc as the eye sees it, rim included, so two never overlap.
+  nameLetterRim: 2.75,
+  // A line-end sign sits this far from the end of its lines, on the side the build chose for
+  // it (DESIGN.md, "Line-end signs": the page sets the letter 14 px from the end).
+  nameSignGap: 14,
   // A letter's size on its disc, as a share of the disc's radius, and how far below the middle it sits (ems): style.js, letter.
   letterText: 1.42,
   // A far end's name set where its line goes off a phone's screen on the whole district: that far
@@ -1478,6 +1485,26 @@ export function farEnds(marks) {
 }
 
 /**
+ * The chips of one end sign, in sheet px around `point` (where the lines end):
+ * one row, each disc spaced by its drawn size with the rim it carries, set
+ * SIZES.nameSignGap px past the end on `anchor` - the side the build chose for
+ * the sign (labels.mjs, ANCHORS) - or centred on the point when it has no side.
+ * Reading order stays left to right whichever side the sign is on.
+ */
+export function signChips(point, count, anchor, r) {
+  if (!count) return [];
+  const R = r + SIZES.nameLetterRim;
+  const step = 2 * R + 2;
+  const [w, h] = [(count - 1) * step + 2 * R, 2 * R];
+  const dir = anchor ? ANCHORS[anchor] : null;
+  // ANCHORS is y north; the sheet is y down.
+  const c = dir
+    ? [point[0] + dir[0] * (w / 2 + SIZES.nameSignGap), point[1] - dir[1] * (h / 2 + SIZES.nameSignGap)]
+    : point;
+  return Array.from({ length: count }, (_, i) => [c[0] + (i - (count - 1) / 2) * step, c[1]]);
+}
+
+/**
  * Where each station's name goes, chosen the way a cartographer would: beside
  * its mark, on the side with the most open ground, clear of every rail line,
  * letter and name already set. Important stations choose first. A name with
@@ -1499,12 +1526,12 @@ export function farEnds(marks) {
  * names are placed again.
  * `stops` supplies the real picked-route stop positions; text moves clear of their circles.
  */
-export function names(marks, lines, discs, sheet, streets = [], prior = null, pinOf = (at) => at, stops = [], preferred = null) {
-  const plain = placeNames(marks, lines, discs, sheet, streets, null, null, pinOf, stops, preferred);
+export function names(marks, lines, discs, sheet, streets = [], prior = null, pinOf = (at) => at, stops = [], preferred = null, signSides = null) {
+  const plain = placeNames(marks, lines, discs, sheet, streets, null, null, pinOf, stops, preferred, signSides);
   if (!prior) return plain;
   const refused = new Set();
   for (;;) {
-    const kept = placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, stops, preferred);
+    const kept = placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, stops, preferred, signSides);
     const give = givenUp(plain, kept, streets, sheet);
     if (!give.length) return kept;
     for (const key of give) refused.add(key);
@@ -1648,7 +1675,7 @@ function barLink([p, q], box) {
 }
 
 /** `names`, one pass: a side the wider drawing gave is tried unless its name is in `refused`. */
-function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, stops, preferred = null) {
+function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, stops, preferred = null, signSides = null) {
   const rail = SIZES.rail[sheet.id];
   // The district drawing serves below its reference zoom too. Text stays the same
   // size there while the geography shrinks, so its halo needs room over that range.
@@ -1752,7 +1779,11 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
         if (at) { centre = at; pointed = true; }
       }
       const base = pointed ? centre : pinOf(centre, String(om.lines ?? '').split(' '));
-      ending.forEach((l, i) => chipDiscs.push({ mark: om, base, at: [base[0] + (i - (ending.length - 1) / 2) * (2 * r + 2), base[1]] }));
+      // A sign past a pointing name follows the pointer; otherwise it sits on
+      // the side the build chose for it, exactly as `held` draws it.
+      const chips = signChips(base, ending.length, (pointed || !sheet.whole) ? null : signSides?.get(om.id), r);
+
+      ending.forEach((l, i) => chipDiscs.push({ mark: om, base, at: chips[i] }));
     }
   }
   // Place ordinary names first; conditional names must not reserve their room.
@@ -5668,10 +5699,24 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       ? `the side chosen across zooms (${preferred === 1 ? 'above' : 'below'}) is not clear here; placed ${placed === 1 ? 'above' : 'below'}` : null;
   };
   const preferredSide = nameSides ? (m, bi, picked) => nameSides.get(`${m.id} ${bi}${picked ? ' picked' : ''}`) ?? null : null;
+  // Where the build set each station's line-end sign (labels.mjs): station id -> anchor.
+  // The sides are chosen once for all signs together, so the sheet only lays the chips
+  // out on them (signChips); a build without the labels file centres them as before.
+  const signSides = new Map();
+  if (data.labels?.features?.length) {
+    const place = (p) => p.map((v) => Math.round(v * 1e5)).join(',');
+    const byPlace = new Map((stations?.features ?? []).map((f) => [place(f.geometry.coordinates), f.properties.id]));
+    for (const f of data.labels.features) {
+      const p = f.properties ?? {};
+      if (p.kind !== 'end' || !p.anchor) continue;
+      const id = byPlace.get(place(f.geometry?.coordinates ?? []));
+      if (id !== undefined) signSides.set(id, p.anchor);
+    }
+  }
   // The wider drawing's place still wins within the side chosen across zooms: it keeps a name
   // where it was and clear of its own line letters (#331). The chosen side outranks it.
   const stationNames = names(marks, lines, discs, sheet, bus, wider ? namePriors(wider, sheet.zoom) : null,
-    rail ? (at, routes) => rail.attach(at, routes).center : undefined, endStops, preferredSide);
+    rail ? (at, routes) => rail.attach(at, routes).center : undefined, endStops, preferredSide, signSides);
   // On the sheets between the table's and the stops', each lettered stop's letter in a square on
   // its street, placed before the route lists and street names, which keep off it (placeStreetLetters).
   let squares = [];
@@ -5974,16 +6019,23 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     for (const [k, [place, tag]] of [[n, under], ...n.alts.map((a) => [a, { ...railTag, alt: bars(a.routes) }])].entries()) {
       const nid = `${ni}.${k}`;
       const attachment = rail && !place.arrow ? rail.attach(n.at, String(m.lines).split(' ')) : { center: n.at, shift: [0, 0] };
-      // The measured box follows the chips as drawn (held, below): an end station's row is
-      // centred on the station across its end, at the height beside/under the name.
+      // The measured box follows the chips as drawn (held, below): an end station's
+      // row is its line-end sign, or centred on the station across its end.
       const rowCx = place.letters.length ? place.letters.reduce((s, b) => s + b.at[0], 0) / place.letters.length : 0;
-      // The chips as drawn (held, below): centred on the station across the end, unless
-      // that would lay the row over the name's text, in which case they stay under it (#547).
-      const centred = (b) => [attachment.center[0] + b.at[0] - rowCx, attachment.center[1] + b.at[1] - (place.letters.reduce((s, x) => s + x.at[1], 0) / place.letters.length)];
+      const rowCy = place.letters.length ? place.letters.reduce((s, x) => s + x.at[1], 0) / place.letters.length : 0;
+      const chip = SIZES.nameLetter[sheet.id];
+      const step = 2 * (chip + SIZES.nameLetterRim) + 2;
+      // A row of n chips about `c`, at the drawn spacing.
+      const spread = (c, i, n) => [c[0] + (i - (n - 1) / 2) * step, c[1]];
+      const signRow = m.end && place.letters.length && sheet.whole
+        ? signChips(attachment.center, place.letters.length, signSides?.get(m.id), chip) : null;
+      const signAt = (i) => (signRow && i < signRow.length ? signRow[i] : spread(attachment.center, i, place.letters.length));
+      // The chips as drawn (held, below): the end sign on its side, unless that would
+      // lay the row over the name's text, in which case they stay under it (#547).
       const textBox = (() => { const tb = place.textBox ?? place.box; return [tb[0] - 2, tb[1] - 2, tb[2] + 2, tb[3] + 2]; })();
-      const overText = m.end && place.letters.length && place.letters.some((b) => { const c = centred(b), r = SIZES.nameLetter[sheet.id]; return c[0] + r > textBox[0] && c[0] - r < textBox[2] && c[1] + r > textBox[1] && c[1] - r < textBox[3]; });
-      const chipAt = (b) => (m.end && place.letters.length && !overText ? centred(b) : b.at);
-      const reach = [place.box, ...place.letters.map((b) => { const r = SIZES.nameLetter[sheet.id], c = chipAt(b); return [c[0] - r, c[1] - r, c[0] + r, c[1] + r]; })];
+      const overText = m.end && place.letters.length && place.letters.some((b, i) => { const c = signAt(i); return c[0] + chip > textBox[0] && c[0] - chip < textBox[2] && c[1] + chip > textBox[1] && c[1] - chip < textBox[3]; });
+      const chipAt = (b, i) => (m.end && place.letters.length ? (overText ? spread([rowCx, rowCy], i, place.letters.length) : signAt(i)) : b.at);
+      const reach = [place.box, ...place.letters.map((b, i) => { const c = chipAt(b, i); return [c[0] - chip, c[1] - chip, c[0] + chip, c[1] + chip]; })];
       const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
       const nameSize = n.minor ? SIZES.nameMinor : SIZES.name[sheet.id];
       const offset = rail ? place.offset.map((v, i) => v + attachment.shift[i] / nameSize) : place.offset;
@@ -5995,45 +6047,20 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       // rests that sheet closer than it is drawn on a wider screen (#152, main.js), and a letter
       // placed on the ground would drift off its name there. `px` places the disc, `em` its letter
       // (in the letter's own size), and `held` marks it (style.js: letter-chip).
-      const held = (b, row = [b]) => {
-        // A line-end station's chip sits on the station itself, where the line
-        // ends, not floating beside the name past the tip (#523). Several lines
-        // ending together keep their row's spacing, centred on the station, so
-        // no chip stacks on another (#536).
-        const rc = [row.reduce((s, x) => s + x.at[0], 0) / row.length, row.reduce((s, x) => s + x.at[1], 0) / row.length];
-        let at = m.end ? [attachment.center[0] + b.at[0] - rc[0], attachment.center[1] + b.at[1] - rc[1]] : b.at;
-        if (m.end && row.length) {
-          // Centring the row on the station can put it across the name's own text, which
-          // starts just past the bar (#547: the hub read "on Station"). A letter never
-          // covers its name: where the centred row would, the row stays where the name
-          // was scored with it, under the text. The name does not move.
-          const r = SIZES.nameLetter[sheet.id];
-          // The name's own text rectangle (its box less the chip row's height below it and
-          // the end-station centring's slack), with a hair of halo: a chip centred beside
-          // the name can land on the first line's trailing letters from the side (#445:
-          // the G chip, centred on its station, over the "O" of "Jefferson CO"), which
-          // the text rows alone miss when the name's second line is short. The full box
-          // cannot be the test: it already includes the row's own room, so centring
-          // would always count as covering it.
-          const tall = place.box[3] - place.box[1] - (2 * r + 5);
-          // The name's own text (its scored box), with a hair of halo: a chip centred
-          // beside the name can land on the first line's trailing letters from the side
-          // (#445: the G chip over the "O" of "Jefferson CO"). The full box cannot be
-          // the test: it already includes the row's own room below the text.
-          const tb = place.textBox ?? place.box;
-          const text = [tb[0] - 2, tb[1] - 2, tb[2] + 2, tb[3] + 2];
-          const over = row.some((x) => {
-            const c = [attachment.center[0] + x.at[0] - rc[0], attachment.center[1] + x.at[1] - rc[1]];
-            return c[0] + r > text[0] && c[0] - r < text[2] && c[1] + r > text[1] && c[1] - r < text[3];
-          });
-          if (over) at = b.at;
-        }
-        const d = at.map((v, i) => v - attachment.center[i]);
+      const held = (b, row = [b], i = 0) => {
+        // A line-end station's chip is the end sign: one row as wide as the discs
+        // are drawn, set just past the end on the side the build chose for it
+        // (labels.mjs), so no chip sits on the line or its tick and no two
+        // overlap (#924). Where the sign would lie over the name's own text,
+        // the row stays where the name was scored with it, under the text
+        // (#547); with no side, it is centred on the station (#523/#536).
+        const at = m.end ? (overText ? spread([rowCx, rowCy], i, row.length) : signAt(i)) : b.at;
+        const d = at.map((v, k) => v - attachment.center[k]);
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };
       };
       const rows = [[place.letters, tag], ...(n.railOthers?.length ? [[n.bare, { railAlt: bars(n.railOthers) }]] : [])];
-      for (const [row, shown] of rows) for (const b of row) features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, ...((lines.find((l) => l.route === b.route)?.railKind) ? { railKind: lines.find((l) => l.route === b.route).railKind, square: lines.find((l) => l.route === b.route).railKind === 'commuter' } : {}), ...runsProps(b), nid, ...(rail ? { stationId: m.id } : {}), ...shown, ...(sheet.whole || rail ? held(b, row) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) }));
+      for (const [row, shown] of rows) row.forEach((b, i) => features.push(feature({ kind: 'letter', small: true, route: b.route, color: b.color, ink: b.ink, ...((lines.find((l) => l.route === b.route)?.railKind) ? { railKind: lines.find((l) => l.route === b.route).railKind, square: lines.find((l) => l.route === b.route).railKind === 'commuter' } : {}), ...runsProps(b), nid, ...(rail ? { stationId: m.id } : {}), ...shown, ...(sheet.whole || rail ? held(b, row, i) : {}) }, { type: 'Point', coordinates: back(sheet.whole || rail ? attachment.center : b.at) })));
       // A pointing name's arrow, held to it in pixels like its letters (style.js: pointer).
       if (place.arrow) features.push(feature({ kind: 'pointer', name: m.name, nid, ...tag, held: true, px: [place.arrow.at[0] - n.at[0], place.arrow.at[1] - n.at[1]].map(fixed), turn: place.arrow.turn }, { type: 'Point', coordinates: back(n.at) }));
     }

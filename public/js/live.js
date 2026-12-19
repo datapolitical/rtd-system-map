@@ -574,7 +574,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // A route's capsule at a text size: the image is made when first needed (and again after a new style), its text drawn into it.
   let fontLoad = null;
   function pillOf(route, text = shortRoute(route), size = LIVE_TEXT.bus, gold = false) {
-    const key = `${route}|${size}|${gold ? 'gold' : ''}`, known = pillFor.get(key);
+    const key = `${route}|${text}|${size}|${gold ? 'gold' : ''}`, known = pillFor.get(key); // text is part of the key: a de-stacked vehicle asks for the same route with no text
     if (known && map.hasImage(known.name)) return known;
     if (typeof document !== 'undefined' && document.fonts && !document.fonts.check(FONT_CHECK)) {
       // The page's face is not in yet: draw nothing this round rather than a capsule in another face.
@@ -596,7 +596,37 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       return made;
     } catch { return null; } // a style still loading: the next refresh draws it
   }
-  const decorate = (data) => decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
+  // Text never piles (#920): every vehicle keeps its true position and its own body, but where two
+  // capsules' text would overlap, the one drawn on top keeps its route text and the others show the
+  // same body with no text. Nothing moves; only the text is dropped. A marker's own position,
+  // heading and colour are untouched (Principle 1).
+  const rampAt = (ramp, z) => {
+    if (ramp.length === 1) return ramp[0][1];
+    for (let i = 1; i < ramp.length; i++) {
+      if (z > ramp[i][0]) continue;
+      const [z0, v0] = ramp[i - 1], [z1, v1] = ramp[i];
+      return z1 === z0 ? v1 : v0 + (v1 - v0) * (z - z0) / (z1 - z0);
+    }
+    return ramp.at(-1)[1];
+  };
+  function deStack(data, zoom) {
+    if (zoom < NUMBERS_FROM) return;
+    const boxes = [];
+    const features = data.features.filter((f) => f.properties.pill)
+      .sort((a, b) => (a.properties.rest ? 1 : 0) - (b.properties.rest ? 1 : 0) || b.properties.z - a.properties.z);
+    for (const f of features) {
+      const p = f.properties, at = map.project(f.geometry.coordinates);
+      const size = LIVE_TEXT[p.mode] ?? LIVE_TEXT.bus;
+      const k = rampAt(p.mode === 'rail' ? TRAIN_CAP_RAMP : BUS_CAP_RAMP, zoom);
+      const box = [at.x - p.pillW * k, at.y - p.pillH * k, at.x + p.pillW * k, at.y + p.pillH * k];
+      if (boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) {
+        const bare = pillOf(p.route, '', size);
+        if (!bare) continue;
+        Object.assign(p, { pill: bare.name, text: '' }, tipFor('', p.bearing, size, [bare.hw, bare.hh]));
+      } else boxes.push(box);
+    }
+  }
+  const decorate = (data) => { decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor); deStack(data, map.getZoom()); };
   // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and lettered stops step back so
   // the vehicles heading their way are what the eye lands on. Paint only. It is applied when Go starts and again by install()
   // (a drawing or a style was added: its layers are new), never on a refresh; leaving Go puts each value back.
