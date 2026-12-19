@@ -83,7 +83,7 @@ sheetTest('debug: key tap with dropped clicks, exactly as key.spec', async ({ sh
   const centre = async (sel) => { const b = await page.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
   const state = async (label) => console.log('KEY', label, 'hidden', await panel.isHidden(), 'expanded', await toggle.getAttribute('aria-expanded'),
     'events', JSON.stringify(await page.evaluate(() => { const e = window.__pu; window.__pu = []; return e; })));
-  console.log('KEY initial', await centre('#key-toggle'), await centre('#key-close'));
+  console.log('KEY initial toggle', await centre('#key-toggle'));
   await page.touchscreen.tap(...await centre('#key-toggle'));
   await page.waitForTimeout(200);
   await state('after open tap');
