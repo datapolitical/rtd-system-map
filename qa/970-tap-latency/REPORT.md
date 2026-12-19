@@ -65,7 +65,7 @@ kept; the diff of every view is in the report above).
 - `node --test test/drawing-handoff.test.mjs`: 20/20 pass.
 - `npm run check:interaction` (network mode, the official "Smooth in use" check):
   PASSED, 0 long tasks of ours during pans/zooms at z11, z14.5 and z16.
-- `npm test`: see the commit's run below.
+- `npm test`: 2,093 tests, 2,090 pass, 3 skipped, 0 fail.
 
 ## What remains
 
