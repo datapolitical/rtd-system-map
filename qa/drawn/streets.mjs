@@ -47,7 +47,7 @@ const isRoute = (l) => l.route != null || String(l.properties?.routes ?? '').tri
  *   clipped end or a corner off the tile; the two-zoom district pass may ask
  *   for 1, since a vertex must then be off at both zooms)
  */
-export function streetFaults(frame, { maxOff = 12, minRun = 2 } = {}) {
+export function streetFaults(frame, { maxOff = 12, minRun = 2, bounded = false } = {}) {
   const grid = gridOf(frame.basemap?.streets ?? []);
   // A bus inside a terminal or on a platform is where it should be; the
   // street grid does not run through the building.
@@ -66,23 +66,7 @@ export function streetFaults(frame, { maxOff = 12, minRun = 2 } = {}) {
     // routes are judged against the street grid.
     if (/^rail|(^|-)rail(-|$)/.test(line.layer)) continue;
     for (const part of line.parts ?? []) {
-      let run = [];
-      const flush = () => {
-        // One stray vertex is a clipped end or a corner off the tile; a run
-        // of two or more is a stretch of route with no street under it.
-        if (run.length >= minRun) {
-          const worst = run.reduce((a, b) => (b.d > a.d ? b : a));
-          faults.push({
-            kind: 'off-street',
-            layer: line.layer,
-            route: line.route ?? line.properties?.routes ?? null,
-            px: worst.p,
-            msg: `route runs ${run.length} vertices, up to ${worst.d.toFixed(0)} px, off every street`,
-          });
-        }
-        run = [];
-      };
-      for (const p of part) {
+      const ds = part.map((p) => {
         let best = Infinity;
         const cx = Math.floor(p[0] / cell), cy = Math.floor(p[1] / cell);
         for (let dx = -1; dx <= 2 && best > 2; dx++) for (let dy = -1; dy <= 2; dy++) {
@@ -91,7 +75,35 @@ export function streetFaults(frame, { maxOff = 12, minRun = 2 } = {}) {
             if (d < best) best = d;
           }
         }
-        if (best > maxOff && !facility.some((b) => inside(p, b))) run.push({ p, d: best }); else flush();
+        return facility.some((b) => inside(p, b)) ? 0 : best;
+      });
+      let run = [];
+      const flush = () => {
+        // One stray vertex is a clipped end or a corner off the tile; a run
+        // of two or more is a stretch of route with no street under it.
+        if (run.length >= minRun) {
+          // A bounded run leaves and rejoins the street grid: the district
+          // pass asks for that, so a route missing from OSM for a long way
+          // (no street near either end) is not reported as a slot.
+          const boundedOk = !bounded || (() => {
+            const a = run[0].i, b = run.at(-1).i, near = maxOff / 2;
+            return ds.slice(Math.max(0, a - 2), a).some((d) => d <= near) && ds.slice(b + 1, b + 3).some((d) => d <= near);
+          })();
+          if (boundedOk) {
+            const worst = run.reduce((a, b) => (b.d > a.d ? b : a));
+            faults.push({
+              kind: 'off-street',
+              layer: line.layer,
+              route: line.route ?? line.properties?.routes ?? null,
+              px: worst.p,
+              msg: `route runs ${run.length} vertices, up to ${worst.d.toFixed(0)} px, off every street`,
+            });
+          }
+        }
+        run = [];
+      };
+      for (let i = 0; i < part.length; i++) {
+        if (ds[i] > maxOff) run.push({ i, p: part[i], d: ds[i] }); else flush();
       }
       flush();
     }
@@ -116,7 +128,7 @@ export function consistentStreetFaults(layers, opts) {
   const a = at(16), b = at(17);
   if (!a || !b) return [];
   const norm = (f, z) => [f.px[0] / 2 ** (z - 16), f.px[1] / 2 ** (z - 16)];
-  const one = { ...opts, minRun: 1 };
+  const one = { ...opts, minRun: 1, bounded: true };
   const lower = streetFaults(a.frame, one).map((f) => ({ f, p: norm(f, 16) }));
   return streetFaults(b.frame, one)
     .filter((f) => {

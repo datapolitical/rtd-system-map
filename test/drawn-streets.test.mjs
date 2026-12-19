@@ -32,40 +32,45 @@ test('a train in its own corridor is not judged', () => {
 });
 
 
-const zroad = (route, y) => ({ layer: 'street-strand-1', route, parts: [[[10, y], [100, y], [200, y]]] });
+const zroad = (route, points) => ({ layer: 'street-strand-1', route, parts: [points] });
 const zstreet = (y) => ({ parts: [[[0, y], [390, y]]] });
-const district = (route16, y16, route17, y17) => [
-  { z: 16, frame: { lines: [zroad(route16, y16)], basemap: { streets: [zstreet(100)] } } },
-  { z: 17, frame: { lines: [zroad(route17, y17)], basemap: { streets: [zstreet(200)] } } },
+// The same excursion, doubled from z16 to z17: near, 2 far vertices, near.
+const excursion = (route, y) => zroad(route, [[10, y - 100], [60, y + 100], [100, y + 100], [140, y - 100], [200, y - 100]]);
+const district = (a, b) => [
+  { z: 16, frame: { lines: [a], basemap: { streets: [zstreet(100)] } } },
+  { z: 17, frame: { lines: [b], basemap: { streets: [zstreet(200)] } } },
 ];
 
-test('the district street pass reports a route vertex off every street at both z16 and z17', () => {
-  const f = consistentStreetFaults(district('15', 200, '15', 400));
+test('the district street pass reports a bounded excursion off every street at both z16 and z17', () => {
+  const f = consistentStreetFaults(district(excursion('15', 100), excursion('15', 200)));
   assert.equal(f.length, 1);
   assert.equal(f[0].zoom, 17);
   assert.equal(f[0].route, '15');
 });
 
-test('the district street pass may report one vertex when it is off at both zooms', () => {
-  const layers = [
-    { z: 16, frame: { lines: [{ layer: 'street-strand-1', route: '15', parts: [[[10, 100], [100, 200], [200, 100]]] }], basemap: { streets: [zstreet(100)] } } },
-    { z: 17, frame: { lines: [{ layer: 'street-strand-1', route: '15', parts: [[[20, 200], [200, 400], [400, 200]]] }], basemap: { streets: [zstreet(200)] } } },
-  ];
-  assert.equal(streetFaults(layers[0].frame).length, 0);
-  const f = consistentStreetFaults(layers);
-  assert.equal(f.length, 1);
-  assert.equal(f[0].zoom, 17);
-});
-
 test('the district street pass leaves out a vertex only just over the px rule at z17', () => {
-  // 10 px off at z16 (under 12) and 20 at z17: the same marginal ground offset.
-  assert.deepEqual(consistentStreetFaults(district('15', 110, '15', 220)), []);
+  // On the street at z16; 20 px off at z17: one zoom is not enough.
+  assert.deepEqual(consistentStreetFaults(district(zroad('15', [[10, 100], [100, 100], [200, 100]]), excursion('15', 200))), []);
 });
 
 test('the district street pass does not pair one route with another', () => {
-  assert.deepEqual(consistentStreetFaults(district('15', 200, '16', 400)), []);
+  assert.deepEqual(consistentStreetFaults(district(excursion('15', 100), excursion('16', 200))), []);
 });
 
 test('the district street pass reports nothing for a line on its street at both zooms', () => {
-  assert.deepEqual(consistentStreetFaults(district('15', 100, '15', 200)), []);
+  assert.deepEqual(consistentStreetFaults(district(zroad('15', [[10, 100], [100, 100], [200, 100]]), zroad('15', [[20, 200], [200, 200], [400, 200]]))), []);
+});
+
+test('the district street pass leaves out a long stretch with no street near either end', () => {
+  const far = (route, y) => zroad(route, [[10, y], [100, y], [200, y], [300, y]]);
+  assert.equal(streetFaults({ lines: [far('15', 200)], basemap: { streets: [zstreet(100)] } }).length, 1);
+  assert.deepEqual(consistentStreetFaults(district(far('15', 200), far('15', 400))), []);
+});
+
+test('the district street pass may report one vertex when it is off at both zooms', () => {
+  const one = (route, y) => zroad(route, [[10, y - 100], [100, y + 100], [200, y - 100]]);
+  assert.equal(streetFaults({ lines: [one('15', 200)], basemap: { streets: [zstreet(100)] } }).length, 0);
+  const f = consistentStreetFaults(district(one('15', 100), one('15', 200)));
+  assert.equal(f.length, 1);
+  assert.equal(f[0].zoom, 17);
 });
