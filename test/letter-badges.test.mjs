@@ -159,9 +159,9 @@ test('#331: a single-drawing line letter crossfades at the band edge instead of 
   assert.ok(style.layers.filter((l) => !/^(letter|bus-number|bus-stack|picked-number|picked-stack|name|hall-label)/.test(l.id)).every((l) => l.id === fadeLetterLayer(l, {zoom:11}, {zoom:10}, {zoom:12}).id && fadeLetterLayer(l, {zoom:11}, {zoom:10}, {zoom:12}) === l), 'no other layer kind is marked');
 });
 
-test('#331: bus lists and station names crossfade at band edges the same way', () => {
+test('#331: station names crossfade at band edges; bus lists do not (#921)', () => {
   const prev = { zoom: 10 }, drawing = { zoom: 11 }, next = { zoom: 12 };
-  for (const base of ['bus-number', 'bus-stack', 'picked-number', 'picked-stack', 'bus-number-homeless', 'bus-stack-homeless', 'name', 'hall-label', 'hall-label-var']) {
+  for (const base of ['picked-number', 'picked-stack', 'name', 'hall-label', 'hall-label-var']) {
     const faded = fadeLetterLayer({ id: `${base}-2`, type: 'symbol', paint: {} }, drawing, prev, next);
     assert.equal(faded.minzoom, drawing.zoom - LETTER_FADE, base);
     assert.equal(faded.maxzoom, next.zoom + LETTER_FADE, base);
@@ -178,10 +178,14 @@ test('#331: bus lists and station names crossfade at band edges the same way', (
   assert.deepEqual(zoomFaults(layered.paint['text-opacity'], 'text-opacity', 'layered'), [], 'a constant prior stays one zoom curve');
   // The continuous style carries the fade on exactly these layers, overlapping at each edge.
   const style = sheetStyle('light', [], [], { continuous: true });
-  const fadeRe = /^(letter|letter-chip|bus-number|bus-stack|picked-number|picked-stack|bus-number-homeless|bus-stack-homeless|name|hall-label|hall-label-var)-\d/;
+  const fadeRe = /^(letter|letter-chip|picked-number|picked-stack|name|hall-label|hall-label-var)-\d/;
   const fadedLayers = style.layers.filter((l) => fadeRe.test(l.id));
   assert.ok(fadedLayers.length, 'fading layers are there');
-  assert.ok(fadedLayers.every((l) => JSON.stringify(l.paint?.['text-opacity'] ?? '').includes('zoom')), 'every bus/name layer fades with zoom');
+  assert.ok(fadedLayers.every((l) => JSON.stringify(l.paint?.['text-opacity'] ?? '').includes('zoom')), 'every name layer fades with zoom');
+  // A bus list is not faded at a band edge: it draws once, at full contrast (#921).
+  for (const base of ['bus-number', 'bus-stack', 'bus-number-homeless', 'bus-stack-homeless']) {
+    assert.equal(fadeLetterLayer({ id: `${base}-2`, type: 'symbol', paint: {} }, drawing, prev, next).paint['text-opacity'], undefined, base);
+  }
   const busNames = fadedLayers.filter((l) => /^(bus-number|bus-stack|picked-number|picked-stack|name|hall-label)/.test(l.id));
   assert.ok(busNames.some((l) => l.maxzoom !== undefined) || busNames.some((l) => l.minzoom !== undefined), 'bands overlap into the fade');
   for (const l of fadedLayers) for (const prop of ['icon-opacity', 'text-opacity']) {

@@ -196,15 +196,15 @@
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); cursor: pointer; touch-action: manipulation; user-select: none; }
   #theme-toggle:disabled { opacity: 0.5; cursor: default; }
   #theme-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
-  /* Locate (#386): beside the zoom steps, same card, shadow and 44px target; stacked above them so the zoom group stays a zoom group. */
-  #locate-wrap { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(80px, calc(env(safe-area-inset-bottom) + 72px)) + var(--card-lift, 0px)); width: 44px; height: 44px; }
+  /* Locate (#386): in the bottom row beside the zoom steps, same card, shadow and 44px target. */
+  #locate-wrap { position: absolute; left: calc(max(12px, env(safe-area-inset-left)) + 140px); bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px)); width: 44px; height: 44px; }
   #locate-toggle { all: unset; position: absolute; inset: 0;
     display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--ink);
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-touch-callout: none; }
   #locate-toggle[aria-pressed="true"] { color: #1a73e8; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28), inset 0 0 0 1.5px color-mix(in srgb, #1a73e8 55%, transparent); }
   #locate-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
   #locate-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  #locate-status { position: absolute; left: max(64px, calc(env(safe-area-inset-left) + 48px)); bottom: calc(max(88px, calc(env(safe-area-inset-bottom) + 80px)) + var(--card-lift, 0px));
+  #locate-status { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(80px, calc(env(safe-area-inset-bottom) + 72px)) + var(--card-lift, 0px));
     max-width: min(70vw, 320px); margin: 0; padding: 7px 11px; border-radius: 10px; background: var(--card); color: var(--ink);
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; line-height: 1.35; }
   #locate-status:empty { display: none; }
@@ -274,7 +274,7 @@
   html.go:not(.go-search) #live-controls { top: var(--top); right: calc(max(12px, env(safe-area-inset-right)) + 52px); }
   /* The list lifts the locate button, its pill and its tip clear of it (go-view.js sets --go-lift to the list's height). */
   html.go { --go-lift: 150px; }
-  html.go #locate-wrap { bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 22px)) + var(--go-lift) + var(--card-lift, 0px)); }
+  html.go #locate-wrap { left: max(12px, env(safe-area-inset-left)); bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 22px)) + var(--go-lift) + var(--card-lift, 0px)); }
   html.go #locate-status { bottom: calc(max(36px, calc(env(safe-area-inset-bottom) + 30px)) + var(--go-lift) + var(--card-lift, 0px)); }
   html.go #locate-tip { bottom: calc(max(132px, calc(env(safe-area-inset-bottom) + 126px)) + var(--go-lift) + var(--card-lift, 0px)); }
   .live-alert-popup { font: 14px/1.45 system-ui, sans-serif; color: var(--ink); max-width: 260px; padding-right: 14px; }
@@ -291,6 +291,8 @@
   #live-status { display: table; margin: 8px 0 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px;
     background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.18); font-size: 13px; line-height: 1.35; opacity: 0; transition: opacity 220ms ease-out; }
   #live-status.shown { opacity: 1; }
+  /* An empty status takes no room: its padding alone held 24 px of the phone's map window. */
+  #live-status:empty { display: none; }
   @media (prefers-reduced-motion: no-preference) { #live-button.pulsing::before { animation: live-pulse 2s ease-out infinite; } }
   @keyframes live-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(232 154 0 / 0); } 30% { box-shadow: 0 0 0 4px rgb(232 154 0 / 0.22); } }
   @media (prefers-reduced-motion: reduce) { #live-status { transition: none; } }
@@ -491,10 +493,10 @@
   /* A picked route: its stop's square ringed, and the route itself as the card's pressed chip. */
   #key .row.picked i { outline: 1.5px solid var(--ink); outline-offset: 1px; }
   #key .routes span.picked { background: var(--ink); color: var(--card); padding: 0 3px; }
-  /* The Key (#492): a button always on screen, above the theme button, opening a panel that says what
+  /* The Key (#492): a button always on screen in the bottom row, opening a panel that says what
      every mark means. Its swatches are the map's own lines and marks at their drawn sizes (js/sheets/key.js
      takes them from style.js constants). Frequency comes first and largest: it is the map's main job. */
-  #key-toggle { all: unset; position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 20px)) + 56px);
+  #key-toggle { all: unset; position: absolute; right: calc(max(12px, env(safe-area-inset-right)) + 52px); bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px));
     display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px 0 12px; border-radius: 22px; background: var(--card); color: var(--ink);
     box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-touch-callout: none; }
   #key-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -502,7 +504,7 @@
   html.go #key-toggle, html.go #key-panel { display: none; }
   /* A sheet above the Key button and the zoom steps, so the button stays tappable while it is open
      and the top of the map stays in sight beside it. */
-  #key-panel { position: absolute; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 20px)) + 108px);
+  #key-panel { position: absolute; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 20px)) + 52px);
     max-width: 420px; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 14px; background: var(--card); color: var(--ink);
     border-radius: 16px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
   #key-panel[hidden] { display: none; }

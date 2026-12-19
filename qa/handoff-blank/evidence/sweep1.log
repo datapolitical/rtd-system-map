@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1A[2K[1/2] [phone-light] › qa/checks/steps.spec.mjs:131:1 › a continuous zoom sweep keeps a transit drawing visible through the handoffs
+[1A[2K[2/2] [phone-dark] › qa/checks/steps.spec.mjs:131:1 › a continuous zoom sweep keeps a transit drawing visible through the handoffs
+[1A[2K  2 passed (22.2s)
