@@ -32,6 +32,11 @@
 //    platform is beside the track, so the lines' strokes as drawn should not
 //    cover more than `covered` of its width along `coveredLength` of its
 //    length.
+//  - self-crossing (terminal-shape): a terminal hall's outline crosses itself.
+//    The polygon is a building a rider walks around; a self-crossing ring draws
+//    a bow-tie that reads as two overlapping buildings, so a bay or entrance
+//    looks to be where it is not. Only the terminal polygons are judged (3 in
+//    the data); a self-crossing platform or roof is not one of these.
 //
 // All of it is measured on what the model draws at one zoom (`model.zoom(z)`),
 // in its screen px, and judged in ground metres (a px is `metresPerPx` m):
@@ -46,7 +51,7 @@
 
 import { toLonLat } from './mercator.mjs';
 
-export const SHAPE_KINDS = ['off-platform', 'skew', 'past-roof', 'past-mark', 'walk-bent', 'platform-covered'];
+export const SHAPE_KINDS = ['off-platform', 'skew', 'past-roof', 'past-mark', 'walk-bent', 'platform-covered', 'self-crossing'];
 
 // Metres unless it says degrees or a share.
 export const LIMITS = {
@@ -96,6 +101,19 @@ function segDist(p, a, b) {
   const t = l2 ? Math.max(0, Math.min(1, dot(sub(p, a), d) / l2)) : 0;
   const q = [a[0] + d[0] * t, a[1] + d[1] * t];
   return { d: dist(p, q), q, t };
+}
+
+// Where two segments cross at a point strictly inside both, or null. Touching
+// ends and collinear overlaps are not crossings: a ring visits its own
+// corners, which is not a bow-tie.
+function segCrossPoint(a, b, c, d) {
+  const r = sub(b, a), s = sub(d, c);
+  const den = cross(r, s);
+  if (Math.abs(den) < 1e-12) return null;
+  const t = cross(sub(c, a), s) / den;
+  const u = cross(sub(c, a), r) / den;
+  if (t <= 1e-9 || t >= 1 - 1e-9 || u <= 1e-9 || u >= 1 - 1e-9) return null;
+  return [a[0] + r[0] * t, a[1] + r[1] * t];
 }
 
 function inRing(p, ring) {
@@ -850,6 +868,47 @@ export function coveredFaults(ctx) {
     .map((f) => fault('platform-covered', f.platform.layer, null, f.platform.centre, `platform of station ${f.platform.station || '?'} (${Math.round(f.length)} m by ${m1(f.width)} m) is covered by rail strokes over more than ${Math.round(lim.covered * 100)}% of its width along ${Math.round(f.coveredShare * 100)}% of its length (mean ${Math.round(f.mean * 100)}%), its middle line ${m1(f.offset ?? 0)} m from the line`, { station: f.platform.station, share: f.coveredShare, offset: f.offset, lead: true }));
 }
 
+// --- terminal-shape: a terminal outline that crosses itself -----------------
+
+/**
+ * Terminal polygons whose outline crosses itself. Only the terminal halls
+ * (`terminals` areas) are read: each outer ring's edges are compared, and a
+ * proper crossing of two edges that do not share a corner makes the hall draw
+ * a bow-tie. Returns one finding per polygon, at the crossing.
+ */
+export function terminalSelfCrossings(ctx) {
+  const { zoom, data } = ctx;
+  const out = [];
+  const seen = new Set();
+  for (const a of zoom.areas ?? []) {
+    if (a.source !== 'terminals') continue;
+    const key = `${a.layer}:${a.index}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const f = data?.terminals?.features?.[a.index];
+    for (const ring of outerRings(a.parts ?? [], f?.geometry)) {
+      if (ring.length < 4) continue;
+      const closed = dist(ring[0], ring[ring.length - 1]) < 1e-6;
+      const edges = [];
+      for (let i = 0; i < ring.length - 1; i++) edges.push([ring[i], ring[i + 1]]);
+      let hit = null;
+      for (let i = 0; i < edges.length && !hit; i++) {
+        for (let j = i + 2; j < edges.length; j++) {
+          if (closed && i === 0 && j === edges.length - 1) continue;
+          const p = segCrossPoint(edges[i][0], edges[i][1], edges[j][0], edges[j][1]);
+          if (p) { hit = p; break; }
+        }
+      }
+      if (!hit) continue;
+      const props = f?.properties ?? {};
+      const id = props.id != null ? String(props.id) : '';
+      const name = props.name ? `terminal "${props.name}"` : `terminal ${id || '?'}`;
+      out.push(fault('self-crossing', a.layer, null, hit, `the outline of ${name} crosses itself, drawing a bow-tie a rider reads as two overlapping buildings`, { station: id }));
+    }
+  }
+  return out;
+}
+
 // --- all of it ---------------------------------------------------------------
 
 /**
@@ -875,6 +934,7 @@ export function shapeFaults(zoom, { data = {}, limits = {}, kinds = SHAPE_KINDS,
   if (want.has('past-mark')) faults.push(...pastMarkFaults(ctx));
   if (want.has('walk-bent')) faults.push(...walkFaults(ctx));
   if (want.has('platform-covered') && zoom.z >= lim.coveredFrom) faults.push(...coveredFaults(ctx));
+  if (want.has('self-crossing')) faults.push(...terminalSelfCrossings(ctx));
   return merge(faults, zoom.z);
 }
 
