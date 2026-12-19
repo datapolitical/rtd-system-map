@@ -21,8 +21,20 @@ const server = http.createServer(async (req, res) => {
     const f = path.join(root, p);
     if (!f.startsWith(root)) throw new Error('outside');
     const body = await readFile(f);
-    res.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream', 'access-control-allow-origin': '*' });
-    res.end(body);
+    const type = TYPES[path.extname(f)] ?? 'application/octet-stream';
+    // PMTiles reads the archives by byte range: a plain 200 makes it refuse the tile.
+    const range = req.headers.range && /bytes=(\d+)-(\d*)/.exec(req.headers.range);
+    const headers = { 'accept-ranges': 'bytes', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range,content-length,etag' };
+    if (range) {
+      const start = +range[1];
+      const end = range[2] ? Math.min(+range[2], body.length - 1) : body.length - 1;
+      const part = body.subarray(start, end + 1);
+      res.writeHead(206, { ...headers, 'content-type': type, 'content-length': part.length, 'content-range': `bytes ${start}-${end}/${body.length}` });
+      res.end(req.method === 'HEAD' ? undefined : part);
+    } else {
+      res.writeHead(200, { ...headers, 'content-type': type, 'content-length': body.length });
+      res.end(req.method === 'HEAD' ? undefined : body);
+    }
   } catch {
     res.writeHead(404); res.end('not found');
   }
