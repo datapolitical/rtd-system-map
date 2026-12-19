@@ -56,7 +56,9 @@ export function panelAlertsHtml(list) {
       + (link ? `<a class="link" href="${esc(link)}" target="_blank" rel="noopener">RTD alert<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11"/></svg><span class="sr"> (opens in a new tab)</span></a>` : '')
       + '</li>';
   }).join('');
-  return `<div class="card-alerts"><span class="head" role="heading" aria-level="3">Alerts</span><ul>${items}</ul></div>`;
+  // The list scrolls when alerts are long; make it a named Tab stop so keyboard and screen
+  // reader users can reach and scroll it (#974, scrollable-region-focusable).
+  return `<div class="card-alerts"><span class="head" role="heading" aria-level="3">Alerts</span><ul tabindex="0" aria-label="Service alerts">${items}</ul></div>`;
 }
 
 /** What a screen reader hears: each alert's headline, under one word. */
