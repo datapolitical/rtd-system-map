@@ -92,25 +92,99 @@ const tileCounts = (map) => {
   return { loaded, pending };
 };
 
+const isFalseFilter = (filter) =>
+  Array.isArray(filter) && filter.length === 2 && filter[0] === 'boolean' && filter[1] === false;
+
 /** Wire the reporter to a MapLibre map: a transit gap sustained over 3
  * moving render frames (#304 samples renders during a gesture), and a stall
  * when the camera moved but no frame arrived for STALL_MS. The counts are
  * the same layer families the #304 test counts. */
 export function watchMap(map, reporter, { now = () => performance.now(), stallMs = STALL_MS, setIntervalImpl = setInterval, clearIntervalImpl = clearInterval } = {}) {
-  const counts = () => {
+  let cached = null;
+  const invalidate = () => { cached = null; };
+  map.on?.('style.load', invalidate);
+
+  // MapLibre keeps the live layer gates/filters and per-tile buckets on the
+  // style. Reading those instead of serializing the whole style and building
+  // every rendered feature keeps a moving render frame cheap (#977). Layer
+  // lists change only when the style or its layer set changes; the live layer
+  // objects and buckets are read on every frame. styledata fires during a move
+  // (for paint/filter updates), but layer list changes are caught by the cache
+  // key below, so they do not rebuild the lists on moving frames.
+  const layerCache = () => {
+    const style = map.style;
+    if (style?._layers && style.tileManagers) {
+      const order = style._order?.length ?? Object.keys(style._layers).length;
+      if (cached?.style === style && cached.layers === style._layers && cached.order === order) return cached;
+      const families = { base: [], rail: [], bus: [] };
+      for (const id in style._layers) {
+        const layer = style._layers[id];
+        if (!layer) continue;
+        if (layer.type === 'line' && id.startsWith('rail-')) families.rail.push(layer);
+        else if (layer.type === 'line' && id.startsWith('bus-')) families.bus.push(layer);
+        else if ((layer.source === 'ground' && !/-[\d.]+$/.test(id)) ||
+          (layer.type === 'line' && id.startsWith('roads-')) ||
+          (layer.type === 'symbol' && layer._unevaluatedLayout?.hasValue?.('text-field') && !id.startsWith('keep-'))) families.base.push(layer);
+      }
+      cached = { style, layers: style._layers, order, families };
+      return cached;
+    }
+    if (cached?.public) return cached;
     const layers = map.getStyle?.().layers ?? [];
     const ids = (pred) => layers.filter(pred).map(({ id }) => id).filter((id) => map.getLayer?.(id));
-    const rail = ids(({ id, type }) => type === 'line' && id.startsWith('rail-'));
-    const bus = ids(({ id, type }) => type === 'line' && id.startsWith('bus-'));
     // Every drawing's ground is its own source (`ground-<id>`; main.js copies
     // the base source per drawing), so match the family, not the bare name.
-    const base = ids(({ id, source, type, layout }) =>
-      (typeof source === 'string' && source.startsWith('ground')) ||
-      (type === 'line' && id.startsWith('roads-')) ||
-      (type === 'symbol' && layout?.['text-field'] && !id.startsWith('keep-')));
-    const q = (list) => { try { return list.length ? map.queryRenderedFeatures({ layers: list }).length : 0; } catch { return 0; } };
-    return { base: q(base), rail: q(rail), bus: q(bus) };
+    const families = {
+      rail: ids(({ id, type }) => type === 'line' && id.startsWith('rail-')),
+      bus: ids(({ id, type }) => type === 'line' && id.startsWith('bus-')),
+      base: ids(({ id, source, type, layout }) =>
+        (typeof source === 'string' && source.startsWith('ground')) ||
+        (type === 'line' && id.startsWith('roads-')) ||
+        (type === 'symbol' && layout?.['text-field'] && !id.startsWith('keep-'))),
+    };
+    cached = { public: true, families };
+    return cached;
   };
+
+  const counts = () => {
+    const cache = layerCache();
+    if (!cache.style) {
+      const q = (list) => { try { return list.length ? map.queryRenderedFeatures({ layers: list }).length : 0; } catch { return 0; } };
+      return { base: q(cache.families.base), rail: q(cache.families.rail), bus: q(cache.families.bus) };
+    }
+    const style = cache.style;
+    const z = map.getZoom?.() ?? style.z ?? 0;
+    const out = { base: 0, rail: 0, bus: 0 };
+    const tilesBySource = Object.create(null);
+    const tilesFor = (source) => {
+      if (source in tilesBySource) return tilesBySource[source];
+      const manager = style.tileManagers[source];
+      if (!manager) return (tilesBySource[source] = []);
+      const ids = manager.getRenderableIds?.(false) ?? manager.getIds?.() ?? [];
+      const tiles = [];
+      for (const id of ids) {
+        const tile = manager.getTileByID?.(id);
+        if (tile) tiles.push(tile);
+      }
+      return (tilesBySource[source] = tiles);
+    };
+    for (const family of ['base', 'rail', 'bus']) {
+      for (const layer of cache.families[family]) {
+        if (!((layer.minzoom ?? 0) <= z && z < (layer.maxzoom ?? 24))) continue;
+        if (layer.visibility === 'none' || isFalseFilter(layer.filter)) continue;
+        let drawn = false;
+        for (const tile of tilesFor(layer.source)) {
+          const bucket = tile.buckets?.[layer.id];
+          if (bucket && !(bucket.isEmpty && bucket.isEmpty())) { drawn = true; break; }
+        }
+        if (drawn) { out[family] = 1; break; }
+      }
+    }
+    return out;
+  };
+  // Warm the layer lists and JIT at rest so the first moving frame only reads
+  // live gates, filters and buckets.
+  map.on?.('idle', () => { if (!(map.isMoving ? map.isMoving() : map.moving?.())) counts(); });
   let lastFrame = now();
   let movedAt = 0;
   let gapFrames = 0;
