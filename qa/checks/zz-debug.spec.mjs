@@ -153,9 +153,26 @@ test('debug faults: transit gap', async ({ page }) => {
     const layers = map.getStyle().layers.filter(({ id }) => /^(rail|bus)-/.test(id));
     const saved = layers.map(({ id }) => [id, map.getFilter(id)]);
     for (const { id } of layers) map.setFilter(id, ['boolean', false]);
+    const all = map.getStyle().layers;
+    const ids = (pred) => all.filter(pred).map((l) => l.id).filter((id) => map.getLayer(id));
+    const rail = ids(({ id, type }) => type === 'line' && id.startsWith('rail-'));
+    const bus = ids(({ id, type }) => type === 'line' && id.startsWith('bus-'));
+    const base = ids(({ id, source, type, layout }) =>
+      (source === 'ground' && !/-[\d.]+$/.test(id)) ||
+      (type === 'line' && id.startsWith('roads-')) ||
+      (type === 'symbol' && layout?.['text-field'] && !id.startsWith('keep-')));
+    const q = (list) => { try { return list.length ? map.queryRenderedFeatures({ layers: list }).length : 0; } catch { return 0; } };
+    window.__gap = [];
+    map.on('render', () => { if (map.isMoving()) window.__gap.push([+map.getZoom().toFixed(2), q(base), q(rail), q(bus)]); });
     await new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom: map.getZoom() + 1, duration: 2500, essential: true, easing: (t) => t }); });
     for (const [id, filter] of saved) map.setFilter(id, filter);
   });
   await page.waitForTimeout(1000);
+  console.log('DBG-GAP frames', JSON.stringify(await page.evaluate(() => {
+    const f = window.__gap;
+    let run = 0, best = 0;
+    for (const [, base, rail, bus] of f) { if (base > 0 && rail + bus === 0) { run++; best = Math.max(best, run); } else run = 0; }
+    return { n: f.length, bestGapRun: best, first: f.slice(0, 4), last: f.slice(-2) };
+  })));
   await dump(page, 'DBG-GAP');
 });
