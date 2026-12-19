@@ -48,7 +48,7 @@ const kindsOf = (faults) => faults.map((f) => f.kind).sort();
 const platform = (c, bearing, len = 120, wide = 6, station = 1) => ({ kind: 'platform', station, ring: rect(c, bearing, len, wide) });
 
 test('the kinds the detectors report are the kinds they list', () => {
-  assert.deepEqual(SHAPE_KINDS, ['off-platform', 'skew', 'past-roof', 'past-mark', 'walk-bent', 'platform-covered']);
+  assert.deepEqual(SHAPE_KINDS, ['off-platform', 'skew', 'past-roof', 'past-mark', 'walk-bent', 'platform-covered', 'self-crossing']);
   assert.ok(LIMITS.skew <= LIMITS.skewThrough);
 });
 
@@ -298,6 +298,29 @@ test('platform-covered: a platform beside the track is not, and nothing is repor
 
 test('platform-covered: a wide platform with the stroke along its edge is not', () => {
   assert.deepEqual(run(under(5, 12), ['platform-covered']), []);
+});
+
+// --- terminal-shape: a terminal outline that crosses itself -----------------
+
+test('terminal-shape: a terminal outline that crosses itself is reported as self-crossing', () => {
+  const ring = rect([0, 0], 0, 80, 40);
+  [ring[1], ring[2]] = [ring[2], ring[1]];
+  const s = scene({ terminals: [{ id: 7, ring }] });
+  const f = run(s, ['self-crossing']);
+  assert.deepEqual(kindsOf(f), ['self-crossing']);
+  assert.match(f[0].msg, /crosses itself/);
+  assert.equal(f[0].station, '7');
+});
+
+test('terminal-shape: a simple terminal outline is not reported (clean control)', () => {
+  const s = scene({ terminals: [{ id: 7, ring: rect([0, 0], 0, 80, 40) }] });
+  assert.deepEqual(run(s, ['self-crossing']), []);
+});
+
+test('terminal-shape: a second simple terminal shape is quiet too', () => {
+  const ring = [[-30, -20], [40, -25], [35, 30], [-35, 22], [-30, -20]];
+  const s = scene({ terminals: [{ id: 8, ring }] });
+  assert.deepEqual(run(s, ['self-crossing']), []);
 });
 
 test('findings are in the shape the other detectors use', () => {

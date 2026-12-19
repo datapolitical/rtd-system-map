@@ -74,6 +74,28 @@ export function textOf(g, nightly) {
 export const emptyStore = () => ({ version: 1, groups: {} });
 
 /**
+ * The place a group was seen: kind, rule, the control over it and the camera (a thousandth of a degree,
+ * about 100 m). The target text is not part of it, so one label whose id is read one night and not the next
+ * keeps one place, and a quiet entry made under the id-less target still covers the named one.
+ */
+export function placeOf({ kind, rule, worst }) {
+  const v = worst?.view ?? {};
+  const lat = Number(v.lat), lon = Number(v.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return `${kind}|${rule ?? '-'}|${worst?.measure?.control ?? '-'}|${lat.toFixed(3)},${lon.toFixed(3)}`;
+}
+
+/** A stored entry's place, from its own field or, for a store written before places, from its text. */
+export function placeOfEntry(e) {
+  if (e.place) return e.place;
+  const m = String(e.text ?? '').match(/#[\d.]+\/([-\d.]+)\/([-\d.]+)/);
+  if (!m) return null;
+  const control = String(e.text ?? '').match(/(?:hidden by|control)\s+(#[\w-]+)/)?.[1] ?? null;
+  const rule = String(e.key ?? '').split('|')[1] ?? '-';
+  return `${e.kind}|${rule}|${control ?? '-'}|${(+m[1]).toFixed(3)},${(+m[2]).toFixed(3)}`;
+}
+
+/**
  * One night. Pure: changes `store` in place and returns what happened. The store holds, per group id: key, kind, family,
  * title, text, state (open, closed, quiet), listed ('new' the night it was reported, then 'standing' when it went on the
  * standing list at once), count, rank, gone, firstSeen, lastSeen, reason.
@@ -84,9 +106,15 @@ export function night({ input, store, cfg = NIGHTLY, weekly = false }) {
   const present = new Set(input.groups.map((g) => g.id));
   const changes = { night: today, new: [], gone: [], closed: [], moved: [], back: [], held: 0, failed: [...failed] };
   const fresh = [];
-  const entry = (g, listed) => ({ id: g.id, key: g.key, kind: g.kind, family: g.family, title: titleOf(g), text: textOf(g, input), state: 'open', listed, count: g.count, rank: g.rank, gone: 0, goneNight: null, firstSeen: today, lastSeen: today, reason: null });
+  const byKey = new Map(), quietPlace = new Map();
+  for (const e of Object.values(store.groups)) {
+    if (e.key) byKey.set(e.key, e);
+    if (e.state === 'quiet') { const p = placeOfEntry(e); if (p && !quietPlace.has(p)) quietPlace.set(p, e); }
+  }
+  const entry = (g, listed) => ({ id: g.id, key: g.key, kind: g.kind, family: g.family, title: titleOf(g), text: textOf(g, input), state: 'open', listed, count: g.count, rank: g.rank, gone: 0, goneNight: null, firstSeen: today, lastSeen: today, reason: null, place: placeOf(g) });
   for (const g of [...input.groups].sort((a, b) => b.rank - a.rank || a.key.localeCompare(b.key))) {
-    const e = store.groups[g.id];
+    let e = store.groups[g.id];
+    if (!e && g.key) { const k = byKey.get(g.key); if (k?.state === 'quiet') e = k; } // a quiet entry under another id
     if (e?.state === 'quiet') { e.lastSeen = today; continue; }
     if (e?.state === 'open') {
       const moved = (a, b, margin, step = 0) => Math.abs(a - b) >= Math.max(step, margin * Math.abs(b));
@@ -98,6 +126,9 @@ export function night({ input, store, cfg = NIGHTLY, weekly = false }) {
       Object.assign(e, { gone: 0, goneNight: null, lastSeen: today });
       continue;
     }
+    // A fresh group at a place (and under the control) already quieted stays quiet, however its target is named.
+    const q = weekly ? null : quietPlace.get(placeOf(g));
+    if (q) { store.groups[g.id] = { ...entry(g, 'standing'), state: 'quiet', reason: q.reason ?? null, quietNight: q.quietNight ?? today }; continue; }
     if (!weekly && g.baselined) store.groups[g.id] = entry(g, 'standing');
     else fresh.push(g);
   }
@@ -120,7 +151,7 @@ export function night({ input, store, cfg = NIGHTLY, weekly = false }) {
 export function quiet(store, keyOrId, reason, today = new Date().toISOString().slice(0, 10)) {
   const e = Object.values(store.groups).find((x) => x.id === keyOrId || x.key === keyOrId);
   if (!e) return null;
-  Object.assign(e, { state: 'quiet', reason: reason ?? null, quietNight: today });
+  Object.assign(e, { state: 'quiet', reason: reason ?? null, quietNight: today, place: placeOfEntry(e) });
   return e;
 }
 

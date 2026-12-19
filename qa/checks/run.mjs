@@ -24,7 +24,7 @@ import { seededViews } from '../lib/views.mjs';
 
 export const SEVERITY = {
   gap: 1, overshoot: 1, dangling: 1, 'end-unmarked': 1,
-  hook: 2, tick: 2, 'steep-ease': 2, 'off-street': 2, 'under-rail': 2, 'stop-on-rail': 2, 'bus-in-hall': 2, 'mark-askew': 2, 'marks-not-parallel': 2, 'off-platform': 2, skew: 2, 'past-roof': 2,
+  hook: 2, tick: 2, 'steep-ease': 2, 'off-street': 2, 'under-rail': 2, 'stop-on-rail': 2, 'bus-in-hall': 2, 'mark-askew': 2, 'marks-not-parallel': 2, 'off-platform': 2, skew: 2, 'past-roof': 2, 'self-crossing': 2,
   'stray-stop': 3, drift: 3, 'uneven-gap': 3, swap: 3, 'mark-short': 3, 'ends-uneven': 3, 'past-mark': 3, 'walk-bent': 3, 'rail-only-stop': 3, 'rail-under-bus': 3,
   duplicate: 4, 'marks-overlap': 4, sliver: 4, 'zig-zag': 4, 'sharp-bend': 4, 'over-line': 5, step: 6, hidden: 7, far: 8, translucent: 9, 'marks-nested': 9, 'platform-covered': 9,
 };
