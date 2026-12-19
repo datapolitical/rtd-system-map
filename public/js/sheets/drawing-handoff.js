@@ -10,21 +10,52 @@ const baseId = (id) => id.slice(0, id.lastIndexOf('-'));
 // Shared layers can sit at a different anchor in the opening-only style (landmarks go
 // before its first symbol). Restore the full style's relative order as drawings arrive:
 // an old anchor left in place can otherwise put a drawing's lines over its own names.
+// One layer of the install: add it before `before`, or move an existing one below it.
+// Returns the anchor the next layer installs before (unchanged when this layer is skipped).
+function installOne(map, spec, before) {
+  if (!map.getLayer(spec.id)) {
+    // A part's owner may not have installed its source yet (#416). A missing layer
+    // must never anchor the next insertion: MapLibre would drop that layer too.
+    if (spec.source && !map.getSource(spec.source)) return before;
+    map.style.addLayer(spec, before, { validate: false });
+  } else if (before) {
+    const order = map.getLayersOrder();
+    if (order.indexOf(spec.id) > order.indexOf(before)) map.style.moveLayer(spec.id, before);
+  }
+  return map.getLayer(spec.id) ? spec.id : before;
+}
+
 export function installDrawingLayers(map, specs) {
   let before;
-  for (let i = specs.length - 1; i >= 0; i--) {
-    const spec = specs[i];
-    if (!map.getLayer(spec.id)) {
-      // A part's owner may not have installed its source yet (#416). A missing layer
-      // must never anchor the next insertion: MapLibre would drop that layer too.
-      if (spec.source && !map.getSource(spec.source)) continue;
-      map.style.addLayer(spec, before, { validate: false });
-    } else if (before) {
-      const order = map.getLayersOrder();
-      if (order.indexOf(spec.id) > order.indexOf(before)) map.style.moveLayer(spec.id, before);
-    }
-    if (map.getLayer(spec.id)) before = spec.id;
-  }
+  for (let i = specs.length - 1; i >= 0; i--) before = installOne(map, specs[i], before);
+}
+
+/**
+ * The same install, in slices, so adding the other drawings is never one long task that
+ * holds the reader's taps (#970: a tap just after load answered 1.2-3 s late on a phone,
+ * behind a single ~500 ms task at 4x CPU). Each slice runs for about `budget` ms and then
+ * yields; `afterSlice` runs after each one (the caller attaches the layers that exist, so
+ * a new layer is gated before the next slice). Resolves when every layer is installed.
+ * `now`/`schedule` are for the test: the page uses the clock and setTimeout, which still
+ * runs in a hidden tab, unlike requestAnimationFrame.
+ */
+export function installDrawingLayersSoon(map, specs, { budget = 10, afterSlice = null, now = () => performance.now(), schedule = (fn) => setTimeout(fn, 0) } = {}) {
+  return new Promise((resolve) => {
+    let before;
+    let i = specs.length - 1;
+    const slice = () => {
+      const start = now();
+      while (i >= 0) {
+        before = installOne(map, specs[i], before);
+        i--;
+        if (now() - start >= budget) break;
+      }
+      afterSlice?.();
+      if (i >= 0) schedule(slice);
+      else resolve();
+    };
+    schedule(slice);
+  });
 }
 
 function warm(needed, target, active, moving) {
