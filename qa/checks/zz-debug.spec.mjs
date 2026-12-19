@@ -158,9 +158,13 @@ test('debug faults: transit gap', async ({ page }) => {
     const rail = ids(({ id, type }) => type === 'line' && id.startsWith('rail-'));
     const bus = ids(({ id, type }) => type === 'line' && id.startsWith('bus-'));
     const base = ids(({ id, source, type, layout }) =>
-      (source === 'ground' && !/-[\d.]+$/.test(id)) ||
+      (typeof source === 'string' && source.startsWith('ground')) ||
       (type === 'line' && id.startsWith('roads-')) ||
       (type === 'symbol' && layout?.['text-field'] && !id.startsWith('keep-')));
+    const groundLayers = map.getStyle().layers.filter((l) => typeof l.source === 'string' && l.source.startsWith('ground'));
+    let groundQuery;
+    try { groundQuery = groundLayers.length ? map.queryRenderedFeatures({ layers: groundLayers.map((l) => l.id) }).length : 'none'; } catch (e) { groundQuery = 'throw:' + e.message; }
+    console.log('GROUND', groundLayers.length, groundLayers.slice(0, 6).map((l) => [l.id, l.source, l.type]), 'query', groundQuery, 'baseIds', base.length);
     const q = (list) => { try { return list.length ? map.queryRenderedFeatures({ layers: list }).length : 0; } catch { return 0; } };
     window.__gap = [];
     map.on('render', () => { if (map.isMoving()) window.__gap.push([+map.getZoom().toFixed(2), q(base), q(rail), q(bus)]); });
