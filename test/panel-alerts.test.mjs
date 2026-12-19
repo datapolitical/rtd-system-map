@@ -49,7 +49,7 @@ test('the HTML words the alerts and offers only an https link', () => {
     alert({ id: 'b', header: 'No link offered', url: 'http://example.test/x' }),
     alert({ id: 'c', header: 'Evil link', url: 'javascript:alert(1)' }),
   ]);
-  assert.match(html, /<span class="head" role="heading" aria-level="3">Alerts<\/span><ul><li><b>Detour &lt;b&gt;here&lt;\/b&gt;<\/b><p>Buses use Pearl St\.<\/p><a class="link" href="https:\/\/www\.rtd-denver\.com\/alerts\/x"/);
+  assert.match(html, /<span class="head" role="heading" aria-level="3">Alerts<\/span><ul tabindex="0" aria-label="Service alerts"><li><b>Detour &lt;b&gt;here&lt;\/b&gt;<\/b><p>Buses use Pearl St\.<\/p><a class="link" href="https:\/\/www\.rtd-denver\.com\/alerts\/x"/);
   assert.match(html, /RTD alert<svg/);
   assert.equal((html.match(/<a /g) ?? []).length, 1, 'the http and javascript links are not offered');
   assert.equal(panelAlertsHtml([]), '');
