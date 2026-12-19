@@ -218,6 +218,23 @@ test('an uncovered active drawing falls back to the whole-district cover', () =>
   assert.equal(handoff.debug().activeAfter, first.id, 'the loaded cover takes over');
 });
 
+test('#893: the wide cover stays requested from moveend until idle', () => {
+  // The pinch's last frames are after touchend: the landing drawing's tiles are
+  // still arriving and the camera has stopped, so warm() no longer runs. The
+  // cover must stay requested until MapLibre is idle, or those frames paint
+  // nothing.
+  const zoom = DRAWINGS.find((d) => d.id === 3).zoom + 0.25;
+  const { managers, update, setMoving, fire } = fakeMap(zoom, DRAWINGS.find((d) => d.id === 2.5), { moving: true });
+  update(zoom);
+  setMoving(false);
+  fire('moveend');
+  update(zoom);
+  assert.ok(sheetUsed(managers).includes(first), 'cover stays while the landing drawing loads');
+  fire('idle');
+  update(zoom);
+  assert.ok(!sheetUsed(managers).includes(first), 'and is released at idle');
+});
+
 test('a camera that skips ahead still requests the next step above the visible drawing', () => {
   const zoom = DRAWINGS[last - 1].zoom + 0.5;
   const { managers, update } = fakeMap(zoom, third);

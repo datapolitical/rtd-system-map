@@ -44,7 +44,6 @@ function warm(needed, target, active, moving) {
   // The whole-district drawing is already in memory from the opening and costs a
   // handful of overview tiles, so it is the guaranteed fallback. A multi-band jump
   // (a pinch) also keeps the first local drawing, which letters the local names.
-  needed.add(DRAWINGS[0]);
   const activeIndex = DRAWINGS.indexOf(active);
   if (Math.abs(index - activeIndex) >= 2) needed.add(DRAWINGS[1]);
 }
@@ -94,6 +93,11 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let restFor = null;
   let restSettled = false;
   let settleTimer = null;
+  // True from a move's end until the map is idle again. The drawing the pinch
+  // landed on can still be loading (its tiles were only requested at the end),
+  // so the fallback cover stays requested through this window too, not only
+  // while the camera moves.
+  let resting = false;
 
   function cancelSettle() {
     if (settleTimer !== null) { clearTimeout(settleTimer); settleTimer = null; }
@@ -213,8 +217,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   }
 
   map.on('moveend', () => {
+    resting = true;
     if (!map.isMoving()) settleOn(active);
   });
+  map.on('idle', () => { resting = false; });
 
   map.on('style.load', () => {
     const style = map.style;
@@ -280,6 +286,9 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       if (zoomed && map.isMoving() && (restFor !== null || restSettled)) fadeAgain();
       const target = drawingAt(camera.zoom);
       const needed = new Set([active, target]);
+      // The wide fallback stays requested while the camera moves and until the
+      // map is idle after it: the landing drawing's tiles can still be arriving.
+      if (map.isMoving() || resting) needed.add(DRAWINGS[0]);
       // Inside a drawing edge's fade window (#331) the neighbouring drawing's fading layers
       // show beside the active drawing's, so its tiles must load too, on both sides of the edge.
       const atEdge = DRAWINGS.some((d) => Math.abs(camera.zoom - d.zoom) < LETTER_FADE
