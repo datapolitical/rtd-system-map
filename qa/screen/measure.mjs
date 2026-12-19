@@ -233,7 +233,7 @@ export function controlText(t, rider, A, dpr) {
 
 export async function measureView(dir, { keep = false } = {}) {
   const cap = JSON.parse(await readFile(`${dir}/capture.json`, 'utf8'));
-  const [A, B, T_, C, K, I, R, rider] = await Promise.all(['A', 'B', 'T', 'C', 'K', 'I', 'R', 'rider'].map((n) => readFile(`${dir}/${n}.png`).then(decodePng)));
+  const [A, B, T_, C, K, I, R, rider] = await Promise.all(['A', 'B', 'T2', 'C', 'K', 'I', 'R', 'rider'].map((n) => readFile(`${dir}/${n}.png`).then(decodePng)));
   const { w, h } = A, dpr = cap.size.dpr;
   const ctrl = cap.controls.map((c) => [c.box[0] * dpr, c.box[1] * dpr, (c.box[0] + c.box[2]) * dpr, (c.box[1] + c.box[3]) * dpr]);
   const owner = new Int32Array(w * h).fill(-1), pixels = [];
@@ -373,7 +373,7 @@ export async function measureView(dir, { keep = false } = {}) {
     strays, summary: { labels: labels.length, unstable: labels.filter((l) => !l.stable).length, strays: strays.length },
   };
   await writeFile(`${dir}/record.json`, JSON.stringify(record));
-  if (!keep) await Promise.all(['A', 'B', 'T', 'C', 'K', 'I', 'R'].map((n) => rm(`${dir}/${n}.png`, { force: true })));
+  if (!keep) await Promise.all(['A', 'B', 'T', 'T2', 'C', 'K', 'I', 'R'].map((n) => rm(`${dir}/${n}.png`, { force: true })));
   return record;
 }
 
