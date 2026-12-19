@@ -341,11 +341,6 @@ watchWebglContext(map, document.querySelector('#map-error'));
     const { createReporter, faultsOff, tileCountsOf, watchErrors, watchMap, watchTiles } = faultsCode;
     if (faultsOff()) return;
     let buildCommit = null;
-    try {
-      const res = await fetch('/deploy-manifest.json', { cache: 'no-store' });
-      const m = await res.json();
-      buildCommit = m.commit ?? null;
-    } catch { /* commit optional */ }
     const reporter = createReporter({
       send: (payload) => fetch('/faults', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }),
       context: () => ({
@@ -357,6 +352,7 @@ watchWebglContext(map, document.querySelector('#map-error'));
     watchErrors(reporter);
     window.fetch = watchTiles(reporter, {});
     watchMap(map, reporter);
+    fetch('/deploy-manifest.json', { cache: 'no-store' }).then((r) => r.json()).then((m) => { buildCommit = m.commit ?? null; }).catch(() => {});
   };
   if (window.sheetsReady) startFaults(); else window.addEventListener('sheetsready', startFaults, { once: true });
 }

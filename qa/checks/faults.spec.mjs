@@ -20,8 +20,19 @@ async function open(page, theme, commit = null) {
   // A unique build commit per test: the collector dedupes by kind+build
   // across page loads, so injections must not collide with each other.
   if (commit) await page.route('**/deploy-manifest.json', (route) => route.fulfill({ json: { commit } }));
+  // The reporter loads after sheetsready (a dynamic import, then the build's
+  // commit from deploy-manifest.json). Waiting for its global is the ready
+  // signal: it is set only once the watchers are wired. The commit is set by
+  // the manifest's .then chain, so wait for that response too, then one
+  // macrotask so the chain has run before a fault is injected.
+  const manifest = commit ? page.waitForResponse((r) => r.url().includes('/deploy-manifest.json')) : null;
   await page.goto(`/?theme=${theme}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady);
+  await page.waitForFunction(() => window.__faultReporter);
+  if (manifest) {
+    await manifest;
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)));
+  }
 }
 
 test('healthy zoom 8.75 to 16 and back sends no report @deep', async ({ page }, testInfo) => {
@@ -33,7 +44,9 @@ test('healthy zoom 8.75 to 16 and back sends no report @deep', async ({ page }, 
     const go = (zoom) => new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom, duration: 1000, essential: true, easing: (t) => t }); });
     await go(16); await go(8.75);
   });
-  await page.waitForTimeout(500);
+  // Any report the zoom caused is posted asynchronously; a quiet network is
+  // the signal that all of them have arrived.
+  await page.waitForLoadState('networkidle');
   const after = await kinds(page);
   for (const kind of ['transit-gap', 'tile-failed', 'tile-slow', 'js-error', 'stall']) {
     expect(count(after, kind, commit), `${kind} on a healthy zoom`).toBe(count(before, kind, commit));
@@ -44,8 +57,6 @@ test('injected JS error reaches the collector @deep', async ({ page }, testInfo)
   const commit = 'inj-js-error-' + testInfo.project.name + '-' + RUN_ID;
   const before = await kinds(page);
   await open(page, 'light', commit);
-  // Wait for fault reporter to fully initialize (dynamic import + deploy-manifest fetch)
-  await page.waitForTimeout(500);
   await page.evaluate(() => window.dispatchEvent(new ErrorEvent('error', { error: new TypeError('injected #305') })));
   await expect.poll(async () => count(await kinds(page), 'js-error', commit)).toBeGreaterThan(count(before, 'js-error', commit));
 });
@@ -53,16 +64,23 @@ test('injected JS error reaches the collector @deep', async ({ page }, testInfo)
 test('injected tile failure reaches the collector @deep', async ({ page }, testInfo) => {
   const commit = 'inj-tile-' + testInfo.project.name + '-' + RUN_ID;
   const before = await kinds(page);
+  // Every tile is loaded by the page's own fetch, through the map's "early"
+  // protocol (main.js addProtocol('early')), and watchTiles wraps that same
+  // fetch. Fail tiles there, after startup, so the real reporter sees a real
+  // failed tile fetch; nothing is reported by hand.
+  await page.addInitScript(() => {
+    window.__failTiles = false;
+    const original = window.fetch;
+    window.fetch = (input, options) => {
+      const url = String(input?.url ?? input);
+      if (window.__failTiles && /\/tiles\//.test(url)) return Promise.reject(new TypeError('injected tile failure (#305)'));
+      return original(input, options);
+    };
+  });
   await open(page, 'light', commit);
-  // Wait for fault reporter to fully initialize (dynamic import + deploy-manifest fetch)
-  await page.waitForTimeout(500);
-  // The early protocol handler loads tiles via worker fetch (not tracked by watchTiles
-  // which only wraps main-thread window.fetch). To verify the collector receives
-  // tile-failed reports, directly exercise the reporter pipeline from the main thread.
   await page.evaluate(() => {
-    if (window.__faultReporter) {
-      window.__faultReporter.report('tile-failed', { detail: 'injected-test-tile-failure' });
-    }
+    window.__failTiles = true;
+    window.sheetsMap.easeTo({ zoom: window.sheetsMap.getZoom() + 0.5, duration: 500, essential: true });
   });
   await expect.poll(async () => count(await kinds(page), 'tile-failed', commit)).toBeGreaterThan(count(before, 'tile-failed', commit));
 });
@@ -91,6 +109,8 @@ test('faults=off sends nothing @deep', async ({ page }) => {
   await page.goto('/?theme=light&faults=off', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady);
   await page.evaluate(() => window.dispatchEvent(new ErrorEvent('error', { error: new Error('injected #305 off') })));
-  await page.waitForTimeout(500);
+  // No reporter is installed with faults off; networkidle is the quiet signal
+  // that nothing was posted for this build.
+  await page.waitForLoadState('networkidle');
   expect(count(await kinds(page), 'js-error', commit)).toBe(count(before, 'js-error', commit));
 });

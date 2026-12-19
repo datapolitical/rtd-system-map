@@ -18,21 +18,16 @@ const roomOf = (env) => {
 };
 
 export async function onRequest({ request, env }) {
-  console.log('[faults] onRequest called', request.method, request.url);
-  let room = null;
-  try {
-    room = roomOf(env);
-    console.log('[faults] roomOf returned', room ? 'room' : 'null');
-  } catch (e) {
-    console.log('[faults] roomOf threw', e);
-    room = null;
-  }
+  const room = roomOf(env);
   if (room) {
     try {
-      return room.fetch(new Request('https://live-room.internal/faults', request));
-    } catch (e) {
-      console.log('[faults] room.fetch threw', e);
-      // Live relay not reachable, fall back to in-memory
+      // Await inside the try: a relay that is bound but not running rejects
+      // the fetch (rather than throwing), and the in-memory copy below must
+      // still answer both GET and POST. Clone so a failed attempt leaves the
+      // request readable.
+      return await room.fetch(new Request('https://live-room.internal/faults', request.clone()));
+    } catch {
+      // Live relay unreachable (local dev, tests): fall back to in-memory.
     }
   }
   if (request.method === 'GET') return json({ reports: memory.reports });
