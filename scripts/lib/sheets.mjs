@@ -1171,7 +1171,13 @@ export function stationMarks(stations, lines, sheet, walls = []) {
       return [side(-1), side(1)].map((v) => [c[0] + n[0] * v, c[1] + n[1] * v]);
     });
     const ends = bars[0];
+    const middle = (bar) => lerp(bar[0], bar[1], 0.5);
     marks.push({ id: q.id, name: q.label ?? q.name, hub: !!q.hub, end: !!q.end, lines: q.lines, count: hits.length, ends, span: dist(ends[0], ends[1]), more: bars.slice(1), fat: !!groups[0].fat,
+      // The walk from the station's own mark to each other platform group's, down the
+      // middle of a hall between them where there is one (platforms.mjs, walkAxis):
+      // DESIGN.md, "Platform groups", draws it as a row of dots from zoom 11, where
+      // stations become capsules and a group gets its own mark.
+      walks: sheet.zoom >= 11 ? bars.slice(1).map((bar) => [middle(ends), middle(bar)]) : [],
       // Each bar with the lines that end at it, for its name.
       bars: bars.map((ends, i) => ({ ends, ending: groups[i].ending })) });
   }
@@ -6050,6 +6056,10 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     }
   }
   for (const m of marks) {
+    // The walk between a station's platform groups: a row of dots from mark to mark,
+    // so two marks read as one station and a hall between them is not a blank slab
+    // (DESIGN.md, "Platform groups").
+    for (const [a, b] of m.walks ?? []) features.push(feature({ kind: 'walk' }, { type: 'LineString', coordinates: [back(a), back(b)] }));
     const properties = { kind: 'station', shape: 'bar', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines };
     // A bar is drawn as a short round-ended line; a single stop is a bar of no length: a dot.
     for (const [i, [a, b]] of [m.ends, ...m.more].entries()) {

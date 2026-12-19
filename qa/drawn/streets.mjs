@@ -9,6 +9,30 @@
 
 const cell = 32;
 
+// The cells a street segment may be kept in: every cell its bounding box
+// touches. A street is beside a route vertex, not only in the vertex's own
+// cell, so the caller's set of near cells holds the vertex's neighbours too
+// (nearCells).
+export function nearBox(near, size, [x0, y0, x1, y1]) {
+  for (let x = Math.floor(x0 / size); x <= Math.floor(x1 / size); x++) {
+    for (let y = Math.floor(y0 / size); y <= Math.floor(y1 / size); y++) if (near.has(`${x},${y}`)) return true;
+  }
+  return false;
+}
+
+// The cells within reach of each vertex: its own and the ring around it. A
+// vertex at the edge of its cell has a street a few px away in the next cell;
+// with only the vertex's own cell that street was dropped and the vertex read
+// as off every street.
+export function nearCells(parts, size = 64) {
+  const near = new Set();
+  for (const part of parts) for (const [x, y] of part ?? []) {
+    const cx = Math.floor(x / size), cy = Math.floor(y / size);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) near.add(`${cx + dx},${cy + dy}`);
+  }
+  return near;
+}
+
 function gridOf(streets) {
   const grid = new Map();
   for (const s of streets) {
@@ -109,7 +133,15 @@ export function streetFaults(frame, { maxOff = 12, minRun = 2, bounded = false }
       flush();
     }
   }
-  return faults;
+  // The same vertex is drawn by several layers of one route (its fill and its
+  // strands); it is one fault, not one per layer. Keep the worst at a place.
+  const once = new Map();
+  for (const f of faults) {
+    const k = `${f.route ?? f.layer}|${f.px[0].toFixed(1)},${f.px[1].toFixed(1)}`;
+    const had = once.get(k);
+    if (!had || (f.off ?? 0) > (had.off ?? 0)) once.set(k, f);
+  }
+  return [...once.values()];
 }
 
 
