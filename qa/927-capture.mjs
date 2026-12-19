@@ -7,6 +7,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { launch, openPage } from './screen/capture.mjs';
 import { goTo } from './screen/inpage.mjs';
+import { bands, bandAt } from './screen/grid.mjs';
 import { assertTransitRendered } from './lib/transit-guard.mjs';
 
 const label = process.argv[2];
@@ -53,8 +54,11 @@ await mkdir(out, { recursive: true });
 const browser = await launch('chromium', { software: true });
 for (const theme of ['light', 'dark']) {
   const session = await openPage(browser, { url, theme, viewport: 'phone' });
+  await session.page.waitForFunction(() => window.sheetsAll, null, { timeout: 120_000 });
+  const bs = bands(session.zooms, session.zooms.max);
   for (const { id, lat, lon, zoom } of PLACES) {
-    const actual = await session.page.evaluate(goTo, { zoom, lat, lon, expectId: null });
+    const band = bandAt(bs, zoom);
+    const actual = await session.page.evaluate(goTo, { zoom, lat, lon, expectId: band?.id ?? null });
     console.log(`${id} ${theme} at ${JSON.stringify(actual)}`);
     const n = await assertTransitRendered(session.page, { label: `${id} ${theme}` });
     await session.page.screenshot({ path: `${out}/${id}-${theme}.png` });
