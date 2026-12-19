@@ -1,14 +1,14 @@
 // What search finds, and in what order (DESIGN.md, "Search"): routes by number, letter, variant
-// code or name,
-// rail stations, Park-n-Rides and transit centers, and bus stops by name or stop number. Pure:
-// it takes RTD's built data (directory.json, facilities.geojson, stops.geojson) and a typed
-// query, and returns results that say what each is and where it is. It knows nothing of the map
-// that shows them, so the zoomable map uses it as it is (test/search-find.test.mjs).
+// code or name, rail stations, Park-n-Rides and transit centers, landmarks, and bus stops by
+// name or stop number. Pure: it takes RTD's built data (directory.json, facilities.geojson,
+// stops.geojson, landmarks.geojson) and a typed query, and returns results that say what each is
+// and where it is. It knows nothing of the map that shows them, so the zoomable map uses it as
+// it is (test/search-find.test.mjs).
 
 export const SHOWN = 8; // results at most
 // How many each group gets first; room a group doesn't use goes to the groups below.
 const QUOTA = { routes: 4, stations: 3, places: 2, stops: 3 };
-export const HEADINGS = { routes: 'Routes', stations: 'Stations', places: 'Park-n-Rides and transit centers', stops: 'Bus stops' };
+export const HEADINGS = { routes: 'Routes', stations: 'Stations', places: 'Places', stops: 'Bus stops' };
 const ORDER = ['routes', 'stations', 'places', 'stops'];
 // A match score this high is a weak one: the words were found inside other words, or only in
 // the names of a route's ends.
@@ -17,6 +17,9 @@ const WEAK = 3;
 // found as the station. The routes of a place are those at stops within a five-minute walk.
 const AT_STATION_M = 300;
 export const WALK_M = 400;
+// A landmark's card also names the rail station nearest it, at any distance: the closest one is
+// still the answer for a place in the suburbs, and its distance says how far it is.
+const stationDistance = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
 // The service tiers, most frequent first: a tie between two routes goes to the one that comes more often.
 const TIERS = ['frequent', 'every30', 'hourly', 'infrequent', 'peak', 'limited', 'none', 'unknown'];
 
@@ -90,10 +93,10 @@ export const placeKind = (p) => (p.class !== 'TS' && p.spaces > 0 ? 'Park-n-Ride
 
 /**
  * The index search reads. Any part may be missing while its file is still loading: `directory`
- * is directory.json, `facilities` and `stops` are GeoJSON. Stops that are a station's platforms
- * are left to the station.
+ * is directory.json, `facilities`, `stops` and `landmarks` are GeoJSON. Stops that are a station's
+ * platforms are left to the station.
  */
-export function buildIndex({ directory = null, facilities = null, stops = null, routeFeatures = null } = {}) {
+export function buildIndex({ directory = null, facilities = null, stops = null, landmarks = null, routeFeatures = null } = {}) {
   // Variant codes from the shipped routes.geojson (`gtfs`: "228A 228F" for the 228) as well as
   // directory aliases (#696): so search finds a variant code even on a data build made before
   // directory.json carried `aliases`. Derived here, never hardcoded.
@@ -134,9 +137,16 @@ export function buildIndex({ directory = null, facilities = null, stops = null, 
     words: wordsOf(f.properties.name),
     routes: asRoutes(routeCodes(f.properties.lines ?? f.properties.routes)),
   }));
-  const places = (facilities?.features ?? [])
-    .filter((f) => !(directory?.stations ?? []).some((s) => s.at && metres(s.at, f.geometry.coordinates) <= AT_STATION_M))
-    .map((f) => ({ p: f.properties, at: f.geometry.coordinates, words: wordsOf(f.properties.name) }));
+  // Places are RTD's Park-n-Rides and transit centers, then the landmarks its search layer
+  // names (landmarks.geojson, already the ones the map doesn't name as a station or facility).
+  const places = [
+    ...(facilities?.features ?? [])
+      .filter((f) => !(directory?.stations ?? []).some((s) => s.at && metres(s.at, f.geometry.coordinates) <= AT_STATION_M))
+      .map((f) => ({ p: f.properties, at: f.geometry.coordinates, words: wordsOf(f.properties.name) })),
+    ...(landmarks?.features ?? [])
+      .filter((f) => f.geometry?.coordinates && String(f.properties?.name ?? '').trim())
+      .map((f) => ({ p: f.properties, at: f.geometry.coordinates, words: wordsOf(f.properties.name), landmark: true })),
+  ];
   return { routes, stations, places, stops: stopList, asRoutes };
 }
 
@@ -195,12 +205,13 @@ export function find(index, query) {
  * fits the typing, best first: a whole name (or an exact route number) leads ("Union Station"
  * is the station, then the lines that go there; "15" is route 15); a match by word-start --
  * each typed word is a word of the name, or its start -- comes next; a weak match (words found
- * inside other words, or a route found only by where it ends) goes last. Within a tier a
- * station or a route is placed by its match alone (`quality`, before the rail and frequency
- * tiebreaks in `score`): a station typed by part of its name therefore leads the lines and
- * buses matched no better (#549), while a route matched better still leads the station. A
- * Park-n-Ride or a bus stop keeps its place behind the tied stations and routes. Returns
- * `[[group, [match]]]`.
+ * inside other words, or a route found only by where it ends) goes last. Within a tier
+ * stations, routes and places are placed by their match alone (`quality`, to a tenth, before
+ * the rail and frequency tiebreaks in `score`): a station typed by part of its name therefore leads the lines
+ * and buses matched no better (#549), while a route matched better still leads the station, and
+ * a place whose name starts with the typing leads a station that only has the word later. A bus
+ * stop keeps its place behind them. On an equal match the station comes first, then the route,
+ * the place and the stop. Returns `[[group, [match]]]`.
  */
 export function shortList(found) {
   const take = Object.fromEntries(ORDER.map((g) => [g, Math.min(found[g].length, QUOTA[g])]));
@@ -219,11 +230,15 @@ export function shortList(found) {
   }
   const quality = (list) => list[0].quality ?? list[0].score;
   const tier = (list) => (list[0].exact ? 0 : quality(list) >= WEAK ? 2 : 1);
-  // A station or route is placed in its tier by its match alone; the other groups keep their
-  // order behind them. On a tie the station comes first, then the route, as ORDER has the
-  // Park-n-Rides before the bus stops.
+  // A station, a route or a place is placed in its tier by its match alone (`quality`), cut to
+  // a tenth: the kind of match and the word it starts at. The hundredth that separates two names
+  // of different lengths does not move a group past another, so a place whose name starts with
+  // the typing leads a station that only has the word later ("Downtown" is the aquarium before
+  // Littleton / Downtown), while a station typed by part of its name leads the routes matched no
+  // better (#549). A bus stop keeps its place behind them. On a tie the station comes first,
+  // then the route, the place and the stop.
   const RANKS = { stations: 0, routes: 1, places: 2, stops: 3 };
-  const strength = ([g, list]) => (g === 'stations' || g === 'routes' ? quality(list) : Infinity);
+  const strength = ([g, list]) => (g === 'stops' ? Infinity : Math.floor(quality(list) * 10 + 1e-9) / 10);
   return ORDER.map((g) => [g, found[g].slice(0, take[g])])
     .filter(([, list]) => list.length)
     .sort((a, b) => tier(a[1]) - tier(b[1])
@@ -263,6 +278,10 @@ export function describe(item) {
   }
   if (item.kind === 'place') {
     const p = item.e.p;
+    if (item.e.landmark) {
+      const sub = dot(['Landmark', p.address]);
+      return { main: p.name, sub, label: `${p.name}, ${sub.replace(/ · /g, ', ')}`, mark: { kind: 'place', text: '★' } };
+    }
     const kind = placeKind(p);
     const sub = dot([kind, spacesOf(p)]);
     return { main: p.name, sub, label: `${p.name}, ${sub.replace(/ · /g, ', ')}`, mark: { kind: 'place', text: kind === 'Park-n-Ride' ? 'P' : 'TC' } };
@@ -289,8 +308,21 @@ export function result(item, index) {
   }
   if (item.kind === 'place') {
     const p = item.e.p;
-    const near = (index?.stops ?? []).filter((s) => metres(s.at, item.e.at) <= WALK_M).flatMap((s) => s.routes.map((x) => x.route));
-    const routes = index?.asRoutes ? index.asRoutes(near) : [];
+    const nearStops = (index?.stops ?? []).filter((s) => metres(s.at, item.e.at) <= WALK_M);
+    if (item.e.landmark) {
+      // The station nearest the landmark, however far, and the routes at it and at the stops
+      // within a five-minute walk: what a rider would take from here.
+      const station = (index?.stations ?? [])
+        .filter((s) => s.s.at)
+        .map((s) => ({ s, d: metres(s.s.at, item.e.at) }))
+        .sort((a, b) => a.d - b.d)[0];
+      const codes = [...nearStops.flatMap((s) => s.routes.map((x) => x.route)), ...(station?.s.routes ?? []).map((x) => x.route)];
+      const routes = index?.asRoutes ? index.asRoutes(codes) : [];
+      const nearest = station ? `Nearest station ${station.s.s.label || station.s.s.name}, ${stationDistance(station.d)}` : '';
+      return { kind: 'place', id: p.id, name: p.name, at: item.e.at, note: dot(['Landmark', p.address]),
+        lead: dot([nearest, nearStops.length ? 'Routes at stops within a five-minute walk' : '']), routes };
+    }
+    const routes = index?.asRoutes ? index.asRoutes(nearStops.flatMap((s) => s.routes.map((x) => x.route))) : [];
     return { kind: 'place', id: p.id, name: p.name, at: item.e.at, note: dot([placeKind(p), spacesOf(p)]),
       lead: routes.length ? 'Routes at stops within a five-minute walk' : '', routes };
   }

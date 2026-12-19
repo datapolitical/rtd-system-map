@@ -1,5 +1,5 @@
-// The search box (DESIGN.md, "Search"): find a route, a rail station, a Park-n-Ride or transit
-// center, or a bus stop by name or number, and open it. A combobox with a listbox of results
+// The search box (DESIGN.md, "Search"): find a route, a rail station, a Park-n-Ride, transit
+// center or landmark, or a bus stop by name or number, and open it. A combobox with a listbox of results
 // (ARIA 1.2): the box keeps the focus, the arrow keys move through the results, Enter opens one,
 // Esc closes the list, and a screen reader hears how many results there are.
 //
@@ -34,7 +34,7 @@ export function initSearch({ root, open }) {
   const empty = root.querySelector('.empty');
   const live = root.querySelector('[role="status"]');
 
-  const data = { directory: null, facilities: null, stops: null, routeFeatures: null };
+  const data = { directory: null, facilities: null, stops: null, landmarks: null, routeFeatures: null };
   let index = buildIndex(data);
   let started = false;
   let pending = 0; // files still loading
@@ -47,7 +47,7 @@ export function initSearch({ root, open }) {
   function start() {
     if (started) return;
     started = true;
-    for (const [key, file] of [['directory', 'directory.json'], ['facilities', 'facilities.geojson'], ['stops', 'stops.geojson'], ['routeFeatures', 'routes.geojson']]) {
+    for (const [key, file] of [['directory', 'directory.json'], ['facilities', 'facilities.geojson'], ['stops', 'stops.geojson'], ['landmarks', 'landmarks.geojson'], ['routeFeatures', 'routes.geojson']]) {
       pending++;
       load(file).then((json) => { data[key] = key === 'routeFeatures' ? (json.features ?? []) : json; index = buildIndex(data); }, () => { failed = true; })
         .then(() => { pending--; refresh(); });
@@ -71,7 +71,7 @@ export function initSearch({ root, open }) {
     if (none) {
       empty.textContent = pending ? 'Looking…'
         : failed ? 'Search isn’t loading. Check your connection and try again.'
-          : `Nothing matches “${query.trim()}”. Try a route number, a station or a stop.`;
+          : `Nothing matches “${query.trim()}”. Try a route number, a station, a place or a stop.`;
     }
     setActive(none ? -1 : 0);
   }
