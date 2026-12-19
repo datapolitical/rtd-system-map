@@ -128,6 +128,7 @@ export function consistentStreetFaults(layers, opts) {
   const a = at(16), b = at(17);
   if (!a || !b) return [];
   const key = (f) => `${f.layer}|${f.route ?? ''}`;
-  const lower = new Set(streetFaults(a.frame, opts).map(key));
-  return streetFaults(b.frame, opts).filter((f) => lower.has(key(f))).map((f) => ({ ...f, zoom: 17 }));
+  const one = { ...opts, minRun: 1, bounded: true };
+  const lower = new Set(streetFaults(a.frame, one).map(key));
+  return streetFaults(b.frame, one).filter((f) => lower.has(key(f))).map((f) => ({ ...f, zoom: 17 }));
 }
