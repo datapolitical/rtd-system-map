@@ -506,6 +506,53 @@ export async function openModel({ root = ROOT, theme = 'dark', tileCache = true,
     return { streets, fills, tiles: seen.size };
   }
 
+  // The basemap's street segments around a set of world-px polylines, at
+  // every vector tile those lines touch (and the ring of tiles beside them,
+  // so a vertex at a tile edge still sees the street across it). The district
+  // street pass needs the whole network's streets, not one screen's, and reads
+  // each tile once: the result is in world px at z, like zoom()'s lines.
+  async function basemapAlong(z, parts) {
+    const t = tileSource();
+    if (!t) return [];
+    const tz = Math.min(Math.floor(z), await t.maxzoom());
+    const keys = new Set();
+    for (const part of parts) {
+      if (!part?.length) continue;
+      const [minX, minY, maxX, maxY] = bbox(part);
+      for (const [tx, ty] of Tiles.cover([minX, minY, maxX, maxY], z, tz, 16)) keys.add(`${tx},${ty}`);
+    }
+    const streets = [];
+    for (const key of keys) {
+      const [tx, ty] = key.split(',').map(Number);
+      const tile = await t.tile(tz, tx, ty);
+      if (!tile) continue;
+      for (const layer of basemapLayers) {
+        if (layer.type !== 'line' || !inZoom(layer, z)) continue;
+        const vtLayer = tile.layers[layer['source-layer']];
+        if (!vtLayer) continue;
+        const f = filterOf(layer);
+        for (let i = 0; i < vtLayer.length; i++) {
+          const feature = vtLayer.feature(i);
+          const properties = { ...feature.properties, $type: feature.type };
+          if (f && !f(z, properties)) continue;
+          const rings = geometry(feature, tz, z, tx, ty);
+          if (!rings.length) continue;
+          streets.push({
+            layer: layer.id,
+            kind: properties.class ?? properties.subclass ?? '',
+            name: properties.name ?? null,
+            ref: properties.ref ?? null,
+            parts: rings,
+            width: property(layer, 'line-width', 'paint', z, properties, 0),
+            color: css(property(layer, 'line-color', 'paint', z, properties, null)),
+            opacity: property(layer, 'line-opacity', 'paint', z, properties, 1),
+          });
+        }
+      }
+    }
+    return streets;
+  }
+
   // --- a frame: the model on a screen ------------------------------------
 
   async function frame({ zoom: z, center, width, height, basemap = false }) {
@@ -546,5 +593,5 @@ export async function openModel({ root = ROOT, theme = 'dark', tileCache = true,
     for (const z of zooms) yield zoom(z);
   }
 
-  return { root, theme, style, data, zoom, places, frame, district, ZOOMS, icons: imageSizes };
+  return { root, theme, style, data, zoom, places, frame, basemapAlong, district, ZOOMS, icons: imageSizes };
 }

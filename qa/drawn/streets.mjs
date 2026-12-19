@@ -95,3 +95,22 @@ export function streetFaults(frame, { maxOff = 12 } = {}) {
   }
   return faults;
 }
+
+
+/**
+ * The street faults a whole-district pass should report: the same route
+ * vertex off every street at both z16 and z17. A real gap keeps its ground
+ * position at every zoom, so its px double from z16 to z17; a finding only
+ * just over the px rule at one zoom is not reported.
+ * @param {Array<{z: number, frame: {lines: Array, areas?: Array, basemap?: {streets: Array}}}>} layers
+ * @returns {Array} street faults tagged with the zoom they are reported at
+ */
+export function consistentStreetFaults(layers, opts) {
+  // The same ground point is at half the world px at z16, so normalize each
+  // fault to z16 before matching. The reported fault is the z17 one.
+  const key = (f, z) => `${f.layer}|${f.route ?? ''}|${(f.px[0] / 2 ** (z - 16)).toFixed(1)}|${(f.px[1] / 2 ** (z - 16)).toFixed(1)}`;
+  const byZoom = new Map(layers.map(({ z, frame }) => [z, new Map(streetFaults(frame, opts).map((f) => [key(f, z), f]))]));
+  const a = byZoom.get(16), b = byZoom.get(17);
+  if (!a || !b) return [];
+  return [...b.entries()].filter(([k]) => a.has(k)).map(([, f]) => ({ ...f, zoom: 17 }));
+}
