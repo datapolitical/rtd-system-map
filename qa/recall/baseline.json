@@ -91,8 +91,8 @@
       "looking": true
     },
     "planted 430ea4a terminal-shape": {
-      "pipeline": 0,
-      "looking": 0,
+      "pipeline": 1,
+      "looking": 1,
       "of": 1
     },
     "planted 430ea4a gap": {
@@ -136,8 +136,8 @@
       "of": 5
     },
     "planted 430ea4a slot": {
-      "pipeline": 0,
-      "looking": 1,
+      "pipeline": 4,
+      "looking": 4,
       "of": 5
     },
     "planted 430ea4a stray-stop": {

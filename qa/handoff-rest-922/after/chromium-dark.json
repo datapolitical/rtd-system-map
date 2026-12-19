@@ -1,0 +1,68 @@
+[
+ {
+  "name": "union-z11",
+  "zoom": 11,
+  "center": [
+   -105.00067,
+   39.7536
+  ],
+  "transit": 850,
+  "visibleLayers": 2,
+  "file": "chromium-dark-union-z11.png"
+ },
+ {
+  "name": "union-z11.5",
+  "zoom": 11.5,
+  "center": [
+   -105.00067,
+   39.7536
+  ],
+  "transit": 640,
+  "visibleLayers": 2,
+  "file": "chromium-dark-union-z11.5.png"
+ },
+ {
+  "name": "union-z12",
+  "zoom": 12,
+  "center": [
+   -105.00067,
+   39.7536
+  ],
+  "transit": 628,
+  "visibleLayers": 2,
+  "file": "chromium-dark-union-z12.png"
+ },
+ {
+  "name": "union-z13",
+  "zoom": 13,
+  "center": [
+   -105.00067,
+   39.7536
+  ],
+  "transit": 457,
+  "visibleLayers": 2,
+  "file": "chromium-dark-union-z13.png"
+ },
+ {
+  "name": "union-z14",
+  "zoom": 14,
+  "center": [
+   -105.00067,
+   39.7536
+  ],
+  "transit": 184,
+  "visibleLayers": 2,
+  "file": "chromium-dark-union-z14.png"
+ },
+ {
+  "name": "brighton-z11",
+  "zoom": 11,
+  "center": [
+   -104.96828,
+   39.784871
+  ],
+  "transit": 843,
+  "visibleLayers": 2,
+  "file": "chromium-dark-brighton-z11.png"
+ }
+]

@@ -31,14 +31,18 @@ try {
   const brighton = find(({ name }) => /^48th Ave\/Brighton/.test(name));
   if (!union || !brighton) throw new Error('Union Station or 48th/Brighton missing from the built stations');
   const at = [];
-  for (const zoom of [11, 12, 13, 14]) at.push({ name: `union-z${zoom}`, zoom, center: union });
+  for (const zoom of [11, 11.5, 12, 13, 14]) at.push({ name: `union-z${zoom}`, zoom, center: union });
   at.push({ name: 'brighton-z11', zoom: 11, center: brighton });
   mkdirSync(opts.out, { recursive: true });
   for (const view of at) {
     await page.goto(`${BASE}/?theme=${opts.theme}#${view.zoom}/${view.center[1]}/${view.center[0]}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
     await page.waitForFunction(() => {
       const map = window.sheetsMap;
-      return window.sheetsReady && map && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded();
+      const debug = window.__handoffDebug?.();
+      // #922/#923: wait for the idle label settle to finish (and its frame to land)
+      // before taking the at-rest picture.
+      const atRest = !debug || !('rest' in debug) || (debug.settling == null && debug.rest != null && debug.rest === debug.active);
+      return window.sheetsReady && map && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && atRest;
     }, null, { timeout: 120_000 });
     // Two idle frames so any deferred placement has run.
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
