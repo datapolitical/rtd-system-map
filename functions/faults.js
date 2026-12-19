@@ -17,6 +17,20 @@ const roomOf = (env) => {
   }
 };
 
+// `npm run dev` serves only the site: the Live relay is a separate Worker
+// (wrangler.toml), so a locally bound room can accept a request and never
+// answer (measured: POST /faults hung for 15 s in the checks). Give the relay
+// a short chance, so a local relay still works, then use the memory copy.
+const RELAY_TIMEOUT_MS = 1500;
+const localRequest = (request) => {
+  try {
+    const { hostname } = new URL(request.url);
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '[::1]';
+  } catch {
+    return false;
+  }
+};
+
 export async function onRequest({ request, env }) {
   const room = roomOf(env);
   if (room) {
@@ -25,11 +39,14 @@ export async function onRequest({ request, env }) {
       // the fetch (rather than throwing), and the in-memory copy below must
       // still answer both GET and POST. Clone so a failed attempt leaves the
       // request readable.
-      const response = await room.fetch(new Request('https://live-room.internal/faults', request.clone()));
+      const pending = room.fetch(new Request('https://live-room.internal/faults', request.clone())).then((r) => r, () => null);
+      const response = localRequest(request)
+        ? await Promise.race([pending, new Promise((resolve) => setTimeout(() => resolve(null), RELAY_TIMEOUT_MS))])
+        : await pending;
       // A relay that is up but not serving (a 5xx) is as good as down; the
       // memory copy below re-validates and answers the same routes. A 429
       // (rate limited) is the relay's real answer and is kept.
-      if (response.ok || response.status === 429) return response;
+      if (response?.ok || response?.status === 429) return response;
     } catch {
       // Live relay unreachable (local dev, tests): fall back to in-memory.
     }
