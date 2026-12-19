@@ -1,0 +1,37 @@
+[
+ {
+  "view": "share-preview",
+  "theme": "dark",
+  "file": "qa/987-share-check/og-capture.png",
+  "camera": {
+   "zoom": 12,
+   "lat": 39.75,
+   "lon": -105.0085
+  },
+  "hash": "19248581c3",
+  "size": 48576
+ },
+ {
+  "view": "share-preview",
+  "theme": "light",
+  "file": "qa/987-share-check/og-capture-light.png",
+  "camera": {
+   "zoom": 12,
+   "lat": 39.75,
+   "lon": -105.0085
+  },
+  "hash": "f5eeb5c97b",
+  "size": 54241
+ },
+ {
+  "metaTags": {
+   "og:title": "RTD system map",
+   "og:description": "An easy-to-read map of RTD bus and rail service in the Denver region, showing how often each route runs.",
+   "og:image": "https://map.chrisfnicholson.com/og.png?v=297fd34f1b",
+   "og:image:width": "1200",
+   "og:image:height": "630",
+   "og:image:alt": "Dark map of central Denver: the colored rail lines fanning out from Union Station past Ball Arena and Empower Field.",
+   "twitter:card": "summary_large_image"
+  }
+ }
+]
