@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DRAWINGS, LETTER_FADE, SHEETS, drawingAt, sheetStyle, PALETTES } from '../public/js/sheets/style.js';
-import { drawingHandoff, installDrawingLayers } from '../public/js/sheets/drawing-handoff.js';
+import { drawingHandoff, installDrawingLayers, SETTLE_MS } from '../public/js/sheets/drawing-handoff.js';
 import { withLandmarks } from '../public/js/sheets/zoomin.js';
 
 const [first, second, third, fourth] = DRAWINGS;
@@ -124,21 +124,35 @@ function fakeMap(zoom, initial, { moving = true, covered = null, from = null } =
     minzoom: i ? zoom - LETTER_FADE : 0,
     maxzoom: DRAWINGS[i + 1] ? DRAWINGS[i + 1].zoom + LETTER_FADE : 24,
   });
+  const fadeExpr = ({ zoom }) => ['interpolate', ['linear'], ['zoom'], zoom - LETTER_FADE, 0, zoom + LETTER_FADE, 1];
   const layers = DRAWINGS.flatMap((d, i) => [
     { id: `rail-${d.id}`, minzoom: 0, serialize: () => ({}), spec: { id: `rail-${d.id}`, metadata: { 'rtd:drawing': d.id, ...(from && d.id === initial.id ? { 'rtd:from': from } : {}) } } },
-    { id: `name-${d.id}`, ...fadeGate(d, i), serialize: () => ({}), spec: { id: `name-${d.id}`, ...fadeGate(d, i), metadata: { 'rtd:drawing': d.id, ...(from && d.id === initial.id ? { 'rtd:from': from } : {}) } } },
+    { id: `name-${d.id}`, ...fadeGate(d, i), paint: { 'text-opacity': fadeExpr(d), 'icon-opacity': fadeExpr(d) }, transitions: {}, serialize: () => ({}),
+      spec: { id: `name-${d.id}`, ...fadeGate(d, i), metadata: { 'rtd:drawing': d.id, ...(from && d.id === initial.id ? { 'rtd:from': from } : {}) } } },
   ]);
   const handlers = {};
   const queried = { layers: null };
+  const paintWrites = [];
+  const state = { moving };
   const style = { tileManagers: managers, _updateSources() {}, queryRenderedFeatures: (geometry, options) => { queried.layers = options?.layers ?? null; return []; } };
   const map = {
     style, on: (type, fn) => { handlers[type] = fn; },
     getLayer: (id) => layers.find((l) => l.id === id), getLayersOrder: () => layers.map((l) => l.id),
-    getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => moving,
+    getPaintProperty: (id, prop) => {
+      const layer = layers.find((l) => l.id === id);
+      return prop.endsWith('-transition') ? layer.transitions[prop.slice(0, -11)] : layer.paint?.[prop];
+    },
+    setPaintProperty: (id, prop, value) => {
+      const layer = layers.find((l) => l.id === id);
+      if (prop.endsWith('-transition')) layer.transitions[prop.slice(0, -11)] = value;
+      else { layer.paint[prop] = value; paintWrites.push([id, prop, value]); }
+    },
+    getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => state.moving,
   };
   const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
   handlers['style.load']();
-  return { map, managers, style, handoff, queried, layers, update: (z) => style._updateSources({ zoom: z }, []) };
+  return { map, managers, style, handoff, queried, layers, paintWrites, setMoving: (v) => { state.moving = v; }, fire: (type) => handlers[type]?.(),
+    update: (z) => style._updateSources({ zoom: z }, []) };
 }
 
 const sheetUsed = (managers) => DRAWINGS.filter(({ id }) => managers[`sheet-${id}`].used);
@@ -295,4 +309,55 @@ test('show() writes a layer gate only when it changes, so a move does not keep t
   update(zoom);
   update(zoom);
   assert.equal(writes, first, 'showing the same drawing at the same zoom writes no gate again');
+});
+
+test('#922/#923: at rest inside a fade band the labels settle on the active drawing with a short transition', async () => {
+  const zoom = third.zoom; // a drawing boundary: both drawings' copies are at half opacity in the crossfade
+  const { layers, update, handoff } = fakeMap(zoom, third, { moving: false });
+  update(zoom);
+  const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
+  const activeName = byId[`name-${third.id}`];
+  const neighbourName = byId[`name-${DRAWINGS[1].id}`];
+  assert.equal(activeName.paint['text-opacity'], 1, 'the active drawing rests at full opacity');
+  assert.equal(activeName.paint['icon-opacity'], 1);
+  assert.equal(neighbourName.paint['text-opacity'], 0, 'the other drawing is faded out, not half-shown');
+  assert.deepEqual(activeName.transitions['text-opacity'], { duration: SETTLE_MS, delay: 0 }, 'the settle uses a fade, not a pop');
+  assert.equal(neighbourName.minzoom, third.zoom - LETTER_FADE, 'the outgoing labels stay gated in for the fade');
+  assert.equal(handoff.debug().settling, third.id);
+  await new Promise((resolve) => setTimeout(resolve, SETTLE_MS + 150));
+  assert.equal(neighbourName.minzoom, 24, 'once transparent the outgoing labels are hidden');
+  assert.equal(neighbourName.maxzoom, 24);
+  assert.equal(handoff.debug().rest, third.id);
+  assert.equal(activeName.minzoom, 0, 'the active drawing stays visible');
+});
+
+test('#922/#923: the crossfade returns only while the camera zooms, and a pan keeps the rest state', async () => {
+  const { layers, update, setMoving, fire } = fakeMap(third.zoom, third, { moving: true });
+  update(third.zoom);
+  assert.ok(Array.isArray(layers.find((l) => l.id === `name-${third.id}`).paint['text-opacity']), 'crossfade expression while moving');
+  setMoving(false);
+  fire('moveend');
+  const activeName = layers.find((l) => l.id === `name-${third.id}`);
+  assert.equal(activeName.paint['text-opacity'], 1, 'settled on moveend');
+  await new Promise((resolve) => setTimeout(resolve, SETTLE_MS + 150));
+  // A pan at the same zoom is still a move, but it does not change drawings: keep the settle.
+  setMoving(true);
+  update(third.zoom);
+  assert.equal(activeName.paint['text-opacity'], 1, 'a pan does not bring the ghosted crossfade back');
+  // A zoom move brings the crossfade expressions back until the next moveend.
+  update(third.zoom + 0.1);
+  assert.ok(Array.isArray(activeName.paint['text-opacity']), 'the crossfade runs while zooming');
+  setMoving(false);
+  fire('moveend');
+  assert.equal(activeName.paint['text-opacity'], 1, 'and settles again on idle');
+});
+
+test('#922/#923: a drawing that becomes ready at rest crossfades to the new active drawing, no instant hide', async () => {
+  const ready = DRAWINGS[1]; // the drawing below the boundary, active while the incoming one is not covered
+  const { layers, update } = fakeMap(third.zoom, ready, { moving: false, covered: [ready.id, third.id] });
+  update(third.zoom);
+  const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
+  assert.equal(byId[`name-${third.id}`].paint['text-opacity'], 1, 'the newly covered drawing becomes the rest drawing');
+  assert.equal(byId[`name-${ready.id}`].paint['text-opacity'], 0, 'the old drawing fades out');
+  assert.equal(byId[`name-${ready.id}`].minzoom, third.zoom - LETTER_FADE, 'the old active stays shown for the fade');
 });

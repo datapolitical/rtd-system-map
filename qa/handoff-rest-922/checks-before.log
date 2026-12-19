@@ -1,0 +1,603 @@
+
+Running 26 tests using 1 worker
+
+  ✓   1 [phone-light] › qa/checks/steps.spec.mjs:13:1 › zoom buttons ease one level and the fractional camera survives reload (24.7s)
+  ✓   2 [phone-light] › qa/checks/steps.spec.mjs:27:1 › two rapid touch taps advance two levels even if Safari drops a click (15.7s)
+Internal error: step id not found: fixture@58
+  ✘   3 [phone-light] › qa/checks/steps.spec.mjs:45:1 › #508: + taps from the opening view rest past the label grow, not on its edge (19.7s)
+  ✓   4 [phone-light] › qa/checks/steps.spec.mjs:63:1 › the whole-district control frames the network from a fractional zoom (13.1s)
+  ✓   5 [phone-light] › qa/checks/steps.spec.mjs:78:1 › zoom buttons clamp at both camera limits (15.7s)
+  ✓   6 [phone-light] › qa/checks/steps.spec.mjs:93:1 › a pinch settles at its own fractional zoom (19.3s)
+  ✓   7 [phone-light] › qa/checks/steps.spec.mjs:111:1 › a map double tap zooms one level about the tapped point (15.7s)
+  ✘   8 [phone-light] › qa/checks/steps.spec.mjs:131:1 › a continuous zoom sweep keeps a transit drawing visible through the handoffs (16.9s)
+  ✓   9 [phone-light] › qa/checks/zoom-handoff.spec.mjs:32:5 › Alameda keeps drawing through a cold pinch @deep (31.9s)
+  ✓  10 [phone-light] › qa/checks/zoom-handoff.spec.mjs:32:5 › Alameda keeps drawing through a cold ease @deep (27.2s)
+  ✘  11 [phone-light] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold pinch @deep (33.5s)
+  ✓  12 [phone-light] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold ease @deep (25.4s)
+  ✓  13 [phone-light] › qa/checks/zoom-handoff.spec.mjs:194:1 › warm requests the next sheet and picked route below their boundary @deep (13.3s)
+  ✓  14 [phone-dark] › qa/checks/steps.spec.mjs:13:1 › zoom buttons ease one level and the fractional camera survives reload (19.0s)
+  ✓  15 [phone-dark] › qa/checks/steps.spec.mjs:27:1 › two rapid touch taps advance two levels even if Safari drops a click (11.0s)
+Internal error: step id not found: fixture@58
+  ✘  16 [phone-dark] › qa/checks/steps.spec.mjs:45:1 › #508: + taps from the opening view rest past the label grow, not on its edge (15.0s)
+  ✓  17 [phone-dark] › qa/checks/steps.spec.mjs:63:1 › the whole-district control frames the network from a fractional zoom (13.5s)
+  ✓  18 [phone-dark] › qa/checks/steps.spec.mjs:78:1 › zoom buttons clamp at both camera limits (11.1s)
+  ✓  19 [phone-dark] › qa/checks/steps.spec.mjs:93:1 › a pinch settles at its own fractional zoom (10.9s)
+  ✓  20 [phone-dark] › qa/checks/steps.spec.mjs:111:1 › a map double tap zooms one level about the tapped point (9.6s)
+  ✘  21 [phone-dark] › qa/checks/steps.spec.mjs:131:1 › a continuous zoom sweep keeps a transit drawing visible through the handoffs (12.3s)
+  ✘  22 [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Alameda keeps drawing through a cold pinch @deep (27.4s)
+  ✘  23 [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Alameda keeps drawing through a cold ease @deep (28.4s)
+  ✘  24 [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold pinch @deep (29.5s)
+  ✘  25 [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold ease @deep (23.4s)
+  ✓  26 [phone-dark] › qa/checks/zoom-handoff.spec.mjs:194:1 › warm requests the next sheet and picked route below their boundary @deep (11.5s)
+
+
+  1) [phone-light] › qa/checks/steps.spec.mjs:45:1 › #508: + taps from the opening view rest past the label grow, not on its edge 
+
+    Error: page errors
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 4[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "Cannot read properties of undefined (reading 'updateData')",[39m
+    [31m+   "Cannot read properties of undefined (reading 'updateData')",[39m
+    [31m+ ][39m
+
+       at sheets-fixture.mjs:35
+
+      33 |     };
+      34 |     await use({ page, theme, goto, settled, errors, consoleLog, preloadTiming, failed, flushConsole: () => Promise.all(consoleTasks) });
+    > 35 |     expect(errors, 'page errors').toEqual([]);
+         |                                   ^
+      36 |   },
+      37 | });
+      38 |
+        at Object.sheetPage (/Users/runner/work/rtd-system-map/rtd-system-map/qa/checks/sheets-fixture.mjs:35:35)
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/steps--508-taps-from-the-o-ed1df--label-grow-not-on-its-edge-phone-light/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/steps--508-taps-from-the-o-ed1df--label-grow-not-on-its-edge-phone-light/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/steps--508-taps-from-the-o-ed1df--label-grow-not-on-its-edge-phone-light/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/steps--508-taps-from-the-o-ed1df--label-grow-not-on-its-edge-phone-light/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [phone-light] › qa/checks/steps.spec.mjs:131:1 › a continuous zoom sweep keeps a transit drawing visible through the handoffs 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 22[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "ink": 0,[39m
+    [31m+     "zoom": 11.832507142857091,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "ink": 0,[39m
+    [31m+     "zoom": 13.245221428571377,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "ink": 0,[39m
+    [31m+     "zoom": 14.012471428571377,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "ink": 0,[39m
+    [31m+     "zoom": 14.127946428571429,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "ink": 0,[39m
+    [31m+     "zoom": 14.245414285714261,[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      151 |   });
+      152 |   expect(frames.length).toBeGreaterThan(DRAWINGS.length);
+    > 153 |   expect(frames.filter(({ ink }) => !ink)).toEqual([]);
+          |                                            ^
+      154 | });
+      155 |
+        at /Users/runner/work/rtd-system-map/rtd-system-map/qa/checks/steps.spec.mjs:153:44
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/steps-a-continuous-zoom-sw-81b4e-isible-through-the-handoffs-phone-light/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/steps-a-continuous-zoom-sw-81b4e-isible-through-the-handoffs-phone-light/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/steps-a-continuous-zoom-sw-81b4e-isible-through-the-handoffs-phone-light/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/steps-a-continuous-zoom-sw-81b4e-isible-through-the-handoffs-phone-light/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [phone-light] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold pinch @deep 
+
+    Error: frames without the map drawing
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 53[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16.000010041110496,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16.000010041110496,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16.000010041110496,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       16,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 15.597231706762562,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 15.194453351381728,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       15,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 14.791675173871583,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 14.388896758241343,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       14,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 13.986118142287808,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 13.583340242781215,[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      175 |       expect(result.finalZoom).toBeCloseTo(start, 4);
+      176 |       expect(frames.some(({ ground, rail }) => ground > 0 && rail > 0)).toBe(true);
+    > 177 |       expect(missingDrawing.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'frames without the map drawing').toEqual([]);
+          |                                                                                                                          ^
+      178 |       expect(gaps.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'ground-only frames').toEqual([]);
+      179 |       expect(doubled, 'frames drawing lines from two transit drawings').toEqual([]);
+      180 |       expect(blank.map(({ leg, zoom }) => ({ leg, zoom })), 'frames without transit').toEqual([]);
+        at /Users/runner/work/rtd-system-map/rtd-system-map/qa/checks/zoom-handoff.spec.mjs:177:122
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-pinch-deep-phone-light/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-pinch-deep-phone-light/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-pinch-deep-phone-light/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-pinch-deep-phone-light/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [phone-dark] › qa/checks/steps.spec.mjs:45:1 › #508: + taps from the opening view rest past the label grow, not on its edge 
+
+    Error: page errors
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 3[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   "Cannot read properties of undefined (reading 'updateData')",[39m
+    [31m+ ][39m
+
+       at sheets-fixture.mjs:35
+
+      33 |     };
+      34 |     await use({ page, theme, goto, settled, errors, consoleLog, preloadTiming, failed, flushConsole: () => Promise.all(consoleTasks) });
+    > 35 |     expect(errors, 'page errors').toEqual([]);
+         |                                   ^
+      36 |   },
+      37 | });
+      38 |
+        at Object.sheetPage (/Users/runner/work/rtd-system-map/rtd-system-map/qa/checks/sheets-fixture.mjs:35:35)
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/steps--508-taps-from-the-o-ed1df--label-grow-not-on-its-edge-phone-dark/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/steps--508-taps-from-the-o-ed1df--label-grow-not-on-its-edge-phone-dark/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/steps--508-taps-from-the-o-ed1df--label-grow-not-on-its-edge-phone-dark/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/steps--508-taps-from-the-o-ed1df--label-grow-not-on-its-edge-phone-dark/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [phone-dark] › qa/checks/steps.spec.mjs:131:1 › a continuous zoom sweep keeps a transit drawing visible through the handoffs 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 14[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "ink": 0,[39m
+    [31m+     "zoom": 11.195235714285818,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "ink": 0,[39m
+    [31m+     "zoom": 11.23697500000005,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "ink": 0,[39m
+    [31m+     "zoom": 11.67684285714296,[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      151 |   });
+      152 |   expect(frames.length).toBeGreaterThan(DRAWINGS.length);
+    > 153 |   expect(frames.filter(({ ink }) => !ink)).toEqual([]);
+          |                                            ^
+      154 | });
+      155 |
+        at /Users/runner/work/rtd-system-map/rtd-system-map/qa/checks/steps.spec.mjs:153:44
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/steps-a-continuous-zoom-sw-81b4e-isible-through-the-handoffs-phone-dark/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/steps-a-continuous-zoom-sw-81b4e-isible-through-the-handoffs-phone-dark/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/steps-a-continuous-zoom-sw-81b4e-isible-through-the-handoffs-phone-dark/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/steps-a-continuous-zoom-sw-81b4e-isible-through-the-handoffs-phone-dark/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Alameda keeps drawing through a cold pinch @deep 
+
+    Error: frames without the map drawing
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 48[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16.000010041110496,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16.000010041110496,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       16,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 15.597231706762562,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 15.194453351381728,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       15,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 14.791675173871583,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 14.388896758241343,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       14,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 13.986118142287808,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 13.583340242781215,[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      175 |       expect(result.finalZoom).toBeCloseTo(start, 4);
+      176 |       expect(frames.some(({ ground, rail }) => ground > 0 && rail > 0)).toBe(true);
+    > 177 |       expect(missingDrawing.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'frames without the map drawing').toEqual([]);
+          |                                                                                                                          ^
+      178 |       expect(gaps.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'ground-only frames').toEqual([]);
+      179 |       expect(doubled, 'frames drawing lines from two transit drawings').toEqual([]);
+      180 |       expect(blank.map(({ leg, zoom }) => ({ leg, zoom })), 'frames without transit').toEqual([]);
+        at /Users/runner/work/rtd-system-map/rtd-system-map/qa/checks/zoom-handoff.spec.mjs:177:122
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Alameda-keeps-drawing-through-a-cold-pinch-deep-phone-dark/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/zoom-handoff-Alameda-keeps-drawing-through-a-cold-pinch-deep-phone-dark/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Alameda-keeps-drawing-through-a-cold-pinch-deep-phone-dark/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/zoom-handoff-Alameda-keeps-drawing-through-a-cold-pinch-deep-phone-dark/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Alameda keeps drawing through a cold ease @deep 
+
+    Error: frames without the map drawing
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 27[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       16,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 15.995650000000168,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       14,[39m
+    [31m+       15,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 13.885175000000338,[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      175 |       expect(result.finalZoom).toBeCloseTo(start, 4);
+      176 |       expect(frames.some(({ ground, rail }) => ground > 0 && rail > 0)).toBe(true);
+    > 177 |       expect(missingDrawing.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'frames without the map drawing').toEqual([]);
+          |                                                                                                                          ^
+      178 |       expect(gaps.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'ground-only frames').toEqual([]);
+      179 |       expect(doubled, 'frames drawing lines from two transit drawings').toEqual([]);
+      180 |       expect(blank.map(({ leg, zoom }) => ({ leg, zoom })), 'frames without transit').toEqual([]);
+        at /Users/runner/work/rtd-system-map/rtd-system-map/qa/checks/zoom-handoff.spec.mjs:177:122
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Alameda-keeps-drawing-through-a-cold-ease-deep-phone-dark/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/zoom-handoff-Alameda-keeps-drawing-through-a-cold-ease-deep-phone-dark/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Alameda-keeps-drawing-through-a-cold-ease-deep-phone-dark/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/zoom-handoff-Alameda-keeps-drawing-through-a-cold-ease-deep-phone-dark/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold pinch @deep 
+
+    Error: frames without the map drawing
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 53[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16.000010041110496,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16.000010041110496,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16.000010041110496,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       16,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 15.597231706762562,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 15.194453351381728,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       15,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 14.791675173871583,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 14.388896758241343,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       14,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 13.986118142287808,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 13.583340242781215,[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      175 |       expect(result.finalZoom).toBeCloseTo(start, 4);
+      176 |       expect(frames.some(({ ground, rail }) => ground > 0 && rail > 0)).toBe(true);
+    > 177 |       expect(missingDrawing.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'frames without the map drawing').toEqual([]);
+          |                                                                                                                          ^
+      178 |       expect(gaps.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'ground-only frames').toEqual([]);
+      179 |       expect(doubled, 'frames drawing lines from two transit drawings').toEqual([]);
+      180 |       expect(blank.map(({ leg, zoom }) => ({ leg, zoom })), 'frames without transit').toEqual([]);
+        at /Users/runner/work/rtd-system-map/rtd-system-map/qa/checks/zoom-handoff.spec.mjs:177:122
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-pinch-deep-phone-dark/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-pinch-deep-phone-dark/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-pinch-deep-phone-dark/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-pinch-deep-phone-dark/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold ease @deep 
+
+    Error: frames without the map drawing
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  -  1[39m
+    [31m+ Received  + 31[39m
+
+    [32m- Array [][39m
+    [31m+ Array [[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [],[39m
+    [31m+     "leg": "in",[39m
+    [31m+     "zoom": 16,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       16,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 15.993474999999831,[39m
+    [31m+   },[39m
+    [31m+   Object {[39m
+    [31m+     "crossed": Array [[39m
+    [31m+       15,[39m
+    [31m+     ],[39m
+    [31m+     "leg": "out",[39m
+    [31m+     "zoom": 14.451400000000168,[39m
+    [31m+   },[39m
+    [31m+ ][39m
+
+      175 |       expect(result.finalZoom).toBeCloseTo(start, 4);
+      176 |       expect(frames.some(({ ground, rail }) => ground > 0 && rail > 0)).toBe(true);
+    > 177 |       expect(missingDrawing.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'frames without the map drawing').toEqual([]);
+          |                                                                                                                          ^
+      178 |       expect(gaps.map(({ leg, zoom, crossed }) => ({ leg, zoom, crossed })), 'ground-only frames').toEqual([]);
+      179 |       expect(doubled, 'frames drawing lines from two transit drawings').toEqual([]);
+      180 |       expect(blank.map(({ leg, zoom }) => ({ leg, zoom })), 'frames without transit').toEqual([]);
+        at /Users/runner/work/rtd-system-map/rtd-system-map/qa/checks/zoom-handoff.spec.mjs:177:122
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-ease-deep-phone-dark/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-ease-deep-phone-dark/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-ease-deep-phone-dark/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/zoom-handoff-Boulder-keeps-drawing-through-a-cold-ease-deep-phone-dark/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9 failed
+    [phone-light] › qa/checks/steps.spec.mjs:45:1 › #508: + taps from the opening view rest past the label grow, not on its edge 
+    [phone-light] › qa/checks/steps.spec.mjs:131:1 › a continuous zoom sweep keeps a transit drawing visible through the handoffs 
+    [phone-light] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold pinch @deep 
+    [phone-dark] › qa/checks/steps.spec.mjs:45:1 › #508: + taps from the opening view rest past the label grow, not on its edge 
+    [phone-dark] › qa/checks/steps.spec.mjs:131:1 › a continuous zoom sweep keeps a transit drawing visible through the handoffs 
+    [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Alameda keeps drawing through a cold pinch @deep 
+    [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Alameda keeps drawing through a cold ease @deep 
+    [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold pinch @deep 
+    [phone-dark] › qa/checks/zoom-handoff.spec.mjs:32:5 › Boulder keeps drawing through a cold ease @deep 
+  17 passed (8.5m)
