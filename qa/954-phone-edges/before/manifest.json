@@ -1,0 +1,1064 @@
+[
+  {
+    "id": "opening",
+    "theme": "light",
+    "url": "http://127.0.0.1:8790/?tiles=loose",
+    "camera": {
+      "zoom": 10.25,
+      "center": [
+        -105.001777,
+        39.74593199061688
+      ]
+    },
+    "counts": {
+      "hall": 0,
+      "hall-edge": 0,
+      "bus-rim": 237,
+      "bus": 781,
+      "bus-spine": 202,
+      "bus-part-time-rim": 52,
+      "bus-part-time": 45,
+      "bus-limited": 7,
+      "rail-rim": 349,
+      "rail-casing": 176,
+      "rail": 347,
+      "station": 41,
+      "station-divider": 1,
+      "hall-name": 0,
+      "name": 12,
+      "letter": 13,
+      "letter-chip": 7,
+      "pointer": 0,
+      "bus-over-rim": 0,
+      "bus-over": 0,
+      "bus-over-spine": 0,
+      "bus-number": 0,
+      "bus-stack": 0,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 2270,
+    "errors": [],
+    "file": "opening-light.png"
+  },
+  {
+    "id": "regional",
+    "theme": "light",
+    "url": "http://127.0.0.1:8790/?tiles=loose#9/39.74/-104.99",
+    "camera": {
+      "zoom": 9,
+      "center": [
+        -104.99,
+        39.74
+      ]
+    },
+    "counts": {
+      "hall": 0,
+      "hall-edge": 0,
+      "bus-rim": 276,
+      "bus": 818,
+      "bus-spine": 204,
+      "bus-part-time-rim": 80,
+      "bus-part-time": 78,
+      "bus-limited": 2,
+      "rail-rim": 292,
+      "rail-casing": 138,
+      "rail": 292,
+      "station": 55,
+      "station-divider": 1,
+      "hall-name": 0,
+      "name": 7,
+      "letter": 0,
+      "letter-chip": 9,
+      "pointer": 1,
+      "bus-over-rim": 0,
+      "bus-over": 0,
+      "bus-over-spine": 0,
+      "bus-number": 0,
+      "bus-stack": 0,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 2252,
+    "errors": [],
+    "file": "regional-light.png"
+  },
+  {
+    "id": "district",
+    "theme": "light",
+    "url": "http://127.0.0.1:8790/?tiles=loose#11/39.745/-104.995",
+    "camera": {
+      "zoom": 11,
+      "center": [
+        -104.995,
+        39.745
+      ]
+    },
+    "counts": {
+      "hall": 0,
+      "hall-edge": 0,
+      "bus-rim": 251,
+      "bus": 620,
+      "bus-spine": 218,
+      "bus-part-time-rim": 44,
+      "bus-part-time": 36,
+      "bus-limited": 8,
+      "rail-rim": 326,
+      "rail-casing": 160,
+      "rail": 326,
+      "station": 28,
+      "station-divider": 1,
+      "hall-name": 0,
+      "name": 20,
+      "letter": 20,
+      "letter-chip": 7,
+      "pointer": 0,
+      "bus-over-rim": 0,
+      "bus-over": 0,
+      "bus-over-spine": 0,
+      "bus-number": 0,
+      "bus-stack": 0,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 2065,
+    "errors": [],
+    "file": "district-light.png"
+  },
+  {
+    "id": "downtown",
+    "theme": "light",
+    "url": "http://127.0.0.1:8790/?tiles=loose#12/39.7529/-105.0002",
+    "camera": {
+      "zoom": 12,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "counts": {
+      "hall": 2,
+      "hall-edge": 2,
+      "bus-rim": 187,
+      "bus": 437,
+      "bus-spine": 187,
+      "bus-part-time-rim": 23,
+      "bus-part-time": 18,
+      "bus-limited": 5,
+      "rail-rim": 287,
+      "rail-casing": 142,
+      "rail": 287,
+      "station": 14,
+      "station-divider": 1,
+      "hall-name": 0,
+      "name": 9,
+      "letter": 17,
+      "letter-chip": 7,
+      "pointer": 0,
+      "bus-over-rim": 66,
+      "bus-over": 61,
+      "bus-over-spine": 32,
+      "bus-number": 7,
+      "bus-stack": 1,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 1,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 1789,
+    "errors": [],
+    "file": "downtown-light.png"
+  },
+  {
+    "id": "union",
+    "theme": "light",
+    "url": "http://127.0.0.1:8790/?tiles=loose#14/39.7529/-105.0002",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "counts": {
+      "hall": 1,
+      "hall-edge": 1,
+      "bus-rim": 72,
+      "bus": 148,
+      "bus-spine": 71,
+      "bus-part-time-rim": 2,
+      "bus-part-time": 1,
+      "bus-limited": 1,
+      "rail-rim": 86,
+      "rail-casing": 38,
+      "rail": 83,
+      "station": 2,
+      "station-divider": 0,
+      "hall-name": 0,
+      "name": 1,
+      "letter": 11,
+      "letter-chip": 7,
+      "pointer": 0,
+      "bus-over-rim": 43,
+      "bus-over": 43,
+      "bus-over-spine": 19,
+      "bus-number": 2,
+      "bus-stack": 3,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 7
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 640,
+    "errors": [],
+    "file": "union-light.png"
+  },
+  {
+    "id": "civic",
+    "theme": "light",
+    "url": "http://127.0.0.1:8790/?tiles=loose#14/39.7406/-104.9878",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -104.9878,
+        39.7406
+      ]
+    },
+    "counts": {
+      "hall": 2,
+      "hall-edge": 2,
+      "bus-rim": 85,
+      "bus": 186,
+      "bus-spine": 84,
+      "bus-part-time-rim": 4,
+      "bus-part-time": 4,
+      "bus-limited": 0,
+      "rail-rim": 0,
+      "rail-casing": 0,
+      "rail": 0,
+      "station": 0,
+      "station-divider": 0,
+      "hall-name": 0,
+      "name": 0,
+      "letter": 0,
+      "letter-chip": 0,
+      "pointer": 0,
+      "bus-over-rim": 28,
+      "bus-over": 28,
+      "bus-over-spine": 0,
+      "bus-number": 3,
+      "bus-stack": 3,
+      "hall-label": 0,
+      "hall-label-var": 1,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 9
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 434,
+    "errors": [],
+    "file": "civic-light.png"
+  },
+  {
+    "id": "opening",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8790/?tiles=loose",
+    "camera": {
+      "zoom": 10.25,
+      "center": [
+        -105.001777,
+        39.74593199061688
+      ]
+    },
+    "counts": {
+      "hall": 0,
+      "hall-edge": 0,
+      "bus-rim": 237,
+      "bus": 781,
+      "bus-spine": 202,
+      "bus-part-time-rim": 52,
+      "bus-part-time": 45,
+      "bus-limited": 7,
+      "rail-rim": 349,
+      "rail": 347,
+      "station": 41,
+      "station-divider": 1,
+      "hall-name": 0,
+      "name": 12,
+      "letter": 13,
+      "letter-chip": 7,
+      "pointer": 0,
+      "bus-over-rim": 0,
+      "bus-over": 0,
+      "bus-over-spine": 0,
+      "bus-number": 0,
+      "bus-stack": 0,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 2094,
+    "errors": [],
+    "file": "opening-dark.png"
+  },
+  {
+    "id": "regional",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8790/?tiles=loose#9/39.74/-104.99",
+    "camera": {
+      "zoom": 9,
+      "center": [
+        -104.99,
+        39.74
+      ]
+    },
+    "counts": {
+      "hall": 0,
+      "hall-edge": 0,
+      "bus-rim": 276,
+      "bus": 818,
+      "bus-spine": 204,
+      "bus-part-time-rim": 80,
+      "bus-part-time": 78,
+      "bus-limited": 2,
+      "rail-rim": 292,
+      "rail": 292,
+      "station": 55,
+      "station-divider": 1,
+      "hall-name": 0,
+      "name": 7,
+      "letter": 0,
+      "letter-chip": 9,
+      "pointer": 1,
+      "bus-over-rim": 0,
+      "bus-over": 0,
+      "bus-over-spine": 0,
+      "bus-number": 0,
+      "bus-stack": 0,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 2114,
+    "errors": [],
+    "file": "regional-dark.png"
+  },
+  {
+    "id": "district",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8790/?tiles=loose#11/39.745/-104.995",
+    "camera": {
+      "zoom": 11,
+      "center": [
+        -104.995,
+        39.745
+      ]
+    },
+    "counts": {
+      "hall": 0,
+      "hall-edge": 0,
+      "bus-rim": 251,
+      "bus": 620,
+      "bus-spine": 218,
+      "bus-part-time-rim": 44,
+      "bus-part-time": 36,
+      "bus-limited": 8,
+      "rail-rim": 326,
+      "rail": 326,
+      "station": 28,
+      "station-divider": 1,
+      "hall-name": 0,
+      "name": 20,
+      "letter": 20,
+      "letter-chip": 7,
+      "pointer": 0,
+      "bus-over-rim": 0,
+      "bus-over": 0,
+      "bus-over-spine": 0,
+      "bus-number": 0,
+      "bus-stack": 0,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 1905,
+    "errors": [],
+    "file": "district-dark.png"
+  },
+  {
+    "id": "downtown",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8790/?tiles=loose#12/39.7529/-105.0002",
+    "camera": {
+      "zoom": 12,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "counts": {
+      "hall": 2,
+      "hall-edge": 2,
+      "bus-rim": 187,
+      "bus": 437,
+      "bus-spine": 187,
+      "bus-part-time-rim": 23,
+      "bus-part-time": 18,
+      "bus-limited": 5,
+      "rail-rim": 287,
+      "rail": 287,
+      "station": 14,
+      "station-divider": 1,
+      "hall-name": 0,
+      "name": 9,
+      "letter": 17,
+      "letter-chip": 7,
+      "pointer": 0,
+      "bus-over-rim": 66,
+      "bus-over": 61,
+      "bus-over-spine": 32,
+      "bus-number": 7,
+      "bus-stack": 1,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 1,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 1647,
+    "errors": [],
+    "file": "downtown-dark.png"
+  },
+  {
+    "id": "union",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8790/?tiles=loose#14/39.7529/-105.0002",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -105.0002,
+        39.7529
+      ]
+    },
+    "counts": {
+      "hall": 1,
+      "hall-edge": 1,
+      "bus-rim": 72,
+      "bus": 148,
+      "bus-spine": 71,
+      "bus-part-time-rim": 2,
+      "bus-part-time": 1,
+      "bus-limited": 1,
+      "rail-rim": 86,
+      "rail": 83,
+      "station": 2,
+      "station-divider": 0,
+      "hall-name": 0,
+      "name": 1,
+      "letter": 11,
+      "letter-chip": 7,
+      "pointer": 0,
+      "bus-over-rim": 43,
+      "bus-over": 43,
+      "bus-over-spine": 19,
+      "bus-number": 2,
+      "bus-stack": 3,
+      "hall-label": 0,
+      "hall-label-var": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 7
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 602,
+    "errors": [],
+    "file": "union-dark.png"
+  },
+  {
+    "id": "civic",
+    "theme": "dark",
+    "url": "http://127.0.0.1:8790/?tiles=loose#14/39.7406/-104.9878",
+    "camera": {
+      "zoom": 14,
+      "center": [
+        -104.9878,
+        39.7406
+      ]
+    },
+    "counts": {
+      "hall": 2,
+      "hall-edge": 2,
+      "bus-rim": 85,
+      "bus": 186,
+      "bus-spine": 84,
+      "bus-part-time-rim": 4,
+      "bus-part-time": 4,
+      "bus-limited": 0,
+      "rail-rim": 0,
+      "rail": 0,
+      "station": 0,
+      "station-divider": 0,
+      "hall-name": 0,
+      "name": 0,
+      "letter": 0,
+      "letter-chip": 0,
+      "pointer": 0,
+      "bus-over-rim": 28,
+      "bus-over": 28,
+      "bus-over-spine": 0,
+      "bus-number": 3,
+      "bus-stack": 3,
+      "hall-label": 0,
+      "hall-label-var": 1,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 9
+    },
+    "controls": {
+      "#finder .bar": {
+        "left": 12,
+        "top": 12,
+        "right": 378,
+        "bottom": 56
+      },
+      "#steps": {
+        "left": 12,
+        "top": 772,
+        "right": 144,
+        "bottom": 816
+      },
+      "#theme-toggle": {
+        "left": 334,
+        "top": 772,
+        "right": 378,
+        "bottom": 816
+      },
+      "#locate-toggle": {
+        "left": 152,
+        "top": 772,
+        "right": 196,
+        "bottom": 816
+      },
+      "#mode-control": {
+        "left": 12,
+        "top": 66,
+        "right": 213.515625,
+        "bottom": 116
+      },
+      "#key-toggle": {
+        "left": 250.59375,
+        "top": 772,
+        "right": 326,
+        "bottom": 816
+      },
+      "#credit": {
+        "left": 8,
+        "top": 806,
+        "right": 390,
+        "bottom": 836
+      }
+    },
+    "transit": 434,
+    "errors": [],
+    "file": "civic-dark.png"
+  }
+]
