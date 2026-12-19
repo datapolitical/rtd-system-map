@@ -90,3 +90,64 @@ sheetTest('debug: key tap with dropped clicks, exactly as key.spec', async ({ sh
   await step('open2', '#key-toggle');
   await step('close2', '#key-toggle');
 });
+
+const hookManifest = async (page, commit) => {
+  await page.addInitScript((c) => {
+    const original = window.fetch;
+    window.fetch = (input, options) => {
+      const url = String(input?.url ?? input);
+      if (!url.includes('/deploy-manifest.json')) return original(input, options);
+      window.__manifestRequested = true;
+      return Promise.resolve(new Response(JSON.stringify({ commit: c }), { status: 200, headers: { 'content-type': 'application/json' } }));
+    };
+  }, commit);
+};
+const dump = async (page, label) => {
+  const res = await page.request.get('/faults');
+  const text = await res.text();
+  console.log(label, 'collector', res.status(), text.slice(0, 400),
+    'sent', JSON.stringify(await page.evaluate(() => [...(window.__faultReporter?.sent ?? [])])));
+};
+
+test('debug faults: js error', async ({ page }) => {
+  await hookManifest(page, 'dbg-js-' + Math.random().toString(36).slice(2, 7));
+  await page.goto('/?theme=light', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.sheetsReady && window.__faultReporter && window.__manifestRequested);
+  await page.evaluate(() => window.dispatchEvent(new ErrorEvent('error', { error: new TypeError('injected #305') })));
+  await page.waitForTimeout(1000);
+  await dump(page, 'DBG-JS');
+});
+
+test('debug faults: tile failure', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__failTiles = false;
+    const original = window.fetch;
+    window.fetch = (input, options) => {
+      const url = String(input?.url ?? input);
+      if (window.__failTiles && /\/tiles\//.test(url)) return Promise.reject(new TypeError('injected tile failure (#305)'));
+      return original(input, options);
+    };
+  });
+  await hookManifest(page, 'dbg-tile-' + Math.random().toString(36).slice(2, 7));
+  await page.goto('/?theme=light', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.sheetsReady && window.__faultReporter && window.__manifestRequested);
+  await page.evaluate(() => { window.__failTiles = true; window.sheetsMap.easeTo({ zoom: window.sheetsMap.getZoom() + 0.5, duration: 500, essential: true }); });
+  await page.waitForTimeout(1500);
+  await dump(page, 'DBG-TILE');
+});
+
+test('debug faults: transit gap', async ({ page }) => {
+  await hookManifest(page, 'dbg-gap-' + Math.random().toString(36).slice(2, 7));
+  await page.goto('/?theme=light', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.sheetsReady && window.__faultReporter && window.__manifestRequested);
+  await page.evaluate(async () => {
+    const map = window.sheetsMap;
+    const layers = map.getStyle().layers.filter(({ id }) => /^(rail|bus)-/.test(id));
+    const saved = layers.map(({ id }) => [id, map.getFilter(id)]);
+    for (const { id } of layers) map.setFilter(id, ['boolean', false]);
+    await new Promise((resolve) => { map.once('moveend', resolve); map.easeTo({ zoom: map.getZoom() + 1, duration: 2500, essential: true, easing: (t) => t }); });
+    for (const [id, filter] of saved) map.setFilter(id, filter);
+  });
+  await page.waitForTimeout(1000);
+  await dump(page, 'DBG-GAP');
+});
