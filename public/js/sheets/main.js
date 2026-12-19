@@ -1728,14 +1728,16 @@ async function setKeyOpen(on, { focus = true } = {}) {
   // showed a short panel that then grew by a few hundred pixels, moving the
   // close button out from under a finger already on it. Wait for the content
   // first (a later toggle wins if one arrives meanwhile), then reveal once.
-  if (on && !keyCode) {
-    try { await loadKey(); } catch { /* show what we have */ }
+  if (on) {
+    if (!keyCode) { try { await loadKey(); } catch { /* show what we have */ } }
+    // The time chooser's words and buttons come from the directory.
+    try { await readDirectory(); } catch { /* build without it */ }
     if (request !== keyOpenRequest) return;
+    // Fill the panel before it is shown: it is bottom-anchored, so any content
+    // added after the reveal moves the close button up under the tap that just
+    // opened it.
+    buildKeyPanel();
   }
-  // Fill the panel before it is shown: it is bottom-anchored, so any content
-  // added after the reveal moves the close button up under the tap that just
-  // opened it.
-  if (on) buildKeyPanel();
   keyOpen = on;
   keyPanel.hidden = !on;
   keyToggle.setAttribute('aria-expanded', String(on));
