@@ -6,8 +6,8 @@ import { initLocate, accuracyRing, headingCone, keyBottomAnchor } from '../publi
 test('key card clears the always-visible locate button even when locate is off (#386 follow-up)', () => {
   // Production 4ba7f182, phone z14: the off-state locate circle covered the
   // first route numbers of the "15TH & 17TH ST" key card. The button is
-  // rendered (and occupies space above #steps) whether pressed or not, so
-  // the key's bottom anchor must clear its top in BOTH states.
+  // rendered (in #steps' row) whether pressed or not, so the key's bottom
+  // anchor must clear its top in BOTH states.
   const stepsTop = 700, locateTop = 648; // locate sits 8px above steps, 44px tall
   assert.equal(keyBottomAnchor({ on: false, locateTop, stepsTop }), locateTop);
   assert.equal(keyBottomAnchor({ on: true, locateTop, stepsTop }), locateTop);
@@ -520,8 +520,8 @@ test('off control is a compact corner button in the page (not a wide pill over t
 
 test('key legend anchor: locate button always visible, so off and on both clear it; tip raises it further', () => {
   // #386 follow-up (prod 4ba7f182): the off-state circle covered key numbers.
-  // Stock put the key 12px above #steps, but the locate button occupies the
-  // strip above #steps in both states, so the anchor must clear it always.
+  // The locate button stands in #steps' row in both states, so the anchor
+  // must clear it always.
   assert.equal(keyBottomAnchor({ on: false, tipVisible: false, locateTop: 600, tipTop: 500, stepsTop: 700 }), 600, 'off: still clears the visible locate button');
   assert.equal(keyBottomAnchor({ on: true, tipVisible: false, locateTop: 600, tipTop: 500, stepsTop: 700 }), 600, 'on: clears locate button');
   assert.equal(keyBottomAnchor({ on: true, tipVisible: true, locateTop: 600, tipTop: 500, stepsTop: 700 }), 500, 'tip visible: clears tip too');
@@ -557,7 +557,7 @@ test('rendered geometry: key bottom clears button, off-button protrusion and pil
   assert.ok(keyBottom({}) <= locateTop - 12, 'off: key clears the circle by the 12px gap');
   assert.ok(keyBottom({ off: true }) <= offTop - 12, 'on: key clears the protruding off button by 12px, not 2px');
   assert.ok(keyBottom({ off: true, status: true }) <= statusTop - 12, 'pill showing: key clears it');
-  assert.ok(statusElBottom > locateTop, 'pill overlaps the button strip when shown (why it must be cleared)');
+  assert.ok(statusElBottom <= locateTop, 'pill sits above the row, clear of the button');
 });
 
 test('#533: denied shows <geolocation> recovery; its position runs normal fix path and hides it', async () => {

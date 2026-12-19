@@ -1,0 +1,4 @@
+first visit: http://127.0.0.1:8788/?theme=light (median of 1; ms, KB, count) GL: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)
+profile	ttfb	fcp	ready	kb	n	chainDepth	tbt
+4g	4	100	3169	833	34	5	1480
+4g ready each run: 3169

@@ -1,0 +1,31 @@
+{
+ "browser": "chromium",
+ "reps": [
+  {
+   "zoom0": 11,
+   "zoom1": 11.756074417113911,
+   "drawn": 22,
+   "blank": 0,
+   "meanGapMs": 41,
+   "p95GapMs": 118,
+   "maxGapMs": 140,
+   "over50": 4
+  },
+  {
+   "zoom0": 11,
+   "zoom1": 11.756074417113911,
+   "drawn": 26,
+   "blank": 0,
+   "meanGapMs": 33,
+   "p95GapMs": 57,
+   "maxGapMs": 107,
+   "over50": 4
+  }
+ ],
+ "median": {
+  "meanGapMs": 33,
+  "p95GapMs": 57,
+  "over50": 4,
+  "blank": 0
+ }
+}
