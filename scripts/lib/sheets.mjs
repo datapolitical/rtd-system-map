@@ -4406,7 +4406,7 @@ const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[
  * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
  * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, clear = () => true, repeats = null, prior = null } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, expand = null, clear = () => true, repeats = null, prior = null } = {}) {
   const out = [];
   const named = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
@@ -4421,13 +4421,26 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       else runs.push({ list: list(streets[j]), at: along, len, path: [...paths[n]], pieces: [{ from: 0, len }], of: [streets[j]] });
       along += len;
     });
+    // What the street carries where each run lies: its own routes and those of every run
+    // within a label's spacing of it. A list that leaves some of them out must say so
+    // (`omitted`), or a rider takes it for the street's whole list.
+    const routeSet = (text) => new Set(String(expand ? expand(text) : text).split(' ').filter(Boolean));
+    const within = every;
+    for (const run of runs) {
+      run.near = routeSet(run.list);
+      for (const o of runs) if (o !== run && o.at < run.at + run.len + within && run.at < o.at + o.len + within) for (const r of routeSet(o.list)) run.near.add(r);
+    }
     const set = [];
     // Each placed label's glyph stretch along the street, where a homeless label's
     // glyph must not run into one already placed (#321).
     const glyphs = [];
     const place = (run, { coverage = false, covered = null } = {}) => {
       const top = run.of.reduce((a, b) => (CLASS_ORDER.indexOf(b.cls) > CLASS_ORDER.indexOf(a.cls) ? b : a));
-      const label = { ...top, routes: run.list };
+      // Routes on this stretch the list leaves out, counted once each: the page sets `+N`
+      // after the list, so it never reads as the street's whole list.
+      const own = routeSet(run.list);
+      const omitted = run.near ? [...run.near].filter((r) => !own.has(r)).length : 0;
+      const label = { ...top, routes: run.list, ...(omitted ? { omitted } : {}) };
       // In one row where the run holds the list that way; in two, stacked, where it holds only that.
       const rows = [1, 2].find((r) => run.len >= width(label, r));
       if (!rows) return;
@@ -4501,7 +4514,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           }
           set.push(at);
           glyphs.push([at - span / 2, at + span / 2]);
-          out.push({ path, rows, routes: run.list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
+          out.push({ path, rows, routes: run.list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), ...(omitted ? { omitted } : {}), run: { path: run.path, pieces: run.pieces, mid } });
           break;
         }
       }
@@ -5661,7 +5674,10 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     return rest.length ? [{ ...s, routes: rest.join(' ') }] : [];
   });
   // The figures and their halo, with clear air at each end so they stop short of a cross street.
-  const width = (s, rows = 1) => Math.max(...(rows > 1 ? stacked(s.routes) : [listed(s.routes)]).map((row) => row.length)) * size * 0.5 + 2 * SIZES.busLabelAir;
+  // A list that leaves routes out carries `+N` after it (labelRuns `omitted`), and that tail is
+  // figures too, so it is counted in the room the list needs.
+  const tail = (s) => (s.omitted ? ` +${s.omitted}` : '');
+  const width = (s, rows = 1) => (Math.max(...(rows > 1 ? stacked(s.routes) : [listed(s.routes)]).map((row) => row.length)) + tail(s).length) * size * 0.5 + 2 * SIZES.busLabelAir;
   const sides = new Map();
   const nearBus = streetIndex(bus);
   // The side chosen across zooms for a stretch like this one (#331): the nearest entry
@@ -5844,7 +5860,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   // The wider drawing's anchors for route lists and street names (#331), so a shared copy
   // keeps its place across the band edge. Null on the widest drawing, which has none.
   const listPrior = wider ? listPriors(wider, sheet.zoom) : null;
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);
@@ -5856,7 +5872,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       if (naming) {
         const name = runStreet({ path: run.path, routes: common.full(run.routes) }, onStreets(), reach, SIZES.streetAhead[sheet.id]);
         const piece = run.run.pieces.find((q) => q.from <= run.run.mid && run.run.mid <= q.from + q.len) ?? { from: 0, len: length(run.run.path) };
-        const span = (wordsWide(name ?? '') + size * SIZES.nameGap + listed(run.routes).length * size * 0.5 + 2 * SIZES.busLabelAir) * 1.15;
+        const span = (wordsWide(name ?? '') + size * SIZES.nameGap + (listed(run.routes).length + tail(run).length) * size * 0.5 + 2 * SIZES.busLabelAir) * 1.15;
         if (name && span <= piece.len) {
           const mid = Math.min(piece.from + piece.len - span / 2, Math.max(piece.from + span / 2, run.run.mid));
           let path = partOf(run.run.path, mid - span / 2, mid + span / 2);
@@ -5868,7 +5884,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       if (lead) named.push({ name: lead.name, at: pointAlong(lead.path, length(lead.path) / 2) });
       lists.push({ run, rows: 1, path: lead?.path ?? run.path, on: run.path, lead: lead?.name ?? null, at: features.length });
       numbered.push({ path: lead?.path ?? run.path, rows: 1, cls: run.cls, side: below.side ?? 1 });
-      features.push(feature({ kind: 'bus-label', cls: run.cls, ...timesOf(run), label: listed(run.routes), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...below, ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), ...(lead ? { street: lead.name } : {}) },
+      features.push(feature({ kind: 'bus-label', cls: run.cls, ...timesOf(run), label: listed(run.routes), ...allRoutes(run.routes), ...(run.omitted ? { omitted: run.omitted } : {}), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...below, ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), ...(lead ? { street: lead.name } : {}) },
         { type: 'LineString', coordinates: (lead?.path ?? run.path).map(back) }));
       continue;
     }
@@ -5876,7 +5892,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     lists.push({ run, rows: run.rows, path: run.path, on: run.path, lead: null, at: features.length });
     numbered.push({ path: run.path, rows: run.rows, cls: run.cls, side: below.side ?? 1 });
     const [a, b] = [run.path[0], run.path.at(-1)];
-    features.push(feature({ kind: 'bus-stack', cls: run.cls, ...timesOf(run), label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
+    features.push(feature({ kind: 'bus-stack', cls: run.cls, ...timesOf(run), label: stacked(run.routes).join('\n'), ...allRoutes(run.routes), ...(run.omitted ? { omitted: run.omitted } : {}), n: run.n, ...(run.homeless ? { homeless: true } : {}), ...(whySide ? { sideWhy: whySide } : {}), ...labelPair(run), angle: Math.round((Math.atan2(b[1] - a[1], b[0] - a[0]) * 1800) / Math.PI) / 10, ...below },
       { type: 'Point', coordinates: back(pointAlong(run.path, length(run.path) / 2)) }));
   }
   // A list's lettering, on the side of its street the page sets it (labelSide's `up`, or below):

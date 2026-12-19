@@ -1085,6 +1085,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       const side = (sign) => ['case', ['has', 'acls'], two(sign), one(sign)];
       return ['case', ['==', ['get', 'side'], -1], side(-1), side(1)];
     };
+    // A list that leaves routes out says so: `+N` after it, so it never reads as the street's
+    // whole list (scripts/lib/sheets.mjs, labelRuns `omitted`).
+    const omittedTail = ['case', ['has', 'omitted'], ['concat', ' +', ['to-string', ['get', 'omitted']]], ''];
     const busNumber = (filter) => ({ filter,
       // Set just beside the street, not on it: on it, the line shows between the figures and a
       // comma reads as a dash. The offset is the street's half width and a little air, in ems.
@@ -1099,7 +1102,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       // 1.52× narrower than at 16.0); pan or zoom out and it returns. That is geography, stated.
       layout: { 'symbol-placement': 'line', 'symbol-spacing': n === 4 ? 160 : sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
         ...(n === 4 ? { 'text-allow-overlap': true } : {}),
-        'text-field': ['case', ['has', 'street'], ['format', ['get', 'street'], { 'text-color': c.busStreetName, 'text-font': ['literal', FONT.regular] }, '\u2003', {}, ['get', 'label'], {}], ['get', 'label']],
+        'text-field': ['case', ['has', 'street'], ['format', ['get', 'street'], { 'text-color': c.busStreetName, 'text-font': ['literal', FONT.regular] }, '\u2003', {}, ['concat', ['get', 'label'], omittedTail], {}], ['concat', ['get', 'label'], omittedTail]],
         'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-angle': 25, 'text-padding': 4,
         // The build says which side has room (`side` -1: below the figures, where a street runs close above).
         'text-offset': liftBeside(0),
@@ -1110,7 +1113,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // of lettering turned the way its street runs, so both rows show or neither does. Its middle sits half a row
     // farther off the street than a single row's, so the nearer row is where a single row would be.
     const busStack = (filter) => ({ filter,
-      layout: { 'text-field': ['get', 'label'], 'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-width': 100, 'text-line-height': ROW_HEIGHT, 'text-justify': 'center', 'text-padding': 2,
+      layout: { 'text-field': ['concat', ['get', 'label'], omittedTail], 'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-width': 100, 'text-line-height': ROW_HEIGHT, 'text-justify': 'center', 'text-padding': 2,
         ...(n === 4 ? { 'text-allow-overlap': true } : {}),
         'text-rotate': ['get', 'angle'], 'text-rotation-alignment': 'map', 'text-letter-spacing': 0.02, 'symbol-sort-key': ['-', 0, ['get', 'n']],
         'text-offset': liftBeside(ROW_HEIGHT / 2) },

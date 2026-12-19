@@ -2299,7 +2299,9 @@ figure is cut by it. A stack's side is judged over the whole band its rows
 take, not the middle row alone, so a parallel street under either row
 counts as crowding it; where neither side is clear, the list is set in its
 shorter form in one row if that fits, else the street is not labelled on
-that sheet and a tap gives the list. Below zoom 12 there are no such
+that sheet and a tap gives the list. A list that leaves out routes the same
+stretch carries ends in `+N`, so it never reads as the street's whole list;
+a tap still gives the full list. Below zoom 12 there are no such
 layers, the lines' weight says how often a bus comes, and a tap on a line
 says which route it
 is and where it goes. The list is tied to one street, not to one line

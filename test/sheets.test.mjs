@@ -770,6 +770,20 @@ test('a route list does not repeat its numbers within a screen (lettering audit 
   assert.deepEqual(half.map((r) => r.routes), ['1']);
 });
 
+test('a route list that leaves out routes carried within a spacing says so, so it never reads complete', () => {
+  const st = (x0, x1, routes = '1') => ({ routes, cls: 'c15', n: 1, path: [[x0, 0], [x1, 0]] });
+  // Two lists of one street a label's spacing apart: the shorter is marked with how many it leaves out.
+  const runs = labelRuns([st(0, 200, '1 2'), st(200, 400, '1 2 3')], 200, () => 50);
+  assert.equal(runs.find((r) => r.routes === '1 2')?.omitted, 1, 'the shorter list says one route more is here');
+  assert.equal(runs.find((r) => r.routes === '1 2 3')?.omitted, undefined, 'the fuller list reads complete');
+  // Far enough apart, each stands for its own block and neither is marked.
+  const apart = labelRuns([st(0, 200, '1 2'), st(2000, 2200, '1 2 3')], 200, () => 50);
+  assert.equal(apart.find((r) => r.routes === '1 2')?.omitted, undefined);
+  // A common name stands for its whole family: expanded, it leaves nothing out.
+  const family = labelRuns([st(0, 200, '83'), st(200, 400, '83D 83L')], 200, () => 50, () => true, { expand: (t) => String(t).split(' ').flatMap((r) => (r === '83' ? ['83D', '83L'] : [r])).join(' ') });
+  assert.equal(family.find((r) => r.routes === '83')?.omitted, undefined);
+});
+
 test('a homeless list is set grown only where its glyph carries every route it names (#321)', () => {
   const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
   const wide = (s, rows = 1) => (rows > 1 ? 46 : String(s.routes).split(' ').join(', ').length * 4.25 + 8);
