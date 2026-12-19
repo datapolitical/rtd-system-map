@@ -1761,7 +1761,9 @@ if (keyToggle && keyPanel) {
     if (e.detail && performance.now() - keyCloseTappedAt < 800) return;
     setKeyOpen(false);
   });
-  keyPanel.addEventListener('keydown', (e) => { if (e.key === 'Escape') setKeyOpen(false); });
+  // Escape closes the Key from anywhere on the page, not only while focus is inside
+  // the panel, and setKeyOpen gives the focus back to the Key button (#976).
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && keyOpen) setKeyOpen(false); });
   map.on('moveend', () => { if (keyOpen) buildKeyPanel(); });
   map.on('idle', () => { if (keyOpen) buildKeyPanel(); });
   new MutationObserver(() => { if (!card.hidden) setKeyOpen(false, { focus: false }); })
@@ -2045,7 +2047,7 @@ function goTo(r, from) {
 }
 // The search script and RTD's files it reads load when the box is first used, never at page load.
 const finder = document.querySelector('#finder');
-finder?.addEventListener('focusin', () => import('../search/box.js').then(({ initSearch }) => initSearch({ root: finder, open: goTo })), { once: true });
+finder?.addEventListener('focusin', () => import('../search/box.js').then(({ initSearch }) => initSearch({ root: finder, open: goTo, dismiss: () => goView?.dismissSearch() })), { once: true });
 
 // --- The picture shown while the map loads (index.html, #poster) -----------------
 
