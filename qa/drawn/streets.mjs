@@ -128,11 +128,11 @@ export function consistentStreetFaults(layers, opts) {
   const at = (z) => layers.find((l) => l.z === z);
   const a = at(16), b = at(17);
   if (!a || !b) return [];
-  const key = (f) => `${f.layer}|${f.route ?? ''}`;
+  const key = (f) => (f.route ? String(f.route) : f.layer);
   const one = { ...opts, minRun: 1, bounded: true };
   const lower = new Set(streetFaults(a.frame, one).map(key));
-  // One row per route and layer, at its worst vertex: the district summary
-  // says which line is off the grid, not every vertex along it.
+  // One row per route, at its worst vertex: the district summary says
+  // which line is off the grid, not every vertex or drawing of it.
   const worst = new Map();
   for (const f of streetFaults(b.frame, one)) {
     const k = key(f);
