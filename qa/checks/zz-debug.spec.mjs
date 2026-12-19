@@ -91,6 +91,11 @@ sheetTest('debug: key tap with dropped clicks, exactly as key.spec', async ({ sh
   await step('close2', '#key-toggle');
 });
 
+const wireFaults = (page) => {
+  page.on('request', (r) => { if (r.url().includes('/faults')) console.log('FAULT-REQ', r.method(), r.url()); });
+  page.on('response', (r) => { if (r.url().includes('/faults')) console.log('FAULT-RES', r.status(), r.url()); });
+  page.on('pageerror', (e) => console.log('FAULT-PAGEERR', e.stack || e.message));
+};
 const hookManifest = async (page, commit) => {
   await page.addInitScript((c) => {
     const original = window.fetch;
@@ -110,6 +115,7 @@ const dump = async (page, label) => {
 };
 
 test('debug faults: js error', async ({ page }) => {
+  wireFaults(page);
   await hookManifest(page, 'dbg-js-' + Math.random().toString(36).slice(2, 7));
   await page.goto('/?theme=light', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady && window.__faultReporter && window.__manifestRequested);
@@ -119,6 +125,7 @@ test('debug faults: js error', async ({ page }) => {
 });
 
 test('debug faults: tile failure', async ({ page }) => {
+  wireFaults(page);
   await page.addInitScript(() => {
     window.__failTiles = false;
     const original = window.fetch;
@@ -137,6 +144,7 @@ test('debug faults: tile failure', async ({ page }) => {
 });
 
 test('debug faults: transit gap', async ({ page }) => {
+  wireFaults(page);
   await hookManifest(page, 'dbg-gap-' + Math.random().toString(36).slice(2, 7));
   await page.goto('/?theme=light', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady && window.__faultReporter && window.__manifestRequested);
