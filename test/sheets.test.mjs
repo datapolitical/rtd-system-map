@@ -1654,6 +1654,28 @@ test("where lines end together at a bar its name carries their letters, and a st
   assert.equal(once.find((n) => !n.railAlt.length).letters.map((l) => l.route).join(''), 'ABEW');
 });
 
+test('a station\'s platform-group marks are joined by the walk between them, from zoom 11', () => {
+  const s4 = SHEETS.find((s) => s.id === 4);
+  const origin4 = toPx([-105, 39.75], s4.zoom);
+  const at4 = (x, y) => toLonLat([origin4[0] + x, origin4[1] + y], s4.zoom);
+  const rail = (route, slot, y) => line({ mode: 'rail', route, color: '#57C1E9', slot }, [at4(0, y), at4(300, y)]);
+  // Two pairs of lines, 60 px apart, with the station between them: two platform groups.
+  const lines = railLines(all([rail('A', -0.5, 0), rail('B', 0.5, 0), rail('C', -0.5, 60), rail('E', 0.5, 60)]), s4);
+  const marks = stationMarks(all([point({ id: 1, name: 'Mill', served: true, lines: 'A B C E', end: true }, at4(150, 30))]), lines, s4);
+  assert.equal(marks.length, 1);
+  assert.equal(marks[0].more.length, 1, 'two platform groups');
+  assert.equal(marks[0].walks.length, 1, 'one walk between them');
+  const middle = (bar) => [(bar[0][0] + bar[1][0]) / 2, (bar[0][1] + bar[1][1]) / 2];
+  assert.deepEqual(marks[0].walks[0], [middle(marks[0].ends), middle(marks[0].more[0])], 'from mark to mark');
+  // The walk comes with the capsules: the overview drawings keep the hub's ring and no walk.
+  const s1 = SHEETS.find((s) => s.id === 1);
+  const origin1 = toPx([-105, 39.75], s1.zoom);
+  const at1 = (x, y) => toLonLat([origin1[0] + x, origin1[1] + y], s1.zoom);
+  const wide = railLines(all([line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: -0.5 }, [at1(0, 0), at1(300, 0)]),
+    line({ mode: 'rail', route: 'B', color: '#57C1E9', slot: 0.5 }, [at1(0, 0), at1(300, 0)])]), s1);
+  for (const m of stationMarks(all([point({ id: 1, name: 'Mill', served: true, lines: 'A B' }, at1(150, 0))]), wide, s1)) assert.deepEqual(m.walks, []);
+});
+
 test('a selected line gets its own nearby platform label', () => {
   const ink = (route) => ({ route, color: '#57C1E9' });
   const mark = { id: 1, name: 'Central', hub: true, end: true, lines: 'A B C', count: 3,

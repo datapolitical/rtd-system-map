@@ -953,12 +953,16 @@ function namesOffChromeFor(drawing, rects, box) {
   const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
   const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
   const at = (c) => map.project(c);
-  const dropped = [...new Set([
-    ...coveredLabels(names, rects, at, scale),
-    ...edgeLabels(names, { width: box.width, height: box.height }, at, scale),
-  ])].sort();
-  const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
+  const covered = [...new Set(coveredLabels(names, rects, at, scale))].sort();
+  const off = new Set(edgeLabels(names, { width: box.width, height: box.height }, at, scale));
+  const dropped = [...new Set([...covered, ...off])].sort();
   for (const id of ids) {
+    // A name cut by the screen edge is left off whole, but its station's letters are held
+    // at the mark, which is on the screen: they stay, so the bar is not left blank. Under a
+    // control both go, the letters with the name they belong to.
+    const chip = id.startsWith('letter-chip') || id.startsWith('letter-square');
+    const held = chip ? covered : dropped;
+    const clause = held.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', held]]] : null;
     const current = map.getFilter(id);
     // Our own clause from the last pass is not part of the base: strip it before
     // remembering, or a pick's filter change is lost when the clause drops away and
@@ -975,8 +979,10 @@ function namesOffChromeFor(drawing, rects, box) {
 function namesOffChrome() {
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
-  const i = DRAWINGS.indexOf(activeDrawing());
-  for (const drawing of [DRAWINGS[i - 1], DRAWINGS[i], DRAWINGS[i + 1]].filter(Boolean)) namesOffChromeFor(drawing, rects, box);
+  // Every drawing with a name layer, not only the active one and its neighbours: a
+  // handoff can leave an older drawing's names drawn while the new one settles, and a
+  // name under a control or past the screen edge is judged the same wherever it came from.
+  for (const drawing of DRAWINGS) if (map.getLayer(`name-${drawing.id}`)) namesOffChromeFor(drawing, rects, box);
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
