@@ -96,6 +96,7 @@ export function streetFaults(frame, { maxOff = 12, minRun = 2, bounded = false }
               layer: line.layer,
               route: line.route ?? line.properties?.routes ?? null,
               px: worst.p,
+              off: worst.d,
               msg: `route runs ${run.length} vertices, up to ${worst.d.toFixed(0)} px, off every street`,
             });
           }
@@ -130,5 +131,14 @@ export function consistentStreetFaults(layers, opts) {
   const key = (f) => `${f.layer}|${f.route ?? ''}`;
   const one = { ...opts, minRun: 1, bounded: true };
   const lower = new Set(streetFaults(a.frame, one).map(key));
-  return streetFaults(b.frame, one).filter((f) => lower.has(key(f))).map((f) => ({ ...f, zoom: 17 }));
+  // One row per route and layer, at its worst vertex: the district summary
+  // says which line is off the grid, not every vertex along it.
+  const worst = new Map();
+  for (const f of streetFaults(b.frame, one)) {
+    const k = key(f);
+    if (!lower.has(k)) continue;
+    const had = worst.get(k);
+    if (!had || (f.off ?? 0) > (had.off ?? 0)) worst.set(k, f);
+  }
+  return [...worst.values()].map((f) => ({ ...f, zoom: 17 }));
 }
