@@ -197,7 +197,11 @@ test('warm requests the next sheet and picked route below their boundary @deep',
   const route = station.properties.buses.split(' ')[0];
   const tileRequests = new Set();
   page.on('request', (request) => {
-    const [, source] = new URL(request.url()).pathname.match(/^\/tiles\/([^/]+)\//) ?? [];
+    // Tiles come loose (/tiles/sheet-1/12/1/2.pbf) or packed in an archive
+    // (/tiles/sheet-1-overview-<hash>.pmtiles, the published form): name the
+    // source either way.
+    const name = new URL(request.url()).pathname.match(/^\/tiles\/([^/]+)/)?.[1];
+    const source = name?.replace(/\.pmtiles$/, '').replace(/-(overview|mid|street)-[0-9a-f]+$/, '');
     if (source) tileRequests.add(source);
   });
   await page.goto(`/#${start}/${lat}/${lon}/bus/${encodeURIComponent(route)}`);

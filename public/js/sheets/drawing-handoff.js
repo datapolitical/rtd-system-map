@@ -29,14 +29,20 @@ export function installDrawingLayers(map, specs) {
 
 function warm(needed, target, active, moving) {
   const index = DRAWINGS.indexOf(target);
-  // Keep both neighbours ready for a reversal. If the camera skips ahead
-  // while tiles are loading, finish the next step up from the visible drawing.
-  for (const drawing of DRAWINGS.slice(Math.max(0, index - 1), index + 3)) needed.add(drawing);
-  const following = DRAWINGS[DRAWINGS.indexOf(active) + 1];
-  if (following && following.zoom < target.zoom) needed.add(following);
-  // Keep coarse coverage on a multi-band jump. The opening drawing has
-  // local lettering even when the district drawing's labels are offscreen.
-  if (moving) {
+  // Only the band and the one above it: a drawing warmed at its own zoom from a
+  // wide camera covers a huge area, and those requests clog the queue for the
+  // drawing the camera is about to reach. The handoff keeps the outgoing drawing
+  // drawn until the incoming one is ready, so a reversal re-warms as it arrives.
+  needed.add(target);
+  const next = DRAWINGS[index + 1];
+  if (next) needed.add(next);
+  const previous = DRAWINGS[index - 1];
+  if (!moving && previous) needed.add(previous);
+  // A jump of more than one band (a pinch) keeps coarse cover: the drawing the
+  // camera lands on can take a while over a slow link, and a wide drawing that is
+  // already loaded is what stays on screen meanwhile.
+  const activeIndex = DRAWINGS.indexOf(active);
+  if (moving && Math.abs(index - activeIndex) >= 2) {
     needed.add(DRAWINGS[0]);
     needed.add(DRAWINGS[1]);
   }
@@ -51,6 +57,18 @@ function coversViewport(manager) {
   const tiles = manager.getIds().map((id) => manager.getTileByID(id)).filter((tile) => !tile.holdingForSymbolFade());
   return tiles.length > 0 && tiles.every((tile) => tile.hasData());
 }
+
+// The crossfade at a drawing edge runs only while the camera zooms. When it stops
+// (moveend) the map settles on the active drawing's labels over this short fade:
+// both drawings' copies were held at partial opacity inside the band, and their
+// baked places differ slightly, so left mixed they read as ghosted text (#922,
+// #923). A native paint transition fades them to one drawing without a pop and
+// without re-placing symbols every frame.
+export const SETTLE_MS = 180;
+// The neighbour's opacity reaches 0 at SETTLE_MS; hide its layers a couple of
+// frames later, once they are already transparent and the gate change cannot pop.
+const SETTLE_HIDE_MS = SETTLE_MS + 50;
+const FADE_PAINT = ['text-opacity', 'icon-opacity'];
 
 export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let active = initial;
@@ -67,6 +85,64 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   // gets another _updateSources to undo it (dump2: name-1.5 back at minzoom 24, idle).
   let lastZoom = null;
   let debugState = {};
+  // The crossfade expressions each fading layer was built with, so the rest state
+  // can replace them with a plain opacity and movement can put them back.
+  let fadePaint = new Map();
+  // At rest only one drawing's labels are visible: `restFor` is that drawing's id
+  // (while settling and once settled), or null when the camera is zooming.
+  let restFor = null;
+  let restSettled = false;
+  let settleTimer = null;
+
+  function cancelSettle() {
+    if (settleTimer !== null) { clearTimeout(settleTimer); settleTimer = null; }
+  }
+
+  // Put the zoom crossfade back when the camera starts zooming.
+  function fadeAgain() {
+    cancelSettle();
+    restFor = null;
+    restSettled = false;
+    debugState = { ...debugState, rest: null, settling: null };
+    for (const [layer, values] of fadePaint) {
+      for (const [prop, original] of Object.entries(values)) {
+        if (JSON.stringify(map.getPaintProperty?.(layer.id, prop)) === JSON.stringify(original)) continue;
+        map.setPaintProperty(layer.id, prop, original);
+      }
+    }
+  }
+
+  // Settle the labels of every fading layer on one drawing: the active drawing's
+  // at full opacity, the others at zero. With the per-layer opacity transitions
+  // (below) MapLibre fades between the mixed crossfade and this state; no label
+  // disappears in a single frame. The neighbour stays in its fade-window gate
+  // until the fade has finished, then show() hides it.
+  function settleOn(drawing) {
+    if (restFor === drawing.id && (restSettled || settleTimer !== null)) return;
+    cancelSettle();
+    for (const [id, group] of layers) {
+      for (const layer of group) {
+        const values = fadePaint.get(layer);
+        if (!values) continue;
+        const value = id === drawing.id ? 1 : 0;
+        for (const prop of Object.keys(values)) {
+          if (map.getPaintProperty?.(layer.id, prop) === value) continue;
+          map.setPaintProperty(layer.id, prop, value);
+        }
+      }
+    }
+    restFor = drawing.id;
+    restSettled = false;
+    debugState = { ...debugState, rest: null, settling: drawing.id };
+    settleTimer = setTimeout(() => {
+      settleTimer = null;
+      if (restFor !== drawing.id) return;
+      restSettled = true;
+      debugState = { ...debugState, rest: drawing.id, settling: null };
+      show(drawing, lastZoom);
+    }, SETTLE_HIDE_MS);
+    settleTimer?.unref?.();
+  }
 
   // A neighbouring drawing's fading layers (#331) show only inside the ±LETTER_FADE window
   // around the edge the two drawings share, gated to that window so MapLibre hides them
@@ -82,16 +158,25 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       const visible = id === active.id;
       const boundary = Math.abs(other - index) === 1 ? DRAWINGS[Math.max(other, index)].zoom : null;
       for (const layer of group) {
-        const fading = !visible && boundary !== null && zoom !== null && fadesAtEdge(layer.id)
+        const fading = !visible && !restSettled && boundary !== null && zoom !== null && fadesAtEdge(layer.id)
           && zoom >= boundary - LETTER_FADE && zoom < boundary + LETTER_FADE;
         // A layer's own first zoom also holds back a neighbour's crossfade of it (#578): the
         // hall name must not fade in from 12.5 just because the drawing above is fading.
         const first = from.get(baseId(layer.id)) ?? 0;
-        if (visible) { layer.minzoom = first; layer.maxzoom = 24; }
+        // show() runs from _updateSources on every frame of a move, but the gates it
+        // computes change only when the drawing does (the fade window is a fixed span
+        // around an edge). Assigning an unchanged minzoom/maxzoom still marks the style
+        // changed and keeps isStyleLoaded() false through the whole sweep, so write only
+        // what differs: an idempotent show() leaves the style settled.
+        const gate = (minzoom, maxzoom) => {
+          if (layer.minzoom !== minzoom) layer.minzoom = minzoom;
+          if (layer.maxzoom !== maxzoom) layer.maxzoom = maxzoom;
+        };
+        if (visible) gate(first, 24);
         else if (fading && Math.max(boundary - LETTER_FADE, first) < boundary + LETTER_FADE) {
-          layer.minzoom = Math.max(boundary - LETTER_FADE, first); layer.maxzoom = boundary + LETTER_FADE;
+          gate(Math.max(boundary - LETTER_FADE, first), boundary + LETTER_FADE);
         }
-        else { layer.minzoom = 24; layer.maxzoom = 24; hidden.add(layer.id); }
+        else { gate(24, 24); hidden.add(layer.id); }
       }
     }
   }
@@ -111,25 +196,59 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       // when MapLibre serializes layers again (for example, on a route pick).
       const serialize = layer.serialize.bind(layer);
       layer.serialize = () => ({ ...serialize(), minzoom: 0 });
+      if (fadesAtEdge(layer.id)) {
+        const values = {};
+        for (const prop of FADE_PAINT) {
+          const original = map.getPaintProperty?.(layer.id, prop);
+          if (original === undefined) continue;
+          values[prop] = original;
+          map.setPaintProperty(layer.id, `${prop}-transition`, { duration: SETTLE_MS, delay: 0 });
+        }
+        fadePaint.set(layer, values);
+      }
       group.push(layer);
     }
     show(active);
   }
 
+  map.on('moveend', () => {
+    if (!map.isMoving()) settleOn(active);
+  });
+
   map.on('style.load', () => {
     const style = map.style;
+    cancelSettle();
+    restFor = null;
+    restSettled = false;
+    fadePaint = new Map();
     const updateSources = style._updateSources.bind(style);
     const managers = style.tileManagers;
+    // The camera a drawing will be shown with: the live view at the drawing's own
+    // zoom. Staging with the live (wider) camera asks for every tile the wide view
+    // could reach at that zoom; the set then shrinks every frame, cancelling and
+    // restarting requests, so the drawing is still loading when its band arrives.
+    const staged = new Map();
+    const cameraFor = (drawing) => {
+      const view = map._camera?._viewAsDrawn?.();
+      if (!view) return null;
+      // The staged camera's zoom is the drawing's, so the live zoom is not part of the key.
+      const key = [view.center.lng, view.center.lat, view.bearingInRadians, view.pitchInRadians, view.rollInRadians, view.width, view.height].join(',');
+      const hit = staged.get(drawing.id);
+      if (hit?.key === key) return hit.camera;
+      const camera = map._camera._projectState({ ...view, zoom: Math.floor(drawing.zoom) });
+      staged.set(drawing.id, { key, camera });
+      return camera;
+    };
     for (const drawing of DRAWINGS) {
       for (const set of ['ground', 'sheet', 'routes']) {
         const manager = managers[`${set}-${drawing.id}`];
         const update = manager.update.bind(manager);
         manager.update = (camera, ...args) => {
           if (!manager.used) return update(camera, ...args);
-          // Select stable overscaled tile IDs for each drawing. Keep the
-          // real camera matrices for coverage, and parse the buckets at the
-          // drawing's zoom so warmed tiles are ready to paint at its boundary.
-          update({ ...camera, zoom: Math.floor(drawing.zoom) }, ...args);
+          // Select tiles from the view this drawing will be shown at: the same
+          // center, bearing and pitch at the drawing's own zoom. The live camera
+          // is kept for coverage and rendering.
+          update(cameraFor(drawing) ?? camera, ...args);
           manager.projectedCamera = camera;
         };
       }
@@ -151,7 +270,13 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     // the staged sources before tile selection, then choose the drawing
     // before the same frame's symbol placement and paint.
     style._updateSources = (camera, coordinates) => {
+      const previousZoom = lastZoom;
       lastZoom = camera.zoom;
+      // Only a zoom move turns the crossfade back on. A pan keeps the settled
+      // drawing's labels; the fade window is where names and chips change between
+      // drawings, and those two drawings' copies overlap at different places.
+      const zoomed = previousZoom === null || camera.zoom !== previousZoom;
+      if (zoomed && map.isMoving() && (restFor !== null || restSettled)) fadeAgain();
       const target = drawingAt(camera.zoom);
       const needed = new Set([active, target]);
       // Inside a drawing edge's fade window (#331) the neighbouring drawing's fading layers
@@ -183,10 +308,15 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       // Unhide the neighbour's fading layers before MapLibre updates its tile managers:
       // it marks a manager used only when a layer of its drawing is visible at this zoom,
       // so unhiding afterwards (the dump at z10.75: sheet-1.5 unused, nothing rendered)
-      // leaves the incoming drawing's tiles unloaded for the whole window.
-      if (atEdge) show(target, camera.zoom);
+      // leaves the incoming drawing's tiles unloaded for the whole window. The active
+      // drawing does not change here: the window is where the neighbour's labels fade,
+      // not where its lines take over. Switching to it before its tiles are in leaves the
+      // map with nothing to draw when the outgoing drawing is not covered either (the
+      // throttled cold pinch: every transit layer hidden for a frame).
+      if (atEdge) show(active, camera.zoom);
       updateSources(camera, coordinates);
-      debugState = { atEdge, active: active.id, target: target.id, zoom: camera.zoom, needed: [...needed].map((d) => d.id) };
+      debugState = { atEdge, active: active.id, target: target.id, zoom: camera.zoom, needed: [...needed].map((d) => d.id),
+        rest: restSettled ? restFor : null, settling: restFor !== null && !restSettled ? restFor : null };
 
       const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
         coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
@@ -195,6 +325,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         // fading layers (and leaving it must hide them again); their own gates then
         // track the exact zoom. Outside the window this is a no-op re-gate.
         if (atEdge) show(active, camera.zoom);
+        if (!map.isMoving()) settleOn(active);
         return;
       }
       // The target's band is the default ceiling so a warmed drawing far ahead can never
@@ -206,11 +337,25 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       const targetIndex = DRAWINGS.indexOf(target);
       const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom
         || (atEdge && Math.abs(DRAWINGS.indexOf(drawing) - targetIndex) === 1));
-      const best = eligible.sort((a, b) => b.zoom - a.zoom).find(covered);
+      // The band's drawing wins as soon as it can draw. Only while it cannot is the
+      // adjacent drawing (on screen anyway inside the fade window) allowed above it.
+      const best = covered(target) ? target : eligible.sort((a, b) => b.zoom - a.zoom).find(covered);
       debugState.best = best?.id ?? null;
-      if (best && (best === target || best.zoom > active.zoom || !covered(active))) show(best, camera.zoom);
+      if (best && (best === target || best.zoom > active.zoom || !covered(active))) {
+        // The drawing changes at rest (the incoming tiles have just arrived): keep
+        // the outgoing drawing's fading labels visible in the window so settleOn
+        // can fade them out instead of show() hiding them in one frame.
+        if (!map.isMoving() && best !== active) {
+          cancelSettle();
+          restFor = null;
+          restSettled = false;
+        }
+        show(best, camera.zoom);
+      }
       debugState.activeAfter = active.id;
+      if (!map.isMoving()) settleOn(active);
     };
+    if (!map.isMoving()) settleOn(active);
   });
 
   return { active: () => active, attachLayers, debug: () => debugState };

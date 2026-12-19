@@ -1,0 +1,359 @@
+{
+ "kind": "zoom(11->11.08, ease 150ms)",
+ "zoomMsMedian": 725.7,
+ "zoomRendersMedian": 13,
+ "panMsMedian": 677.1,
+ "panRendersMedian": 12,
+ "zoom": [
+  {
+   "ms": 725.7,
+   "renders": 12,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.075741502362627,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": null,
+    "settling": 1.5
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.08,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 689.7,
+   "renders": 16,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.079732103854093,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": null,
+    "settling": 1.5
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.08,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 762.1,
+   "renders": 13,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.079199001862637,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": null,
+    "settling": 1.5
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.08,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 660.8,
+   "renders": 11,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.074256341738968,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": null,
+    "settling": 1.5
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.08,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 797.6,
+   "renders": 12,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.07805002950836,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": null,
+    "settling": 1.5
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.08,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 558.9,
+   "renders": 13,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.078252908696875,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": null,
+    "settling": 1.5
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11.08,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  }
+ ],
+ "pan": [
+  {
+   "ms": 532.1,
+   "renders": 8,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": 1.5,
+    "settling": null
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 677.1,
+   "renders": 9,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": 1.5,
+    "settling": null
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 703.7,
+   "renders": 13,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": 1.5,
+    "settling": null
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 675.4,
+   "renders": 8,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": 1.5,
+    "settling": null
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 781.8,
+   "renders": 13,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": 1.5,
+    "settling": null
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  },
+  {
+   "ms": 485.6,
+   "renders": 12,
+   "debugAtMoveEnd": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1,
+     2
+    ],
+    "rest": 1.5,
+    "settling": null
+   },
+   "debugAtIdle": {
+    "atEdge": true,
+    "active": 1.5,
+    "target": 1.5,
+    "zoom": 11,
+    "needed": [
+     1.5,
+     1
+    ],
+    "rest": 1.5,
+    "settling": null
+   }
+  }
+ ]
+}
