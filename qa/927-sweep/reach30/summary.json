@@ -1,0 +1,44 @@
+{
+ "d1-39.74577,-104.99811": [
+  {
+   "drawing": "1",
+   "half": 0.201,
+   "quarter": 0.352,
+   "halfResemblance": 0.77
+  },
+  {
+   "drawing": "1.5",
+   "half": 0.22,
+   "quarter": 0.246,
+   "halfResemblance": 0.768
+  }
+ ],
+ "d1.5-39.74556,-105.00538": [
+  {
+   "drawing": "1",
+   "half": 0.169,
+   "quarter": 0.352,
+   "halfResemblance": 0.698
+  },
+  {
+   "drawing": "1.5",
+   "half": 0.22,
+   "quarter": 0.207,
+   "halfResemblance": 0.768
+  }
+ ],
+ "d1.5-39.75991,-104.99811": [
+  {
+   "drawing": "1",
+   "half": 0.201,
+   "quarter": 0.282,
+   "halfResemblance": 0.77
+  },
+  {
+   "drawing": "1.5",
+   "half": 0.188,
+   "quarter": 0.319,
+   "halfResemblance": 0.741
+  }
+ ]
+}
