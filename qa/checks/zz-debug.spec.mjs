@@ -20,11 +20,11 @@ test('debug: zoom pageerror stacks', async ({ page }, testInfo) => {
     await page.waitForFunction(() => !window.sheetsMap.isMoving() && window.sheetsMap.areTilesLoaded());
   };
   for (let i = 0; i < 4; i++) { await page.getByRole('button', { name: 'Zoom in' }).click(); await settle(); }
-  await page.evaluate(() => window.sheetsMap.jumpTo({ zoom: 16.4 }));
+  await page.evaluate(() => { window.sheetsMap.jumpTo({ zoom: 16.4 }); });
   await settle();
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await settle();
-  await page.evaluate(() => window.sheetsMap.jumpTo({ zoom: 9.2 }));
+  await page.evaluate(() => { window.sheetsMap.jumpTo({ zoom: 9.2 }); });
   await settle();
   await page.getByRole('button', { name: 'Zoom out' }).click();
   await settle();
