@@ -103,13 +103,13 @@ Busiest non-hub station camera (39.708681 / -104.993167): Alameda and I-25/Broad
 
 - **Line letters repeated along the same lines**: E, C and T chips each appear three times within the view (for example E at three points on the purple line, C three times on orange, T three times on red). Place: Alameda–I-25/Broadway corridor. Zoom 14. Theme: both (v11-dark-shared.png, v12-light-shared.png). Breaks Principle 5 (nothing repeated nearby) and 4.
 - **Rotated route numbers and street names are tiny and low-contrast**: "52, ART" vertical on S Cherokee St, "0, 0L, 3, PD" rotated 90°, "11" and "Amtrak" rotated, "S Platte River Dr" etc. are 6–8 px grey; in dark many are barely visible; "52, ART" measured about 1.1:1 from capture pixels (region sampling, orientation-dependent). Place: Cherokee/Lincoln/Broadway streets. Zoom 14. Theme: both (v11-dark-shared.png, v12-light-shared.png). Breaks Principle 2 (Legible gate; everything can be read).
-- **Clipped station and labels at the top-left edge**: a white station pill is cut by the top edge behind the chrome, and the rail pack runs under the search bar. Place: top-left edge. Zoom 14. Theme: both (v11-dark-shared.png, v12-light-shared.png). Breaks Principle 2 (Phone/keepout).
+- **Rail pack runs behind the top pills**: the C/E lines pass under the Network/Live/Go pill at the top-left. Place: top-left edge. Zoom 14. Theme: both (v11-dark-shared.png, v12-light-shared.png). Breaks Principle 2 (Phone/keepout).
 - **Square blue bus jog at I-25/Broadway**: a thick blue bus line makes a right-angle box/jog east of Broadway beside the dashed blue line, reading as a stray loop/zigzag. Place: east of I-25/Broadway. Zoom 14. Theme: both (v11-dark-shared.png, v12-light-shared.png). Breaks Principle 6 (Drawn on purpose: clean branches/line paths straight and calm).
 
 ### v12-light-shared.png — z14, light
 Same camera in light: same names and chip rows, blue streets strong, rail pack red/orange/purple on pale map.
 
-- All v11 findings apply (repeated E/C/T letters, tiny rotated route/street text, clipped top-left station pill, square blue bus jog) (v12-light-shared.png). Breaks Principles 2, 4, 5, 6.
+- All v11 findings apply (repeated E/C/T letters, tiny rotated route/street text, rail pack behind the top pills, square blue bus jog) (v12-light-shared.png). Breaks Principles 2, 4, 5, 6.
 - **Station chip rows repeat the line letters directly beside the lines**: at Alameda and I-25/Broadway the C E T row sits below the name while the same three chips sit on the lines within ~40 px, doubling the letter marks. Place: Alameda, I-25/Broadway. Zoom 14. Theme: both (v12-light-shared.png, v11-dark-shared.png). Breaks Principle 5 (nothing repeated nearby).
 
 ### v13-dark-terminal.png — z14, dark
@@ -131,7 +131,7 @@ Same camera in light: N line magenta on pale basemap, Eastlake / 124th Ave name,
 Seeded station 59 camera (39.741672 / -105.010795): Ball Arena / Elitch Gardens, Auraria West Campus, 10th / Osage names each with a C E W or C E chip row, C/E/W rail pack curving south-west, W line branching left, faint "Auraria" place word, clipped route lists at left/right edges, bottom chrome.
 
 - **Station chip rows and repeated line letters double up**: the C E W chip row appears under Ball Arena and Auraria West, C E under 10th/Osage, and the same W, C, E chips are repeated 3–5 times on the lines themselves within the view. Place: Ball Arena–10th/Osage corridor. Zoom 14. Theme: both (v15-dark-sample.png, v16-light-sample.png). Breaks Principle 5 (nothing repeated nearby).
-- **Route-number lists clipped at the left and right edges**: ", 20, 23" is cut off at the left edge (leading number missing) and "6, 4..." is cut at the right edge. Place: left edge at ~y455 and right edge at ~y276. Zoom 14. Theme: both (v15-dark-sample.png, v16-light-sample.png). Breaks Principle 2 (a word that can't be read) and 4 (Association: which street owns a cut-off list).
+- **Route-number lists clipped at the left and right edges**: ", 20, 23" is cut off at the left edge (leading number missing) and "6, P…" is cut at the right edge. Place: left edge at ~y455 and right edge at ~y276. Zoom 14. Theme: both (v15-dark-sample.png, v16-light-sample.png). Breaks Principle 2 (a word that can't be read) and 4 (Association: which street owns a cut-off list).
 - **Place name "La Alma–Lincoln Park" clipped by the right edge** (stacked "La A… / Lin… / P…"), and "Auraria" place word is low-contrast (measured 2.61:1 dark, 2.37:1 light). Place: right edge / centre. Zoom 14. Theme: both (v15-dark-sample.png, v16-light-sample.png). Breaks Principle 2 (Legible gate) and 6 (Topographicity).
 - **Tiny boxed "16" route number and dashed blue line**: the "16" in a tiny box beside Auraria West and the faint dashed blue line along the rail are barely legible, especially in dark. Place: Auraria West Campus east side. Zoom 14. Theme: both (v15-dark-sample.png, v16-light-sample.png). Breaks Principle 2.
 - **Rotated street labels very small and faint in dark**: "South Platte River", "Auraria Pkwy", "Tremont Pl", "N Huron St" etc. are 6–7 px grey on near-black. Place: whole view. Zoom 14. Theme: dark (v15-dark-sample.png). Breaks Principle 2.
@@ -139,7 +139,7 @@ Seeded station 59 camera (39.741672 / -105.010795): Ball Arena / Elitch Gardens,
 ### v16-light-sample.png — z14, light
 Same camera in light: Ball Arena / Elitch Gardens, Auraria West Campus, 10th / Osage, orange/purple/teal pack on pale background, same clipped edge labels.
 
-- All v15 findings apply (repeated chips, clipped ", 20, 23" and "6, 4…", clipped "La Alma–Lincoln Park", low-contrast "Auraria" 2.37:1, tiny boxed "16") (v16-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- All v15 findings apply (repeated chips, clipped ", 20, 23" and "6, P…", clipped "La Alma–Lincoln Park", low-contrast "Auraria" 2.37:1, tiny boxed "16") (v16-light-sample.png). Breaks Principles 2, 4, 5, 6.
 - **Two white platform pills at Ball Arena sit at odd angles to the pack**, with the station chip row floating over the curve between them. Place: Ball Arena. Zoom 14. Theme: both (v16-light-sample.png, v15-dark-sample.png). Minor Principle 6/4.
 
 ### v17-dark-sample.png — z14, dark
@@ -161,7 +161,7 @@ Same camera in light: red/purple diagonal lines on very pale map, Yale name and 
 Seeded station 32 camera (39.657589 / -104.845125): the yellow-green R line ending at Nine Mile with a white dot, R chips twice (one clipped at the left edge), a blue bus line hooking into the station with dashed pieces, rotated "121, 130" on S Peoria St, "133, 13..." clipped at the right edge, top and bottom chrome, half the view empty dark.
 
 - **R chip clipped by the left edge**: the R letter chip halfway down the left edge is cut in half by the screen edge. Place: left edge on the R line. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 2 (a mark that can't be read) and 4.
-- **Route list clipped at the right edge**: "133, 13…" at the right edge is cut mid-number. Place: right edge at Nine Mile. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 2.
+- **Route list clipped at the right edge**: "133, 135" runs to the right edge with the last digit cut. Place: right edge at Nine Mile. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 2.
 - **Broken-looking blue hook with dashed gaps at Nine Mile**: the blue bus line makes a small rectangular hook west of the station with dashed pieces and gaps at the corners; it reads as a glitch/stub rather than a clean route end. Place: west of Nine Mile station. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 6 (no stubs/knots/wobble) and 4.
 - **"Nine Mile" name sits on the bus/rail junction**: the station name overlaps the blue line bending away from the station and the white dot sits below the text with no line chips. Place: Nine Mile. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 4 (Association) mildly.
 - **Tiny rotated route and street text**: "121, 130" vertical on S Peoria St, "E Cornell Ave", "S Dahlia St", "S Peoria St" are 6–7 px and dim in dark. Place: upper-left quadrant. Zoom 14. Theme: both (v19-dark-sample.png, v20-light-sample.png). Breaks Principle 2.
@@ -170,7 +170,7 @@ Seeded station 32 camera (39.657589 / -104.845125): the yellow-green R line endi
 ### v20-light-sample.png — z14, light
 Same camera in light: yellow-green R line on pale map, Nine Mile name, same blue hook and clipped R/route text, large pale lower half.
 
-- All v19 findings apply (R chip clipped at left edge, "133, 13…" clipped at right edge, broken dashed blue hook, Nine Mile name on the junction, tiny rotated text, empty lower half) (v20-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- All v19 findings apply (R chip clipped at left edge, "133, 135" clipped at right edge, broken dashed blue hook, Nine Mile name on the junction, tiny rotated text, empty lower half) (v20-light-sample.png). Breaks Principles 2, 4, 5, 6.
 - **Dashed blue lines cross at the station** (one to the right along "133…", one to the left hook) and are almost invisible against the pale background. Place: Nine Mile. Zoom 14. Theme: both (v20-light-sample.png, v19-dark-sample.png). Breaks Principle 2 and 5.
 
 ## Views 21–30 — seeded samples (1)
@@ -241,7 +241,7 @@ Same camera in light: bright yellow-green R line, Iliff name beside dot, clipped
 ### v29-dark-sample.png — z14, dark
 Seeded station 182 camera (39.71993 / -105.12896): the teal W line looping around Federal Ctr station (dot + name), W chips four times including two flanking the station dot, large blue bus rectangle framing the lower half, a dull maroon Federal Center block in the middle, dashed blue boundary lines crossing, place words West Colfax / Villa Park, street labels, top and bottom chrome.
 
-- **Two W chips flank the Federal Ctr station dot** (one each side within ~20 px) so the same line letter repeats right at the station. Place: Federal Ctr. Zoom 14. Theme: both (v29-dark-sample.png, v30-light-sample.png). Breaks Principle 5 and 4.
+- **W letter repeats three times on the W loop in one view**, and one W chip sits ~15 px from the Federal Ctr station dot on the loop. Place: Federal Ctr / W loop. Zoom 14. Theme: both (v29-dark-sample.png, v30-light-sample.png). Breaks Principle 5.
 - **Place words very faint**: "West Colfax" and "Villa Park" letter-spaced grey on dark (measured ~2.5–2.65:1) and on pale in light (~2.2:1). Place: centre. Zoom 14. Theme: both (v29-dark-sample.png, v30-light-sample.png). Breaks Principle 2 (Legible gate).
 - **Large empty blue bus rectangle frames the middle/lower half** (straight 90° corners) and the maroon Federal Center block sits blank with no label inside. Place: centre/south. Zoom 14. Theme: both (v29-dark-sample.png, v30-light-sample.png). Breaks Principle 6 (balance) and 5 (crowded next to empty).
 - **Dashed blue boundary lines cross the W loop** in a big X at the top half with no explanation, passing straight through the rail line. Place: upper half. Zoom 14. Theme: both (v29-dark-sample.png, v30-light-sample.png). Breaks Principle 5 (Calm) mildly.
@@ -250,11 +250,89 @@ Seeded station 182 camera (39.71993 / -105.12896): the teal W line looping aroun
 ### v30-light-sample.png — z14, light
 Same camera in light: teal W loop around Federal Ctr, two W chips at the dot, pale blue bus rectangle, tan Federal Center block, faint place words.
 
-- All v29 findings apply (two W chips at the dot, faint West Colfax/Villa Park, empty bus rectangle/blank Federal Center block, crossing dashed lines, tiny route numbers) (v30-light-sample.png). Breaks Principles 2, 4, 5, 6.
+- All v29 findings apply (three W chips on the loop, faint West Colfax/Villa Park, empty bus rectangle/blank Federal Center block, crossing dashed lines, tiny route numbers) (v30-light-sample.png). Breaks Principles 2, 5, 6.
 
 ## Views 31–40 — seeded samples (2)
 
-(to fill)
+All at scale 14 (drawing 3), seeded served stations, dark and light per camera.
+
+### v31-dark-sample.png — z14, dark
+Seeded station 177 camera (39.73472 / -105.039901): the teal W line running straight across through Perry (dot + name), W chips at left and right, "W Colfax Ave 16", "West Colfax" and "Villa Park" place words, a blue line with a narrow U-shaped loop under route "9", a clipped route list "CV, EV" at bottom-left, dashed blue boundary lines top and bottom, street labels, top and bottom chrome.
+
+- **Faint letter-spaced place words**: "West Colfax" and "Villa Park" measured 2.65:1 and 2.53:1 in dark (2.25:1 and 2.20:1 in light). Place: centre. Zoom 14. Theme: both (v31-dark-sample.png, v32-light-sample.png). Breaks Principle 2 (Legible gate; contrast light and dark).
+- **Route list "CV, EV" clipped by the left edge** at the bottom-left (only the tail shows). Place: bottom-left edge. Zoom 14. Theme: both (v31-dark-sample.png, v32-light-sample.png). Breaks Principle 2.
+- **Clipped street words at the sides**: "W 20…" at the right edge top and "…h Ave" at the left edge. Place: edges. Zoom 14. Theme: both (v31-dark-sample.png, v32-light-sample.png). Breaks Principle 2.
+- **Narrow U-shaped blue loop hanging from the 10th Ave line** with the tiny "9" dropped beside it; reads as a stub/hook. Place: left-centre under W 10th Ave. Zoom 14. Theme: both (v31-dark-sample.png, v32-light-sample.png). Breaks Principle 6 (no stubs/knots) and 4.
+- **Blue street/bus lines nearly invisible in dark**: the thin blue lines and street labels almost vanish on near-black, leaving only the W line and text. Place: whole view. Zoom 14. Theme: dark (v31-dark-sample.png). Breaks Principle 2.
+- **Empty view with no place-name weight**: the pale/dark blocks around the single horizontal W line carry no district frame beyond the two faint words. Place: Perry / Villa Park. Zoom 14. Theme: both (v31-dark-sample.png, v32-light-sample.png). Breaks Principle 6 (Coherence/balance) mildly.
+
+### v32-light-sample.png — z14, light
+Same camera in light: teal W line and Perry name on pale grid, same faint place words, same U-loop and clipped edge words.
+
+- All v31 findings apply (faint West Colfax/Villa Park, clipped "CV, EV", clipped edge street words, U-shaped 9 loop, empty view) (v32-light-sample.png). Breaks Principles 2, 4, 6.
+- **W chip sits 46 px left of the station dot and the name below the dot with no chip row**, matching other z14 samples (Univ of Denver has one); the station's only line mark is an earlier W chip on the line. Place: Perry. Zoom 14. Theme: both (v32-light-sample.png, v31-dark-sample.png). Minor Principle 4 / Across zooms.
+
+### v33-dark-sample.png — z14, dark
+Seeded station 180 camera (39.736539 / -105.099480): the teal W line horizontal through Garrison (dot + name below, one W chip to the left), "W Colfax Ave 16" horizontal, "Garrison St" rotated tiny, dashed blue lines top and bottom, "d Ave" clipped at left edge, "W 20…" clipped at right top, almost all else dark empty blocks.
+
+- **Clipped street words at both edges**: "…h Ave" at the left edge and "W 20…" at the right edge. Place: left/right edges. Zoom 14. Theme: both (v33-dark-sample.png, v34-light-sample.png). Breaks Principle 2.
+- **View almost entirely blank and unlabelled**: besides "Garrison" and "W Colfax Ave 16" there are no place or street labels of weight; in dark the basemap grid is near-black. Place: Garrison. Zoom 14. Theme: both (v33-dark-sample.png, v34-light-sample.png). Breaks Principle 6 (Topographicity/Coherence) and 2 (dark).
+- **Tiny low-contrast "Garrison St" rotated** label and "16" route number packed at the end of "W Colfax Ave". Place: centre. Zoom 14. Theme: both (v33-dark-sample.png, v34-light-sample.png). Breaks Principle 2.
+- **W chip is 46 px left of the station dot**, not adjacent; the station name sits below the dot. Place: Garrison. Zoom 14. Theme: both (v33-dark-sample.png, v34-light-sample.png). Minor Principle 4.
+
+### v34-light-sample.png — z14, light
+Same camera in light: teal W line on pale grid, Garrison name, same edge-clipped words, "W Colfax Ave 16".
+
+- All v33 findings apply (clipped "…h Ave"/"W 20…", nearly blank unlabelled view, tiny "Garrison St"/16, detached W chip) (v34-light-sample.png). Breaks Principles 2, 4, 6.
+- **No place names at all**: no city/neighbourhood word (Denver/Lakewood boundary is not labelled) so the rider cannot tell which municipality the station is in. Place: Garrison. Zoom 14. Theme: both (v34-light-sample.png, v33-dark-sample.png). Breaks Principle 6 (Topographicity).
+
+### v35-dark-sample.png — z14, dark
+Seeded station 184 camera (39.726729 / -105.201847): the teal W line ending at Jefferson CO Government-Golden (white dot, two-line name to the left, W chip 65 px right), street labels along the curving roads (Jefferson County Pkwy twice, Johnson Rd, W 10th Ave, W 6th Ave, W Colfax Ave twice, Heritage Rd, Rooney Rd), faint blue lines right, blank pale/dark blocks, top and bottom chrome.
+
+- **"Illinois St" vertical label sits right against the right edge** (only a few pixels from the screen border, 6 px grey). Place: right edge. Zoom 14. Theme: both (v35-dark-sample.png, v36-light-sample.png). Breaks Principle 2.
+- **Station name far left of the dot with no line chip attached**: "Jefferson CO / Government-Golden" sits ~10 px left of the dot while its W chip is 65 px to the right after the line bends. Place: Jefferson CO Government-Golden. Zoom 14. Theme: both (v35-dark-sample.png, v36-light-sample.png). Minor Principle 4.
+- **Very faint blue bus route lines and tiny labels in dark**: the blue lines at right and the 6 px rotated road labels almost disappear. Place: whole view. Zoom 14. Theme: dark (v35-dark-sample.png). Breaks Principle 2.
+- **Station name has no visible "terminal" sign**: the end of the W line is just a small white dot with no end marker, while the name is set off to the left. Place: W line west end. Zoom 14. Theme: both (v35-dark-sample.png, v36-light-sample.png). Minor Principle 4 / 6.
+- **Sparse blank view with no place name ("Golden" appears only inside the station name)** and the lower-left half empty. Place: west Golden. Zoom 14. Theme: both (v35-dark-sample.png, v36-light-sample.png). Breaks Principle 6 (balance/Topographicity) mildly.
+
+### v36-light-sample.png — z14, light
+Same camera in light: teal W line to the terminal dot, name left, W chip right, road labels, pale findings.
+
+- All v35 findings apply ("Illinois St" against the right edge, name far left of the W chip, faint blue lines, no terminal marker, sparse view) (v36-light-sample.png). Breaks Principles 2, 4, 6.
+- **Street grid very pale**: the local street network at lower-left is nearly white on white; orienting by side streets is hard despite the road labels. Place: lower half. Zoom 14. Theme: light (v36-light-sample.png). Breaks Principle 6 (Topographicity).
+
+### v37-dark-sample.png — z14, dark
+Seeded station 121 camera (39.545363 / -104.869547): the red T / purple E / yellow-green R pack vertical through Lincoln (name + E R T chip row to the left of the white platform pill), Sky Ridge name and E R chips squeezed at the bottom between the controls, R chips five times and E chips three times, a top R chip clipped by the top edge/search bar, a thin blue bus line looping at left, dashed blue boundary arc at top right, street labels (S Lowell Blvd? etc.), top and bottom chrome.
+
+- **Sky Ridge label differs between themes**: "Sky Ridge" with its E R chip row is visible at the bottom of v37-dark-sample.png (squeezed between the locate and Key buttons) but is completely absent from v38-light-sample.png at the same camera. Place: Sky Ridge station at bottom edge. Zoom 14. Theme: present dark, missing light (v37-dark-sample.png vs v38-light-sample.png). Breaks Principle 2 (nothing should appear in one theme only; Legible gate) and 4.
+- **Sky Ridge name and chips crowd the bottom controls**: the name and its E R chips sit in the ~55 px gap between the zoom/locate pill and the Key button, with the station dot below the screen edge. Place: bottom edge. Zoom 14. Theme: dark (v37-dark-sample.png; absent in v38-light-sample.png). Breaks Principle 2 (Phone: nothing a rider needs is under the buttons).
+- **R letter repeated five times and E three times in one view**; E and R chips sit right on the lines. Place: Lincoln / Sky Ridge corridor. Zoom 14. Theme: both (v37-dark-sample.png, v38-light-sample.png). Breaks Principle 5.
+- **Top R chip clipped by the top edge and search bar** at the top-centre. Place: top edge on R line. Zoom 14. Theme: both (v37-dark-sample.png, v38-light-sample.png). Breaks Principle 2.
+- **Station name detached from the white platform pill**: "Lincoln" and its E R T chip row are placed left of the lines about 35 px from the pill on the lines. Place: Lincoln. Zoom 14. Theme: both (v37-dark-sample.png, v38-light-sample.png). Breaks Principle 4.
+- **Blue bus line loop and "AT" label**: the thin blue line at left makes a wide triangular bow with the two-letter "AT" rotated 6 px labels repeated at top and bottom; unclear and dim. Place: left side. Zoom 14. Theme: both (v37-dark-sample.png, v38-light-sample.png). Breaks Principle 2 and 4.
+- **Tiny rotated street labels** ("Park Meadows Dr", "Jamaica St", W Quincy Ave) are 6 px and faint in dark. Place: whole view. Zoom 14. Theme: both (v37-dark-sample.png, v38-light-sample.png). Breaks Principle 2.
+- **Rail lines run under the bottom chrome** (below the credit line) and the dashed blue arc at top-right passes behind the Go pill. Place: edges. Zoom 14. Theme: both (v37-dark-sample.png, v38-light-sample.png). Breaks Principle 2 (Phone).
+
+### v38-light-sample.png — z14, light
+Same camera in light: red/purple/lime pack on pale map, Lincoln name and E R T chips left of the lines, five R chips, no Sky Ridge label at the bottom, top R chip clipped.
+
+- All v37 findings apply except Sky Ridge visibility (repeated R/E letters, top R chip clipped, Lincoln name detached from pill, blue bus bow with tiny "AT", tiny street labels, lines under bottom chrome) (v38-light-sample.png). Breaks Principles 2, 4, 5.
+- **Sky Ridge name and its E R chips are missing in light** at the same camera where v37-dark-sample.png shows them at the bottom (see first v37 finding). Place: bottom edge. Zoom 14. Theme: light (v38-light-sample.png). Breaks Principle 2 (consistent across themes) and 4.
+- **The "E Lincoln Ave" label** at right is ~6 px grey on pale (barely legible). Place: right side. Zoom 14. Theme: light (v38-light-sample.png). Breaks Principle 2.
+
+### v39-dark-sample.png — z14, dark
+Seeded station 237 camera (39.806814 / -104.784012): the sky-blue A line vertical through 61st / Pena (dot + name right), A chips twice on the line, two thin blue bus lines at left with vertical "AT" labels twice, street labels N Picadilly Way / E 60th Ave / E 56th Ave tiny, mostly empty dark blocks, dashed blue arc at bottom-right, top and bottom chrome.
+
+- **Two thin blue bus lines run behind the Network/Live/Go pill** at the top and carry only tiny rotated "AT" labels repeated twice (6 px grey, barely readable, especially dark). Place: left-centre. Zoom 14. Theme: both (v39-dark-sample.png, v40-light-sample.png). Breaks Principle 2 and 4 (the "AT" label meaning/side is unclear).
+- **A line runs under the top search bar and behind the locate button at the bottom**: the sky-blue A line disappears behind chrome at both ends. Place: top and bottom centre. Zoom 14. Theme: both (v39-dark-sample.png, v40-light-sample.png). Breaks Principle 2 (Phone).
+- **Tiny rotated/6 px street labels** (N Picadilly Way, E 60th Ave, E 56th Ave) dim in dark. Place: right half. Zoom 14. Theme: both (v39-dark-sample.png, v40-light-sample.png). Breaks Principle 2.
+- **View two-thirds empty** with no place name (no Denver/Aurora/Airport label) and the A line flanked by two bare blue lines; the station's setting (airport area) is not conveyed. Place: 61st / Pena. Zoom 14. Theme: both (v39-dark-sample.png, v40-light-sample.png). Breaks Principle 6 (Topographicity/Coherence).
+
+### v40-light-sample.png — z14, light
+Same camera in light: sky-blue A line through 61st / Pena on very pale empty blocks, same tiny labels, two blue lines at left, dashed arc at bottom-right.
+
+- All v39 findings apply (two blue lines behind the pill with tiny "AT", A line behind search bar/locate button, tiny street labels, empty view) (v40-light-sample.png). Breaks Principles 2, 4, 6.
+- **"61st / Pena" name and dot** are clear and legible, but the A chips repeat twice on the line within the view (minor Calm). Place: 61st / Pena. Zoom 14. Theme: both (v40-light-sample.png, v39-dark-sample.png). Breaks Principle 5 mildly.
 
 ## Gates
 
