@@ -38,14 +38,14 @@ function warm(needed, target, active, moving) {
   if (next) needed.add(next);
   const previous = DRAWINGS[index - 1];
   if (!moving && previous) needed.add(previous);
-  // A jump of more than one band (a pinch) keeps coarse cover: the drawing the
-  // camera lands on can take a while over a slow link, and a wide drawing that is
-  // already loaded is what stays on screen meanwhile.
+  // Keep coarse cover through every move, not only a jump of more than one band:
+  // the drawing the camera lands on can take a while over a slow link, and if the
+  // active drawing loses its tiles meanwhile no frame may be left without transit.
+  // The whole-district drawing is already in memory from the opening and costs a
+  // handful of overview tiles, so it is the guaranteed fallback. A multi-band jump
+  // (a pinch) also keeps the first local drawing, which letters the local names.
   const activeIndex = DRAWINGS.indexOf(active);
-  if (moving && Math.abs(index - activeIndex) >= 2) {
-    needed.add(DRAWINGS[0]);
-    needed.add(DRAWINGS[1]);
-  }
+  if (Math.abs(index - activeIndex) >= 2) needed.add(DRAWINGS[1]);
 }
 
 // Start before the boundary, while limiting how much closer detail a wide view requests.
@@ -93,6 +93,15 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   let restFor = null;
   let restSettled = false;
   let settleTimer = null;
+  // True from a move's end until the map is idle again. The drawing the pinch
+  // landed on can still be loading (its tiles were only requested at the end),
+  // so the fallback cover stays requested through this window too, not only
+  // while the camera moves.
+  let resting = false;
+  // Whether the active drawing could draw on the last update. If it could not
+  // (its tiles were dropped, or an errored tile never arrives) the wide
+  // fallback is kept requested even at rest, so the map cannot stay empty.
+  let activeCovered = true;
 
   function cancelSettle() {
     if (settleTimer !== null) { clearTimeout(settleTimer); settleTimer = null; }
@@ -212,8 +221,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   }
 
   map.on('moveend', () => {
+    resting = true;
     if (!map.isMoving()) settleOn(active);
   });
+  map.on('idle', () => { resting = false; });
 
   map.on('style.load', () => {
     const style = map.style;
@@ -279,6 +290,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       if (zoomed && map.isMoving() && (restFor !== null || restSettled)) fadeAgain();
       const target = drawingAt(camera.zoom);
       const needed = new Set([active, target]);
+      // The wide fallback stays requested while the camera moves, until the
+      // map is idle after it, and whenever the active drawing cannot draw:
+      // the landing drawing's tiles can still be arriving.
+      if (map.isMoving() || resting || !activeCovered) needed.add(DRAWINGS[0]);
       // Inside a drawing edge's fade window (#331) the neighbouring drawing's fading layers
       // show beside the active drawing's, so its tiles must load too, on both sides of the edge.
       const atEdge = DRAWINGS.some((d) => Math.abs(camera.zoom - d.zoom) < LETTER_FADE
@@ -325,6 +340,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         // fading layers (and leaving it must hide them again); their own gates then
         // track the exact zoom. Outside the window this is a no-op re-gate.
         if (atEdge) show(active, camera.zoom);
+        activeCovered = covered(active);
         if (!map.isMoving()) settleOn(active);
         return;
       }
@@ -353,6 +369,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         show(best, camera.zoom);
       }
       debugState.activeAfter = active.id;
+      activeCovered = covered(active);
       if (!map.isMoving()) settleOn(active);
     };
     if (!map.isMoving()) settleOn(active);

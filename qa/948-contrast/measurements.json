@@ -1,0 +1,1122 @@
+[
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "LAKEWOOD",
+    "type": "place word (town)",
+    "view": "regional",
+    "ink": "#8b8f98",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.582,
+    "glyphPixels": 1665,
+    "coreRgb": [
+      139,
+      143,
+      152
+    ],
+    "coreContrast": 2.92,
+    "meanGlyphRgb": [
+      156,
+      159,
+      166
+    ],
+    "meanGlyphContrast": 2.39
+  },
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "WHEAT RIDGE",
+    "type": "place word (town)",
+    "view": "z10",
+    "ink": "#8b8f98",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.712,
+    "glyphPixels": 2003,
+    "coreRgb": [
+      139,
+      143,
+      152
+    ],
+    "coreContrast": 2.92,
+    "meanGlyphRgb": [
+      158,
+      161,
+      167
+    ],
+    "meanGlyphContrast": 2.34
+  },
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "Auraria",
+    "type": "place word (neighborhood)",
+    "view": "auraria",
+    "ink": "#8b8f98",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.344,
+    "glyphPixels": 917,
+    "coreRgb": [
+      139,
+      143,
+      152
+    ],
+    "coreContrast": 2.92,
+    "meanGlyphRgb": [
+      160,
+      163,
+      170
+    ],
+    "meanGlyphContrast": 2.28
+  },
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "West Colfax",
+    "type": "place word (neighborhood)",
+    "view": "west-colfax",
+    "ink": "#8b8f98",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.746,
+    "glyphPixels": 1457,
+    "coreRgb": [
+      139,
+      143,
+      152
+    ],
+    "coreContrast": 2.92,
+    "meanGlyphRgb": [
+      159,
+      162,
+      169
+    ],
+    "meanGlyphContrast": 2.31
+  },
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "West Colfax (z13)",
+    "type": "place word (neighborhood)",
+    "view": "villa-park",
+    "ink": "#8b8f98",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.848,
+    "glyphPixels": 1475,
+    "coreRgb": [
+      139,
+      143,
+      152
+    ],
+    "coreContrast": 2.92,
+    "meanGlyphRgb": [
+      157,
+      160,
+      167
+    ],
+    "meanGlyphContrast": 2.36
+  },
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "Villa Park",
+    "type": "place word (neighborhood)",
+    "view": "villa-park",
+    "ink": "#8b8f98",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.844,
+    "glyphPixels": 1256,
+    "coreRgb": [
+      139,
+      143,
+      152
+    ],
+    "coreContrast": 2.92,
+    "meanGlyphRgb": [
+      161,
+      164,
+      170
+    ],
+    "meanGlyphContrast": 2.25
+  },
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "Yale Ave",
+    "type": "bus street name",
+    "view": "yale",
+    "ink": "#73777f",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.661,
+    "glyphPixels": 523,
+    "coreRgb": [
+      115,
+      119,
+      127
+    ],
+    "coreContrast": 4.05,
+    "meanGlyphRgb": [
+      152,
+      155,
+      159
+    ],
+    "meanGlyphContrast": 2.52
+  },
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "Umatilla St",
+    "type": "street name",
+    "view": "auraria",
+    "ink": "#8a8d95",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.611,
+    "glyphPixels": 657,
+    "coreRgb": [
+      138,
+      141,
+      149
+    ],
+    "coreContrast": 3,
+    "meanGlyphRgb": [
+      168,
+      169,
+      174
+    ],
+    "meanGlyphContrast": 2.12
+  },
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "W Colfax Ave",
+    "type": "bus street name",
+    "view": "west-colfax",
+    "ink": "#73777f",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.67,
+    "glyphPixels": 1371,
+    "coreRgb": [
+      115,
+      119,
+      127
+    ],
+    "coreContrast": 4.05,
+    "meanGlyphRgb": [
+      145,
+      148,
+      153
+    ],
+    "meanGlyphContrast": 2.75
+  },
+  {
+    "phase": "before",
+    "theme": "light",
+    "label": "BUS CONCOURSE",
+    "type": "hall label",
+    "view": "hall",
+    "ink": "#8b8f98",
+    "target": 4.5,
+    "background": [
+      220,
+      216,
+      207
+    ],
+    "backgroundShare": 0.575,
+    "glyphPixels": 3852,
+    "coreRgb": [
+      139,
+      143,
+      152
+    ],
+    "coreContrast": 2.28,
+    "meanGlyphRgb": [
+      155,
+      158,
+      164
+    ],
+    "meanGlyphContrast": 1.89
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "LAKEWOOD",
+    "type": "place word (town)",
+    "view": "regional",
+    "ink": "#5f6b82",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.594,
+    "glyphPixels": 1671,
+    "coreRgb": [
+      95,
+      107,
+      130
+    ],
+    "coreContrast": 3.44,
+    "meanGlyphRgb": [
+      82,
+      93,
+      113
+    ],
+    "meanGlyphContrast": 2.78
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "WHEAT RIDGE",
+    "type": "place word (town)",
+    "view": "z10",
+    "ink": "#5f6b82",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.712,
+    "glyphPixels": 2038,
+    "coreRgb": [
+      95,
+      107,
+      130
+    ],
+    "coreContrast": 3.44,
+    "meanGlyphRgb": [
+      80,
+      91,
+      111
+    ],
+    "meanGlyphContrast": 2.7
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "Auraria",
+    "type": "place word (neighborhood)",
+    "view": "auraria",
+    "ink": "#5f6b82",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.349,
+    "glyphPixels": 947,
+    "coreRgb": [
+      95,
+      107,
+      130
+    ],
+    "coreContrast": 3.44,
+    "meanGlyphRgb": [
+      78,
+      88,
+      109
+    ],
+    "meanGlyphContrast": 2.59
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "West Colfax",
+    "type": "place word (neighborhood)",
+    "view": "west-colfax",
+    "ink": "#5f6b82",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.746,
+    "glyphPixels": 1457,
+    "coreRgb": [
+      95,
+      107,
+      130
+    ],
+    "coreContrast": 3.44,
+    "meanGlyphRgb": [
+      79,
+      90,
+      110
+    ],
+    "meanGlyphContrast": 2.66
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "West Colfax (z13)",
+    "type": "place word (neighborhood)",
+    "view": "villa-park",
+    "ink": "#5f6b82",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.848,
+    "glyphPixels": 1475,
+    "coreRgb": [
+      95,
+      107,
+      130
+    ],
+    "coreContrast": 3.44,
+    "meanGlyphRgb": [
+      81,
+      92,
+      113
+    ],
+    "meanGlyphContrast": 2.74
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "Villa Park",
+    "type": "place word (neighborhood)",
+    "view": "villa-park",
+    "ink": "#5f6b82",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.844,
+    "glyphPixels": 1256,
+    "coreRgb": [
+      95,
+      107,
+      130
+    ],
+    "coreContrast": 3.44,
+    "meanGlyphRgb": [
+      78,
+      89,
+      109
+    ],
+    "meanGlyphContrast": 2.62
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "Yale Ave",
+    "type": "bus street name",
+    "view": "yale",
+    "ink": "#7b869b",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.661,
+    "glyphPixels": 523,
+    "coreRgb": [
+      123,
+      134,
+      155
+    ],
+    "coreContrast": 5.04,
+    "meanGlyphRgb": [
+      92,
+      101,
+      119
+    ],
+    "meanGlyphContrast": 3.15
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "Umatilla St",
+    "type": "street name",
+    "view": "auraria",
+    "ink": "#5c6780",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.613,
+    "glyphPixels": 660,
+    "coreRgb": [
+      92,
+      103,
+      128
+    ],
+    "coreContrast": 3.26,
+    "meanGlyphRgb": [
+      70,
+      80,
+      100
+    ],
+    "meanGlyphContrast": 2.28
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "W Colfax Ave",
+    "type": "bus street name",
+    "view": "west-colfax",
+    "ink": "#7b869b",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.671,
+    "glyphPixels": 1375,
+    "coreRgb": [
+      123,
+      134,
+      155
+    ],
+    "coreContrast": 5.04,
+    "meanGlyphRgb": [
+      98,
+      107,
+      126
+    ],
+    "meanGlyphContrast": 3.45
+  },
+  {
+    "phase": "before",
+    "theme": "dark",
+    "label": "BUS CONCOURSE",
+    "type": "hall label",
+    "view": "hall",
+    "ink": "#5f6b82",
+    "target": 4.5,
+    "background": [
+      36,
+      49,
+      71
+    ],
+    "backgroundShare": 0.576,
+    "glyphPixels": 2286,
+    "coreRgb": [
+      95,
+      107,
+      130
+    ],
+    "coreContrast": 2.44,
+    "meanGlyphRgb": [
+      82,
+      94,
+      117
+    ],
+    "meanGlyphContrast": 2
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "LAKEWOOD",
+    "type": "place word (town)",
+    "view": "regional",
+    "ink": "#4a4f59",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.581,
+    "glyphPixels": 1665,
+    "coreRgb": [
+      74,
+      79,
+      89
+    ],
+    "coreContrast": 7.42,
+    "meanGlyphRgb": [
+      102,
+      105,
+      113
+    ],
+    "meanGlyphContrast": 4.96
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "WHEAT RIDGE",
+    "type": "place word (town)",
+    "view": "z10",
+    "ink": "#4a4f59",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.712,
+    "glyphPixels": 2003,
+    "coreRgb": [
+      74,
+      79,
+      89
+    ],
+    "coreContrast": 7.42,
+    "meanGlyphRgb": [
+      104,
+      108,
+      116
+    ],
+    "meanGlyphContrast": 4.75
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "Auraria",
+    "type": "place word (neighborhood)",
+    "view": "auraria",
+    "ink": "#4a4f59",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.342,
+    "glyphPixels": 913,
+    "coreRgb": [
+      74,
+      79,
+      89
+    ],
+    "coreContrast": 7.42,
+    "meanGlyphRgb": [
+      108,
+      112,
+      119
+    ],
+    "meanGlyphContrast": 4.49
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "West Colfax",
+    "type": "place word (neighborhood)",
+    "view": "west-colfax",
+    "ink": "#4a4f59",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.746,
+    "glyphPixels": 1457,
+    "coreRgb": [
+      74,
+      79,
+      89
+    ],
+    "coreContrast": 7.42,
+    "meanGlyphRgb": [
+      107,
+      111,
+      118
+    ],
+    "meanGlyphContrast": 4.55
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "West Colfax (z13)",
+    "type": "place word (neighborhood)",
+    "view": "villa-park",
+    "ink": "#4a4f59",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.847,
+    "glyphPixels": 1475,
+    "coreRgb": [
+      74,
+      79,
+      89
+    ],
+    "coreContrast": 7.42,
+    "meanGlyphRgb": [
+      103,
+      107,
+      115
+    ],
+    "meanGlyphContrast": 4.82
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "Villa Park",
+    "type": "place word (neighborhood)",
+    "view": "villa-park",
+    "ink": "#4a4f59",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.844,
+    "glyphPixels": 1254,
+    "coreRgb": [
+      74,
+      79,
+      89
+    ],
+    "coreContrast": 7.42,
+    "meanGlyphRgb": [
+      110,
+      113,
+      121
+    ],
+    "meanGlyphContrast": 4.41
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "Yale Ave",
+    "type": "bus street name",
+    "view": "yale",
+    "ink": "#444953",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.659,
+    "glyphPixels": 523,
+    "coreRgb": [
+      68,
+      73,
+      83
+    ],
+    "coreContrast": 8.15,
+    "meanGlyphRgb": [
+      119,
+      122,
+      128
+    ],
+    "meanGlyphContrast": 3.88
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "Umatilla St",
+    "type": "street name",
+    "view": "auraria",
+    "ink": "#4a4f59",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.61,
+    "glyphPixels": 656,
+    "coreRgb": [
+      74,
+      79,
+      89
+    ],
+    "coreContrast": 7.42,
+    "meanGlyphRgb": [
+      121,
+      124,
+      131
+    ],
+    "meanGlyphContrast": 3.77
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "W Colfax Ave",
+    "type": "bus street name",
+    "view": "west-colfax",
+    "ink": "#444953",
+    "target": 4.5,
+    "background": [
+      245,
+      243,
+      239
+    ],
+    "backgroundShare": 0.67,
+    "glyphPixels": 1372,
+    "coreRgb": [
+      68,
+      73,
+      83
+    ],
+    "coreContrast": 8.15,
+    "meanGlyphRgb": [
+      109,
+      112,
+      119
+    ],
+    "meanGlyphContrast": 4.48
+  },
+  {
+    "phase": "after",
+    "theme": "light",
+    "label": "BUS CONCOURSE",
+    "type": "hall label",
+    "view": "hall",
+    "ink": "#333842",
+    "target": 4.5,
+    "background": [
+      220,
+      216,
+      207
+    ],
+    "backgroundShare": 0.503,
+    "glyphPixels": 1672,
+    "coreRgb": [
+      51,
+      56,
+      66
+    ],
+    "coreContrast": 8.27,
+    "meanGlyphRgb": [
+      69,
+      73,
+      82
+    ],
+    "meanGlyphContrast": 6.34
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "LAKEWOOD",
+    "type": "place word (town)",
+    "view": "regional",
+    "ink": "#a0abc0",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.593,
+    "glyphPixels": 1666,
+    "coreRgb": [
+      160,
+      171,
+      192
+    ],
+    "coreContrast": 7.99,
+    "meanGlyphRgb": [
+      136,
+      147,
+      166
+    ],
+    "meanGlyphContrast": 5.96
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "WHEAT RIDGE",
+    "type": "place word (town)",
+    "view": "z10",
+    "ink": "#a0abc0",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.712,
+    "glyphPixels": 2004,
+    "coreRgb": [
+      160,
+      171,
+      192
+    ],
+    "coreContrast": 7.99,
+    "meanGlyphRgb": [
+      134,
+      144,
+      163
+    ],
+    "meanGlyphContrast": 5.75
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "Auraria",
+    "type": "place word (neighborhood)",
+    "view": "auraria",
+    "ink": "#a0abc0",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.347,
+    "glyphPixels": 914,
+    "coreRgb": [
+      160,
+      171,
+      192
+    ],
+    "coreContrast": 7.99,
+    "meanGlyphRgb": [
+      131,
+      141,
+      159
+    ],
+    "meanGlyphContrast": 5.52
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "West Colfax",
+    "type": "place word (neighborhood)",
+    "view": "west-colfax",
+    "ink": "#a0abc0",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.745,
+    "glyphPixels": 1457,
+    "coreRgb": [
+      160,
+      171,
+      192
+    ],
+    "coreContrast": 7.99,
+    "meanGlyphRgb": [
+      132,
+      142,
+      161
+    ],
+    "meanGlyphContrast": 5.6
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "West Colfax (z13)",
+    "type": "place word (neighborhood)",
+    "view": "villa-park",
+    "ink": "#a0abc0",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.847,
+    "glyphPixels": 1478,
+    "coreRgb": [
+      160,
+      171,
+      192
+    ],
+    "coreContrast": 7.99,
+    "meanGlyphRgb": [
+      135,
+      145,
+      164
+    ],
+    "meanGlyphContrast": 5.82
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "Villa Park",
+    "type": "place word (neighborhood)",
+    "view": "villa-park",
+    "ink": "#a0abc0",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.844,
+    "glyphPixels": 1256,
+    "coreRgb": [
+      160,
+      171,
+      192
+    ],
+    "coreContrast": 7.99,
+    "meanGlyphRgb": [
+      129,
+      139,
+      158
+    ],
+    "meanGlyphContrast": 5.39
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "Yale Ave",
+    "type": "bus street name",
+    "view": "yale",
+    "ink": "#aab6cf",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.659,
+    "glyphPixels": 523,
+    "coreRgb": [
+      170,
+      182,
+      207
+    ],
+    "coreContrast": 9.06,
+    "meanGlyphRgb": [
+      125,
+      136,
+      156
+    ],
+    "meanGlyphContrast": 5.17
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "Umatilla St",
+    "type": "street name",
+    "view": "auraria",
+    "ink": "#a0abc0",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.61,
+    "glyphPixels": 658,
+    "coreRgb": [
+      160,
+      171,
+      192
+    ],
+    "coreContrast": 7.99,
+    "meanGlyphRgb": [
+      119,
+      129,
+      147
+    ],
+    "meanGlyphContrast": 4.7
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "W Colfax Ave",
+    "type": "bus street name",
+    "view": "west-colfax",
+    "ink": "#aab6cf",
+    "target": 4.5,
+    "background": [
+      14,
+      20,
+      29
+    ],
+    "backgroundShare": 0.67,
+    "glyphPixels": 1371,
+    "coreRgb": [
+      170,
+      182,
+      207
+    ],
+    "coreContrast": 9.06,
+    "meanGlyphRgb": [
+      134,
+      145,
+      166
+    ],
+    "meanGlyphContrast": 5.82
+  },
+  {
+    "phase": "after",
+    "theme": "dark",
+    "label": "BUS CONCOURSE",
+    "type": "hall label",
+    "view": "hall",
+    "ink": "#c5cfe0",
+    "target": 4.5,
+    "background": [
+      36,
+      49,
+      71
+    ],
+    "backgroundShare": 0.503,
+    "glyphPixels": 1514,
+    "coreRgb": [
+      197,
+      207,
+      224
+    ],
+    "coreContrast": 8.33,
+    "meanGlyphRgb": [
+      183,
+      193,
+      210
+    ],
+    "meanGlyphContrast": 7.21
+  }
+]

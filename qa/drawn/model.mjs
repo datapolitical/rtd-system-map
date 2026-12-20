@@ -35,6 +35,7 @@ import { css, filterOf, inZoom, property, setState } from './expressions.mjs';
 import { bbox, clipLine, tileAt, tileSpan, toWorld } from './mercator.mjs';
 import { Tiles, geometry, vectorSources } from './tiles.mjs';
 import { drawnWidth, offsetParts } from './strokes.mjs';
+import { nearBox, nearCells } from './streets.mjs';
 
 const run = promisify(execFile);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -529,16 +530,10 @@ export async function openModel({ root = ROOT, theme = 'dark', tileCache = true,
       }
     }
     // Street segments are only read near a line: a 64 px cell around every
-    // vertex, so the district grid stays the size of the network's corridor.
+    // vertex (and its neighbours, so a street just across a cell edge is
+    // kept), so the district grid stays the size of the network's corridor.
     const cell = 64;
-    const near = new Set();
-    for (const part of parts) for (const [x, y] of part ?? []) near.add(`${Math.floor(x / cell)},${Math.floor(y / cell)}`);
-    const nearBox = ([x0, y0, x1, y1]) => {
-      for (let x = Math.floor(x0 / cell); x <= Math.floor(x1 / cell); x++) {
-        for (let y = Math.floor(y0 / cell); y <= Math.floor(y1 / cell); y++) if (near.has(`${x},${y}`)) return true;
-      }
-      return false;
-    };
+    const near = nearCells(parts, cell);
     const streets = [];
     for (const key of keys) {
       const [tx, ty] = key.split(',').map(Number);
@@ -560,7 +555,7 @@ export async function openModel({ root = ROOT, theme = 'dark', tileCache = true,
             const flush = () => { if (run.length >= 2) kept.push(run); run = []; };
             for (let j = 1; j < ring.length; j++) {
               const [a, b] = [ring[j - 1], ring[j]];
-              if (nearBox([Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])])) {
+              if (nearBox(near, cell, [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])])) {
                 if (!run.length) run.push(a);
                 run.push(b);
               } else flush();

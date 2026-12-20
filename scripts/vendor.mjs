@@ -35,6 +35,24 @@ pmtilesEsm = pmtilesEsm.replace('import{decompressSync as W}from"fflate";', '')
   .replace('return W(new Uint8Array(o));', 'return import("./fflate.mjs").then((m) => m.decompressSync(new Uint8Array(o)));');
 if (pmtilesEsm.includes('from"fflate"') || !pmtilesEsm.includes('import("./fflate.mjs")')) throw new Error('vendor: pmtiles gzip fallback changed; update the lazy-fflate rewrite');
 await writeFile(path.join(OUT, 'pmtiles.mjs'), pmtilesEsm);
+// MapLibre 6.19 can throw from symbol placement when a layer's bucket was empty
+// when it was uploaded and gained symbols later in the same frame (the drawing
+// handoff makes a layer visible mid-zoom): the dynamic layout buffer does not
+// exist yet. Such a bucket has no GPU buffers at all, so guarding the update
+// loses nothing that could have drawn, and the next tile upload creates them.
+// Seen as an uncaught "Cannot read properties of undefined (reading
+// 'updateData')" in the rapid-tap check (qa/checks/steps.spec.mjs). Remove when
+// a MapLibre release fixes it upstream.
+let guarded = 0;
+for (const name of ['maplibre-gl.mjs', 'maplibre-gl-worker.mjs']) {
+  const file = path.join(OUT, name);
+  const code = await readFile(file, 'utf8');
+  const count = code.match(/\.dynamicLayoutVertexBuffer\.updateData\(/g)?.length ?? 0;
+  if (count === 0) continue;
+  guarded += count;
+  await writeFile(file, code.replaceAll('.dynamicLayoutVertexBuffer.updateData(', '.dynamicLayoutVertexBuffer?.updateData('));
+}
+if (guarded === 0) throw new Error('vendor: maplibre dynamic layout upload changed; update the guard');
 const glyphs = await buildGlyphs(path.join(OUT, 'glyphs'), { dataDir: path.join(ROOT, 'public/data') });
 
 // The one file main.js cannot run without, precompressed as hard as brotli goes

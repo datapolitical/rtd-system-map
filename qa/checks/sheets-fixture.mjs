@@ -4,7 +4,11 @@ import { stubAnalytics } from '../lib/analytics.mjs';
 export const test = base.extend({
   sheetPage: async ({ page }, use, testInfo) => {
     const errors = [], consoleLog = [], preloadTiming = [], failed = [], consoleTasks = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('pageerror', (error) => {
+      errors.push(error.message);
+      // A failing page error is easier to place with its stack in the report.
+      if (error.stack) console.log(`PAGE ERROR (${testInfo.project.name}):\n${error.stack}`);
+    });
     page.on('console', (message) => {
       // Chromium's preload timing advisory depends on software-renderer speed.
       // Keep it in the report, separate from actual map warnings and errors.

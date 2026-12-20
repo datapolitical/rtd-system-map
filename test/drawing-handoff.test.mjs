@@ -194,6 +194,57 @@ test('during a move the whole-district drawing keeps its first local drawing', (
   assert.ok(!used.includes(DRAWINGS[2]), 'no further speculative drawing');
 });
 
+test('a one-band pinch keeps the whole-district drawing as fallback cover', () => {
+  // A cold pinch can land on a drawing whose tiles are still loading; the
+  // already-loaded wide drawing must stay requested so no frame is left with
+  // no drawing at all (the dark cold-pinch blanks). It used to be kept only
+  // for a jump of two or more bands.
+  const zoom = third.zoom + 0.25;
+  const { managers, update } = fakeMap(zoom, drawingAt(zoom), { moving: true });
+  update(zoom);
+  const used = sheetUsed(managers);
+  assert.ok(used.includes(first), 'the whole-district drawing stays as cover');
+  assert.ok(used.includes(drawingAt(zoom)), 'and the band itself is still requested');
+});
+
+test('an uncovered active drawing falls back to the whole-district cover', () => {
+  // The active drawing can lose its tiles (a manager dropped them on a fast
+  // move); the fallback is already loaded, so the map must switch to it
+  // rather than paint nothing.
+  const zoom = DRAWINGS.find((d) => d.id === 3).zoom + 0.25;
+  const active = DRAWINGS.find((d) => d.id === 2.5);
+  const { handoff, update } = fakeMap(zoom, active, { covered: [first.id] });
+  update(zoom);
+  assert.equal(handoff.debug().activeAfter, first.id, 'the loaded cover takes over');
+});
+
+test('#893: the wide cover stays requested from moveend until idle', () => {
+  // The pinch's last frames are after touchend: the landing drawing's tiles are
+  // still arriving and the camera has stopped, so warm() no longer runs. The
+  // cover must stay requested until MapLibre is idle, or those frames paint
+  // nothing.
+  const zoom = DRAWINGS.find((d) => d.id === 3).zoom + 0.25;
+  const { managers, update, setMoving, fire } = fakeMap(zoom, DRAWINGS.find((d) => d.id === 2.5), { moving: true });
+  update(zoom);
+  setMoving(false);
+  fire('moveend');
+  update(zoom);
+  assert.ok(sheetUsed(managers).includes(first), 'cover stays while the landing drawing loads');
+  fire('idle');
+  update(zoom);
+  assert.ok(!sheetUsed(managers).includes(first), 'and is released at idle');
+});
+
+test('#893: an uncovered active drawing keeps the cover even without a move', () => {
+  // A tile that errors never finishes loading, so MapLibre can be idle with the
+  // active drawing still unable to paint. The fallback is kept while it is.
+  const zoom = DRAWINGS.find((d) => d.id === 3).zoom + 0.25;
+  const { handoff, update } = fakeMap(zoom, DRAWINGS.find((d) => d.id === 2.5), { moving: false, covered: [first.id] });
+  update(zoom); // nothing covered in the needed set: the active drawing cannot draw
+  update(zoom); // the wide cover is now kept and can take over
+  assert.equal(handoff.debug().activeAfter, first.id, 'the loaded cover takes over');
+});
+
 test('a camera that skips ahead still requests the next step above the visible drawing', () => {
   const zoom = DRAWINGS[last - 1].zoom + 0.5;
   const { managers, update } = fakeMap(zoom, third);
