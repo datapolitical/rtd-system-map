@@ -245,6 +245,54 @@ test('a station typed by part of its name leads the routes that match it worse (
   assert.equal(top('nion')[0][1][0].e.s.label, 'Union Station');
 });
 
+// #966: an intersection typed with "and" (or "&") finds the corner where both streets meet,
+// in either order, with St/Ave/Blvd optional -- and never a stop on a different street.
+const cornerStops = { features: [
+  point([-104.99, 39.74], { id: '1', name: '17th Ave & Broadway', lines: '15', heading: 'Eastbound' }),
+  point([-105.27, 40.00], { id: '2', name: '16th and Broadway', lines: 'HOP', heading: '' }),
+  point([-104.98, 39.74], { id: '3', name: 'W 13th Ave & Broadway', lines: '15', heading: 'Eastbound' }),
+  point([-104.97, 39.74], { id: '4', name: 'Broadway & W 13th Ave', lines: '15', heading: 'Westbound' }),
+  point([-104.9, 39.7], { id: '5', name: 'Colorado Blvd & 17th Ave', lines: '15', heading: 'Northbound' }),
+  point([-104.98, 39.73], { id: '6', name: 'S Broadway & W Alameda Ave', lines: '15', heading: 'Southbound' }),
+  point([-104.97, 39.73], { id: '7', name: 'W Alameda Ave & S Broadway', lines: '15', heading: 'Northbound' }),
+  point([-104.98, 39.7405], { id: '8', name: 'Colfax & Broadway Civic Center Station', lines: '15', heading: '' }),
+  point([-104.96, 39.74], { id: '9', name: '16th Street & Court Pl', lines: '15', heading: '' }),
+] };
+const corner = buildIndex({ directory: { routes: [], stations: [] }, facilities: { features: [] }, stops: cornerStops });
+const cornerNames = (q) => shortList(find(corner, q)).flatMap(([, list]) => list.map((x) => describe(x).main));
+
+test('an intersection finds the corner where both streets meet (#966)', () => {
+  for (const [q, streets] of [
+    ['17th and Broadway', ['17th', 'broadway']],
+    ['13th and Broadway', ['13th', 'broadway']],
+    ['Colorado and 17th', ['colorado', '17th']],
+    ['Broadway and Alameda', ['broadway', 'alameda']],
+    ['Colfax and Broadway', ['colfax', 'broadway']],
+    ['Broadway & 17th', ['17th', 'broadway']], // either order
+    ['17th Ave and Broadway Blvd', ['17th', 'broadway']], // St/Ave/Blvd optional
+    ['Court and 16th', ['court', '16th']], // a street whose name is also a kind ("Court Pl")
+  ]) {
+    const first = (cornerNames(q)[0] ?? '').toLowerCase();
+    for (const street of streets) assert.ok(first.includes(street), `${q}: ${first} names ${street}`);
+  }
+  // A number matches only itself: 17th is never 16th.
+  assert.ok(!cornerNames('17th and Broadway').some((n) => /16th/i.test(n)), '17th is not 16th');
+  // No stop at the corner: nothing on another street is presented as the match.
+  assert.deepEqual(cornerNames('Broadway and Yarrow'), []);
+});
+
+test('no stop at the corner: the nearest stops are offered, and said to be nearest (#966)', () => {
+  const near = buildIndex({ directory: { routes: [], stations: [] }, facilities: { features: [] }, stops: { features: [
+    point([-105.0000, 39.7400], { id: '11', name: 'Broadway & 20th Ave', lines: '15', heading: 'Northbound' }),
+    point([-105.0006, 39.7404], { id: '12', name: '20th Ave & Yarrow St', lines: '15', heading: 'Eastbound' }),
+    point([-104.0000, 39.0000], { id: '13', name: 'Broadway & 100th Ave', lines: '15', heading: '' }),
+  ] } });
+  const list = shortList(find(near, 'Broadway and Yarrow')).flatMap(([, items]) => items);
+  assert.ok(list.length > 0, 'the nearest stops are offered');
+  for (const item of list) assert.match(describe(item).sub, /^Nearest to broadway and yarrow\b/, `${describe(item).main} is said to be nearest`);
+  assert.ok(!list.some((item) => describe(item).main === 'Broadway & 100th Ave'), 'a stop far away is not offered');
+});
+
 const HAVE_REAL = ['directory.json', 'facilities.geojson', 'stops.geojson', 'routes.geojson']
   .every((f) => existsSync(new URL(`../public/data/${f}`, import.meta.url)));
 const realSkip = HAVE_REAL ? false : 'public/data is not built here';

@@ -629,11 +629,13 @@ and the page switches between the measured classes by the chosen time.
 ### 5. Find anything
 
 One search box for routes (by number or name), stations, Park-n-Rides, stops
-(by name or stop number), landmarks, and street addresses.
+(by name or stop number), landmarks, street intersections, and street
+addresses.
 
 Built so far: routes, rail stations, Park-n-Rides and transit centers, bus
-stops (on the classic map 2026-11-06; on today's sheets 2026-11-27, #238), and
-landmarks (2026-12-19, #965). Street addresses are not built.
+stops (on the classic map 2026-11-06; on today's sheets 2026-11-27, #238),
+landmarks (2026-12-19, #965) and street intersections (2026-12-19, #966).
+Street addresses are not built.
 
 ### 6. Understand rail and transfers
 
@@ -3476,10 +3478,15 @@ their tag or letter, or by tapping near the line.
 ### Search
 
 Search finds routes (by number, letter or name), rail stations, Park-n-Rides,
-transit centers, landmarks, and bus stops (by name or stop number). It does
-not find street addresses yet. Results are a short list, at most eight,
-grouped as Routes, Stations, Places, and Bus stops; a place's row says what it
-is (Park-n-Ride, transit center or landmark). An
+transit centers, landmarks, street intersections, and bus stops (by name or
+stop number). It does not find street addresses yet. Results are a short list,
+at most eight, grouped as Routes, Stations, Places, and Bus stops; a place's
+row says what it is (Park-n-Ride, transit center or landmark). Two street
+names joined by "and" or "&" are a corner: a stop or place matches only when
+both streets are in its name, in either order, with St/Ave/Blvd and
+directions optional and a number matching only itself (17th is never 16th);
+when no stop is at the corner, the nearest stops are offered and said to be
+nearest, never shown as the corner (#966). An
 exact route number comes first; trains come before buses on a tie. A route
 shown by its timetable name is also found by RTD's map code for it ("BOND"
 finds the Bound). When the

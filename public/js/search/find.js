@@ -87,6 +87,66 @@ function match(tokens, words, names = []) {
 // The query is the whole name, word for word.
 const whole = (tokens, words) => tokens.length === words.length && tokens.every((t, i) => t === words[i]);
 
+// An intersection is two streets around "&" or "and" (#966): "17th and Broadway" is the corner
+// of 17th and Broadway, in either order. The kind of street (St, Ave, Blvd) and a direction
+// (N, S, W) are optional, and a number matches only itself: 17th is never 16th.
+const CROSSING = /\s*(?:&|\band\b)\s*/i;
+const STREET_KIND = new Set(['st', 'street', 'ave', 'avenue', 'blvd', 'boulevard', 'dr', 'drive', 'rd', 'road', 'pkwy', 'parkway', 'pl', 'place', 'ct', 'court', 'way', 'cir', 'circle', 'ln', 'lane', 'ter', 'terrace', 'hwy', 'highway', 'expy', 'expressway', 'sq', 'square', 'trl', 'trail', 'pt', 'point', 'loop']);
+const DIRECTION = new Set(['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw', 'north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest']);
+// A side that is only a kind or a direction ("Court Pl", "East Dr") keeps its first word: it is
+// the street's name, not something to drop.
+const streetCore = (words) => {
+  const core = words.filter((w) => !STREET_KIND.has(w) && !DIRECTION.has(w));
+  return core.length ? core : words.slice(0, 1);
+};
+
+/** The two streets of an intersection name, each as its own words, or null if it names no crossing. */
+export function crossingOf(text) {
+  const sides = String(text ?? '').split(CROSSING).map(wordsOf).filter((s) => s.length);
+  return sides.length === 2 ? sides.map(streetCore) : null;
+}
+// One street as typed against one side of a crossing: the same word, or the same number with
+// or without its ordinal ending ("17" is "17th"); a near miss only for a name of four letters.
+function sameStreet(a, b) {
+  if (a === b) return true;
+  const number = (x) => x.match(/^(\d+)(?:st|nd|rd|th)?$/);
+  const na = number(a), nb = number(b);
+  if (na || nb) return !!(na && nb && na[1] === nb[1]);
+  if (a.length >= 3 && b.startsWith(a)) return true;
+  if (b.length >= 3 && a.startsWith(b)) return true;
+  return a.length >= 4 && b.length >= 4 && editWithin(a, b, 1) <= 1;
+}
+/** Whether `names` is a stop (or place) at the corner `sides` names, in either order. */
+export function atCrossing(sides, ...names) {
+  if (!sides || sides.some((s) => !s.length)) return false;
+  return names.some((name) => {
+    const mine = crossingOf(name);
+    if (!mine || mine.some((s) => !s.length)) return false;
+    return [0, 1].some((flip) => sides.every((s, i) => s.every((t) => mine[(i + flip) % 2].some((w) => sameStreet(t, w)))));
+  });
+}
+// How far a rider will walk to the nearest corner when no stop is on it.
+const NEAREST_M = 800;
+/** Stops near where the two streets come closest, nearest first, when none is on the corner. */
+function nearestStops(stops, sides) {
+  const on = (e, side) => streetCore(e.words).some((w) => side.some((t) => sameStreet(t, w)));
+  const one = stops.filter((e) => on(e, sides[0]));
+  const two = stops.filter((e) => on(e, sides[1]));
+  if (!one.length || !two.length) return [];
+  // The corner is between the closest pair of stops on the two streets; offer the stops within
+  // a short walk of it. Said as the nearest, never as the corner itself.
+  let best = null;
+  for (const x of one) for (const y of two) {
+    const m = metres(x.at, y.at);
+    if (!best || m < best.m) best = { m, at: [(x.at[0] + y.at[0]) / 2, (x.at[1] + y.at[1]) / 2] };
+  }
+  if (!best) return [];
+  return stops.map((e) => ({ e, m: metres(e.at, best.at) }))
+    .filter((x) => x.m <= NEAREST_M && (on(x.e, sides[0]) || on(x.e, sides[1])))
+    .sort((x, y) => x.m - y.m)
+    .slice(0, 3);
+}
+
 const routeCodes = (text) => String(text ?? '').split(/[,\s]+/).filter(Boolean);
 /** What a Park-n-Ride or transit center is called, from RTD's facility record. */
 export const placeKind = (p) => (p.class !== 'TS' && p.spaces > 0 ? 'Park-n-Ride' : 'Transit center');
@@ -153,7 +213,9 @@ export function buildIndex({ directory = null, facilities = null, stops = null, 
 /** Every match for a query, by group, best first. */
 export function find(index, query) {
   const q = fold(query).trim();
-  const tokens = expand(wordsOf(query));
+  const crossing = crossingOf(query);
+  // "and" is the crossing's own word, not part of a street's name.
+  const tokens = expand(wordsOf(query)).filter((t) => !(crossing && t === 'and'));
   const compact = q.replace(/\s+/g, '');
   const found = { routes: [], stations: [], places: [], stops: [] };
   if (!tokens.length) return found;
@@ -169,7 +231,8 @@ export function find(index, query) {
     else if (tokens.length === 1 && e.code.startsWith(compact)) score = -5 + e.code.length * 0.01;
     else {
       const own = match(tokens, e.words);
-      const far = own === null ? match(tokens, e.goes) : null;
+      // A crossing is matched by name, never by where a route ends: "Broadway 27th" is not 17th.
+      const far = own === null && !crossing ? match(tokens, e.goes) : null;
       score = own ?? (far === null ? null : 4 + far);
     }
     // Ties go to trains, then to the route that comes most often. `quality` is the match alone,
@@ -178,20 +241,29 @@ export function find(index, query) {
     if (score !== null) found.routes.push({ kind: 'route', exact: score <= -9, quality: score, score: score - (e.r.mode === 'rail' ? 0.5 : 0) + tier * 0.01 + (e.r.wk ?? 99) / 1000, e, ...(via ? { via: via.text } : {}) });
   }
   for (const e of index.stations ?? []) {
-    const score = match(tokens, e.words, [wordsOf(e.s.label), wordsOf(e.s.name)]);
-    if (score !== null) found.stations.push({ kind: 'station', exact: whole(tokens, wordsOf(e.s.label)) || whole(tokens, wordsOf(e.s.name)), quality: score, score: score + (e.s.served ? 0 : 0.5), e });
+    const at = crossing ? atCrossing(crossing, e.s.label, e.s.name) : false;
+    const score = crossing ? (at ? -8 : null) : match(tokens, e.words, [wordsOf(e.s.label), wordsOf(e.s.name)]);
+    if (score !== null) found.stations.push({ kind: 'station', exact: at || whole(tokens, wordsOf(e.s.label)) || whole(tokens, wordsOf(e.s.name)), quality: score, score: score + (e.s.served ? 0 : 0.5), e });
   }
   for (const e of index.places ?? []) {
-    const score = match(tokens, e.words);
-    if (score !== null) found.places.push({ kind: 'place', exact: whole(tokens, e.words), quality: score, score, e });
+    const at = crossing ? atCrossing(crossing, e.p.name) : false;
+    const score = crossing ? (at ? -8 : null) : match(tokens, e.words);
+    if (score !== null) found.places.push({ kind: 'place', exact: at || whole(tokens, e.words), quality: score, score, e });
   }
   const digits = /^\d+$/.test(compact) && compact.length >= 3;
   for (const e of index.stops ?? []) {
     let score = null;
-    if (digits && e.id === compact) score = -10;
+    if (crossing) score = atCrossing(crossing, e.p.name) ? -8 : null;
+    else if (digits && e.id === compact) score = -10;
     else if (digits && e.id.startsWith(compact)) score = -5;
     else score = match(tokens, e.words);
-    if (score !== null) found.stops.push({ kind: 'stop', exact: score === -10, quality: score, score, e });
+    if (score !== null) found.stops.push({ kind: 'stop', exact: crossing ? true : score === -10, quality: score, score, e });
+  }
+  // Nothing at the corner: the nearest stops, said to be nearest, never shown as the corner.
+  if (crossing && !found.stops.length) {
+    for (const { e, m } of nearestStops(index.stops ?? [], crossing)) {
+      found.stops.push({ kind: 'stop', exact: false, quality: 5, score: 5 + m / 100000, e, near: { corner: `${crossing[0].join(' ')} and ${crossing[1].join(' ')}`, m } });
+    }
   }
   const name = (x) => x.e.r?.route ?? x.e.s?.label ?? x.e.p?.name ?? '';
   const order = (a, b) => a.score - b.score || natural(name(a), name(b)) || natural(a.e.id ?? '', b.e.id ?? '');
@@ -287,7 +359,7 @@ export function describe(item) {
     return { main: p.name, sub, label: `${p.name}, ${sub.replace(/ · /g, ', ')}`, mark: { kind: 'place', text: kind === 'Park-n-Ride' ? 'P' : 'TC' } };
   }
   const p = item.e.p;
-  const sub = dot([`Stop ${p.id}`, p.heading]);
+  const sub = dot([item.near ? `Nearest to ${item.near.corner}` : '', `Stop ${p.id}`, p.heading]);
   return { main: p.name, sub, label: `${p.name}, ${sub.replace(/ · /g, ', ')}`, mark: { kind: 'stop' } };
 }
 
