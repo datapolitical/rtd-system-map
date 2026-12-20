@@ -35,6 +35,17 @@ test('a failing alerts feed never outranks positions that are late, missing or s
   assert.equal(statusAt(10, { latest: alertsFailing([]) }).line, null, 'alerts loaded empty: nothing to draw, no line');
 });
 
+test('offline is named first, says Live needs a connection, and never offers a retry', () => {
+  const offline = statusAt(10, { offline: true, unavailable: true, preparing: true, failed: true });
+  assert.equal(offline.line, 'You’re offline. Live needs a connection.');
+  assert.equal(offline.pulse, false);
+  assert.doesNotMatch(offline.line, /Try Live again/);
+  // Being offline explains every loading or stale line below it: none of them should win.
+  for (const options of [{ unavailable: true }, { preparing: true, waited: WAIT_MS }, { failed: true }, {}]) {
+    assert.equal(statusAt(STALE_S + 5, { offline: true, ...options }).line, 'You’re offline. Live needs a connection.');
+  }
+});
+
 test('loading, transport, feed and protocol failures are plain and retain the last age', () => {
   const waiting = { latest: null, now: at * 1000, waited: WAIT_MS - 1 };
   assert.match(liveStatus(waiting).line, /Loading/);
@@ -236,7 +247,7 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
   }
 });
 
-function harness(random) {
+function harness(random, options = {}) {
   let now = at * 1000, changes = 0;
   const sockets = [], jobs = new Set();
   class Socket {
@@ -245,7 +256,7 @@ function harness(random) {
     send(message) { this.onmessage({ data: typeof message === 'string' ? message : JSON.stringify(message) }); }
   }
   const target = new EventTarget();
-  const feed = liveFeed('wss://example.com/live/stream', { Socket, events: target, changed: () => changes++, clock: () => now, ...(random ? { random } : {}),
+  const feed = liveFeed('wss://example.com/live/stream', { Socket, events: target, changed: () => changes++, clock: () => now, ...(random ? { random } : {}), ...options,
     later: (fn, wait) => { const j = { fn, wait }; jobs.add(j); return j; }, cancel: (j) => jobs.delete(j),
   });
   return { feed, sockets, jobs, target, advance: (ms) => { now += ms; }, changes: () => changes,
@@ -389,4 +400,29 @@ test('the network returning reconnects within 1 s, not after the old backoff, an
   h.sockets.at(-1).send(snapshot(undefined, { at: t * 1000, vehicles: { at: t, list: [row('train', 'X')] } }));
   assert.equal(liveStatus(h.feed.state()).stale, false);
   assert.equal(h.sockets.length, n);
+});
+
+test('offline stops the feed and retries, and the network returning reconnects', () => {
+  let up = false;
+  const h = harness(undefined, { isOnline: () => up });
+  h.feed.start();
+  assert.equal(h.sockets.length, 0, 'no doomed socket while the device is offline');
+  assert.equal(h.feed.state().offline, true);
+  up = true;
+  h.target.dispatchEvent(new Event('online'));
+  assert.equal(h.feed.state().offline, false);
+  assert.equal(h.jobs.size, 1);
+  assert.ok([...h.jobs][0].wait <= 1000, 'reconnects at once, not after a backoff');
+  h.retry();
+  assert.equal(h.sockets.length, 1);
+  h.target.dispatchEvent(new Event('offline'));
+  assert.equal(h.feed.state().offline, true);
+  assert.equal(h.sockets[0].closed, true, 'the dead socket is let go');
+  assert.equal(h.jobs.size, 0, 'no retry that cannot work');
+  h.target.dispatchEvent(new Event('online'));
+  assert.equal(h.feed.state().offline, false);
+  assert.equal(h.jobs.size, 1);
+  h.retry();
+  h.sockets[1].onerror();
+  assert.equal(h.jobs.size, 1, 'a failure while connected still retries');
 });

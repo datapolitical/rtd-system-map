@@ -18,6 +18,7 @@ test('the interface is translated, data is not', () => {
   assert.equal(translateString('es', 'Key'), 'Clave');
   assert.equal(translateString('es', 'Network'), 'Red');
   assert.equal(translateString('es', 'Loading…'), 'Cargando…');
+  assert.equal(translateString('es', 'You’re offline. Live needs a connection.'), 'Sin conexión. En vivo necesita conexión.');
   assert.equal(translateString('es', 'Union Station'), 'Union Station');
   assert.equal(translateString('es', 'Mountain View Blvd'), 'Mountain View Blvd');
 });

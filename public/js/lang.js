@@ -205,6 +205,7 @@ const SPANISH = {
   'Live needs a newer version of this page. Reload to get it.': 'En vivo necesita una versión más reciente de esta página. Recarga para obtenerla.',
   'A newer map is ready. Reload': 'Hay un mapa más reciente. Recargar',
   'Live positions can’t be drawn right now. Try Live again.': 'Las posiciones en vivo no se pueden dibujar ahora. Prueba En vivo otra vez.',
+  'You’re offline. Live needs a connection.': 'Sin conexión. En vivo necesita conexión.',
   'Live alerts aren’t loading right now. Positions are unaffected.': 'Las alertas en vivo no se cargan ahora. Las posiciones no se ven afectadas.',
   'No live positions reported right now.': 'No hay posiciones en vivo reportadas ahora.',
   'No more trips today': 'No hay más viajes hoy',

@@ -16,13 +16,17 @@ export const NOTE_MS = 7000;
 /** Age uses the feed's own timestamp; receipt of an old cached snapshot cannot freshen it. */
 export const positionAge = (latest, now) => latest?.vehicles?.at > 0 ? Math.max(0, now / 1000 - latest.vehicles.at) : null;
 
-export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false, preparing = false }) {
+export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false, preparing = false, offline = false }) {
   const age = positionAge(latest, now);
   const stale = age != null && age > STALE_S;
   const problem = failed || latest?.problem?.feeds?.includes('vehicles');
   const alertsProblem = latest?.problem?.feeds?.includes('alerts');
   let line = null;
-  if (incompatible) line = 'Live needs a newer version of this page. Reload to get it.';
+  // Offline explains every line below it (loading, a retry, stale positions): the rider's
+  // device has no connection, so Live cannot connect until it comes back. It never
+  // offers a retry that cannot work (Try Live again is for a reachable network).
+  if (offline) line = 'You’re offline. Live needs a connection.';
+  else if (incompatible) line = 'Live needs a newer version of this page. Reload to get it.';
   else if (unavailable) line = 'Live positions can’t be drawn right now. Try Live again.';
   else if (problem) line = age == null ? 'Live positions aren’t loading right now.' : 'Live positions aren’t loading. Showing the last positions.';
   else if (stale) line = `Live positions last updated ${pillText(age).slice(6)}. Waiting for an update.`;
@@ -32,7 +36,7 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
   // draw is not worth a line, and positions being late or missing matter more.
   else if (alertsProblem && latest.alerts?.list?.length) line = 'Live alerts aren’t loading right now. Positions are unaffected.';
   else if (!latest.vehicles.list.length) line = 'No live positions reported right now.';
-  return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable && !preparing, text: pillText(age) };
+  return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable && !preparing && !offline, text: pillText(age) };
 }
 
 /** Only vehicles on a known route with a recent individual report belong in a snapshot. */
