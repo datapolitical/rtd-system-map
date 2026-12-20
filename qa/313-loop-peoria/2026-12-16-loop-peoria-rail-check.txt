@@ -1,0 +1,31 @@
+feed check date run 2026-12-16 (UTC)
+bytes 21080779
+sha256 f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3
+feed_info [{'feed_publisher_name': 'RTD', 'feed_publisher_url': 'https://www.rtd-denver.com', 'feed_lang': 'en', 'feed_start_date': '20260927', 'feed_end_date': '20270327', 'feed_version': 'Sep26-37484-25-26-20261211-135420', 'feed_contact_email': 'bidevelopmentteam@rtd-denver.com', 'feed_contact_url': 'https://www.rtd-denver.com/contact-us'}]
+H in routes.txt? False
+route C 101C Union Station to Mineral Station type 0 color F79239
+route D 101D 18th&California Station to Mineral Station type 0 color 008348
+route E 101E Union Station to RidgeGate Parkway Station type 0 color 552683
+route T 101T Lincoln Station to Alameda Station type 0 color B71318
+route W 103W Union Station to Jefferson County Government Center-Golden Station type 0 color 009DAA
+route R 107R RidgeGate Parkway Station to Peoria Station type 0 color C4D600
+route A A Union Station to Denver Airport Station type 2 color 57C1E9
+20261215 light-rail type0 trips {'C': 128, 'D': 5, 'E': 154, 'R': 124, 'T': 121, 'W': 140}
+20261216 light-rail type0 trips {'C': 128, 'D': 5, 'E': 154, 'R': 124, 'T': 121, 'W': 140}
+20270102 light-rail type0 trips {'C': 121, 'D': 5, 'E': 146, 'R': 112, 'T': 116, 'W': 132}
+20270103 light-rail type0 trips {'C': 122, 'E': 144, 'R': 112, 'W': 124}
+20270104 light-rail type0 trips {'C': 133, 'E': 156, 'R': 128, 'W': 139}
+loop name stops [('17722', '18th St & Stout St', ''), ('17760', 'Stout St & 16th Street', ''), ('17761', 'Stout St & 18th St', ''), ('18825', '18th St & California St', ''), ('22356', '16th Street & Stout St', '34115'), ('22357', '16th Street & California St', '34114'), ('22367', '16th Street & California St', '34114'), ('22368', '16th Street & Stout St', '34115'), ('23046', '16th & California Station', '34114'), ('23047', '18th & California Station', '34116'), ('23055', '18th & Stout Station', '34117'), ('23056', '16th & Stout Station', '34115'), ('34114', '16th Street / California Station', ''), ('34115', '16th Street / Stout Station', ''), ('34116', '18th St / California Station', ''), ('34117', '18th St / Stout Station', ''), ('34304', '18th St & California St', ''), ('35266', '16th & Stout Station', '34115'), ('35400', 'Stout St & 18th St', '')]
+peoria stops [('34471', 'Peoria Station Track 1', '34502'), ('34472', 'Peoria Station Track 2', '34502'), ('34495', 'Peoria Station Gate B', '34502'), ('34496', 'Peoria Station Gate C', '34502'), ('34497', 'Peoria Station Gate D', '34502'), ('34499', 'Peoria Station Gate F', '34502'), ('34502', 'Peoria Station', ''), ('34738', 'Peoria Station Gate G', '34502'), ('34739', 'Peoria Station Gate H', '34502'), ('34744', 'Peoria Station', '34502'), ('34745', 'Peoria Station', '34502')]
+20261216 LOOP {('1', '3'): ['17722'], ('20', '3'): ['17722'], ('38', '3'): ['17761'], ('43', '3'): ['17761'], ('ART', '3'): ['17760', '17761'], ('FF4', '3'): ['17722'], ('FreeRide', '3'): ['22356', '22357', '22367', '22368'], ('MetroRide', '3'): ['34304'], ('RX', '3'): ['35400']}
+  LOOP light-rail routes: none
+20261216 PEORIA {('121', '3'): ['34497', '34499'], ('153', '3'): ['34738'], ('37', '3'): ['34495', '34739'], ('45', '3'): ['34496'], ('A', '2'): ['34471', '34472'], ('R', '0'): ['34744', '34745']}
+  PEORIA light-rail routes: ['R']
+20270103 LOOP {('1', '3'): ['17722'], ('20', '3'): ['17722'], ('38', '3'): ['17761'], ('43', '3'): ['17761'], ('49', '3'): ['17760', '17761'], ('FreeRide', '3'): ['22356', '22357', '22367', '22368']}
+  LOOP light-rail routes: none
+20270103 PEORIA {('121', '3'): ['34497', '34499'], ('153', '3'): ['34738'], ('45', '3'): ['34496'], ('A', '2'): ['34471', '34472'], ('R', '0'): ['34744', '34745']}
+  PEORIA light-rail routes: ['R']
+20270104 LOOP {('1', '3'): ['17722'], ('20', '3'): ['17722'], ('38', '3'): ['17761'], ('43', '3'): ['17761'], ('49', '3'): ['17760', '17761'], ('FF4', '3'): ['17722'], ('FreeRide', '3'): ['22356', '22357', '22367', '22368'], ('MetroRide', '3'): ['34304'], ('RX', '3'): ['35400']}
+  LOOP light-rail routes: none
+20270104 PEORIA {('121', '3'): ['34497', '34499'], ('153', '3'): ['34738'], ('37', '3'): ['34495', '34739'], ('45', '3'): ['34496'], ('A', '2'): ['34471', '34472'], ('R', '0'): ['34744', '34745']}
+  PEORIA light-rail routes: ['R']
