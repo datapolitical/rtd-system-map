@@ -1,14 +1,8 @@
 {
   "issue": 962,
-  "measuredAt": "2026-12-19T07:05:28.769Z",
-  "base": "https://map.chrisfnicholson.com",
-  "deployManifest": {
-    "commit": "a732fdbe32916ccce1ae8e591a9cca5c78eded9f",
-    "branch": "main",
-    "dirty": true,
-    "built": "2026-12-19T03:58:17.965Z",
-    "deployed": "2026-12-19T04:18:12.314Z"
-  },
+  "measuredAt": "2026-12-20T16:01:17.171Z",
+  "base": "http://127.0.0.1:8788",
+  "deployManifest": null,
   "dataCounts": {
     "routes": 119,
     "stations": 77,
@@ -30,7 +24,28 @@
       39.74593199061688
     ]
   },
-  "errors": [],
+  "errors": [
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+  ],
   "darkErrors": [],
   "summary": {
     "stations": {
@@ -47,21 +62,21 @@
     },
     "places": {
       "total": 10,
-      "first": 0,
+      "first": 9,
       "top3": 0,
-      "missing": 10
+      "missing": 1
     },
     "intersections": {
       "total": 5,
-      "first": 0,
+      "first": 5,
       "top3": 0,
-      "missing": 5
+      "missing": 0
     },
     "all": {
       "total": 40,
-      "first": 25,
+      "first": 39,
       "top3": 0,
-      "missing": 15
+      "missing": 1
     }
   },
   "results": [
@@ -145,15 +160,15 @@
           "kind": "station"
         },
         {
+          "label": "Denver International Airport, Landmark, 8500 Pena Blvd",
+          "main": "Denver International Airport",
+          "sub": "Landmark · 8500 Pena Blvd",
+          "kind": "place"
+        },
+        {
           "label": "Route AL, Longmont / Denver Airport, Every 60 min",
           "main": "Longmont / Denver Airport",
           "sub": "Every 60 min",
-          "kind": "route"
-        },
-        {
-          "label": "Route 145X, Brighton / Denver Airport , Rush hours only",
-          "main": "Brighton / Denver Airport ",
-          "sub": "Rush hours only",
           "kind": "route"
         }
       ],
@@ -328,7 +343,7 @@
           "kind": "stop"
         }
       ],
-      "allCount": 3,
+      "allCount": 4,
       "rightIndex": 0,
       "status": "first",
       "chosen": {
@@ -377,16 +392,16 @@
           "kind": "station"
         },
         {
-          "label": "Route 66, Arapahoe Road, Every 60 min",
-          "main": "Arapahoe Road",
-          "sub": "Every 60 min",
-          "kind": "route"
+          "label": "Arapahoe Community College, Landmark, 2500 W College Dr",
+          "main": "Arapahoe Community College",
+          "sub": "Landmark · 2500 W College Dr",
+          "kind": "place"
         },
         {
-          "label": "Route 206, Conestoga/ Arapahoe / Fairview H.S., Every 60 min",
-          "main": "Conestoga/ Arapahoe / Fairview H.S.",
-          "sub": "Every 60 min",
-          "kind": "route"
+          "label": "Arapahoe High School, Landmark, 2201 E Dry Creek Rd",
+          "main": "Arapahoe High School",
+          "sub": "Landmark · 2201 E Dry Creek Rd",
+          "kind": "place"
         }
       ],
       "allCount": 8,
@@ -438,16 +453,16 @@
           "kind": "station"
         },
         {
-          "label": "Aurora Ct & 16th Ave, Stop 26246, Southbound",
-          "main": "Aurora Ct & 16th Ave",
-          "sub": "Stop 26246 · Southbound",
-          "kind": "stop"
+          "label": "Aurora Municipal Center, Landmark, 15151 E Alameda Pkwy",
+          "main": "Aurora Municipal Center",
+          "sub": "Landmark · 15151 E Alameda Pkwy",
+          "kind": "place"
         },
         {
-          "label": "Aurora Ct & 16th Ave, Stop 33171, Northbound",
-          "main": "Aurora Ct & 16th Ave",
-          "sub": "Stop 33171 · Northbound",
-          "kind": "stop"
+          "label": "Aurora Central High School, Landmark, 11700 E 11Th Ave",
+          "main": "Aurora Central High School",
+          "sub": "Landmark · 11700 E 11Th Ave",
+          "kind": "place"
         }
       ],
       "allCount": 8,
@@ -853,16 +868,16 @@
           "kind": "station"
         },
         {
-          "label": "Route 53, North Sheridan, Every 60 min",
-          "main": "North Sheridan",
-          "sub": "Every 60 min",
-          "kind": "route"
+          "label": "The Orchard Town Center, Landmark, 14584 Orchard Pkwy",
+          "main": "The Orchard Town Center",
+          "sub": "Landmark · 14584 Orchard Pkwy",
+          "kind": "place"
         },
         {
-          "label": "Orchard Station CnR, Stop 26606, Northbound",
-          "main": "Orchard Station CnR",
-          "sub": "Stop 26606 · Northbound",
-          "kind": "stop"
+          "label": "Walmart 136th and Orchard, Landmark, 200 W 136th Ave",
+          "main": "Walmart 136th and Orchard",
+          "sub": "Landmark · 200 W 136th Ave",
+          "kind": "place"
         }
       ],
       "allCount": 8,
@@ -1558,11 +1573,23 @@
         "exactOrPrefix": true,
         "downtown": false
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Coors Field, Landmark, Blake St @ 20th St",
+          "main": "Coors Field",
+          "sub": "Landmark · Blake St @ 20th St",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Coors Field, Landmark, Blake St @ 20th St",
+        "kind": "place",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -1571,36 +1598,48 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 13,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -104.99430000000001,
+          39.75434000000001
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 1133,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 13,
       "pick": null,
-      "card": null,
+      "card": "Coors Field",
       "diagnostic": null
     },
     {
       "id": "place-2",
       "group": "places",
       "subtype": "stadium",
-      "query": "Sports Authority Field",
-      "rule": "highest-ranked \"stadium\" landmark in the live landmarks file",
+      "query": "Empower Field at Mile High",
+      "rule": "current name of the highest-ranked \"stadium\" landmark \"Sports Authority Field\" from the served station at the same venue in the live directory",
       "expect": {
         "kind": "place",
-        "name": "Sports Authority Field",
+        "name": "Empower Field at Mile High",
         "exactOrPrefix": true,
         "downtown": false
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Empower Field at Mile High, Rail station, C, E, W",
+          "main": "Empower Field at Mile High",
+          "sub": "Rail station · C, E, W",
+          "kind": "station"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Empower Field at Mile High, Rail station, C, E, W",
+        "kind": "station",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -1609,17 +1648,17 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 13,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -105.01327600000002,
+          39.74346800000001
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 1021,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 13,
       "pick": null,
-      "card": null,
+      "card": "Empower Field at Mile High",
       "diagnostic": null
     },
     {
@@ -1634,11 +1673,23 @@
         "exactOrPrefix": true,
         "downtown": false
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Emily Griffith Technical College, Landmark, 1860 Lincoln St",
+          "main": "Emily Griffith Technical College",
+          "sub": "Landmark · 1860 Lincoln St",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Emily Griffith Technical College, Landmark, 1860 Lincoln St",
+        "kind": "place",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -1647,17 +1698,17 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 13,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -104.98608999999999,
+          39.74570000000003
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 1341,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 13,
       "pick": null,
-      "card": null,
+      "card": "Emily Griffith Technical College",
       "diagnostic": null
     },
     {
@@ -1672,11 +1723,23 @@
         "exactOrPrefix": true,
         "downtown": false
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Regis University, Landmark, 3333  Regis Blvd",
+          "main": "Regis University",
+          "sub": "Landmark · 3333  Regis Blvd",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Regis University, Landmark, 3333  Regis Blvd",
+        "kind": "place",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -1685,17 +1748,17 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 13,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -105.03233999999998,
+          39.78762000000003
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 5321,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 13,
       "pick": null,
-      "card": null,
+      "card": "Regis University",
       "diagnostic": null
     },
     {
@@ -1710,11 +1773,23 @@
         "exactOrPrefix": true,
         "downtown": false
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Denver International Airport, Landmark, 8500 Pena Blvd",
+          "main": "Denver International Airport",
+          "sub": "Landmark · 8500 Pena Blvd",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Denver International Airport, Landmark, 8500 Pena Blvd",
+        "kind": "place",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -1723,17 +1798,17 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 13,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -104.67487,
+          39.84952000000001
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 30210,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 13,
       "pick": null,
-      "card": null,
+      "card": "Denver International Airport",
       "diagnostic": null
     },
     {
@@ -1748,11 +1823,23 @@
         "exactOrPrefix": true,
         "downtown": false
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Denver Art Museum, Landmark, 100 W 14Th Ave",
+          "main": "Denver Art Museum",
+          "sub": "Landmark · 100 W 14Th Ave",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Denver Art Museum, Landmark, 100 W 14Th Ave",
+        "kind": "place",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -1761,17 +1848,17 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 13,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -104.98951999999997,
+          39.73737
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 1416,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 13,
       "pick": null,
-      "card": null,
+      "card": "Denver Art Museum",
       "diagnostic": null
     },
     {
@@ -1786,11 +1873,23 @@
         "exactOrPrefix": true,
         "downtown": false
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Denver Zoo, Landmark, 2300 Steele St",
+          "main": "Denver Zoo",
+          "sub": "Landmark · 2300 Steele St",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Denver Zoo, Landmark, 2300 Steele St",
+        "kind": "place",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -1799,17 +1898,17 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 13,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -104.94844999999998,
+          39.75116000000003
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 4596,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 13,
       "pick": null,
-      "card": null,
+      "card": "Denver Zoo",
       "diagnostic": null
     },
     {
@@ -1824,11 +1923,23 @@
         "exactOrPrefix": true,
         "downtown": false
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Denver Botanic Gardens, Landmark, York St @ E 9Th Ave",
+          "main": "Denver Botanic Gardens",
+          "sub": "Landmark · York St @ E 9Th Ave",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Denver Botanic Gardens, Landmark, York St @ E 9Th Ave",
+        "kind": "place",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -1837,17 +1948,17 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 13,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -104.96019000000001,
+          39.73049999999995
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 3948,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 13,
       "pick": null,
-      "card": null,
+      "card": "Denver Botanic Gardens",
       "diagnostic": null
     },
     {
@@ -1862,11 +1973,23 @@
         "exactOrPrefix": true,
         "downtown": false
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Cherry Creek Mall, Landmark, 2350 E 1St Ave",
+          "main": "Cherry Creek Mall",
+          "sub": "Landmark · 2350 E 1St Ave",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Cherry Creek Mall, Landmark, 2350 E 1St Ave",
+        "kind": "place",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -1875,17 +1998,17 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 13,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -104.95368000000002,
+          39.71799999999999
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 5154,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 13,
       "pick": null,
-      "card": null,
+      "card": "Cherry Creek Mall",
       "diagnostic": null
     },
     {
@@ -1902,10 +2025,10 @@
       },
       "top3": [
         {
-          "label": "Littleton / Downtown, Rail station, C",
-          "main": "Littleton / Downtown",
-          "sub": "Rail station · C",
-          "kind": "station"
+          "label": "Downtown Aquarium, Landmark, 700 Water St",
+          "main": "Downtown Aquarium",
+          "sub": "Landmark · 700 Water St",
+          "kind": "place"
         },
         {
           "label": "Downtown Boulder Station, Transit center",
@@ -1914,10 +2037,10 @@
           "kind": "place"
         },
         {
-          "label": "Downtown Boulder Station (Ar), Stop 99850, Southeast-bound",
-          "main": "Downtown Boulder Station (Ar)",
-          "sub": "Stop 99850 · Southeast-bound",
-          "kind": "stop"
+          "label": "Littleton / Downtown, Rail station, C",
+          "main": "Littleton / Downtown",
+          "sub": "Rail station · C",
+          "kind": "station"
         }
       ],
       "allCount": 8,
@@ -1925,8 +2048,8 @@
       "status": "missing",
       "chosen": {
         "index": 0,
-        "label": "Littleton / Downtown, Rail station, C",
-        "kind": "station",
+        "label": "Downtown Aquarium, Landmark, 700 Water St",
+        "kind": "place",
         "right": false
       },
       "before": {
@@ -1939,15 +2062,15 @@
       "after": {
         "zoom": 13,
         "center": [
-          -105.014837,
-          39.61195500000002
+          -105.01477999999997,
+          39.75197000000003
         ]
       },
-      "movedMetres": 14939,
+      "movedMetres": 1299,
       "zoomFrom": 10.25,
       "zoomTo": 13,
       "pick": null,
-      "card": "Littleton / Downtown",
+      "card": "Downtown Aquarium",
       "diagnostic": null
     },
     {
@@ -1963,20 +2086,20 @@
       },
       "top3": [
         {
-          "label": "16th and Broadway, Stop hop:162477",
-          "main": "16th and Broadway",
-          "sub": "Stop hop:162477",
+          "label": "17th Ave & Broadway, Stop 10277, Eastbound",
+          "main": "17th Ave & Broadway",
+          "sub": "Stop 10277 · Eastbound",
           "kind": "stop"
         }
       ],
       "allCount": 1,
-      "rightIndex": -1,
-      "status": "missing",
+      "rightIndex": 0,
+      "status": "first",
       "chosen": {
         "index": 0,
-        "label": "16th and Broadway, Stop hop:162477",
+        "label": "17th Ave & Broadway, Stop 10277, Eastbound",
         "kind": "stop",
-        "right": false
+        "right": true
       },
       "before": {
         "zoom": 10.25,
@@ -1988,40 +2111,16 @@
       "after": {
         "zoom": 16.5,
         "center": [
-          -105.27247,
-          40.00563
+          -104.98727000000002,
+          39.74322999999998
         ]
       },
-      "movedMetres": 36979,
+      "movedMetres": 1276,
       "zoomFrom": 10.25,
       "zoomTo": 16.5,
       "pick": null,
-      "card": "16th and Broadway",
-      "diagnostic": {
-        "query": "17th & Broadway",
-        "results": [
-          {
-            "label": "17th Ave & Broadway, Stop 10277, Eastbound",
-            "main": "17th Ave & Broadway",
-            "sub": "Stop 10277 · Eastbound",
-            "kind": "stop"
-          },
-          {
-            "label": "Broadway & 18th St, Stop 34300, Southbound",
-            "main": "Broadway & 18th St",
-            "sub": "Stop 34300 · Southbound",
-            "kind": "stop"
-          },
-          {
-            "label": "Broadway & 27th Way, Stop 12439, Southeast-bound",
-            "main": "Broadway & 27th Way",
-            "sub": "Stop 12439 · Southeast-bound",
-            "kind": "stop"
-          }
-        ],
-        "rightIndex": 0,
-        "rightInTop3": true
-      }
+      "card": "17th Ave & Broadway",
+      "diagnostic": null
     },
     {
       "id": "intersection-2",
@@ -2036,20 +2135,26 @@
       },
       "top3": [
         {
-          "label": "Colorado Avenue and 18th Street, Stop hop:161626",
-          "main": "Colorado Avenue and 18th Street",
-          "sub": "Stop hop:161626",
+          "label": "Colorado Blvd & 17th Ave, Stop 13053, Northbound",
+          "main": "Colorado Blvd & 17th Ave",
+          "sub": "Stop 13053 · Northbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Colorado Blvd & 17th Ave, Stop 13054, Southbound",
+          "main": "Colorado Blvd & 17th Ave",
+          "sub": "Stop 13054 · Southbound",
           "kind": "stop"
         }
       ],
-      "allCount": 1,
-      "rightIndex": -1,
-      "status": "missing",
+      "allCount": 2,
+      "rightIndex": 0,
+      "status": "first",
       "chosen": {
         "index": 0,
-        "label": "Colorado Avenue and 18th Street, Stop hop:161626",
+        "label": "Colorado Blvd & 17th Ave, Stop 13053, Northbound",
         "kind": "stop",
-        "right": false
+        "right": true
       },
       "before": {
         "zoom": 10.25,
@@ -2061,40 +2166,16 @@
       "after": {
         "zoom": 16.5,
         "center": [
-          -105.26899500000002,
-          40.00818800000002
+          -104.94058000000001,
+          39.74431000000001
         ]
       },
-      "movedMetres": 37018,
+      "movedMetres": 5235,
       "zoomFrom": 10.25,
       "zoomTo": 16.5,
       "pick": null,
-      "card": "Colorado Avenue and 18th Street",
-      "diagnostic": {
-        "query": "Colorado & 17th",
-        "results": [
-          {
-            "label": "Colorado Blvd & 17th Ave, Stop 13053, Northbound",
-            "main": "Colorado Blvd & 17th Ave",
-            "sub": "Stop 13053 · Northbound",
-            "kind": "stop"
-          },
-          {
-            "label": "Colorado Blvd & 17th Ave, Stop 13054, Southbound",
-            "main": "Colorado Blvd & 17th Ave",
-            "sub": "Stop 13054 · Southbound",
-            "kind": "stop"
-          },
-          {
-            "label": "13th Ave & Colorado Blvd, Stop 10205, Westbound",
-            "main": "13th Ave & Colorado Blvd",
-            "sub": "Stop 10205 · Westbound",
-            "kind": "stop"
-          }
-        ],
-        "rightIndex": 0,
-        "rightInTop3": true
-      }
+      "card": "Colorado Blvd & 17th Ave",
+      "diagnostic": null
     },
     {
       "id": "intersection-3",
@@ -2109,20 +2190,26 @@
       },
       "top3": [
         {
-          "label": "16th and Broadway, Stop hop:162477",
-          "main": "16th and Broadway",
-          "sub": "Stop hop:162477",
+          "label": "Broadway & W 13th Ave, Stop 12427, Southbound",
+          "main": "Broadway & W 13th Ave",
+          "sub": "Stop 12427 · Southbound",
+          "kind": "stop"
+        },
+        {
+          "label": "W 13th Ave & Broadway, Stop 10201, Westbound",
+          "main": "W 13th Ave & Broadway",
+          "sub": "Stop 10201 · Westbound",
           "kind": "stop"
         }
       ],
-      "allCount": 1,
-      "rightIndex": -1,
-      "status": "missing",
+      "allCount": 2,
+      "rightIndex": 0,
+      "status": "first",
       "chosen": {
         "index": 0,
-        "label": "16th and Broadway, Stop hop:162477",
+        "label": "Broadway & W 13th Ave, Stop 12427, Southbound",
         "kind": "stop",
-        "right": false
+        "right": true
       },
       "before": {
         "zoom": 10.25,
@@ -2134,40 +2221,16 @@
       "after": {
         "zoom": 16.5,
         "center": [
-          -105.27247,
-          40.00563
+          -104.98753999999997,
+          39.73637000000002
         ]
       },
-      "movedMetres": 36979,
+      "movedMetres": 1616,
       "zoomFrom": 10.25,
       "zoomTo": 16.5,
       "pick": null,
-      "card": "16th and Broadway",
-      "diagnostic": {
-        "query": "13th & Broadway",
-        "results": [
-          {
-            "label": "Broadway & W 13th Ave, Stop 12427, Southbound",
-            "main": "Broadway & W 13th Ave",
-            "sub": "Stop 12427 · Southbound",
-            "kind": "stop"
-          },
-          {
-            "label": "W 13th Ave & Broadway, Stop 10201, Westbound",
-            "main": "W 13th Ave & Broadway",
-            "sub": "Stop 10201 · Westbound",
-            "kind": "stop"
-          },
-          {
-            "label": "Broadway & 18th St, Stop 34300, Southbound",
-            "main": "Broadway & 18th St",
-            "sub": "Stop 34300 · Southbound",
-            "kind": "stop"
-          }
-        ],
-        "rightIndex": 0,
-        "rightInTop3": true
-      }
+      "card": "Broadway & W 13th Ave",
+      "diagnostic": null
     },
     {
       "id": "intersection-4",
@@ -2180,11 +2243,35 @@
         "a": "Broadway",
         "b": "Alameda"
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "S Broadway & W Alameda Ave, Stop 12464, Southbound",
+          "main": "S Broadway & W Alameda Ave",
+          "sub": "Stop 12464 · Southbound",
+          "kind": "stop"
+        },
+        {
+          "label": "W Alameda Ave & S Broadway, Stop 11957, Westbound",
+          "main": "W Alameda Ave & S Broadway",
+          "sub": "Stop 11957 · Westbound",
+          "kind": "stop"
+        },
+        {
+          "label": "W Alameda Ave & S Broadway, Stop 11958, Eastbound",
+          "main": "W Alameda Ave & S Broadway",
+          "sub": "Stop 11958 · Eastbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 3,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "S Broadway & W Alameda Ave, Stop 12464, Southbound",
+        "kind": "stop",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -2193,42 +2280,18 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 16.5,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -104.98771999999997,
+          39.71066999999999
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 4101,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 16.5,
       "pick": null,
-      "card": null,
-      "diagnostic": {
-        "query": "Broadway & Alameda",
-        "results": [
-          {
-            "label": "S Broadway & W Alameda Ave, Stop 12464, Southbound",
-            "main": "S Broadway & W Alameda Ave",
-            "sub": "Stop 12464 · Southbound",
-            "kind": "stop"
-          },
-          {
-            "label": "W Alameda Ave & S Broadway, Stop 11957, Westbound",
-            "main": "W Alameda Ave & S Broadway",
-            "sub": "Stop 11957 · Westbound",
-            "kind": "stop"
-          },
-          {
-            "label": "W Alameda Ave & S Broadway, Stop 11958, Eastbound",
-            "main": "W Alameda Ave & S Broadway",
-            "sub": "Stop 11958 · Eastbound",
-            "kind": "stop"
-          }
-        ],
-        "rightIndex": 0,
-        "rightInTop3": true
-      }
+      "card": "S Broadway & W Alameda Ave",
+      "diagnostic": null
     },
     {
       "id": "intersection-5",
@@ -2241,11 +2304,35 @@
         "a": "Colfax",
         "b": "Broadway"
       },
-      "top3": [],
-      "allCount": 0,
-      "rightIndex": -1,
-      "status": "missing",
-      "chosen": null,
+      "top3": [
+        {
+          "label": "Broadway & W Colfax Ave, Stop 17731, Southbound",
+          "main": "Broadway & W Colfax Ave",
+          "sub": "Stop 17731 · Southbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Colfax & Broadway Civic Center Station, Stop 12849, Eastbound",
+          "main": "Colfax & Broadway Civic Center Station",
+          "sub": "Stop 12849 · Eastbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Colfax & Broadway Civic Center Station, Stop 12850, Westbound",
+          "main": "Colfax & Broadway Civic Center Station",
+          "sub": "Stop 12850 · Westbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 3,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Broadway & W Colfax Ave, Stop 17731, Southbound",
+        "kind": "stop",
+        "right": true
+      },
       "before": {
         "zoom": 10.25,
         "center": [
@@ -2254,42 +2341,18 @@
         ]
       },
       "after": {
-        "zoom": 10.25,
+        "zoom": 16.5,
         "center": [
-          -105.001777,
-          39.74593199061688
+          -104.98753000000005,
+          39.740320000000054
         ]
       },
-      "movedMetres": 0,
+      "movedMetres": 1369,
       "zoomFrom": 10.25,
-      "zoomTo": 10.25,
+      "zoomTo": 16.5,
       "pick": null,
-      "card": null,
-      "diagnostic": {
-        "query": "Colfax & Broadway",
-        "results": [
-          {
-            "label": "Colfax & Broadway Civic Center Station, Stop 12849, Eastbound",
-            "main": "Colfax & Broadway Civic Center Station",
-            "sub": "Stop 12849 · Eastbound",
-            "kind": "stop"
-          },
-          {
-            "label": "Colfax & Broadway Civic Center Station, Stop 12850, Westbound",
-            "main": "Colfax & Broadway Civic Center Station",
-            "sub": "Stop 12850 · Westbound",
-            "kind": "stop"
-          },
-          {
-            "label": "Broadway & W Colfax Ave, Stop 17731, Southbound",
-            "main": "Broadway & W Colfax Ave",
-            "sub": "Stop 17731 · Southbound",
-            "kind": "stop"
-          }
-        ],
-        "rightIndex": 0,
-        "rightInTop3": true
-      }
+      "card": "Broadway & W Colfax Ave",
+      "diagnostic": null
     }
   ]
 }

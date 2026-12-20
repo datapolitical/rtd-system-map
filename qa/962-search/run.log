@@ -2,7 +2,7 @@ station-full-1     "Union Station"                      first   rows=8 top=Union
 station-full-2     "Denver Airport"                     first   rows=8 top=Denver Airport, Rail station, A
 station-full-3     "University of Denver"               first   rows=3 top=University of Denver, Rail station, E, T
 station-full-4     "Ball Arena / Elitch Gardens"        first   rows=1 top=Ball Arena / Elitch Gardens, Rail station, C, E, W
-station-full-5     "Arvada Ridge"                       first   rows=3 top=Arvada Ridge, Rail station, G
+station-full-5     "Arvada Ridge"                       first   rows=4 top=Arvada Ridge, Rail station, G
 station-partial-1  "Arapahoe"                           first   rows=8 top=Arapahoe at Village Center, Rail station, E, R, T
 station-partial-2  "Aurora"                             first   rows=8 top=Aurora Metro Center, Rail station, R
 station-partial-3  "Empower"                            first   rows=1 top=Empower Field at Mile High, Rail station, C, E, W
@@ -23,21 +23,21 @@ route-7            "145X"                               first   rows=1 top=Route
 route-8            "C"                                  first   rows=8 top=C Line, Union Station to Mineral, Every 15 min
 route-9            "R"                                  first   rows=8 top=R Line, Peoria to RidgeGate, Every 15 min
 route-10           "FreeRide"                           first   rows=1 top=Route FreeRide, 16th Street FreeRide, Every 3 min
-place-1            "Coors Field"                        missing rows=0 top=(none)
-place-2            "Sports Authority Field"             missing rows=0 top=(none)
-place-3            "Emily Griffith Technical College"   missing rows=0 top=(none)
-place-4            "Regis University"                   missing rows=0 top=(none)
-place-5            "Denver International Airport"       missing rows=0 top=(none)
-place-6            "Denver Art Museum"                  missing rows=0 top=(none)
-place-7            "Denver Zoo"                         missing rows=0 top=(none)
-place-8            "Denver Botanic Gardens"             missing rows=0 top=(none)
-place-9            "Cherry Creek Mall"                  missing rows=0 top=(none)
-place-10           "Downtown"                           missing rows=8 top=Littleton / Downtown, Rail station, C
-intersection-1     "17th and Broadway"                  missing rows=1 top=16th and Broadway, Stop hop:162477
-intersection-2     "Colorado and 17th"                  missing rows=1 top=Colorado Avenue and 18th Street, Stop hop:161626
-intersection-3     "13th and Broadway"                  missing rows=1 top=16th and Broadway, Stop hop:162477
-intersection-4     "Broadway and Alameda"               missing rows=0 top=(none)
-intersection-5     "Colfax and Broadway"                missing rows=0 top=(none)
+place-1            "Coors Field"                        first   rows=1 top=Coors Field, Landmark, Blake St @ 20th St
+place-2            "Empower Field at Mile High"         first   rows=1 top=Empower Field at Mile High, Rail station, C, E, W
+place-3            "Emily Griffith Technical College"   first   rows=1 top=Emily Griffith Technical College, Landmark, 1860 Lincoln St
+place-4            "Regis University"                   first   rows=1 top=Regis University, Landmark, 3333  Regis Blvd
+place-5            "Denver International Airport"       first   rows=1 top=Denver International Airport, Landmark, 8500 Pena Blvd
+place-6            "Denver Art Museum"                  first   rows=1 top=Denver Art Museum, Landmark, 100 W 14Th Ave
+place-7            "Denver Zoo"                         first   rows=1 top=Denver Zoo, Landmark, 2300 Steele St
+place-8            "Denver Botanic Gardens"             first   rows=1 top=Denver Botanic Gardens, Landmark, York St @ E 9Th Ave
+place-9            "Cherry Creek Mall"                  first   rows=1 top=Cherry Creek Mall, Landmark, 2350 E 1St Ave
+place-10           "Downtown"                           missing rows=8 top=Downtown Aquarium, Landmark, 700 Water St
+intersection-1     "17th and Broadway"                  first   rows=1 top=17th Ave & Broadway, Stop 10277, Eastbound
+intersection-2     "Colorado and 17th"                  first   rows=2 top=Colorado Blvd & 17th Ave, Stop 13053, Northbound
+intersection-3     "13th and Broadway"                  first   rows=2 top=Broadway & W 13th Ave, Stop 12427, Southbound
+intersection-4     "Broadway and Alameda"               first   rows=3 top=S Broadway & W Alameda Ave, Stop 12464, Southbound
+intersection-5     "Colfax and Broadway"                first   rows=3 top=Broadway & W Colfax Ave, Stop 17731, Southbound
 
 Summary: {
   "stations": {
@@ -54,20 +54,42 @@ Summary: {
   },
   "places": {
     "total": 10,
-    "first": 0,
+    "first": 9,
     "top3": 0,
-    "missing": 10
+    "missing": 1
   },
   "intersections": {
     "total": 5,
-    "first": 0,
+    "first": 5,
     "top3": 0,
-    "missing": 5
+    "missing": 0
   },
   "all": {
     "total": 40,
-    "first": 25,
+    "first": 39,
     "top3": 0,
-    "missing": 15
+    "missing": 1
   }
 }
+page errors: [
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+  "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+] []
