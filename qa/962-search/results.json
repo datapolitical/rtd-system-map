@@ -1,6 +1,6 @@
 {
   "issue": 962,
-  "measuredAt": "2026-12-20T16:01:17.171Z",
+  "measuredAt": "2026-12-20T22:48:00.824Z",
   "base": "http://127.0.0.1:8788",
   "deployManifest": null,
   "dataCounts": {
@@ -40,10 +40,6 @@
     "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
     "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
     "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
-    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
-    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
-    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
-    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
     "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
   ],
   "darkErrors": [],
@@ -62,9 +58,9 @@
     },
     "places": {
       "total": 10,
-      "first": 9,
+      "first": 10,
       "top3": 0,
-      "missing": 1
+      "missing": 0
     },
     "intersections": {
       "total": 5,
@@ -74,9 +70,9 @@
     },
     "all": {
       "total": 40,
-      "first": 39,
+      "first": 40,
       "top3": 0,
-      "missing": 1
+      "missing": 0
     }
   },
   "results": [
@@ -2025,15 +2021,15 @@
       },
       "top3": [
         {
-          "label": "Downtown Aquarium, Landmark, 700 Water St",
-          "main": "Downtown Aquarium",
-          "sub": "Landmark · 700 Water St",
+          "label": "Downtown Denver, Area, Denver",
+          "main": "Downtown Denver",
+          "sub": "Area · Denver",
           "kind": "place"
         },
         {
-          "label": "Downtown Boulder Station, Transit center",
-          "main": "Downtown Boulder Station",
-          "sub": "Transit center",
+          "label": "Downtown Aquarium, Landmark, 700 Water St",
+          "main": "Downtown Aquarium",
+          "sub": "Landmark · 700 Water St",
           "kind": "place"
         },
         {
@@ -2044,13 +2040,13 @@
         }
       ],
       "allCount": 8,
-      "rightIndex": -1,
-      "status": "missing",
+      "rightIndex": 0,
+      "status": "first",
       "chosen": {
         "index": 0,
-        "label": "Downtown Aquarium, Landmark, 700 Water St",
+        "label": "Downtown Denver, Area, Denver",
         "kind": "place",
-        "right": false
+        "right": true
       },
       "before": {
         "zoom": 10.25,
@@ -2062,15 +2058,15 @@
       "after": {
         "zoom": 13,
         "center": [
-          -105.01477999999997,
-          39.75197000000003
+          -104.99601000000001,
+          39.749000000000024
         ]
       },
-      "movedMetres": 1299,
+      "movedMetres": 600,
       "zoomFrom": 10.25,
       "zoomTo": 13,
       "pick": null,
-      "card": "Downtown Aquarium",
+      "card": "Downtown Denver",
       "diagnostic": null
     },
     {

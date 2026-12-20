@@ -3520,10 +3520,15 @@ their tag or letter, or by tapping near the line.
 ### Search
 
 Search finds routes (by number, letter or name), rail stations, Park-n-Rides,
-transit centers, landmarks, street intersections, and bus stops (by name or
-stop number). It does not find street addresses yet. Results are a short list,
-at most eight, grouped as Routes, Stations, Places, and Bus stops; a place's
-row says what it is (Park-n-Ride, transit center or landmark). Two street
+transit centers, landmarks, areas, street intersections, and bus stops (by
+name or stop number). It does not find street addresses yet. Results are a
+short list, at most eight, grouped as Routes, Stations, Places, and Bus stops;
+a place's row says what it is (Park-n-Ride, transit center, landmark or area).
+An area is built from the base map's own district names: directional parts
+sharing a core that RTD's data also names ("Upper Downtown" and "Lower
+Downtown", and the landmark "Downtown Aquarium") become a place named for the
+core and its nearby city ("Downtown Denver"), found by the shared core
+("Downtown") as well (#1007). Two street
 names joined by "and" or "&" are a corner: a stop or place matches only when
 both streets are in its name, in either order, with St/Ave/Blvd and
 directions optional and a number matching only itself (17th is never 16th);
@@ -3536,8 +3541,10 @@ words typed are a station's or Park-n-Ride's whole name, that group leads,
 so "Union Station" is the station, then the lines that go there. A station
 typed by part of its name leads the lines and buses matched no better, and a
 route matched better than the station still leads it (#549); a place whose
-name starts with the typing leads a station that only has the word later
-("Downtown" is Downtown Aquarium before Littleton / Downtown, #965). Choosing a
+name starts with the typing leads a station that only has the word later, and
+an area found by its whole shared name leads a place that only starts with
+that word ("Downtown" leads with Downtown Denver, then Downtown Aquarium,
+#965, #1007). Choosing a
 result moves the map there and opens its panel. An empty result says so in
 plain words.
 

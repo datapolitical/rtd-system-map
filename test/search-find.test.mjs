@@ -49,6 +49,13 @@ const landmarks = { features: [
 ] };
 const withLandmarks = buildIndex({ directory, facilities, stops, landmarks });
 const topPlace = (q) => shortList(find(withLandmarks, q));
+// The downtown area search derives from the basemap's own district names (#1007): the
+// shared word of "Upper Downtown" and "Lower Downtown", named with the city around it.
+const downtown = { features: [
+  point([-104.996, 39.749], { name: 'Downtown Denver', city: 'Denver', area: true, aliases: ['Downtown', 'Upper Downtown', 'Lower Downtown'] }),
+] };
+const withDowntown = buildIndex({ directory, facilities, stops, landmarks, areas: downtown });
+const topDowntown = (q) => shortList(find(withDowntown, q));
 
 test('an exact route number comes first, before routes that only start with it', () => {
   const [[group, list]] = top('15');
@@ -153,13 +160,33 @@ test('choosing a landmark moves there and names the nearest station and routes (
 });
 
 // The match alone places a group in its tier: a place whose name starts with the typing leads a
-// station that only has the word later ("Downtown" is the aquarium, not Littleton / Downtown).
+// station that only has the word later. (With the downtown area in the index, #1007 below, the
+// area leads the aquarium.)
 test('a place matched from its first word leads a station matched later (#965)', () => {
   const dt = buildIndex({
     directory: { ...directory, stations: [...directory.stations, { id: 99, name: 'Littleton / Downtown Station', label: 'Littleton / Downtown', at: [-105.015, 39.611], served: true, lines: 'C', buses: '' }] },
     landmarks,
   });
   assert.equal(shortList(find(dt, 'downtown'))[0][1][0].e.p.name, 'Downtown Aquarium');
+});
+
+// #1007: "Downtown" means Denver's city centre to a rider, not the aquarium. The area comes
+// first from its own alias; the aquarium, which also starts with the word, stays below it.
+test('searching Downtown finds downtown Denver first, the aquarium still below it (#1007)', () => {
+  for (const q of ['Downtown', 'downtown Denver']) {
+    const groups = topDowntown(q);
+    assert.equal(groups[0][0], 'places', `${q}: places lead`);
+    assert.equal(describe(groups[0][1][0]).main, 'Downtown Denver', `${q}: the downtown area leads`);
+  }
+  const names = topDowntown('Downtown').flatMap(([, list]) => list.map((x) => describe(x).main));
+  const area = names.indexOf('Downtown Denver');
+  const aquarium = names.indexOf('Downtown Aquarium');
+  assert.equal(area, 0, `the area is the first row (${names.join(', ')})`);
+  assert.ok(aquarium > area, `the aquarium is still found lower (${names.join(', ')})`);
+  assert.deepEqual(describe(find(withDowntown, 'downtown').places[0]), {
+    main: 'Downtown Denver', sub: 'Area · Denver', label: 'Downtown Denver, Area, Denver',
+    mark: { kind: 'place', text: '◆' },
+  });
 });
 
 test('the list is never longer than eight, and every group that matched keeps a row', () => {
