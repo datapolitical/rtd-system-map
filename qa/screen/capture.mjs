@@ -40,8 +40,13 @@ export async function openPage(browser, { url, theme, viewport, hash = '', trans
   // An opened map with no transit is not evidence (qa/lib/transit-guard.mjs):
   // every check that opens a page gets the same loud failure as a capture, so
   // a stale tile stamp can never be mistaken for a map or label defect. Opt
-  // out only for a page that is deliberately not the map.
-  if (transit) await assertTransitRendered(page, { label: `open ${theme} ${viewport}` });
+  // out only for a page that is deliberately not the map. One real frame
+  // first: tiles can be loaded before the first paint, and queryRenderedFeatures
+  // has nothing to report until the layers have drawn.
+  if (transit) {
+    await page.evaluate(repaint);
+    await assertTransitRendered(page, { label: `open ${theme} ${viewport}` });
+  }
   await page.addStyleTag({ content: '.__scr-hide{visibility:hidden!important}' });
   const zooms = await page.evaluate(() => ({ ...window.sheetsZooms, max: window.sheetsMap.getMaxZoom(), min: window.sheetsMap.getMinZoom() }));
   const home = await page.evaluate(() => { const m = window.sheetsMap, c = m.getCenter(); return { zoom: m.getZoom(), lat: c.lat, lon: c.lng }; });
