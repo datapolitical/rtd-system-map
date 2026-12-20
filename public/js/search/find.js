@@ -1,9 +1,9 @@
 // What search finds, and in what order (DESIGN.md, "Search"): routes by number, letter, variant
-// code or name, rail stations, Park-n-Rides and transit centers, landmarks, and bus stops by
-// name or stop number. Pure: it takes RTD's built data (directory.json, facilities.geojson,
-// stops.geojson, landmarks.geojson) and a typed query, and returns results that say what each is
-// and where it is. It knows nothing of the map that shows them, so the zoomable map uses it as
-// it is (test/search-find.test.mjs).
+// code or name, rail stations, Park-n-Rides and transit centers, landmarks, areas, and bus stops
+// by name or stop number. Pure: it takes RTD's built data (directory.json, facilities.geojson,
+// stops.geojson, landmarks.geojson, areas.geojson) and a typed query, and returns results that
+// say what each is and where it is. It knows nothing of the map that shows them, so the zoomable
+// map uses it as it is (test/search-find.test.mjs).
 
 export const SHOWN = 8; // results at most
 // How many each group gets first; room a group doesn't use goes to the groups below.
@@ -156,7 +156,7 @@ export const placeKind = (p) => (p.class !== 'TS' && p.spaces > 0 ? 'Park-n-Ride
  * is directory.json, `facilities`, `stops` and `landmarks` are GeoJSON. Stops that are a station's
  * platforms are left to the station.
  */
-export function buildIndex({ directory = null, facilities = null, stops = null, landmarks = null, routeFeatures = null } = {}) {
+export function buildIndex({ directory = null, facilities = null, stops = null, landmarks = null, areas = null, routeFeatures = null } = {}) {
   // Variant codes from the shipped routes.geojson (`gtfs`: "228A 228F" for the 228) as well as
   // directory aliases (#696): so search finds a variant code even on a data build made before
   // directory.json carried `aliases`. Derived here, never hardcoded.
@@ -198,7 +198,8 @@ export function buildIndex({ directory = null, facilities = null, stops = null, 
     routes: asRoutes(routeCodes(f.properties.lines ?? f.properties.routes)),
   }));
   // Places are RTD's Park-n-Rides and transit centers, then the landmarks its search layer
-  // names (landmarks.geojson, already the ones the map doesn't name as a station or facility).
+  // names (landmarks.geojson, already the ones the map doesn't name as a station or facility),
+  // then the areas built from the base map's own district names (areas.geojson, #1007).
   const places = [
     ...(facilities?.features ?? [])
       .filter((f) => !(directory?.stations ?? []).some((s) => s.at && metres(s.at, f.geometry.coordinates) <= AT_STATION_M))
@@ -206,6 +207,9 @@ export function buildIndex({ directory = null, facilities = null, stops = null, 
     ...(landmarks?.features ?? [])
       .filter((f) => f.geometry?.coordinates && String(f.properties?.name ?? '').trim())
       .map((f) => ({ p: f.properties, at: f.geometry.coordinates, words: wordsOf(f.properties.name), landmark: true })),
+    ...(areas?.features ?? [])
+      .filter((f) => f.geometry?.coordinates && String(f.properties?.name ?? '').trim())
+      .map((f) => ({ p: f.properties, at: f.geometry.coordinates, words: wordsOf(f.properties.name), aliases: (f.properties?.aliases ?? []).map(wordsOf), area: true })),
   ];
   return { routes, stations, places, stops: stopList, asRoutes };
 }
@@ -246,9 +250,19 @@ export function find(index, query) {
     if (score !== null) found.stations.push({ kind: 'station', exact: at || whole(tokens, wordsOf(e.s.label)) || whole(tokens, wordsOf(e.s.name)), quality: score, score: score + (e.s.served ? 0 : 0.5), e });
   }
   for (const e of index.places ?? []) {
-    const at = crossing ? atCrossing(crossing, e.p.name) : false;
-    const score = crossing ? (at ? -8 : null) : match(tokens, e.words);
-    if (score !== null) found.places.push({ kind: 'place', exact: at || whole(tokens, e.words), quality: score, score, e });
+    const aliases = e.aliases ?? [];
+    const at = crossing ? atCrossing(crossing, e.p.name, ...aliases.map((a) => a.join(' '))) : false;
+    let score = null;
+    if (crossing) score = at ? -8 : null;
+    else {
+      // A place's own name or any name data gives it (an area's alias, #1007): its best match.
+      const matches = [e.words, ...aliases].map((w) => match(tokens, w)).filter((x) => x !== null);
+      if (matches.length) score = Math.min(...matches);
+    }
+    if (score !== null) {
+      const exact = at || whole(tokens, e.words) || aliases.some((a) => whole(tokens, a));
+      found.places.push({ kind: 'place', exact, quality: score, score, e });
+    }
   }
   const digits = /^\d+$/.test(compact) && compact.length >= 3;
   for (const e of index.stops ?? []) {
@@ -305,10 +319,10 @@ export function shortList(found) {
   // A station, a route or a place is placed in its tier by its match alone (`quality`), cut to
   // a tenth: the kind of match and the word it starts at. The hundredth that separates two names
   // of different lengths does not move a group past another, so a place whose name starts with
-  // the typing leads a station that only has the word later ("Downtown" is the aquarium before
-  // Littleton / Downtown), while a station typed by part of its name leads the routes matched no
-  // better (#549). A bus stop keeps its place behind them. On a tie the station comes first,
-  // then the route, the place and the stop.
+  // the typing leads a station that only has the word later, while a station typed by part of
+  // its name leads the routes matched no better (#549). An area whose whole shared name is typed
+  // is exact and leads even a longer place name (#1007). A bus stop keeps its place behind them.
+  // On a tie the station comes first, then the route, the place and the stop.
   const RANKS = { stations: 0, routes: 1, places: 2, stops: 3 };
   const strength = ([g, list]) => (g === 'stops' ? Infinity : Math.floor(quality(list) * 10 + 1e-9) / 10);
   return ORDER.map((g) => [g, found[g].slice(0, take[g])])
@@ -350,6 +364,10 @@ export function describe(item) {
   }
   if (item.kind === 'place') {
     const p = item.e.p;
+    if (item.e.area) {
+      const sub = dot(['Area', p.city]);
+      return { main: p.name, sub, label: `${p.name}, ${sub.replace(/ · /g, ', ')}`, mark: { kind: 'place', text: '◆' } };
+    }
     if (item.e.landmark) {
       const sub = dot(['Landmark', p.address]);
       return { main: p.name, sub, label: `${p.name}, ${sub.replace(/ · /g, ', ')}`, mark: { kind: 'place', text: '★' } };
@@ -381,8 +399,8 @@ export function result(item, index) {
   if (item.kind === 'place') {
     const p = item.e.p;
     const nearStops = (index?.stops ?? []).filter((s) => metres(s.at, item.e.at) <= WALK_M);
-    if (item.e.landmark) {
-      // The station nearest the landmark, however far, and the routes at it and at the stops
+    if (item.e.landmark || item.e.area) {
+      // The station nearest the place, however far, and the routes at it and at the stops
       // within a five-minute walk: what a rider would take from here.
       const station = (index?.stations ?? [])
         .filter((s) => s.s.at)
@@ -391,7 +409,8 @@ export function result(item, index) {
       const codes = [...nearStops.flatMap((s) => s.routes.map((x) => x.route)), ...(station?.s.routes ?? []).map((x) => x.route)];
       const routes = index?.asRoutes ? index.asRoutes(codes) : [];
       const nearest = station ? `Nearest station ${station.s.s.label || station.s.s.name}, ${stationDistance(station.d)}` : '';
-      return { kind: 'place', id: p.id, name: p.name, at: item.e.at, note: dot(['Landmark', p.address]),
+      const note = item.e.area ? dot(['Area', p.city]) : dot(['Landmark', p.address]);
+      return { kind: 'place', id: p.id, name: p.name, at: item.e.at, note,
         lead: dot([nearest, nearStops.length ? 'Routes at stops within a five-minute walk' : '']), routes };
     }
     const routes = index?.asRoutes ? index.asRoutes(nearStops.flatMap((s) => s.routes.map((x) => x.route))) : [];

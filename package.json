@@ -15,6 +15,7 @@
     "build:card": "node scripts/card.mjs",
     "build:basemap": "node scripts/basemap.mjs && node scripts/tiles.mjs",
     "build:basenames": "node scripts/basenames.mjs",
+    "build:areas": "node scripts/areas.mjs",
     "sheets": "node scripts/sheets.mjs",
     "dev": "NODE_OPTIONS=--max-old-space-size=4096 node scripts/dev.mjs site",
     "dev:live": "node scripts/dev.mjs live",
