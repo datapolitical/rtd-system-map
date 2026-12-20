@@ -11,10 +11,22 @@
 set -euo pipefail
 cd "${GITHUB_WORKSPACE:-$(dirname "$0")/../..}"
 
+archives() {
+  node -e "
+const fs = require('fs');
+const a = JSON.parse(fs.readFileSync('public/tiles/archives.json', 'utf8'));
+const missing = a.archives.filter((e) => !fs.existsSync('public/tiles/' + e.file));
+console.log('archives', a.archives.length, 'missing', missing.length, missing.slice(0, 6).map((m) => m.file).join(' '));
+if (missing.length) process.exit(1);
+"
+}
+
 rm -f public/data/basenames.json
 node scripts/tiles.mjs
-node qa/949-cities/capture.mjs before
+archives
+node qa/949-cities/capture.mjs before || echo "before capture failed; continuing to after"
 
 npm run build:basenames
 node scripts/tiles.mjs
+archives
 node qa/949-cities/capture.mjs after

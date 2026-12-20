@@ -79,6 +79,7 @@ const settled = (page) => page.waitForFunction(() => {
   return window.sheetsReady && m && !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded();
 }, null, { timeout: 90_000 });
 const results = [];
+const themeErrors = {};
 try {
   for (const theme of ['light', 'dark']) {
     const mine = shots.filter((s) => s.theme === theme);
@@ -114,7 +115,8 @@ try {
       results.push({ name, place: s.place, zoom: s.zoom, theme, ...info });
       console.log(name, JSON.stringify(info));
     }
-    console.log(theme, 'pageerrors:', errors.slice(0, 40));
+    themeErrors[theme] = errors.slice(0, 40);
+    console.log(theme, 'pageerrors:', themeErrors[theme]);
     await ctx.close();
   }
 } finally {
@@ -122,7 +124,7 @@ try {
   server.kill('SIGKILL');
   console.log(`stopped server child pid ${server.pid}`);
 }
-await writeFile(new URL(`${label}/index.json`, out), JSON.stringify({ label, results }, null, 2));
+await writeFile(new URL(`${label}/index.json`, out), JSON.stringify({ label, results, themeErrors }, null, 2));
 const bad = results.filter((r) => r.error || !r.transit);
 if (bad.length) { console.error('captures with no transit drawn or an error:', bad.map((b) => b.name)); process.exitCode = 1; }
 console.log('done', results.length);
