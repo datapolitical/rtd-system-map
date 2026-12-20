@@ -7,6 +7,8 @@ import { writeSheets } from './sheets.mjs';
 import path from 'node:path';
 import { discoverLayers, discoverSearchLayers, downloadLayer } from './lib/arcgis.mjs';
 import { landmarkSet } from './lib/landmarks.mjs';
+import { readPack } from './lib/basemap.mjs';
+import { areaSet } from './lib/areas.mjs';
 import { travelDirections } from './lib/travel.mjs';
 import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS, ymd } from './lib/gtfs.mjs';
 import { hopSummary } from './lib/hop.mjs';
@@ -455,6 +457,12 @@ async function main() {
   if (poorlyCovered.length) {
     console.log(`  bus routes mostly not on their GTFS shapes: ${poorlyCovered.map((r) => `${r.route} ${Math.round(r.uncovered * 100)}%`).join(', ')}`);
   }
+
+  // Areas riders type by name (#1007): derived from the base map's own districts and
+  // the landmarks already built, so a direction's shared core becomes a place.
+  const pack = await readPack();
+  geo.areas = pack ? areaSet(pack, geo.landmarks) : [];
+  console.log(`  searchable areas: ${geo.areas.map((f) => f.properties.name).join(', ') || 'none'}`);
 
   // Checks. Any failure stops the build before anything is written.
   const counts = Object.fromEntries(Object.entries(geo).map(([role, fs]) => [role, fs.length]));
