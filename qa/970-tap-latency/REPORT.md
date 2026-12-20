@@ -74,3 +74,31 @@ After the fix, tap delays after load are bounded by MapLibre's own render work
 the idle handlers (names off chrome, town names, rail colours) still make 50-130 ms
 tasks at 4x. Nothing here is under 50 ms at 4x CPU in every frame - that would mean
 reducing what the opening view draws, which is a design decision, not this fix.
+
+## Merge verification (against current main, which includes #996's cold-pinch cover)
+
+PR #983 was cut before #996; the branch was merged with origin/main (merge commit, no
+rebase) and `drawing-handoff.js` keeps both: #996's wide cover held through moves,
+from moveend to idle, and while the active drawing cannot paint, and #970's sliced
+install. `first.js` was rebuilt with `scripts/bundle-first.mjs`, never hand-merged.
+Paired runs: main (base) against the merged branch (final), one runner, via
+`qa/970-tap-latency/merge-verify.sh 19cf28226`.
+
+Tap input delay, p50/p90 ms (n in parentheses), Chromium on the Mac's real GPU
+(ANGLE Metal, Apple M2 Pro), iPhone 14 profile, CPU 4x:
+
+| run | during load | after load |
+|---|---|---|
+| base light | 118.1 / 220.2 (21) | 571.7 / 757.8 (9) |
+| final light | 109.1 / 143.7 (21) | 211.0 / 319.6 (9) |
+| base dark | 93.5 / 223.9 (21) | 574.8 / 781.3 (9) |
+| final dark | 107.8 / 285.4 (21) | 88.9 / 162.3 (9) |
+
+The ~465 ms our-code long task right after the first sheet (base: 468/464 ms,
+`first.js au`) is gone (final: 13/0 ms); the remaining worst tasks are MapLibre's own
+render work while tiles stream in. During-load dark p90 is noisy (285.4 against
+223.9, p50 107.8 against 93.5); its after-load figures are far better.
+
+Pixel identity, same 8 views, HEAD bundle against main's: **0 changed pixels in all
+8** on the real GPU too (`runs/merge-verify/summary.txt`, `same.log`, and the four
+`run-*.json` records with renderer strings).
