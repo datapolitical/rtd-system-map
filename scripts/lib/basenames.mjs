@@ -22,7 +22,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { textWidth } from '../glyphs.mjs';
 import { SIZES, metresPerPixel, toPx } from './sheets.mjs';
-import { PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT, placeClassesAt, sample } from '../../public/js/sheets/style.js';
+import { BUS_NUMBER_FROM, BUS_STREET_FROM, PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT, placeClassesAt, sample } from '../../public/js/sheets/style.js';
 
 // The classes the page letters from the first sheet that draws neighbourhoods
 // inward, most important first. This is style.js's `classes` at `place-<n>`
@@ -199,12 +199,12 @@ export function nameBox(text, at, zoom, size) {
 // small gap clear). `center` is nameBox. Shared by placement and checkPlan so
 // a planned side reserves exactly the room the plan check audits.
 export const SIDE_GAP = 6;
-export function sideBox(text, at, zoom, size, side = 'center', gap = SIDE_GAP) {
+export function sideBox(text, at, zoom, size, side = 'center') {
   const box = nameBox(text, at, zoom, size);
   if (side === 'center') return box;
   const w = box[2] - box[0], h = box[3] - box[1];
-  const east = side.includes('right') ? -(w / 2 + gap) : side.includes('left') ? w / 2 + gap : 0;
-  const north = side.includes('bottom') ? -(h / 2 + gap) : side.includes('top') ? h / 2 + gap : 0;
+  const east = side.includes('right') ? -(w / 2 + SIDE_GAP) : side.includes('left') ? w / 2 + SIDE_GAP : 0;
+  const north = side.includes('bottom') ? -(h / 2 + SIDE_GAP) : side.includes('top') ? h / 2 + SIDE_GAP : 0;
   return [box[0] + east, box[1] + north, box[2] + east, box[3] + north];
 }
 // Sides tried, most readable first, when no centre move clears (#331 stage 2).
@@ -278,6 +278,11 @@ const lineParts = (coords, out = []) => {
 export function roomOfSheet(drawn, sheet) {
   const room = new Room();
   const { id, zoom } = sheet;
+  // The room is the sheet's own lettering (style.js): bus route numbers and
+  // their street names are not drawn on the widest drawings, so they take no
+  // room there. Reserving them at z8.75/z10 kept every wide city off its point.
+  const numbers = id >= BUS_NUMBER_FROM;
+  const streets = id >= BUS_STREET_FROM;
   const listSize = SIZES.busLabelSize[id];
   const px = (c) => toPx(c, zoom);
   const path = (f) => pointsOf(f.geometry.coordinates).map(px);
@@ -289,11 +294,11 @@ export function roomOfSheet(drawn, sheet) {
     } else if (p.kind === 'letter') {
       const r = (p.small ? SIZES.nameLetter[id] : SIZES.letterDisc[id]) + 1;
       for (const [x, y] of path(f)) room.add([x - r, y - r, x + r, y + r]);
-    } else if (p.kind === 'bus-label' || (p.kind === 'bus-street' && !p.spare)) {
+    } else if (numbers && p.kind === 'bus-label' || streets && p.kind === 'bus-street' && !p.spare) {
       // A spare street name only fills free room (sheets.mjs, fillNames): a place name keeps its own.
       // The figures' one row and its halo, along the stretch they are set on.
       for (const part of lineParts(f.geometry.coordinates)) boxesAlong(part.map(px), listSize * 0.6 + 4, room);
-    } else if (p.kind === 'bus-stack') {
+    } else if (numbers && p.kind === 'bus-stack') {
       // A list too long for its stretch is stacked in two rows, turned with the
       // street (style.js, busStack): the upright box around the turned text.
       const [x, y] = path(f)[0];
@@ -437,21 +442,19 @@ const sortKey = (r) => `${String(ALL_PLACE_CLASSES.indexOf(r.cls)).padStart(2, '
 // the pixel reach stays MOVE_BY's reach at zoom 14: the original metre steps
 // go first (so a close drawing and every existing placement are unchanged),
 // then one-pixel-scaled steps up to that reach, least move first.
-// For major cities (rank <= PLACE_MAJOR_RANK), scale from the widest zoom so
-// they get meaningful pixel reach at z8.75/z10 where rail corridors are dense.
-// Cap major cities at 5km to avoid placing them far from their true locations.
 const MOVE_REF_ZOOM = 14;
-const MAJOR_CITY_MAX_METRES = 50000;
+// A city or town name stands on the wide drawings (through z12), where its
+// word is tens of kilometres across the district: it may reach half again as
+// far in pixels, still only a few kilometres on the ground, to keep its name.
+const WIDE_NAME_REACH = 1.5;
 function scaledMoves(name, range, moves) {
   if (!range.length) return moves;
   const lat = name.at[1];
-  const isMajorCity = name.cls === 'city' && Number(name.rank) <= PLACE_MAJOR_RANK;
-  const targetZoom = isMajorCity ? range[0].zoom : range.at(-1).zoom;
-  const here = metresPerPixel(lat, targetZoom);
+  const here = metresPerPixel(lat, range.at(-1).zoom);
   const ref = metresPerPixel(lat, MOVE_REF_ZOOM);
   const furthest = moves.at(-1);
-  let maxMetres = furthest * (here / ref);
-  if (isMajorCity) maxMetres = Math.min(maxMetres, MAJOR_CITY_MAX_METRES);
+  const wide = range.at(-1).zoom <= 12 ? WIDE_NAME_REACH : 1;
+  const maxMetres = furthest * (here / ref) * wide;
   if (!(maxMetres > furthest)) return moves;
   const out = [...moves];
   for (let px = Math.floor(furthest / here) + 1; px * here <= maxMetres; px++) out.push(px * here);
@@ -484,10 +487,7 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
   const placed = [];
   const dropped = [];
   for (const name of [...names].sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : 1))) {
-    const fullRange = ordered.filter((f) => f.zoom >= name.from && letters(f, name.cls));
-    const isMajorCity = name.cls === 'city' && Number(name.rank) <= PLACE_MAJOR_RANK;
-    // Major cities only need to fit at z8.75 and z10 (issue #949).
-    const range = isMajorCity ? fullRange.filter((f) => f.zoom <= 10) : fullRange;
+    const range = ordered.filter((f) => f.zoom >= name.from && letters(f, name.cls));
     const text = name.name.toUpperCase();
     // The default MOVE_BY is in metres calibrated on the zoom-14 drawing. A
     // name lettered on wider drawings keeps the same pixel reach there by
@@ -495,90 +495,43 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
     // (where one ground move shows as the most pixels). A caller's own moves
     // list is used exactly as given.
     const steps = moves === MOVE_BY ? scaledMoves(name, range, moves) : moves;
-    // For major cities, use pixel-scaled steps from the start (meaningful pixel
-    // reach at wide zooms), and try side placement early with a larger gap.
-    const furthestOriginal = moves.at(-1);
-    const originalSteps = steps.filter((m) => m <= furthestOriginal);
-    const scaledSteps = steps.filter((m) => m > furthestOriginal);
     let found = null;
-    if (isMajorCity) {
-      // Major cities: try true point centre, then original metre moves,
-      // then side placement with large gap, then pixel-scaled moves.
-      // 1. True point centre
-      const clearCentre = range.every((f) => !f.room.hits(nameBox(text, name.at, f.zoom, sizeForName(name, f.size))));
-      if (clearCentre) {
-        found = { at: name.at, moved: 0 };
+    for (const metres of steps) {
+      for (const bearing of metres === 0 ? [[0, 0]] : bearings.slice(1)) {
+        const at = metres === 0 ? name.at : movedTo(name.at, bearing, metres);
+        const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, sizeForName(name, f.size))));
+        if (clear) {
+          found = { at, moved: metres };
+          break;
+        }
       }
-      // 2. Original metre moves (0, 40, 80, ..., 850) - these worked for Denver before
-      if (!found) {
-        for (const metres of originalSteps) {
-          for (const bearing of metres === 0 ? [[0, 0]] : bearings.slice(1)) {
-            const at = metres === 0 ? name.at : movedTo(name.at, bearing, metres);
-            const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, sizeForName(name, f.size))));
-            if (clear) {
-              found = { at, moved: metres };
-              break;
-            }
+      if (found) break;
+    }
+    // #331 stage 2: no centre move clears — try standing on a side of the
+    // unchanged point, in SIDE_ORDER. The plan keeps the place's own point as
+    // `at` (bakePlaces joins on it) and records the side; the planned place
+    // layer reads baked `side` when a tile carries it. Tried only after every
+    // centre move, so a place that centred before still centres.
+    if (!found) {
+      for (const side of SIDE_ORDER) {
+        const clear = range.every((f) => !f.room.hits(sideBox(text, name.at, f.zoom, sizeForName(name, f.size), side)));
+        if (clear) { found = { at: name.at, moved: 0, side }; break; }
+      }
+    }
+    // A narrow point with no clear centre or side of its own (a wide city name
+    // among the lines at z8.75) may stand on a side of a moved point, still
+    // the least move first. The plan records that moved centre and side.
+    if (!found) {
+      for (const metres of steps.slice(1)) {
+        for (const bearing of bearings.slice(1)) {
+          const at = movedTo(name.at, bearing, metres);
+          for (const side of SIDE_ORDER) {
+            const clear = range.every((f) => !f.room.hits(sideBox(text, at, f.zoom, sizeForName(name, f.size), side)));
+            if (clear) { found = { at, moved: metres, side }; break; }
           }
           if (found) break;
-        }
-      }
-      // 3. Side placement with large gap (200px) - try at true point before large moves
-      const majorCityGap = 200;
-      if (!found) {
-        for (const side of SIDE_ORDER) {
-          const clear = range.every((f) => !f.room.hits(sideBox(text, name.at, f.zoom, sizeForName(name, f.size), side, majorCityGap)));
-          if (clear) { found = { at: name.at, moved: 0, side, gap: majorCityGap }; break; }
-        }
-      }
-      // 4. Pixel-scaled moves (meaningful pixel reach at wide zooms)
-      if (!found) {
-        for (const metres of scaledSteps) {
-          for (const bearing of bearings.slice(1)) {
-            const at = movedTo(name.at, bearing, metres);
-            const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, sizeForName(name, f.size))));
-            if (clear) {
-              found = { at, moved: metres };
-              break;
-            }
-          }
-          if (found) break;
-        }
-      }
-    } else {
-      // Non-major cities: original behaviour
-      // Try original metre moves (0, 40, 80, ..., 850)
-      for (const metres of originalSteps) {
-        for (const bearing of metres === 0 ? [[0, 0]] : bearings.slice(1)) {
-          const at = metres === 0 ? name.at : movedTo(name.at, bearing, metres);
-          const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, sizeForName(name, f.size))));
-          if (clear) {
-            found = { at, moved: metres };
-            break;
-          }
         }
         if (found) break;
-      }
-      // Try pixel-scaled moves (larger distances)
-      if (!found) {
-        for (const metres of scaledSteps) {
-          for (const bearing of metres === 0 ? [[0, 0]] : bearings.slice(1)) {
-            const at = metres === 0 ? name.at : movedTo(name.at, bearing, metres);
-            const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, sizeForName(name, f.size))));
-            if (clear) {
-              found = { at, moved: metres };
-              break;
-            }
-          }
-          if (found) break;
-        }
-      }
-      // Try side placement after all centre moves
-      if (!found) {
-        for (const side of SIDE_ORDER) {
-          const clear = range.every((f) => !f.room.hits(sideBox(text, name.at, f.zoom, sizeForName(name, f.size), side)));
-          if (clear) { found = { at: name.at, moved: 0, side }; break; }
-        }
       }
     }
     if (!found) {
@@ -586,13 +539,10 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
       continue;
     }
     const side = found.side ?? 'center';
-    const gap = found.gap ?? SIDE_GAP;
-    for (const f of range) f.room.add(sideBox(text, found.at, f.zoom, sizeForName(name, f.size), side, gap));
+    for (const f of range) f.room.add(sideBox(text, found.at, f.zoom, sizeForName(name, f.size), side));
     // One ground centre and one side for the name's whole life (#331): the
     // plan's `at` is the centre, `side` where the name stands from it.
-    // Major cities only placed to z10.
-    const toZoom = isMajorCity ? 10 : range.at(-1).zoom;
-    placed.push({ ...name, at: found.at, moved: found.moved, side, from: range[0].zoom, to: toZoom });
+    placed.push({ ...name, at: found.at, moved: found.moved, side, from: range[0].zoom, to: range.at(-1).zoom });
   }
   return { names: placed, dropped };
 }
@@ -618,9 +568,7 @@ export function checkPlan(plan) {
     if (!mine.length) problems.push(`${n.id}: ${n.cls} is lettered on no drawing`);
     else {
       const deepest = Math.max(...mine.map((f) => f.zoom));
-      // Major cities (rank <= PLACE_MAJOR_RANK) only need to reach z10 per issue #949.
-      const requiredDeepest = (n.cls === 'city' && Number(n.rank) <= PLACE_MAJOR_RANK) ? 10 : deepest;
-      if (n.to < requiredDeepest) problems.push(n.cls ? `${n.id}: goes at ${n.to} while ${n.cls} is lettered on to ${requiredDeepest}` : `${n.id}: goes at ${n.to} while the map zooms on to ${requiredDeepest}`);
+      if (n.to < deepest) problems.push(n.cls ? `${n.id}: goes at ${n.to} while ${n.cls} is lettered on to ${deepest}` : `${n.id}: goes at ${n.to} while the map zooms on to ${deepest}`);
     }
   }
   for (const f of plan.frames) {

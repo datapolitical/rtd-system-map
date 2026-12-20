@@ -29,6 +29,9 @@ export const drawingAt = (zoom) => DRAWINGS.findLast((drawing) => drawing.zoom <
 export const CITY_PLACE_CLASSES = ['city', 'town'];
 export const AREA_PLACE_CLASSES = ['suburb', 'quarter', 'neighbourhood'];
 export const placeClassesAt = (n, continuous = true) => (n < (continuous ? 2.5 : 3) ? CITY_PLACE_CLASSES : AREA_PLACE_CLASSES);
+/** The sheet (id) from which the page letters the buses' route lists and their street names. */
+export const BUS_NUMBER_FROM = 2;
+export const BUS_STREET_FROM = 3;
 export const drawingTileZooms = (drawing) => {
   // Tiles a level finer for the wide drawings (zoom 12 and out): cut one under
   // their own zoom and the browser overzooms them up to two levels between
@@ -1072,7 +1075,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-offset': besideStreet(), 'text-letter-spacing': 0.02, ...loud?.bus },
       paint: { 'text-color': loud ? loud.paint['text-color'] : c.busStreetName, 'text-halo-color': c.ground, 'text-halo-width': 1.6 } });
     // A name on the picked route's own street is set by picked-street below, as its numbers are.
-    if (n >= 3) layer('bus-street', 'symbol', busStreet(kind('bus-street', ['!', onBus('lines')])));
+    if (n >= BUS_STREET_FROM) layer('bus-street', 'symbol', busStreet(kind('bus-street', ['!', onBus('lines')])));
     // A list naming the picked route is set by picked-number and picked-stack below, placed before the
     // marks that keep lettering off the picked route; here it gives way while that route is picked.
     const notPicked = ['!', onBus('label')];
@@ -1108,7 +1111,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-offset': liftBeside(0),
         'text-letter-spacing': 0.02, 'symbol-sort-key': ['-', 0, ['get', 'n']] },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
-    if (n >= 2) layer('bus-number', 'symbol', busNumber(kind('bus-label', notPicked, ['!', ['has', 'homeless']])));
+    if (n >= BUS_NUMBER_FROM) layer('bus-number', 'symbol', busNumber(kind('bus-label', notPicked, ['!', ['has', 'homeless']])));
     // A list too long for its stretch in one row is stacked in two (scripts/lib/sheets.mjs, labelRuns): one piece
     // of lettering turned the way its street runs, so both rows show or neither does. Its middle sits half a row
     // farther off the street than a single row's, so the nearer row is where a single row would be.
@@ -1118,7 +1121,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-rotate': ['get', 'angle'], 'text-rotation-alignment': 'map', 'text-letter-spacing': 0.02, 'symbol-sort-key': ['-', 0, ['get', 'n']],
         'text-offset': liftBeside(ROW_HEIGHT / 2) },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
-    if (n >= 2) layer('bus-stack', 'symbol', busStack(kind('bus-stack', notPicked, ['!', ['has', 'homeless']])));
+    if (n >= BUS_NUMBER_FROM) layer('bus-stack', 'symbol', busStack(kind('bus-stack', notPicked, ['!', ['has', 'homeless']])));
     // A picked bus route holds its ground like rail: placed before the place names, so a town's
     // name and its halo move off the route instead of cutting it.
     layer('keep-off-pick', 'symbol', { source: routes, filter: pickBus, ...unseen });
@@ -1149,9 +1152,9 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // above: otherwise those marks, which keep other lettering off the route, keep its own off too.
     // The picked route's street names too (#174: on sheet 4 its lists show only its number, the
     // street named between them), placed after its numbers so a list keeps its room first.
-    if (n >= 3) layer('picked-street', 'symbol', busStreet(kind('bus-street', onBus('lines'))));
-    if (n >= 2) layer('picked-number', 'symbol', busNumber(kind('bus-label', onBus('label'))));
-    if (n >= 2) layer('picked-stack', 'symbol', busStack(kind('bus-stack', onBus('label'))));
+    if (n >= BUS_STREET_FROM) layer('picked-street', 'symbol', busStreet(kind('bus-street', onBus('lines'))));
+    if (n >= BUS_NUMBER_FROM) layer('picked-number', 'symbol', busNumber(kind('bus-label', onBus('label'))));
+    if (n >= BUS_NUMBER_FROM) layer('picked-stack', 'symbol', busStack(kind('bus-stack', onBus('label'))));
     // Lettering keeps off the lines: unseen marks along rail and the busiest streets hold their
     // ground. MapLibre places the last layer first: rail's marks, then the route numbers (which
     // sit on their own streets but never on rail), then the streets' marks, then everything above.
@@ -1241,7 +1244,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // route it names, clear of neighbouring lists and station-name ink. Placed here,
     // after the names, with overlap allowed, so padding alone against a name or a
     // rail mark does not drop a list the build verified. All other lists keep off.
-    if (n >= 2) {
+    if (n >= BUS_NUMBER_FROM) {
       const homelessNumber = busNumber(kind('bus-label', notPicked, ['has', 'homeless']));
       layer('bus-number-homeless', 'symbol', { ...homelessNumber, layout: { ...homelessNumber.layout, 'text-allow-overlap': true } });
       const homelessStack = busStack(kind('bus-stack', notPicked, ['has', 'homeless']));
