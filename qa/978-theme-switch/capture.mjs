@@ -87,7 +87,7 @@ await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMovin
 
 async function shot(name, label) {
   let n = await page.evaluate(countTransitFeatures);
-  for (let tries = 0; n < 1 && tries < 10; tries++) { await page.evaluate(() => window.sheetsMap.triggerRepaint()); await page.waitForTimeout(1000); n = await page.evaluate(countTransitFeatures); }
+  for (let tries = 0; n < 1 && tries < 10; tries++) { await page.evaluate(() => { window.sheetsMap.triggerRepaint(); }); await page.waitForTimeout(1000); n = await page.evaluate(countTransitFeatures); }
   if (n < 1) throw new Error(`${label}: no transit drew at ${await page.evaluate(captureWhere)}`);
   const buf = await page.screenshot();
   await writeFile(path.join(out, name), buf);
