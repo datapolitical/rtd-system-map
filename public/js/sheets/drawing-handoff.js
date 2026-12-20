@@ -254,7 +254,9 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   map.on('idle', () => { resting = false; });
   // The gates show() recorded during a frame are written once it has been drawn,
   // so the next frame places and uploads the newly shown layers first (#992).
-  map.on('render', flushGates);
+  // A microtask, not the render event itself: every render listener (the zoom
+  // sweep measures ink there) must see the frame that was actually drawn.
+  map.on('render', () => { queueMicrotask(flushGates); });
 
   map.on('style.load', () => {
     const style = map.style;
