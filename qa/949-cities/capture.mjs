@@ -111,7 +111,7 @@ try {
         const rendered = m.queryRenderedFeatures();
         const places = rendered.filter((f) => /^place-/.test(String(f.layer?.id ?? '')))
           .map((f) => String(f.properties?.name ?? '').toUpperCase()).filter(Boolean);
-        const transit = rendered.filter((f) => String(f.layer?.source ?? '').startsWith('routes')).length;
+        const transit = rendered.filter((f) => /^sheet-/.test(String(f.layer?.source ?? '')) && f.layer?.type === 'line').length;
         const sources = [...new Set(rendered.map((f) => String(f.layer?.source ?? '')))].sort();
         return { zoom: m.getZoom(), places: [...new Set(places)].sort(), transit, placeLayers: placeLayers.length, rendered: rendered.length, sources };
       }).catch((e) => ({ error: String(e).slice(0, 300) }));
