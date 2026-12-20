@@ -122,3 +122,23 @@ were restored after the January captures (meta verified
 - `gh` was unavailable here, so #437's exact done-when wording could
   not be checked; if it names anything beyond the above, it is not
   covered by this report.
+
+## Re-verified on current HEAD (2026-12-15, after #781/#826 drawing changes)
+
+A second January rehearsal build with the current code (faked clock
+2027-01-04T18:00Z, live ArcGIS/OSM, same GTFS feed sha256) succeeded:
+`rehearsal-current.log` (120 routes, 7563 stops, 67 stations served,
+9 rail, tiers none 5; T tier none / 0 trips /
+runs_wk false, ART none, AB1+AB2, GTFS routes not on map 131+AB3).
+January meta `scheduleDue` is null on 2027-01-03 and 2027-01-20.
+`verify-437.mjs` on the December build on disk still reports ALL CHECKS
+PASS (`verify-437-current.txt`).
+
+Captures `jancur-{light,dark}-{opening,downtown,t-corridor}.png`
+(390×844, Chromium, `?tiles=loose`, read by me): T corridor shows the
+pale faded rail line with no T letters in both themes; E and the other
+lines unchanged; downtown has no ART label. `public/data` and
+`public/tiles` were swapped to the scratch rehearsal only for these
+captures and restored (meta built 2026-12-15T22:29:38.637Z); dev server
+stopped. No code changed in this pass; the real January rebuild +
+deploy remains time-gated on/after 2027-01-03.

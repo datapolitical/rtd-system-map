@@ -1,0 +1,7 @@
+jancur-light-opening.png: zoom=10.25 416364 bytes sha256:e48304405b50 errors=[]
+jancur-light-downtown.png: zoom=14.00 572306 bytes sha256:5fe9e166652f errors=[]
+jancur-light-t-corridor.png: zoom=13.00 159654 bytes sha256:046bbf4b4668 errors=[]
+jancur-dark-opening.png: zoom=10.25 382139 bytes sha256:91e807afd922 errors=[]
+jancur-dark-downtown.png: zoom=14.00 528117 bytes sha256:bf86e2653095 errors=[]
+jancur-dark-t-corridor.png: zoom=13.00 148151 bytes sha256:27b13e064593 errors=[]
+captures distinct: e48304405b50,5fe9e166652f,046bbf4b4668,91e807afd922,bf86e2653095,27b13e064593
