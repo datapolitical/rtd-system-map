@@ -7,7 +7,6 @@ import { writeSheets } from './sheets.mjs';
 import path from 'node:path';
 import { discoverLayers, discoverSearchLayers, downloadLayer } from './lib/arcgis.mjs';
 import { landmarkSet } from './lib/landmarks.mjs';
-import { readPack } from './lib/basemap.mjs';
 import { areaSet } from './lib/areas.mjs';
 import { travelDirections } from './lib/travel.mjs';
 import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS, ymd } from './lib/gtfs.mjs';
@@ -460,8 +459,8 @@ async function main() {
 
   // Areas riders type by name (#1007): derived from the base map's own districts and
   // the landmarks already built, so a direction's shared core becomes a place.
-  const pack = await readPack();
-  geo.areas = pack ? areaSet(pack, geo.landmarks) : [];
+  const ground = await readPack();
+  geo.areas = ground ? areaSet(ground, geo.landmarks) : [];
   console.log(`  searchable areas: ${geo.areas.map((f) => f.properties.name).join(', ') || 'none'}`);
 
   // Checks. Any failure stops the build before anything is written.
