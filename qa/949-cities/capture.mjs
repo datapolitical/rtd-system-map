@@ -168,12 +168,16 @@ try {
     await only('Denver+Longmont', ['Denver', 'Longmont']);
     await only('all', ['Aurora', 'Broomfield', 'Denver', 'Lakewood', 'Longmont', 'Parker', 'Thornton']);
     await page.evaluate(() => { window.sheetsMap.setFilter('place-0-planned', null); });
-    for (const [what, re] of [['keep-off', '^keep-off-\\d'], ['letter', '^letter(-chip)?-\\d'], ['name', '^name-\\d'], ['station', '^station(-divider)?-\\d']]) {
-      await page.evaluate((r) => { const m = window.sheetsMap; for (const l of m.getStyle().layers) if (new RegExp(r).test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none'); }, re);
-      await page.waitForTimeout(700);
+    const nudge = () => page.evaluate(() => { const m = window.sheetsMap; m.jumpTo({ center: [m.getCenter().lng + 0.0001, m.getCenter().lat], zoom: m.getZoom() }); });
+    const hide = async (r, v) => page.evaluate(([re, vis]) => { const m = window.sheetsMap; for (const l of m.getStyle().layers) if (new RegExp(re).test(l.id)) m.setLayoutProperty(l.id, 'visibility', vis); }, [r, v]);
+    for (const [what, re] of [['everything but planned places', '^(?!place-0-planned$)'], ['keep-off', '^keep-off-\\d'], ['letter', '^letter(-chip)?-\\d'], ['name', '^name-\\d'], ['station', '^station(-divider)?-\\d']]) {
+      await hide(re, 'none');
+      await nudge();
+      await page.waitForTimeout(900);
       console.log(`DENVER diag without ${what}`, JSON.stringify(await read()));
-      await page.evaluate((r) => { const m = window.sheetsMap; for (const l of m.getStyle().layers) if (new RegExp(r).test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'visible'); }, re);
-      await page.waitForTimeout(200);
+      await hide(re, 'visible');
+      await nudge();
+      await page.waitForTimeout(300);
     }
     await ctx.close();
   }
