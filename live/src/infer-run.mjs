@@ -37,6 +37,7 @@ export function withInference(state, inferred) {
   if (!inferred?.size || !state.vehicles?.list?.length) return state;
   // Only a row still showing the trip it was guessed for: a bus that has since got a real trip is left as RTD says.
   const current = (row) => inferred.has(row[0]) && (row[2] ?? null) === (inferred.get(row[0])[3] ?? null);
+  if (!state.vehicles.list.some(current)) return state;
   const list = state.vehicles.list.map((row) => (current(row) ? withInferredColumns(row, inferred.get(row[0])) : row));
   return { ...state, vehicles: { ...state.vehicles, list } };
 }
