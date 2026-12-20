@@ -1,0 +1,218 @@
+[
+  {
+    "id": "new-broomfield-1.5-39.93665,-105.12690",
+    "theme": "light",
+    "drawing": "1.5",
+    "zoom": 11.9,
+    "lat": 39.93665,
+    "lon": -105.1269,
+    "wantZoom": 11.9,
+    "camera": {
+      "zoom": 11.9,
+      "lat": 39.93665,
+      "lon": -105.1269,
+      "timedOut": false
+    },
+    "transitFeats": 138,
+    "errors": [],
+    "file": "new-broomfield-1.5-39.93665,-105.12690-light.png"
+  },
+  {
+    "id": "new-broomfield-1-39.93029,-105.13481",
+    "theme": "light",
+    "drawing": "1",
+    "zoom": 10.9,
+    "lat": 39.93029,
+    "lon": -105.13481,
+    "wantZoom": 10.9,
+    "camera": {
+      "zoom": 10.9,
+      "lat": 39.93029,
+      "lon": -105.13481,
+      "timedOut": false
+    },
+    "transitFeats": 228,
+    "errors": [],
+    "file": "new-broomfield-1-39.93029,-105.13481-light.png"
+  },
+  {
+    "id": "new-commerce-1-39.78819,-104.94291",
+    "theme": "light",
+    "drawing": "1",
+    "zoom": 10.9,
+    "lat": 39.78819,
+    "lon": -104.94291,
+    "wantZoom": 10.9,
+    "camera": {
+      "zoom": 10.9,
+      "lat": 39.78819,
+      "lon": -104.94291,
+      "timedOut": false
+    },
+    "transitFeats": 1581,
+    "errors": [],
+    "file": "new-commerce-1-39.78819,-104.94291-light.png"
+  },
+  {
+    "id": "downtown-1-39.74577,-104.99811",
+    "theme": "light",
+    "drawing": "1",
+    "zoom": 10.9,
+    "lat": 39.74577,
+    "lon": -104.99811,
+    "wantZoom": 10.9,
+    "camera": {
+      "zoom": 10.9,
+      "lat": 39.74577,
+      "lon": -104.99811,
+      "timedOut": false
+    },
+    "transitFeats": 1686,
+    "errors": [],
+    "file": "downtown-1-39.74577,-104.99811-light.png"
+  },
+  {
+    "id": "downtown-1.5-39.75991,-104.99811",
+    "theme": "light",
+    "drawing": "1.5",
+    "zoom": 11.9,
+    "lat": 39.75991,
+    "lon": -104.99811,
+    "wantZoom": 11.9,
+    "camera": {
+      "zoom": 11.9,
+      "lat": 39.75991,
+      "lon": -104.99811,
+      "timedOut": false
+    },
+    "transitFeats": 1380,
+    "errors": [],
+    "file": "downtown-1.5-39.75991,-104.99811-light.png"
+  },
+  {
+    "id": "downtown-1.5-39.74556,-105.00538",
+    "theme": "light",
+    "drawing": "1.5",
+    "zoom": 11.9,
+    "lat": 39.74556,
+    "lon": -105.00538,
+    "wantZoom": 11.9,
+    "camera": {
+      "zoom": 11.9,
+      "lat": 39.74556,
+      "lon": -105.00538,
+      "timedOut": false
+    },
+    "transitFeats": 1464,
+    "errors": [],
+    "file": "downtown-1.5-39.74556,-105.00538-light.png"
+  },
+  {
+    "id": "new-broomfield-1.5-39.93665,-105.12690",
+    "theme": "dark",
+    "drawing": "1.5",
+    "zoom": 11.9,
+    "lat": 39.93665,
+    "lon": -105.1269,
+    "wantZoom": 11.9,
+    "camera": {
+      "zoom": 11.9,
+      "lat": 39.93665,
+      "lon": -105.1269,
+      "timedOut": false
+    },
+    "transitFeats": 138,
+    "errors": [],
+    "file": "new-broomfield-1.5-39.93665,-105.12690-dark.png"
+  },
+  {
+    "id": "new-broomfield-1-39.93029,-105.13481",
+    "theme": "dark",
+    "drawing": "1",
+    "zoom": 10.9,
+    "lat": 39.93029,
+    "lon": -105.13481,
+    "wantZoom": 10.9,
+    "camera": {
+      "zoom": 10.9,
+      "lat": 39.93029,
+      "lon": -105.13481,
+      "timedOut": false
+    },
+    "transitFeats": 228,
+    "errors": [],
+    "file": "new-broomfield-1-39.93029,-105.13481-dark.png"
+  },
+  {
+    "id": "new-commerce-1-39.78819,-104.94291",
+    "theme": "dark",
+    "drawing": "1",
+    "zoom": 10.9,
+    "lat": 39.78819,
+    "lon": -104.94291,
+    "wantZoom": 10.9,
+    "camera": {
+      "zoom": 10.9,
+      "lat": 39.78819,
+      "lon": -104.94291,
+      "timedOut": false
+    },
+    "transitFeats": 1444,
+    "errors": [],
+    "file": "new-commerce-1-39.78819,-104.94291-dark.png"
+  },
+  {
+    "id": "downtown-1-39.74577,-104.99811",
+    "theme": "dark",
+    "drawing": "1",
+    "zoom": 10.9,
+    "lat": 39.74577,
+    "lon": -104.99811,
+    "wantZoom": 10.9,
+    "camera": {
+      "zoom": 10.9,
+      "lat": 39.74577,
+      "lon": -104.99811,
+      "timedOut": false
+    },
+    "transitFeats": 1539,
+    "errors": [],
+    "file": "downtown-1-39.74577,-104.99811-dark.png"
+  },
+  {
+    "id": "downtown-1.5-39.75991,-104.99811",
+    "theme": "dark",
+    "drawing": "1.5",
+    "zoom": 11.9,
+    "lat": 39.75991,
+    "lon": -104.99811,
+    "wantZoom": 11.9,
+    "camera": {
+      "zoom": 11.9,
+      "lat": 39.75991,
+      "lon": -104.99811,
+      "timedOut": false
+    },
+    "transitFeats": 1248,
+    "errors": [],
+    "file": "downtown-1.5-39.75991,-104.99811-dark.png"
+  },
+  {
+    "id": "downtown-1.5-39.74556,-105.00538",
+    "theme": "dark",
+    "drawing": "1.5",
+    "zoom": 11.9,
+    "lat": 39.74556,
+    "lon": -105.00538,
+    "wantZoom": 11.9,
+    "camera": {
+      "zoom": 11.9,
+      "lat": 39.74556,
+      "lon": -105.00538,
+      "timedOut": false
+    },
+    "transitFeats": 1313,
+    "errors": [],
+    "file": "downtown-1.5-39.74556,-105.00538-dark.png"
+  }
+]

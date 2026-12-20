@@ -1,0 +1,2344 @@
+[
+  {
+    "group": "shape_shape_direction_1_39_93029_105_13481",
+    "key": "shape|shape-direction|1|-|39.93029,-105.13481",
+    "kind": "shape-direction",
+    "severity": "fault",
+    "drawing": 1,
+    "zoom": 10.9,
+    "lat": 39.93029,
+    "lon": -105.13481,
+    "size": "half",
+    "measure": {
+      "share": 0.252,
+      "ratio": 1.26,
+      "size": "half",
+      "judgedPx": 621,
+      "resemblance": 0.802
+    },
+    "theme": "dark",
+    "id": "shape_shape_direction_1_39_93029_105_13481-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#10.9/39.93029/-105.13481",
+    "centre": {
+      "lat": 39.93029,
+      "lng": -105.13481
+    },
+    "transitFeats": 295,
+    "busRoutes": [
+      "AB",
+      "FF",
+      "JUMP",
+      "AL",
+      "287",
+      "LD1",
+      "228",
+      "DASH",
+      "225",
+      "205",
+      "120",
+      "53",
+      "52",
+      "92",
+      "76",
+      "112",
+      "80",
+      "100",
+      "72"
+    ],
+    "roads": 3635,
+    "names": 1058,
+    "samples": 742,
+    "roadPx": {
+      "n": 742,
+      "p50": 2.3,
+      "p90": 25.2,
+      "max": 62.4
+    },
+    "shareRoad8": 0.775,
+    "shareRoad36": 0.974,
+    "directionDeg": {
+      "n": 742,
+      "p50": 8,
+      "p90": 47.5,
+      "max": 86.2
+    },
+    "guidePx": {
+      "n": 742,
+      "p50": 1.5,
+      "p90": 3.6,
+      "max": 4.8
+    },
+    "shareGuide36": 1,
+    "gtfsPx": {
+      "n": 30,
+      "p50": 1.6,
+      "p90": 2.1,
+      "max": 2.2
+    },
+    "shareGtfs36": 0.04,
+    "onRoadNotGuide": 0,
+    "onRoadNotGtfs": 1136,
+    "roadNames": [
+      "Denver–Boulder Turnpike",
+      "Northwest Parkway",
+      "US 36 EXPR"
+    ],
+    "guideNames": [
+      "Denver–Boulder Turnpike",
+      "Northwest Parkway",
+      "US 36 EXPR"
+    ],
+    "shareDirOver15": 0.326,
+    "offPx": 38,
+    "offRuns": [
+      {
+        "px": 30,
+        "at": {
+          "x": 319,
+          "y": 431,
+          "dxCentre": 118,
+          "roadPx": 50.5,
+          "roadCls": "motorway",
+          "roadDeg": 59.6,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.5,
+          "guideRoute": "287",
+          "guideName": "Denver–Boulder Turnpike",
+          "gtfsPx": 1.5,
+          "gtfsRoute": "287"
+        },
+        "maxRoadPx": 62.4,
+        "names": [
+          "Denver–Boulder Turnpike"
+        ]
+      },
+      {
+        "px": 8,
+        "at": {
+          "x": 167,
+          "y": 440,
+          "dxCentre": 34,
+          "roadPx": 37.7,
+          "roadCls": "motorway",
+          "roadDeg": 14.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "228",
+          "guideName": "Denver–Boulder Turnpike",
+          "gtfsPx": null,
+          "gtfsRoute": null
+        },
+        "maxRoadPx": 37.8,
+        "names": []
+      }
+    ]
+  },
+  {
+    "group": "shape_shape_direction_1_39_93029_105_13481",
+    "key": "shape|shape-direction|1|-|39.93029,-105.13481",
+    "kind": "shape-direction",
+    "severity": "fault",
+    "drawing": 1,
+    "zoom": 10.9,
+    "lat": 39.93029,
+    "lon": -105.13481,
+    "size": "half",
+    "measure": {
+      "share": 0.252,
+      "ratio": 1.26,
+      "size": "half",
+      "judgedPx": 621,
+      "resemblance": 0.802
+    },
+    "theme": "light",
+    "id": "shape_shape_direction_1_39_93029_105_13481-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#10.9/39.93029/-105.13481",
+    "centre": {
+      "lat": 39.93029,
+      "lng": -105.13481
+    },
+    "transitFeats": 295,
+    "busRoutes": [
+      "AB",
+      "FF",
+      "JUMP",
+      "AL",
+      "287",
+      "LD1",
+      "228",
+      "DASH",
+      "225",
+      "205",
+      "120",
+      "53",
+      "52",
+      "92",
+      "76",
+      "112",
+      "80",
+      "100",
+      "72"
+    ],
+    "roads": 3635,
+    "names": 1058,
+    "samples": 742,
+    "roadPx": {
+      "n": 742,
+      "p50": 2.3,
+      "p90": 25.2,
+      "max": 62.4
+    },
+    "shareRoad8": 0.775,
+    "shareRoad36": 0.974,
+    "directionDeg": {
+      "n": 742,
+      "p50": 8,
+      "p90": 47.5,
+      "max": 86.2
+    },
+    "guidePx": {
+      "n": 742,
+      "p50": 1.5,
+      "p90": 3.6,
+      "max": 4.8
+    },
+    "shareGuide36": 1,
+    "gtfsPx": {
+      "n": 30,
+      "p50": 1.6,
+      "p90": 2.1,
+      "max": 2.2
+    },
+    "shareGtfs36": 0.04,
+    "onRoadNotGuide": 0,
+    "onRoadNotGtfs": 1136,
+    "roadNames": [
+      "Denver–Boulder Turnpike",
+      "Northwest Parkway",
+      "US 36 EXPR"
+    ],
+    "guideNames": [
+      "Denver–Boulder Turnpike",
+      "Northwest Parkway",
+      "US 36 EXPR"
+    ],
+    "shareDirOver15": 0.326,
+    "offPx": 38,
+    "offRuns": [
+      {
+        "px": 30,
+        "at": {
+          "x": 319,
+          "y": 431,
+          "dxCentre": 118,
+          "roadPx": 50.5,
+          "roadCls": "motorway",
+          "roadDeg": 59.6,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.5,
+          "guideRoute": "287",
+          "guideName": "Denver–Boulder Turnpike",
+          "gtfsPx": 1.5,
+          "gtfsRoute": "287"
+        },
+        "maxRoadPx": 62.4,
+        "names": [
+          "Denver–Boulder Turnpike"
+        ]
+      },
+      {
+        "px": 8,
+        "at": {
+          "x": 167,
+          "y": 440,
+          "dxCentre": 34,
+          "roadPx": 37.7,
+          "roadCls": "motorway",
+          "roadDeg": 14.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "228",
+          "guideName": "Denver–Boulder Turnpike",
+          "gtfsPx": null,
+          "gtfsRoute": null
+        },
+        "maxRoadPx": 37.8,
+        "names": []
+      }
+    ]
+  },
+  {
+    "group": "shape_shape_direction_1_39_78819_104_94291",
+    "key": "shape|shape-direction|1|-|39.78819,-104.94291",
+    "kind": "shape-direction",
+    "severity": "fault",
+    "drawing": 1,
+    "zoom": 10.9,
+    "lat": 39.78819,
+    "lon": -104.94291,
+    "size": "quarter",
+    "measure": {
+      "share": 0.284,
+      "ratio": 1.09,
+      "size": "quarter",
+      "judgedPx": 443,
+      "resemblance": 0.739
+    },
+    "theme": "dark",
+    "id": "shape_shape_direction_1_39_78819_104_94291-dark",
+    "url": "https://rtd-system-map.pages.dev/?theme=dark#10.9/39.78819/-104.94291",
+    "centre": {
+      "lat": 39.78819,
+      "lng": -104.94291
+    },
+    "transitFeats": 1922,
+    "busRoutes": [
+      "FreeRide",
+      "FF",
+      "RX",
+      "MetroRide",
+      "1",
+      "8",
+      "20",
+      "38",
+      "52",
+      "28",
+      "48",
+      "120X",
+      "LD1",
+      "LX2",
+      "73",
+      "3L",
+      "83D",
+      "83L",
+      "46",
+      "0L",
+      "116X",
+      "CV",
+      "EV",
+      "PD",
+      "43",
+      "65",
+      "16",
+      "40",
+      "6",
+      "105",
+      "0",
+      "10",
+      "3",
+      "37",
+      "49",
+      "ART",
+      "19",
+      "12",
+      "9",
+      "23"
+    ],
+    "roads": 2803,
+    "names": 736,
+    "samples": 1909,
+    "roadPx": {
+      "n": 1888,
+      "p50": 13.3,
+      "p90": 64.3,
+      "max": 79.9
+    },
+    "shareRoad8": 0.448,
+    "shareRoad36": 0.704,
+    "directionDeg": {
+      "n": 1888,
+      "p50": 9.7,
+      "p90": 83.8,
+      "max": 90
+    },
+    "guidePx": {
+      "n": 1909,
+      "p50": 0.5,
+      "p90": 2.4,
+      "max": 11.9
+    },
+    "shareGuide36": 1,
+    "gtfsPx": {
+      "n": 1216,
+      "p50": 0.5,
+      "p90": 2.6,
+      "max": 11.9
+    },
+    "shareGtfs36": 0.637,
+    "onRoadNotGuide": 0,
+    "onRoadNotGtfs": 1386,
+    "roadNames": [
+      "70",
+      "I 70 EXPR",
+      "Tuskegee Airmen Memorial Highway",
+      "Dwight D. Eisenhower Highway",
+      "North Valley Highway"
+    ],
+    "guideNames": [
+      "70",
+      "I 70 EXPR",
+      "Tuskegee Airmen Memorial Highway",
+      "Dwight D. Eisenhower Highway",
+      "North Valley Highway"
+    ],
+    "shareDirOver15": 0.426,
+    "offPx": 1132,
+    "offRuns": [
+      {
+        "px": 68,
+        "at": {
+          "x": 242,
+          "y": 530,
+          "dxCentre": 102,
+          "roadPx": 59,
+          "roadCls": "motorway",
+          "roadDeg": 16.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 63.8,
+        "names": []
+      },
+      {
+        "px": 68,
+        "at": {
+          "x": 242,
+          "y": 530,
+          "dxCentre": 102,
+          "roadPx": 59,
+          "roadCls": "motorway",
+          "roadDeg": 16.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 63.8,
+        "names": []
+      },
+      {
+        "px": 68,
+        "at": {
+          "x": 242,
+          "y": 530,
+          "dxCentre": 102,
+          "roadPx": 59,
+          "roadCls": "motorway",
+          "roadDeg": 16.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 63.8,
+        "names": []
+      },
+      {
+        "px": 58,
+        "at": {
+          "x": 235,
+          "y": 520,
+          "dxCentre": 89,
+          "roadPx": 51,
+          "roadCls": "motorway",
+          "roadDeg": 20,
+          "name": null,
+          "namePx": null,
+          "guidePx": 2.8,
+          "guideRoute": "38",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 2.8,
+          "gtfsRoute": "38"
+        },
+        "maxRoadPx": 53.8,
+        "names": [
+          "Tuskegee Airmen Memorial Highway"
+        ]
+      },
+      {
+        "px": 52,
+        "at": {
+          "x": 180,
+          "y": 544,
+          "dxCentre": 109,
+          "roadPx": 77.8,
+          "roadCls": "motorway",
+          "roadDeg": 7.6,
+          "name": null,
+          "namePx": null,
+          "guidePx": 3.1,
+          "guideRoute": "28",
+          "guideName": null,
+          "gtfsPx": 3.1,
+          "gtfsRoute": "28"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 52,
+        "at": {
+          "x": 231,
+          "y": 543,
+          "dxCentre": 110,
+          "roadPx": 74.4,
+          "roadCls": "motorway",
+          "roadDeg": 16.8,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "28",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "28"
+        },
+        "maxRoadPx": 76.6,
+        "names": []
+      },
+      {
+        "px": 52,
+        "at": {
+          "x": 180,
+          "y": 520,
+          "dxCentre": 86,
+          "roadPx": 53.8,
+          "roadCls": "motorway",
+          "roadDeg": 5.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.6,
+          "guideRoute": "38",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.6,
+          "gtfsRoute": "38"
+        },
+        "maxRoadPx": 55.4,
+        "names": []
+      },
+      {
+        "px": 46,
+        "at": {
+          "x": 187,
+          "y": 531,
+          "dxCentre": 95,
+          "roadPx": 64.5,
+          "roadCls": "motorway",
+          "roadDeg": 6.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 46,
+        "at": {
+          "x": 187,
+          "y": 531,
+          "dxCentre": 95,
+          "roadPx": 64.5,
+          "roadCls": "motorway",
+          "roadDeg": 6.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 46,
+        "at": {
+          "x": 187,
+          "y": 531,
+          "dxCentre": 95,
+          "roadPx": 64.5,
+          "roadCls": "motorway",
+          "roadDeg": 6.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 42,
+        "at": {
+          "x": 282,
+          "y": 368,
+          "dxCentre": 106,
+          "roadPx": 47.8,
+          "roadCls": "motorway",
+          "roadDeg": 86.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.1,
+          "guideRoute": "88",
+          "guideName": "Dwight D. Eisenhower Highway",
+          "gtfsPx": 1.1,
+          "gtfsRoute": "88"
+        },
+        "maxRoadPx": 61.9,
+        "names": [
+          "Dwight D. Eisenhower Highway"
+        ]
+      },
+      {
+        "px": 38,
+        "at": {
+          "x": 136,
+          "y": 521,
+          "dxCentre": 106,
+          "roadPx": 52.1,
+          "roadCls": "motorway",
+          "roadDeg": 76.3,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "38",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.1,
+          "gtfsRoute": "38"
+        },
+        "maxRoadPx": 55.4,
+        "names": []
+      },
+      {
+        "px": 30,
+        "at": {
+          "x": 140,
+          "y": 531,
+          "dxCentre": 112,
+          "roadPx": 62.2,
+          "roadCls": "motorway",
+          "roadDeg": 73.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.9,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 30,
+        "at": {
+          "x": 140,
+          "y": 531,
+          "dxCentre": 112,
+          "roadPx": 62.2,
+          "roadCls": "motorway",
+          "roadDeg": 73.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.9,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 30,
+        "at": {
+          "x": 140,
+          "y": 531,
+          "dxCentre": 112,
+          "roadPx": 62.2,
+          "roadCls": "motorway",
+          "roadDeg": 73.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.9,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 28,
+        "at": {
+          "x": 256,
+          "y": 343,
+          "dxCentre": 109,
+          "roadPx": 47.7,
+          "roadCls": "motorway",
+          "roadDeg": 23.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.5,
+          "guideRoute": "49",
+          "guideName": "Dwight D. Eisenhower Highway",
+          "gtfsPx": 1.5,
+          "gtfsRoute": "49"
+        },
+        "maxRoadPx": 57.8,
+        "names": []
+      },
+      {
+        "px": 26,
+        "at": {
+          "x": 144,
+          "y": 533,
+          "dxCentre": 112,
+          "roadPx": 65.1,
+          "roadCls": "motorway",
+          "roadDeg": 83.8,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 26,
+        "at": {
+          "x": 144,
+          "y": 533,
+          "dxCentre": 112,
+          "roadPx": 65.1,
+          "roadCls": "motorway",
+          "roadDeg": 83.8,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 26,
+        "at": {
+          "x": 144,
+          "y": 533,
+          "dxCentre": 112,
+          "roadPx": 65.1,
+          "roadCls": "motorway",
+          "roadDeg": 83.8,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 22,
+        "at": {
+          "x": 156,
+          "y": 511,
+          "dxCentre": 87,
+          "roadPx": 45.8,
+          "roadCls": "motorway",
+          "roadDeg": 89.3,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.6,
+          "guideRoute": "24",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.6,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 55.4,
+        "names": [
+          "I 70 EXPR"
+        ]
+      },
+      {
+        "px": 18,
+        "at": {
+          "x": 207,
+          "y": 510,
+          "dxCentre": 74,
+          "roadPx": 43.8,
+          "roadCls": "motorway",
+          "roadDeg": 84.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 51.5,
+        "names": [
+          "Tuskegee Airmen Memorial Highway"
+        ]
+      },
+      {
+        "px": 18,
+        "at": {
+          "x": 207,
+          "y": 510,
+          "dxCentre": 74,
+          "roadPx": 43.8,
+          "roadCls": "motorway",
+          "roadDeg": 84.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 51.5,
+        "names": [
+          "Tuskegee Airmen Memorial Highway"
+        ]
+      },
+      {
+        "px": 18,
+        "at": {
+          "x": 207,
+          "y": 510,
+          "dxCentre": 74,
+          "roadPx": 43.8,
+          "roadCls": "motorway",
+          "roadDeg": 84.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 51.5,
+        "names": [
+          "Tuskegee Airmen Memorial Highway"
+        ]
+      },
+      {
+        "px": 16,
+        "at": {
+          "x": 207,
+          "y": 549,
+          "dxCentre": 112,
+          "roadPx": null,
+          "roadCls": null,
+          "roadDeg": null,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 16,
+        "at": {
+          "x": 207,
+          "y": 549,
+          "dxCentre": 112,
+          "roadPx": null,
+          "roadCls": null,
+          "roadDeg": null,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 16,
+        "at": {
+          "x": 207,
+          "y": 549,
+          "dxCentre": 112,
+          "roadPx": null,
+          "roadCls": null,
+          "roadDeg": null,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 14,
+        "at": {
+          "x": 207,
+          "y": 536,
+          "dxCentre": 99,
+          "roadPx": 68.8,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 74.4,
+        "names": []
+      },
+      {
+        "px": 14,
+        "at": {
+          "x": 207,
+          "y": 536,
+          "dxCentre": 99,
+          "roadPx": 68.8,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 74.4,
+        "names": []
+      },
+      {
+        "px": 14,
+        "at": {
+          "x": 156,
+          "y": 539,
+          "dxCentre": 112,
+          "roadPx": 74,
+          "roadCls": "motorway",
+          "roadDeg": 14,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.5,
+          "guideRoute": "24",
+          "guideName": null,
+          "gtfsPx": 0.5,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 79.7,
+        "names": []
+      },
+      {
+        "px": 14,
+        "at": {
+          "x": 207,
+          "y": 536,
+          "dxCentre": 99,
+          "roadPx": 68.8,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 74.4,
+        "names": []
+      },
+      {
+        "px": 12,
+        "at": {
+          "x": 118,
+          "y": 517,
+          "dxCentre": 115,
+          "roadPx": 49.3,
+          "roadCls": "motorway",
+          "roadDeg": 81.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "12",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0,
+          "gtfsRoute": "12"
+        },
+        "maxRoadPx": 51.8,
+        "names": []
+      },
+      {
+        "px": 12,
+        "at": {
+          "x": 156,
+          "y": 528,
+          "dxCentre": 101,
+          "roadPx": 62.6,
+          "roadCls": "motorway",
+          "roadDeg": 90,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.5,
+          "guideRoute": "24",
+          "guideName": null,
+          "gtfsPx": 0.5,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 160,
+          "y": 531,
+          "dxCentre": 103,
+          "roadPx": 66.2,
+          "roadCls": "motorway",
+          "roadDeg": 1.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.6,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.6,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 207,
+          "y": 524,
+          "dxCentre": 87,
+          "roadPx": 57.4,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 61.3,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 160,
+          "y": 531,
+          "dxCentre": 103,
+          "roadPx": 66.2,
+          "roadCls": "motorway",
+          "roadDeg": 1.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.6,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.6,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 207,
+          "y": 524,
+          "dxCentre": 87,
+          "roadPx": 57.4,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 61.3,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 117,
+          "y": 507,
+          "dxCentre": 110,
+          "roadPx": 39.8,
+          "roadCls": "motorway",
+          "roadDeg": 60.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.3,
+          "guideRoute": "ART",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 1.3,
+          "gtfsRoute": "ART"
+        },
+        "maxRoadPx": 42.6,
+        "names": [
+          "I 70 EXPR"
+        ]
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 160,
+          "y": 531,
+          "dxCentre": 103,
+          "roadPx": 66.2,
+          "roadCls": "motorway",
+          "roadDeg": 1.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.6,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.6,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 207,
+          "y": 524,
+          "dxCentre": 87,
+          "roadPx": 57.4,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 61.3,
+        "names": []
+      },
+      {
+        "px": 8,
+        "at": {
+          "x": 114,
+          "y": 514,
+          "dxCentre": 116,
+          "roadPx": 44.6,
+          "roadCls": "motorway",
+          "roadDeg": 13.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "ART",
+          "guideName": "North Valley Highway",
+          "gtfsPx": 0,
+          "gtfsRoute": "ART"
+        },
+        "maxRoadPx": 44.6,
+        "names": []
+      },
+      {
+        "px": 6,
+        "at": {
+          "x": 118,
+          "y": 507,
+          "dxCentre": 109,
+          "roadPx": 40,
+          "roadCls": "motorway",
+          "roadDeg": 83.2,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "12",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0,
+          "gtfsRoute": "12"
+        },
+        "maxRoadPx": 41.6,
+        "names": [
+          "I 70 EXPR"
+        ]
+      },
+      {
+        "px": 6,
+        "at": {
+          "x": 152,
+          "y": 545,
+          "dxCentre": 119,
+          "roadPx": 78.5,
+          "roadCls": "motorway",
+          "roadDeg": 72.2,
+          "name": null,
+          "namePx": null,
+          "guidePx": 2.3,
+          "guideRoute": "28",
+          "guideName": null,
+          "gtfsPx": 2.3,
+          "gtfsRoute": "28"
+        },
+        "maxRoadPx": 79.1,
+        "names": []
+      },
+      {
+        "px": 2,
+        "at": {
+          "x": 118,
+          "y": 522,
+          "dxCentre": 119,
+          "roadPx": 52.6,
+          "roadCls": "motorway",
+          "roadDeg": 30.6,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "12",
+          "guideName": "North Valley Highway",
+          "gtfsPx": 0,
+          "gtfsRoute": "12"
+        },
+        "maxRoadPx": 52.6,
+        "names": []
+      },
+      {
+        "px": 2,
+        "at": {
+          "x": 156,
+          "y": 547,
+          "dxCentre": 119,
+          "roadPx": null,
+          "roadCls": null,
+          "roadDeg": null,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.5,
+          "guideRoute": "24",
+          "guideName": null,
+          "gtfsPx": 0.6,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 2,
+        "at": {
+          "x": 156,
+          "y": 531,
+          "dxCentre": 105,
+          "roadPx": 66.2,
+          "roadCls": "motorway",
+          "roadDeg": 0,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.5,
+          "guideRoute": "24",
+          "guideName": null,
+          "gtfsPx": 0.5,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      }
+    ]
+  },
+  {
+    "group": "shape_shape_direction_1_39_78819_104_94291",
+    "key": "shape|shape-direction|1|-|39.78819,-104.94291",
+    "kind": "shape-direction",
+    "severity": "fault",
+    "drawing": 1,
+    "zoom": 10.9,
+    "lat": 39.78819,
+    "lon": -104.94291,
+    "size": "quarter",
+    "measure": {
+      "share": 0.284,
+      "ratio": 1.09,
+      "size": "quarter",
+      "judgedPx": 443,
+      "resemblance": 0.739
+    },
+    "theme": "light",
+    "id": "shape_shape_direction_1_39_78819_104_94291-light",
+    "url": "https://rtd-system-map.pages.dev/?theme=light#10.9/39.78819/-104.94291",
+    "centre": {
+      "lat": 39.78819,
+      "lng": -104.94291
+    },
+    "transitFeats": 2061,
+    "busRoutes": [
+      "FreeRide",
+      "FF",
+      "RX",
+      "MetroRide",
+      "1",
+      "8",
+      "20",
+      "38",
+      "52",
+      "28",
+      "48",
+      "120X",
+      "LD1",
+      "LX2",
+      "73",
+      "3L",
+      "83D",
+      "83L",
+      "46",
+      "0L",
+      "116X",
+      "CV",
+      "EV",
+      "PD",
+      "43",
+      "65",
+      "16",
+      "40",
+      "6",
+      "105",
+      "0",
+      "10",
+      "3",
+      "37",
+      "49",
+      "ART",
+      "19",
+      "12",
+      "9",
+      "23"
+    ],
+    "roads": 2803,
+    "names": 736,
+    "samples": 1909,
+    "roadPx": {
+      "n": 1888,
+      "p50": 13.3,
+      "p90": 64.3,
+      "max": 79.9
+    },
+    "shareRoad8": 0.448,
+    "shareRoad36": 0.704,
+    "directionDeg": {
+      "n": 1888,
+      "p50": 9.7,
+      "p90": 83.8,
+      "max": 90
+    },
+    "guidePx": {
+      "n": 1909,
+      "p50": 0.5,
+      "p90": 2.4,
+      "max": 11.9
+    },
+    "shareGuide36": 1,
+    "gtfsPx": {
+      "n": 1216,
+      "p50": 0.5,
+      "p90": 2.6,
+      "max": 11.9
+    },
+    "shareGtfs36": 0.637,
+    "onRoadNotGuide": 0,
+    "onRoadNotGtfs": 1386,
+    "roadNames": [
+      "70",
+      "I 70 EXPR",
+      "Tuskegee Airmen Memorial Highway",
+      "Dwight D. Eisenhower Highway",
+      "North Valley Highway"
+    ],
+    "guideNames": [
+      "70",
+      "I 70 EXPR",
+      "Tuskegee Airmen Memorial Highway",
+      "Dwight D. Eisenhower Highway",
+      "North Valley Highway"
+    ],
+    "shareDirOver15": 0.426,
+    "offPx": 1132,
+    "offRuns": [
+      {
+        "px": 68,
+        "at": {
+          "x": 242,
+          "y": 530,
+          "dxCentre": 102,
+          "roadPx": 59,
+          "roadCls": "motorway",
+          "roadDeg": 16.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 63.8,
+        "names": []
+      },
+      {
+        "px": 68,
+        "at": {
+          "x": 242,
+          "y": 530,
+          "dxCentre": 102,
+          "roadPx": 59,
+          "roadCls": "motorway",
+          "roadDeg": 16.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 63.8,
+        "names": []
+      },
+      {
+        "px": 68,
+        "at": {
+          "x": 242,
+          "y": 530,
+          "dxCentre": 102,
+          "roadPx": 59,
+          "roadCls": "motorway",
+          "roadDeg": 16.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 63.8,
+        "names": []
+      },
+      {
+        "px": 58,
+        "at": {
+          "x": 235,
+          "y": 520,
+          "dxCentre": 89,
+          "roadPx": 51,
+          "roadCls": "motorway",
+          "roadDeg": 20,
+          "name": null,
+          "namePx": null,
+          "guidePx": 2.8,
+          "guideRoute": "38",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 2.8,
+          "gtfsRoute": "38"
+        },
+        "maxRoadPx": 53.8,
+        "names": [
+          "Tuskegee Airmen Memorial Highway"
+        ]
+      },
+      {
+        "px": 52,
+        "at": {
+          "x": 180,
+          "y": 544,
+          "dxCentre": 109,
+          "roadPx": 77.8,
+          "roadCls": "motorway",
+          "roadDeg": 7.6,
+          "name": null,
+          "namePx": null,
+          "guidePx": 3.1,
+          "guideRoute": "28",
+          "guideName": null,
+          "gtfsPx": 3.1,
+          "gtfsRoute": "28"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 52,
+        "at": {
+          "x": 231,
+          "y": 543,
+          "dxCentre": 110,
+          "roadPx": 74.4,
+          "roadCls": "motorway",
+          "roadDeg": 16.8,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "28",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "28"
+        },
+        "maxRoadPx": 76.6,
+        "names": []
+      },
+      {
+        "px": 52,
+        "at": {
+          "x": 180,
+          "y": 520,
+          "dxCentre": 86,
+          "roadPx": 53.8,
+          "roadCls": "motorway",
+          "roadDeg": 5.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.6,
+          "guideRoute": "38",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.6,
+          "gtfsRoute": "38"
+        },
+        "maxRoadPx": 55.4,
+        "names": []
+      },
+      {
+        "px": 46,
+        "at": {
+          "x": 187,
+          "y": 531,
+          "dxCentre": 95,
+          "roadPx": 64.5,
+          "roadCls": "motorway",
+          "roadDeg": 6.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 46,
+        "at": {
+          "x": 187,
+          "y": 531,
+          "dxCentre": 95,
+          "roadPx": 64.5,
+          "roadCls": "motorway",
+          "roadDeg": 6.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 46,
+        "at": {
+          "x": 187,
+          "y": 531,
+          "dxCentre": 95,
+          "roadPx": 64.5,
+          "roadCls": "motorway",
+          "roadDeg": 6.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 42,
+        "at": {
+          "x": 282,
+          "y": 368,
+          "dxCentre": 106,
+          "roadPx": 47.8,
+          "roadCls": "motorway",
+          "roadDeg": 86.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.1,
+          "guideRoute": "88",
+          "guideName": "Dwight D. Eisenhower Highway",
+          "gtfsPx": 1.1,
+          "gtfsRoute": "88"
+        },
+        "maxRoadPx": 61.9,
+        "names": [
+          "Dwight D. Eisenhower Highway"
+        ]
+      },
+      {
+        "px": 38,
+        "at": {
+          "x": 136,
+          "y": 521,
+          "dxCentre": 106,
+          "roadPx": 52.1,
+          "roadCls": "motorway",
+          "roadDeg": 76.3,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.1,
+          "guideRoute": "38",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.1,
+          "gtfsRoute": "38"
+        },
+        "maxRoadPx": 55.4,
+        "names": []
+      },
+      {
+        "px": 30,
+        "at": {
+          "x": 140,
+          "y": 531,
+          "dxCentre": 112,
+          "roadPx": 62.2,
+          "roadCls": "motorway",
+          "roadDeg": 73.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.9,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 30,
+        "at": {
+          "x": 140,
+          "y": 531,
+          "dxCentre": 112,
+          "roadPx": 62.2,
+          "roadCls": "motorway",
+          "roadDeg": 73.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.9,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 30,
+        "at": {
+          "x": 140,
+          "y": 531,
+          "dxCentre": 112,
+          "roadPx": 62.2,
+          "roadCls": "motorway",
+          "roadDeg": 73.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 0.9,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 65.6,
+        "names": []
+      },
+      {
+        "px": 28,
+        "at": {
+          "x": 256,
+          "y": 343,
+          "dxCentre": 109,
+          "roadPx": 47.7,
+          "roadCls": "motorway",
+          "roadDeg": 23.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.5,
+          "guideRoute": "49",
+          "guideName": "Dwight D. Eisenhower Highway",
+          "gtfsPx": 1.5,
+          "gtfsRoute": "49"
+        },
+        "maxRoadPx": 57.8,
+        "names": []
+      },
+      {
+        "px": 26,
+        "at": {
+          "x": 144,
+          "y": 533,
+          "dxCentre": 112,
+          "roadPx": 65.1,
+          "roadCls": "motorway",
+          "roadDeg": 83.8,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 26,
+        "at": {
+          "x": 144,
+          "y": 533,
+          "dxCentre": 112,
+          "roadPx": 65.1,
+          "roadCls": "motorway",
+          "roadDeg": 83.8,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 26,
+        "at": {
+          "x": 144,
+          "y": 533,
+          "dxCentre": 112,
+          "roadPx": 65.1,
+          "roadCls": "motorway",
+          "roadDeg": 83.8,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.1,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.1,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 22,
+        "at": {
+          "x": 156,
+          "y": 511,
+          "dxCentre": 87,
+          "roadPx": 45.8,
+          "roadCls": "motorway",
+          "roadDeg": 89.3,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.6,
+          "guideRoute": "24",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0.6,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 55.4,
+        "names": [
+          "I 70 EXPR"
+        ]
+      },
+      {
+        "px": 18,
+        "at": {
+          "x": 207,
+          "y": 510,
+          "dxCentre": 74,
+          "roadPx": 43.8,
+          "roadCls": "motorway",
+          "roadDeg": 84.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 51.5,
+        "names": [
+          "Tuskegee Airmen Memorial Highway"
+        ]
+      },
+      {
+        "px": 18,
+        "at": {
+          "x": 207,
+          "y": 510,
+          "dxCentre": 74,
+          "roadPx": 43.8,
+          "roadCls": "motorway",
+          "roadDeg": 84.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 51.5,
+        "names": [
+          "Tuskegee Airmen Memorial Highway"
+        ]
+      },
+      {
+        "px": 18,
+        "at": {
+          "x": 207,
+          "y": 510,
+          "dxCentre": 74,
+          "roadPx": 43.8,
+          "roadCls": "motorway",
+          "roadDeg": 84.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 51.5,
+        "names": [
+          "Tuskegee Airmen Memorial Highway"
+        ]
+      },
+      {
+        "px": 16,
+        "at": {
+          "x": 207,
+          "y": 549,
+          "dxCentre": 112,
+          "roadPx": null,
+          "roadCls": null,
+          "roadDeg": null,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 16,
+        "at": {
+          "x": 207,
+          "y": 549,
+          "dxCentre": 112,
+          "roadPx": null,
+          "roadCls": null,
+          "roadDeg": null,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 16,
+        "at": {
+          "x": 207,
+          "y": 549,
+          "dxCentre": 112,
+          "roadPx": null,
+          "roadCls": null,
+          "roadDeg": null,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 14,
+        "at": {
+          "x": 207,
+          "y": 536,
+          "dxCentre": 99,
+          "roadPx": 68.8,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 74.4,
+        "names": []
+      },
+      {
+        "px": 14,
+        "at": {
+          "x": 207,
+          "y": 536,
+          "dxCentre": 99,
+          "roadPx": 68.8,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 74.4,
+        "names": []
+      },
+      {
+        "px": 14,
+        "at": {
+          "x": 156,
+          "y": 539,
+          "dxCentre": 112,
+          "roadPx": 74,
+          "roadCls": "motorway",
+          "roadDeg": 14,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.5,
+          "guideRoute": "24",
+          "guideName": null,
+          "gtfsPx": 0.5,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 79.7,
+        "names": []
+      },
+      {
+        "px": 14,
+        "at": {
+          "x": 207,
+          "y": 536,
+          "dxCentre": 99,
+          "roadPx": 68.8,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": null,
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 74.4,
+        "names": []
+      },
+      {
+        "px": 12,
+        "at": {
+          "x": 118,
+          "y": 517,
+          "dxCentre": 115,
+          "roadPx": 49.3,
+          "roadCls": "motorway",
+          "roadDeg": 81.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "12",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0,
+          "gtfsRoute": "12"
+        },
+        "maxRoadPx": 51.8,
+        "names": []
+      },
+      {
+        "px": 12,
+        "at": {
+          "x": 156,
+          "y": 528,
+          "dxCentre": 101,
+          "roadPx": 62.6,
+          "roadCls": "motorway",
+          "roadDeg": 90,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.5,
+          "guideRoute": "24",
+          "guideName": null,
+          "gtfsPx": 0.5,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 160,
+          "y": 531,
+          "dxCentre": 103,
+          "roadPx": 66.2,
+          "roadCls": "motorway",
+          "roadDeg": 1.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.6,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.6,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 207,
+          "y": 524,
+          "dxCentre": 87,
+          "roadPx": 57.4,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 61.3,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 160,
+          "y": 531,
+          "dxCentre": 103,
+          "roadPx": 66.2,
+          "roadCls": "motorway",
+          "roadDeg": 1.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.6,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.6,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 207,
+          "y": 524,
+          "dxCentre": 87,
+          "roadPx": 57.4,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 61.3,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 117,
+          "y": 507,
+          "dxCentre": 110,
+          "roadPx": 39.8,
+          "roadCls": "motorway",
+          "roadDeg": 60.9,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.3,
+          "guideRoute": "ART",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 1.3,
+          "gtfsRoute": "ART"
+        },
+        "maxRoadPx": 42.6,
+        "names": [
+          "I 70 EXPR"
+        ]
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 160,
+          "y": 531,
+          "dxCentre": 103,
+          "roadPx": 66.2,
+          "roadCls": "motorway",
+          "roadDeg": 1.4,
+          "name": null,
+          "namePx": null,
+          "guidePx": 1.6,
+          "guideRoute": "43",
+          "guideName": null,
+          "gtfsPx": 1.6,
+          "gtfsRoute": "43"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      },
+      {
+        "px": 10,
+        "at": {
+          "x": 207,
+          "y": 524,
+          "dxCentre": 87,
+          "roadPx": 57.4,
+          "roadCls": "motorway",
+          "roadDeg": 85.1,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.2,
+          "guideRoute": "40",
+          "guideName": "Tuskegee Airmen Memorial Highway",
+          "gtfsPx": 0.2,
+          "gtfsRoute": "40"
+        },
+        "maxRoadPx": 61.3,
+        "names": []
+      },
+      {
+        "px": 8,
+        "at": {
+          "x": 114,
+          "y": 514,
+          "dxCentre": 116,
+          "roadPx": 44.6,
+          "roadCls": "motorway",
+          "roadDeg": 13.5,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "ART",
+          "guideName": "North Valley Highway",
+          "gtfsPx": 0,
+          "gtfsRoute": "ART"
+        },
+        "maxRoadPx": 44.6,
+        "names": []
+      },
+      {
+        "px": 6,
+        "at": {
+          "x": 118,
+          "y": 507,
+          "dxCentre": 109,
+          "roadPx": 40,
+          "roadCls": "motorway",
+          "roadDeg": 83.2,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "12",
+          "guideName": "I 70 EXPR",
+          "gtfsPx": 0,
+          "gtfsRoute": "12"
+        },
+        "maxRoadPx": 41.6,
+        "names": [
+          "I 70 EXPR"
+        ]
+      },
+      {
+        "px": 6,
+        "at": {
+          "x": 152,
+          "y": 545,
+          "dxCentre": 119,
+          "roadPx": 78.5,
+          "roadCls": "motorway",
+          "roadDeg": 72.2,
+          "name": null,
+          "namePx": null,
+          "guidePx": 2.3,
+          "guideRoute": "28",
+          "guideName": null,
+          "gtfsPx": 2.3,
+          "gtfsRoute": "28"
+        },
+        "maxRoadPx": 79.1,
+        "names": []
+      },
+      {
+        "px": 2,
+        "at": {
+          "x": 118,
+          "y": 522,
+          "dxCentre": 119,
+          "roadPx": 52.6,
+          "roadCls": "motorway",
+          "roadDeg": 30.6,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0,
+          "guideRoute": "12",
+          "guideName": "North Valley Highway",
+          "gtfsPx": 0,
+          "gtfsRoute": "12"
+        },
+        "maxRoadPx": 52.6,
+        "names": []
+      },
+      {
+        "px": 2,
+        "at": {
+          "x": 156,
+          "y": 547,
+          "dxCentre": 119,
+          "roadPx": null,
+          "roadCls": null,
+          "roadDeg": null,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.5,
+          "guideRoute": "24",
+          "guideName": null,
+          "gtfsPx": 0.6,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 999,
+        "names": []
+      },
+      {
+        "px": 2,
+        "at": {
+          "x": 156,
+          "y": 531,
+          "dxCentre": 105,
+          "roadPx": 66.2,
+          "roadCls": "motorway",
+          "roadDeg": 0,
+          "name": null,
+          "namePx": null,
+          "guidePx": 0.5,
+          "guideRoute": "24",
+          "guideName": null,
+          "gtfsPx": 0.5,
+          "gtfsRoute": "24"
+        },
+        "maxRoadPx": 66.2,
+        "names": []
+      }
+    ]
+  }
+]

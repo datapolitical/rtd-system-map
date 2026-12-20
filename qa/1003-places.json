@@ -1,0 +1,4 @@
+[
+ {"group":"shape_shape_direction_1_39_93029_105_13481","key":"shape|shape-direction|1|-|39.93029,-105.13481","kind":"shape-direction","severity":"fault","drawing":"1","zoom":10.9,"lat":39.93029,"lon":-105.13481,"size":"half","measure":{"share":0.252,"ratio":1.26,"size":"half","judgedPx":621,"resemblance":0.802}},
+ {"group":"shape_shape_direction_1_39_78819_104_94291","key":"shape|shape-direction|1|-|39.78819,-104.94291","kind":"shape-direction","severity":"fault","drawing":"1","zoom":10.9,"lat":39.78819,"lon":-104.94291,"size":"quarter","measure":{"share":0.284,"ratio":1.09,"size":"quarter","judgedPx":443,"resemblance":0.739}}
+]
