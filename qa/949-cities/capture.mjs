@@ -117,29 +117,37 @@ try {
       }).catch((e) => ({ error: String(e).slice(0, 300) }));
       results.push({ name, place: s.place, zoom: s.zoom, theme, ...info });
       console.log(name, JSON.stringify(info));
-      if (label === 'after' && s.place === 'denver' && s.zoom === 8.75 && theme === 'light') {
-        const diag = await page.evaluate(() => {
-          const m = window.sheetsMap;
-          const src = m.querySourceFeatures('ground', { sourceLayer: 'place' })
-            .filter((f) => String(f.properties?.name ?? '').toUpperCase() === 'DENVER')
-            .map((f) => ({ side: f.properties.side, moved: f.properties.place_moved, cls: f.properties.class, rank: f.properties.rank }));
-          const placeLayers = m.getStyle().layers.filter((l) => /^place-/.test(l.id)).map((l) => l.id);
-          return { src: src.slice(0, 6), placeLayers };
-        }).catch((e) => ({ error: String(e).slice(0, 300) }));
-        console.log('DENVER diag', JSON.stringify(diag));
-        await page.evaluate(() => {
-          const m = window.sheetsMap;
-          for (const l of m.getStyle().layers) if (l.type !== 'background' && !/^place-.*-planned$/.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none');
-        });
-        await page.waitForTimeout(700);
-        const alone = await page.evaluate(() => [...new Set(window.sheetsMap.queryRenderedFeatures()
-          .filter((f) => /^place-/.test(String(f.layer?.id ?? ''))).map((f) => String(f.properties?.name ?? '').toUpperCase()))].sort())
-          .catch((e) => String(e).slice(0, 300));
-        console.log('places with only the planned layers', JSON.stringify(alone));
-      }
     }
     themeErrors[theme] = errors.slice(0, 40);
     console.log(theme, 'pageerrors:', themeErrors[theme]);
+    await ctx.close();
+  }
+  // One focused page at Denver: which place names MapLibre keeps, where the
+  // baked DENVER copies project, and what changes when its anchor or collision
+  // behavior is relaxed. Runs after every capture, so the pictures stay clean.
+  if (label === 'after') {
+    const ctx = await browser.newContext({ ...phone, viewport: { width: 390, height: 844 }, colorScheme: 'light' });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => { localStorage.setItem('live', 'off'); localStorage.setItem('theme', 'light'); });
+    await page.goto(`${base}/?theme=light#8.75/39.7392/-104.9903`, { waitUntil: 'domcontentloaded' });
+    await settled(page);
+    const read = () => page.evaluate(() => {
+      const m = window.sheetsMap;
+      const rendered = m.queryRenderedFeatures();
+      const names = [...new Set(rendered.filter((f) => /^place-/.test(String(f.layer?.id ?? ''))).map((f) => String(f.properties?.name ?? '')))].sort();
+      const denver = m.querySourceFeatures('ground', { sourceLayer: 'place' }).filter((f) => /^denver$/i.test(String(f.properties?.name ?? '')));
+      const pts = denver.map((f) => { const q = m.project(f.geometry.coordinates); return [Math.round(q.x), Math.round(q.y), f.properties.side, f.properties.place_moved]; });
+      return { names, pts };
+    });
+    console.log('DENVER diag normal', JSON.stringify(await read()));
+    const tryIt = async (what, fn) => {
+      await page.evaluate(fn);
+      await page.waitForTimeout(700);
+      console.log(`DENVER diag ${what}`, JSON.stringify(await read()));
+    };
+    await tryIt('anchor centre', () => window.sheetsMap.setLayoutProperty('place-0-planned', 'text-anchor', 'center'));
+    await tryIt('radial 0', () => window.sheetsMap.setLayoutProperty('place-0-planned', 'text-radial-offset', 0));
+    await tryIt('allow overlap', () => window.sheetsMap.setLayoutProperty('place-0-planned', 'text-allow-overlap', true));
     await ctx.close();
   }
 } finally {
