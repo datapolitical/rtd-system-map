@@ -22,7 +22,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { textWidth } from '../glyphs.mjs';
 import { SIZES, metresPerPixel, toPx } from './sheets.mjs';
-import { PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT, placeClassesAt, sample } from '../../public/js/sheets/style.js';
+import { BUS_NUMBER_FROM, BUS_STREET_FROM, PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT, placeClassesAt, sample } from '../../public/js/sheets/style.js';
 
 // The classes the page letters from the first sheet that draws neighbourhoods
 // inward, most important first. This is style.js's `classes` at `place-<n>`
@@ -278,6 +278,11 @@ const lineParts = (coords, out = []) => {
 export function roomOfSheet(drawn, sheet) {
   const room = new Room();
   const { id, zoom } = sheet;
+  // The room is the sheet's own lettering (style.js): bus route numbers and
+  // their street names are not drawn on the widest drawings, so they take no
+  // room there. Reserving them at z8.75/z10 kept every wide city off its point.
+  const numbers = id >= BUS_NUMBER_FROM;
+  const streets = id >= BUS_STREET_FROM;
   const listSize = SIZES.busLabelSize[id];
   const px = (c) => toPx(c, zoom);
   const path = (f) => pointsOf(f.geometry.coordinates).map(px);
@@ -289,11 +294,11 @@ export function roomOfSheet(drawn, sheet) {
     } else if (p.kind === 'letter') {
       const r = (p.small ? SIZES.nameLetter[id] : SIZES.letterDisc[id]) + 1;
       for (const [x, y] of path(f)) room.add([x - r, y - r, x + r, y + r]);
-    } else if (p.kind === 'bus-label' || (p.kind === 'bus-street' && !p.spare)) {
+    } else if (numbers && p.kind === 'bus-label' || streets && p.kind === 'bus-street' && !p.spare) {
       // A spare street name only fills free room (sheets.mjs, fillNames): a place name keeps its own.
       // The figures' one row and its halo, along the stretch they are set on.
       for (const part of lineParts(f.geometry.coordinates)) boxesAlong(part.map(px), listSize * 0.6 + 4, room);
-    } else if (p.kind === 'bus-stack') {
+    } else if (numbers && p.kind === 'bus-stack') {
       // A list too long for its stretch is stacked in two rows, turned with the
       // street (style.js, busStack): the upright box around the turned text.
       const [x, y] = path(f)[0];
@@ -438,13 +443,18 @@ const sortKey = (r) => `${String(ALL_PLACE_CLASSES.indexOf(r.cls)).padStart(2, '
 // go first (so a close drawing and every existing placement are unchanged),
 // then one-pixel-scaled steps up to that reach, least move first.
 const MOVE_REF_ZOOM = 14;
+// A city or town name stands on the wide drawings (through z12), where its
+// word is tens of kilometres across the district: it may reach half again as
+// far in pixels, still only a few kilometres on the ground, to keep its name.
+const WIDE_NAME_REACH = 1.5;
 function scaledMoves(name, range, moves) {
   if (!range.length) return moves;
   const lat = name.at[1];
   const here = metresPerPixel(lat, range.at(-1).zoom);
   const ref = metresPerPixel(lat, MOVE_REF_ZOOM);
   const furthest = moves.at(-1);
-  const maxMetres = furthest * (here / ref);
+  const wide = range.at(-1).zoom <= 12 ? WIDE_NAME_REACH : 1;
+  const maxMetres = furthest * (here / ref) * wide;
   if (!(maxMetres > furthest)) return moves;
   const out = [...moves];
   for (let px = Math.floor(furthest / here) + 1; px * here <= maxMetres; px++) out.push(px * here);
@@ -506,6 +516,22 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
       for (const side of SIDE_ORDER) {
         const clear = range.every((f) => !f.room.hits(sideBox(text, name.at, f.zoom, sizeForName(name, f.size), side)));
         if (clear) { found = { at: name.at, moved: 0, side }; break; }
+      }
+    }
+    // A narrow point with no clear centre or side of its own (a wide city name
+    // among the lines at z8.75) may stand on a side of a moved point, still
+    // the least move first. The plan records that moved centre and side.
+    if (!found) {
+      for (const metres of steps.slice(1)) {
+        for (const bearing of bearings.slice(1)) {
+          const at = movedTo(name.at, bearing, metres);
+          for (const side of SIDE_ORDER) {
+            const clear = range.every((f) => !f.room.hits(sideBox(text, at, f.zoom, sizeForName(name, f.size), side)));
+            if (clear) { found = { at, moved: metres, side }; break; }
+          }
+          if (found) break;
+        }
+        if (found) break;
       }
     }
     if (!found) {
