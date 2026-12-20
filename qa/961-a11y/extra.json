@@ -1,0 +1,1097 @@
+{
+  "issue": 961,
+  "auditedAt": "2026-12-19T07:36:05.534Z",
+  "base": "https://map.chrisfnicholson.com/",
+  "station": "Union Station",
+  "route": "15",
+  "states": [
+    {
+      "label": "station",
+      "url": "https://map.chrisfnicholson.com/?qa-a11y=961x-station-1"
+    },
+    {
+      "label": "search",
+      "url": "https://map.chrisfnicholson.com/?qa-a11y=961x-search-2"
+    },
+    {
+      "label": "route",
+      "url": "https://map.chrisfnicholson.com/?qa-a11y=961x-route-3"
+    },
+    {
+      "label": "dialog",
+      "url": "https://map.chrisfnicholson.com/?qa-a11y=961x-dialog-4"
+    }
+  ],
+  "checks": {
+    "stationChip": {
+      "tabStopsFromTop": 3,
+      "active": {
+        "selector": "#card > div.departures > ul.next > li:nth-of-type(1) > button.chip.rail",
+        "tag": "button",
+        "id": null,
+        "cls": "chip rail",
+        "role": null,
+        "ariaLabel": null,
+        "tabindex": null,
+        "text": "A Line",
+        "rect": [
+          23,
+          563,
+          28,
+          28
+        ],
+        "outline": "solid 2px rgb(22, 28, 40) offset 2px",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(22, 28, 40)",
+        "ringContrast": 8.29,
+        "boxShadow": null,
+        "shadowContrast": null,
+        "focusVisible": true,
+        "background": {
+          "r": 87,
+          "g": 193,
+          "b": 233,
+          "a": 1
+        },
+        "ancestors": [
+          {
+            "sel": "#card > div.departures > ul.next > li:nth-of-type(1)",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "scroll": false,
+            "client": [
+              0,
+              0
+            ],
+            "scrollSize": [
+              0,
+              0
+            ]
+          },
+          {
+            "sel": "#card > div.departures > ul.next",
+            "overflow": "auto auto",
+            "scrollable": true,
+            "clip": false,
+            "rect": [
+              23,
+              560,
+              344,
+              147
+            ],
+            "scroll": false,
+            "client": [
+              344,
+              147
+            ],
+            "scrollSize": [
+              344,
+              147
+            ]
+          },
+          {
+            "sel": "#card > div.departures",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              23,
+              541,
+              344,
+              210
+            ],
+            "scroll": false,
+            "client": [
+              344,
+              210
+            ],
+            "scrollSize": [
+              344,
+              210
+            ]
+          },
+          {
+            "sel": "#card",
+            "overflow": "auto auto",
+            "scrollable": true,
+            "clip": false,
+            "rect": [
+              12,
+              488,
+              366,
+              272
+            ],
+            "scroll": false,
+            "client": [
+              366,
+              272
+            ],
+            "scrollSize": [
+              366,
+              272
+            ]
+          },
+          {
+            "sel": "main",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          },
+          {
+            "sel": "body",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          }
+        ]
+      },
+      "shot": "shots/focus-station-chip-light.png"
+    },
+    "stationChip2": {
+      "selector": "#card > div.departures > ul.next > li:nth-of-type(2) > button.chip.rail",
+      "tag": "button",
+      "id": null,
+      "cls": "chip rail",
+      "role": null,
+      "ariaLabel": null,
+      "tabindex": null,
+      "text": "C Line",
+      "rect": [
+        23,
+        594,
+        28,
+        28
+      ],
+      "outline": "solid 2px rgb(22, 28, 40) offset 2px",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineOffset": "2px",
+      "outlineColor": "rgb(22, 28, 40)",
+      "ringContrast": 7.41,
+      "boxShadow": null,
+      "shadowContrast": null,
+      "focusVisible": true,
+      "background": {
+        "r": 247,
+        "g": 146,
+        "b": 57,
+        "a": 1
+      },
+      "ancestors": [
+        {
+          "sel": "#card > div.departures > ul.next > li:nth-of-type(2)",
+          "overflow": "visible visible",
+          "scrollable": false,
+          "clip": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "scroll": false,
+          "client": [
+            0,
+            0
+          ],
+          "scrollSize": [
+            0,
+            0
+          ]
+        },
+        {
+          "sel": "#card > div.departures > ul.next",
+          "overflow": "auto auto",
+          "scrollable": true,
+          "clip": false,
+          "rect": [
+            23,
+            557,
+            344,
+            130
+          ],
+          "scroll": false,
+          "client": [
+            344,
+            130
+          ],
+          "scrollSize": [
+            344,
+            130
+          ]
+        },
+        {
+          "sel": "#card > div.departures",
+          "overflow": "visible visible",
+          "scrollable": false,
+          "clip": false,
+          "rect": [
+            23,
+            537,
+            344,
+            214
+          ],
+          "scroll": false,
+          "client": [
+            344,
+            214
+          ],
+          "scrollSize": [
+            344,
+            214
+          ]
+        },
+        {
+          "sel": "#card",
+          "overflow": "auto auto",
+          "scrollable": true,
+          "clip": false,
+          "rect": [
+            12,
+            485,
+            366,
+            275
+          ],
+          "scroll": false,
+          "client": [
+            366,
+            275
+          ],
+          "scrollSize": [
+            366,
+            275
+          ]
+        },
+        {
+          "sel": "main",
+          "overflow": "visible visible",
+          "scrollable": false,
+          "clip": false,
+          "rect": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "scroll": false,
+          "client": [
+            390,
+            844
+          ],
+          "scrollSize": [
+            390,
+            844
+          ]
+        },
+        {
+          "sel": "body",
+          "overflow": "visible visible",
+          "scrollable": false,
+          "clip": false,
+          "rect": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "scroll": false,
+          "client": [
+            390,
+            844
+          ],
+          "scrollSize": [
+            390,
+            844
+          ]
+        }
+      ]
+    },
+    "stationCardEscapeFromChip": {
+      "focus": "#search",
+      "cardHidden": true,
+      "cardFocusWasInside": true
+    },
+    "searchPop": {
+      "tabStopsFromTop": 3,
+      "active": {
+        "selector": "#finder > div.pop:nth-of-type(2)",
+        "tag": "div",
+        "id": null,
+        "cls": "pop",
+        "role": null,
+        "ariaLabel": null,
+        "tabindex": null,
+        "text": "StationsUnion StationRail station · A, B, C, E, G, N, WRoutesCC LineUnion Station to Mineral · Every",
+        "rect": [
+          12,
+          62,
+          366,
+          476
+        ],
+        "outline": "auto 1px rgb(229, 151, 0) offset 0px",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineOffset": "0px",
+        "outlineColor": "rgb(229, 151, 0)",
+        "ringContrast": 2.4,
+        "boxShadow": "rgba(0, 0, 0, 0.28) 0px 1px 8px 0px",
+        "shadowContrast": 1.99,
+        "focusVisible": true,
+        "background": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 1
+        },
+        "ancestors": [
+          {
+            "sel": "#finder",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              12,
+              12,
+              366,
+              526
+            ],
+            "scroll": false,
+            "client": [
+              366,
+              526
+            ],
+            "scrollSize": [
+              366,
+              526
+            ]
+          },
+          {
+            "sel": "main",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          },
+          {
+            "sel": "body",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          },
+          {
+            "sel": "html.fonts-ready",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          }
+        ]
+      },
+      "pop": {
+        "role": null,
+        "ariaLabel": null,
+        "tabindex": null,
+        "clientHeight": 476,
+        "scrollHeight": 505,
+        "focusableInside": 0,
+        "listbox": true,
+        "options": 8,
+        "popHidden": false
+      },
+      "shot": "shots/focus-search-pop-light.png"
+    },
+    "routeChip": {
+      "route": "15",
+      "tabStopsFromTop": 3,
+      "active": {
+        "selector": "#card > div.head:nth-of-type(1) > div.routes > button.bus",
+        "tag": "button",
+        "id": null,
+        "cls": "bus",
+        "role": null,
+        "ariaLabel": "Route 15",
+        "tabindex": null,
+        "text": "15",
+        "rect": [
+          22,
+          651,
+          38,
+          32
+        ],
+        "outline": "solid 2px rgb(22, 28, 40) offset 2px",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(22, 28, 40)",
+        "ringContrast": 1,
+        "boxShadow": null,
+        "shadowContrast": null,
+        "focusVisible": true,
+        "background": {
+          "r": 22,
+          "g": 28,
+          "b": 40,
+          "a": 1
+        },
+        "ancestors": [
+          {
+            "sel": "#card > div.head:nth-of-type(1) > div.routes",
+            "overflow": "auto auto",
+            "scrollable": true,
+            "clip": false,
+            "rect": [
+              22,
+              651,
+              38,
+              32
+            ],
+            "scroll": false,
+            "client": [
+              38,
+              32
+            ],
+            "scrollSize": [
+              38,
+              33
+            ]
+          },
+          {
+            "sel": "#card > div.head:nth-of-type(1)",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              22,
+              651,
+              346,
+              32
+            ],
+            "scroll": false,
+            "client": [
+              346,
+              32
+            ],
+            "scrollSize": [
+              346,
+              32
+            ]
+          },
+          {
+            "sel": "#card",
+            "overflow": "auto auto",
+            "scrollable": true,
+            "clip": false,
+            "rect": [
+              12,
+              645,
+              366,
+              115
+            ],
+            "scroll": false,
+            "client": [
+              366,
+              115
+            ],
+            "scrollSize": [
+              366,
+              115
+            ]
+          },
+          {
+            "sel": "main",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          },
+          {
+            "sel": "body",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          },
+          {
+            "sel": "html.fonts-ready.picked",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          }
+        ]
+      },
+      "shot": "shots/focus-route-chip-light.png"
+    },
+    "routeAlerts": {
+      "afterRouteChip": {
+        "selector": "#card > button.more:nth-of-type(1)",
+        "tag": "button",
+        "id": null,
+        "cls": "more",
+        "role": null,
+        "ariaLabel": null,
+        "tabindex": null,
+        "text": "Times through the week",
+        "rect": [
+          12,
+          728,
+          366,
+          32
+        ],
+        "outline": "solid 2px rgb(22, 28, 40) offset -3px",
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineOffset": "-3px",
+        "outlineColor": "rgb(22, 28, 40)",
+        "ringContrast": 17.06,
+        "boxShadow": null,
+        "shadowContrast": null,
+        "focusVisible": true,
+        "background": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 1
+        },
+        "ancestors": [
+          {
+            "sel": "#card",
+            "overflow": "auto auto",
+            "scrollable": true,
+            "clip": false,
+            "rect": [
+              12,
+              645,
+              366,
+              115
+            ],
+            "scroll": false,
+            "client": [
+              366,
+              115
+            ],
+            "scrollSize": [
+              366,
+              115
+            ]
+          },
+          {
+            "sel": "main",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          },
+          {
+            "sel": "body",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          },
+          {
+            "sel": "html.fonts-ready.picked",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          }
+        ]
+      },
+      "alertPresent": false,
+      "shot": null,
+      "alertsHtml": null
+    },
+    "dialog": {
+      "initial": {
+        "selector": "#load-details > div.row > button:nth-of-type(1)",
+        "tag": "button",
+        "id": null,
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "tabindex": null,
+        "text": "Share",
+        "rect": [
+          19,
+          628,
+          80,
+          36
+        ],
+        "outline": "solid 3px rgb(22, 28, 40) offset 2px",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "outlineOffset": "2px",
+        "outlineColor": "rgb(22, 28, 40)",
+        "ringContrast": 17.06,
+        "boxShadow": null,
+        "shadowContrast": null,
+        "focusVisible": true,
+        "background": {
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 1
+        },
+        "ancestors": [
+          {
+            "sel": "#load-details > div.row",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              19,
+              628,
+              352,
+              36
+            ],
+            "scroll": false,
+            "client": [
+              352,
+              36
+            ],
+            "scrollSize": [
+              352,
+              36
+            ]
+          },
+          {
+            "sel": "#load-details",
+            "overflow": "auto auto",
+            "scrollable": true,
+            "clip": false,
+            "rect": [
+              3,
+              156,
+              384,
+              533
+            ],
+            "scroll": false,
+            "client": [
+              384,
+              533
+            ],
+            "scrollSize": [
+              384,
+              533
+            ]
+          },
+          {
+            "sel": "body",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          },
+          {
+            "sel": "html.fonts-ready",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          }
+        ]
+      },
+      "sequence": [
+        {
+          "step": "opened",
+          "selector": "#load-details > div.row > button:nth-of-type(1)",
+          "role": null,
+          "outline": "solid 3px rgb(22, 28, 40) offset 2px",
+          "focusVisible": true,
+          "rect": [
+            19,
+            628,
+            80,
+            36
+          ]
+        },
+        {
+          "step": "Tab 1",
+          "selector": "#load-details > div.row > button:nth-of-type(2)",
+          "role": null,
+          "outline": "solid 3px rgb(22, 28, 40) offset 2px",
+          "focusVisible": true,
+          "rect": [
+            107,
+            628,
+            73,
+            36
+          ]
+        },
+        {
+          "step": "Tab 2",
+          "selector": "#load-details > div.row > button:nth-of-type(3)",
+          "role": null,
+          "outline": "solid 3px rgb(22, 28, 40) offset 2px",
+          "focusVisible": true,
+          "rect": [
+            188,
+            628,
+            77,
+            36
+          ]
+        },
+        {
+          "step": "Tab 3",
+          "selector": "body",
+          "role": null,
+          "outline": "none 0px rgb(0, 0, 0) offset 0px",
+          "focusVisible": false,
+          "rect": [
+            0,
+            0,
+            390,
+            844
+          ]
+        },
+        {
+          "step": "Tab 4",
+          "selector": "#load-details > pre",
+          "role": null,
+          "outline": "auto 1px rgb(229, 151, 0) offset 0px",
+          "focusVisible": true,
+          "rect": [
+            19,
+            242,
+            352,
+            374
+          ]
+        },
+        {
+          "step": "Tab 5",
+          "selector": "#load-details > div.row > button:nth-of-type(1)",
+          "role": null,
+          "outline": "solid 3px rgb(22, 28, 40) offset 2px",
+          "focusVisible": true,
+          "rect": [
+            19,
+            628,
+            80,
+            36
+          ]
+        },
+        {
+          "step": "Tab 6",
+          "selector": "#load-details > div.row > button:nth-of-type(2)",
+          "role": null,
+          "outline": "solid 3px rgb(22, 28, 40) offset 2px",
+          "focusVisible": true,
+          "rect": [
+            107,
+            628,
+            73,
+            36
+          ]
+        },
+        {
+          "step": "Tab 7",
+          "selector": "#load-details > div.row > button:nth-of-type(3)",
+          "role": null,
+          "outline": "solid 3px rgb(22, 28, 40) offset 2px",
+          "focusVisible": true,
+          "rect": [
+            188,
+            628,
+            77,
+            36
+          ]
+        },
+        {
+          "step": "Tab 8",
+          "selector": "body",
+          "role": null,
+          "outline": "none 0px rgb(0, 0, 0) offset 0px",
+          "focusVisible": false,
+          "rect": [
+            0,
+            0,
+            390,
+            844
+          ]
+        }
+      ],
+      "preFocus": {
+        "selector": "#load-details > pre",
+        "outline": "auto 1px rgb(229, 151, 0) offset 0px",
+        "ringContrast": 2.23,
+        "focusVisible": true,
+        "ancestors": [
+          {
+            "sel": "#load-details",
+            "overflow": "auto auto",
+            "scrollable": true,
+            "clip": false,
+            "rect": [
+              3,
+              156,
+              384,
+              533
+            ],
+            "scroll": false,
+            "client": [
+              384,
+              533
+            ],
+            "scrollSize": [
+              384,
+              533
+            ]
+          },
+          {
+            "sel": "body",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          },
+          {
+            "sel": "html.fonts-ready",
+            "overflow": "visible visible",
+            "scrollable": false,
+            "clip": false,
+            "rect": [
+              0,
+              0,
+              390,
+              844
+            ],
+            "scroll": false,
+            "client": [
+              390,
+              844
+            ],
+            "scrollSize": [
+              390,
+              844
+            ]
+          }
+        ]
+      },
+      "preShot": "shots/focus-dialog-pre-light.png",
+      "dialogInfo": {
+        "tag": "dialog",
+        "role": null,
+        "ariaModal": null,
+        "ariaLabelledby": "load-details-h",
+        "preTabindex": "0",
+        "preClientHeight": 374,
+        "preScrollHeight": 4283,
+        "buttons": [
+          "Share",
+          "Copy",
+          "Close"
+        ]
+      }
+    }
+  },
+  "errors": []
+}

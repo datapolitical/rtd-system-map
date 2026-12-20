@@ -1,0 +1,106 @@
+{
+  "issue": 961,
+  "auditedAt": "2026-12-19T07:41:42.381Z",
+  "base": "https://map.chrisfnicholson.com/",
+  "station": "Union Station",
+  "route": "15",
+  "checks": {
+    "creditFocused": {
+      "active": {
+        "tag": "footer",
+        "id": "credit",
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "tabindex": "0",
+        "text": "Unofficial. Data: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Details",
+        "rect": [
+          8,
+          806,
+          382,
+          30
+        ],
+        "outline": "solid 2px rgb(101, 106, 116) offset 2px",
+        "focusVisible": true
+      },
+      "shot": "shots/focus-credit-light.png"
+    },
+    "stationEscapeAfterEnter": {
+      "before": {
+        "tag": "button",
+        "id": null,
+        "cls": "close",
+        "role": null,
+        "ariaLabel": "Close",
+        "tabindex": null,
+        "text": "×",
+        "rect": [
+          338,
+          687,
+          36,
+          36
+        ],
+        "outline": "solid 2px rgb(22, 28, 40) offset -4px",
+        "focusVisible": true
+      },
+      "cardHiddenBefore": false,
+      "after": {
+        "tag": "input",
+        "id": "search",
+        "cls": "",
+        "role": "combobox",
+        "ariaLabel": "Search routes, stations and stops",
+        "tabindex": null,
+        "text": "",
+        "rect": [
+          54,
+          12,
+          324,
+          44
+        ],
+        "outline": "none 0px rgb(22, 28, 40) offset 0px",
+        "focusVisible": true
+      },
+      "cardHiddenAfter": true
+    },
+    "routeAlerts": {
+      "alertMeta": {
+        "present": true,
+        "html": "<div class=\"card-alerts\"><span class=\"head\" role=\"heading\" aria-level=\"3\">Alerts</span><ul><li><b>The following stop is closed through Thu Dec 30 2027 due to construction: Colfax Ave &amp; Elm St (#12875) (westbound).</b><p>Affected routes:\n15\n\nAvailable alternate stops:\nColfax Ave &amp; Glencoe St (#12882) (westbound)\nColfax Ave &amp; Cherry St (#12858) (westbound)</p></li><li><b>The following stop is closed due to construction: Colfax Ave &amp; Peoria St (#12955) (westbound).</b><p>Affected routes:\n15\n15L\n\nBoard at temporary stop located near Oswego St</p></li><li><b>The following stops are closed due to construction: Colfax &amp; Havana Station (#12894) (eastbound) and Colfax &amp; Havana Station (#12895) (westbound).</b><p>Affected routes:\n15\n15L\nAlternate boarding:\nEastbound: Temporary stop near Ironton St\nWestbound: Temporary stop near Hanover St</p></li><li><b>Change at Colfax Ave",
+        "role": null,
+        "ariaLabel": null,
+        "tabindex": null,
+        "links": 0,
+        "items": 5,
+        "clientHeight": 253,
+        "scrollHeight": 879,
+        "rect": [
+          22,
+          450,
+          346,
+          253
+        ]
+      },
+      "tabToAlerts": 4,
+      "active": {
+        "tag": "ul",
+        "id": null,
+        "cls": "",
+        "role": null,
+        "ariaLabel": null,
+        "tabindex": null,
+        "text": "The following stop is closed through Thu Dec 30 2027 due to construction: Colfax Ave & Elm St (#12875) (westbound).Affec",
+        "rect": [
+          22,
+          450,
+          346,
+          253
+        ],
+        "outline": "auto 1px rgb(229, 151, 0) offset 0px",
+        "focusVisible": true
+      },
+      "shot": "shots/focus-route-alerts-light.png"
+    }
+  },
+  "errors": []
+}
