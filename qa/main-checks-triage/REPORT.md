@@ -80,3 +80,40 @@ the reporter was not the first problem.
 - lowzoom-names: lowest-zoom names over bus streets, "bus 12 selected".
 - steps.spec.mjs:131 continuous zoom sweep (drawing handoff owners).
 - zoom-handoff cold pinch/ease at Alameda and Boulder.
+
+## 2026-12-20: the lowzoom-names timeout is a runner budget, not #996
+
+Re-examined because the timeout was attributed to #996. All runs were command
+jobs on GitHub's Linux runner (SwiftShader), with the live build and
+`npm run build:sheets` first, as the full checks job does.
+
+- The handoff is not stuck: at the regional view (z8.9) it switches to drawing
+  0 in about 2.5 s, and every `goTo` condition (`there`, `drawn`, not moving,
+  style, tiles, loaded) clears.
+- A bounded regional, phone-light capture (no assertion tail) measured, 2
+  repeats each in one job:
+  - handoff before #996 (`f026f9b45^`): 110.2 s, 109.9 s
+  - handoff with #996: 118.4 s, 115.7 s
+  - the same capture in another run: 66 s
+  So #996 costs about 5%, and the absolute cost is runner- and load-dependent.
+- Where a 66 s capture goes: 9 screenshots at 5-6 s each (~50 s), 9 repaints at
+  1.4-2.4 s each (~15 s), `goTo` ~7 s, `measureView` ~7 s. The spec's limit is
+  120 s, and `measureView` plus the name/occlusion assertions add ~13 s, so both
+  the before and after handoff sit at or over the limit. One unbounded capture
+  job also stalled past 15 minutes, so occasional SwiftShader stalls add to the
+  margin problem.
+- The 2026-12-18 triage above already lists lowzoom-names among the 7
+  out-of-scope failures, before #996.
+
+A harness fix was tried and rejected: `repaint()` waited for one rendered frame
+instead of map `idle`. The paint-only captures were pixel-identical (4/4 cases:
+light/dark x regional/district, 0 differing channels), but the real
+lowzoom-names spec then failed 5 of 6 phone-light cases (a rail-core assertion
+on district phone-bars, and 120 s timeouts on regional phone and the bus 12
+case). The idle wait is therefore required for correct placement and tiles, and
+the change was dropped. `npm run check:recall` on the same branch stayed at
+"nothing worse than baseline.json".
+
+Recommendation: run this pixel spec where it has a real GPU (macOS/metal
+runner) or give it a software-GL budget deliberately; do not raise the timeout
+blindly and do not remove the idle wait.
