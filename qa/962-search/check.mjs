@@ -126,6 +126,12 @@ routePicks.forEach(([subtype, r], i) => {
 
 // Places: 10 landmarks drawn by the map (public/data/landmarks.geojson), one
 // per named category, by rank (how many bus stops are within a walk).
+const metres = (a, b) => {
+  const k = Math.PI / 180;
+  const x = (b[0] - a[0]) * k * Math.cos(((a[1] + b[1]) / 2) * k);
+  const y = (b[1] - a[1]) * k;
+  return Math.hypot(x, y) * 6371000;
+};
 const lm = landmarks.features ?? [];
 const byRank = [...lm].sort((a, b) => ((b.properties.rank ?? 0) - (a.properties.rank ?? 0)) || natural(a.properties.name, b.properties.name));
 const topLandmark = (re, used) => byRank.find((f) => re.test(f.properties.name) && !used.has(f.properties.name) && !/Park-n-Ride/i.test(f.properties.name));
@@ -146,7 +152,26 @@ for (const [category, re] of placeRules) {
   const f = topLandmark(re, usedPlaces);
   if (!f) continue;
   usedPlaces.add(f.properties.name);
-  selectedPlaces.push({ category, query: f.properties.name, expectedName: f.properties.name, rule: `highest-ranked "${category}" landmark in the live landmarks file` });
+  // A landmark can carry an old venue name after RTD's station data has moved
+  // on. Take the venue's current name from the served station within 500 m
+  // that has a field/stadium/arena in its name, when the two names differ.
+  let queryName = f.properties.name;
+  let expectedName = f.properties.name;
+  let rule = `highest-ranked "${category}" landmark in the live landmarks file`;
+  if (category === 'stadium') {
+    const venue = served.find((s) => {
+      const label = s.label || s.name;
+      return /\b(field|stadium|arena)\b/i.test(label)
+        && norm(label) !== norm(f.properties.name)
+        && metres(s.at, f.geometry.coordinates) <= 500;
+    });
+    if (venue) {
+      queryName = venue.label || venue.name;
+      expectedName = queryName;
+      rule = `current name of the highest-ranked "${category}" landmark "${f.properties.name}" from the served station at the same venue in the live directory`;
+    }
+  }
+  selectedPlaces.push({ category, query: queryName, expectedName, rule });
 }
 // Downtown: the basemap calls Denver's centre Upper/Lower Downtown; take the
 // shared word from the live landmark list as the search a newcomer types.
@@ -166,12 +191,6 @@ for (const s of selectedPlaces.slice(0, 10)) {
 // Intersections: 5 pairs of named streets from the live stops, ranked by the
 // number of routes at stops on both streets, with at least one stop within
 // 8 km of the network's hub station. Typed the way a newcomer writes them ("and").
-const metres = (a, b) => {
-  const k = Math.PI / 180;
-  const x = (b[0] - a[0]) * k * Math.cos(((a[1] + b[1]) / 2) * k);
-  const y = (b[1] - a[1]) * k;
-  return Math.hypot(x, y) * 6371000;
-};
 const stripStreet = (s) => s.trim()
   .replace(/^(N|S|E|W)\s+/i, '')
   .replace(/\s+(Ave|Avenue|St|Street|Blvd|Boulevard|Rd|Road|Dr|Drive|Pkwy|Parkway|Way|Pl|Place|Ct|Court|Ln|Lane|Hwy|Highway|Cir|Circle|Ter|Terrace|Trl|Trail)\.?$/i, '')
