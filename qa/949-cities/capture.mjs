@@ -122,65 +122,6 @@ try {
     console.log(theme, 'pageerrors:', themeErrors[theme]);
     await ctx.close();
   }
-  // One focused page at Denver: which place names MapLibre keeps, where the
-  // baked DENVER copies project, and what changes when its anchor or collision
-  // behavior is relaxed. Runs after every capture, so the pictures stay clean.
-  if (label === 'after') {
-    const ctx = await browser.newContext({ ...phone, viewport: { width: 390, height: 844 }, colorScheme: 'light' });
-    const page = await ctx.newPage();
-    await page.addInitScript(() => { localStorage.setItem('live', 'off'); localStorage.setItem('theme', 'light'); });
-    await page.goto(`${base}/?theme=light#8.75/39.7392/-104.9903`, { waitUntil: 'domcontentloaded' });
-    await settled(page);
-    const read = () => page.evaluate(() => {
-      const m = window.sheetsMap;
-      const rendered = m.queryRenderedFeatures();
-      const placeFeats = rendered.filter((f) => /^place-/.test(String(f.layer?.id ?? '')));
-      const names = [...new Set(placeFeats.map((f) => String(f.properties?.name ?? '')))].sort();
-      const pairs = [...new Set(placeFeats.map((f) => `${f.properties?.name}:${f.layer?.id}`))].sort();
-      const sourcePlace = (re) => m.querySourceFeatures('ground', { sourceLayer: 'place' })
-        .filter((f) => re.test(String(f.properties?.name ?? ''))).map((f) => `${f.properties?.name}:${f.properties?.side}`);
-      const denver = m.querySourceFeatures('ground', { sourceLayer: 'place' }).filter((f) => /^denver$/i.test(String(f.properties?.name ?? '')));
-      const pts = denver.map((f) => { const q = m.project(f.geometry.coordinates); return [Math.round(q.x), Math.round(q.y), f.properties.side, f.properties.place_moved]; });
-      const [dx, dy] = pts[0] ?? [0, 0];
-      const near = rendered.filter((f) => f.geometry?.type === 'Point').map((f) => {
-        const q = m.project(f.geometry.coordinates);
-        return { l: f.layer?.id, t: f.properties?.name ?? f.properties?.text ?? f.properties?.route ?? '', x: Math.round(q.x), y: Math.round(q.y), d: Math.round(Math.hypot(q.x - dx, q.y - dy)) };
-      }).filter((o) => o.d < 160).sort((a, b) => a.d - b.d).slice(0, 25);
-      return { names, pairs, parker: sourcePlace(/^parker$/i), pts, near };
-    });
-    console.log('DENVER diag normal', JSON.stringify(await read()));
-    const tryIt = async (what, fn) => {
-      await page.evaluate(fn);
-      await page.waitForTimeout(700);
-      console.log(`DENVER diag ${what}`, JSON.stringify(await read()));
-    };
-    await tryIt('anchor centre', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-anchor', 'center'); });
-    await tryIt('radial 0', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-radial-offset', 0); });
-    await tryIt('allow overlap', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-allow-overlap', true); });
-    await tryIt('overlap off again', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-allow-overlap', false); });
-    const only = async (what, list) => {
-      await page.evaluate((names) => { window.sheetsMap.setFilter('place-0-planned', ['in', ['get', 'name'], ['literal', names]]); }, list);
-      await page.waitForTimeout(700);
-      console.log(`DENVER diag only ${what}`, JSON.stringify(await read()));
-    };
-    await only('Denver', ['Denver']);
-    await only('Denver+Parker', ['Denver', 'Parker']);
-    await only('Denver+Longmont', ['Denver', 'Longmont']);
-    await only('all', ['Aurora', 'Broomfield', 'Denver', 'Lakewood', 'Longmont', 'Parker', 'Thornton']);
-    await page.evaluate(() => { window.sheetsMap.setFilter('place-0-planned', null); });
-    const nudge = () => page.evaluate(() => { const m = window.sheetsMap; m.jumpTo({ center: [m.getCenter().lng + 0.0001, m.getCenter().lat], zoom: m.getZoom() }); });
-    const hide = async (r, v) => page.evaluate(([re, vis]) => { const m = window.sheetsMap; for (const l of m.getStyle().layers) if (new RegExp(re).test(l.id)) m.setLayoutProperty(l.id, 'visibility', vis); }, [r, v]);
-    for (const [what, re] of [['everything but planned places', '^(?!place-0-planned$)'], ['keep-off', '^keep-off-\\d'], ['letter', '^letter(-chip)?-\\d'], ['name', '^name-\\d'], ['station', '^station(-divider)?-\\d']]) {
-      await hide(re, 'none');
-      await nudge();
-      await page.waitForTimeout(900);
-      console.log(`DENVER diag without ${what}`, JSON.stringify(await read()));
-      await hide(re, 'visible');
-      await nudge();
-      await page.waitForTimeout(300);
-    }
-    await ctx.close();
-  }
 } finally {
   await browser.close().catch(() => {});
   server.kill('SIGKILL');
