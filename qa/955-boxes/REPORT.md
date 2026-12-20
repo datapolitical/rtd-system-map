@@ -57,9 +57,10 @@ cameras, and asserts transit drew in every view (counts in
 `after/manifest.json`).
 
 - `after/` (this branch): the eight cameras in both themes, 16 PNGs.
-- Before: the scorecard's own views of the same cameras,
-  `qa/scorecard-1219/views/v09`–`v32` (390x844, light and dark). They are not
-  copied here, to keep the result small.
+- `before/`: the scorecard's own views of the same cameras
+  (`qa/scorecard-1219/views/v09`–`v32`), copied and renamed to match
+  (`before/README.md`). They are the live map of 2026-12-19, not this
+  branch's parent, so they also show other fixes made since.
 - `geometry-before.png` / `geometry-after.png`: the Union Station FreeRide
   loop as drawn, bus geometry only, before and after (each colour is one
   drawn street).
