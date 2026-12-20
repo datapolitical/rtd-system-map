@@ -43,7 +43,21 @@ in frame:
 
 ## Before / after
 
-(TODO after the rebuild.)
+After the rebuild (`after/`, same views and themes, 390x844, from
+`capture.mjs` on this branch), read against `before/`:
+
+- **z14 hub (v07/v08).** No station name before; **Union Station** now shows in
+  both themes, its words clear of the terminus chips.
+- **z12 hub (v05/v06).** **Ball Arena / Elitch Gardens** and **48th Ave /
+  Brighton Blvd Nat'l Western Ctr** now show in both themes.
+- **z14 sample (v15/v16).** **Empower Field at Mile High** now shows in both
+  themes; **Auraria West Campus** is the same name set on two rows instead of
+  one, not a loss.
+- **z14 sample (v25/v26, Belleview) and (v37/v38, Sky Ridge).** Unchanged, as
+  the recorded reasons below say: the T chip still covers Belleview's last
+  letters, and Sky Ridge is still dropped under the bottom controls.
+- No station name drawn before is gone, and no new overlap is seen in the
+  after captures.
 
 ## Recorded reasons (not fixed here)
 
@@ -72,7 +86,14 @@ in frame:
   edge, its letters by the whole box (#947)" and the fallback to `bx`.
 - All four fail on the branch before the fix (see the red run in the job
   report) and pass with it.
-- `npm test`: TODO.
+- `npm test`: 2124 of 2126 pass on the merged branch. The first-frame bundle
+  was stale after the merge and is regenerated (`node scripts/bundle-first.mjs`).
+  The other failure is `test/860-baseline-metrics.test.mjs`'s "report includes
+  the two known street name losses": a rebuild from RTD's current data no longer
+  loses Table Mesa Dr, so the regenerated report drops it. Street names are not
+  this change's code, and the committed report (what CI reads, with no data
+  build) still carries it.
+- `npm run check:recall`: nothing worse than baseline.json (18/34 known cases, 44/53 planted faults). No score drop.
 
 ## Rebuild
 
