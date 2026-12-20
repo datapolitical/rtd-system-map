@@ -117,6 +117,26 @@ try {
       }).catch((e) => ({ error: String(e).slice(0, 300) }));
       results.push({ name, place: s.place, zoom: s.zoom, theme, ...info });
       console.log(name, JSON.stringify(info));
+      if (label === 'after' && s.place === 'denver' && s.zoom === 8.75 && theme === 'light') {
+        const diag = await page.evaluate(() => {
+          const m = window.sheetsMap;
+          const src = m.querySourceFeatures('ground', { sourceLayer: 'place' })
+            .filter((f) => String(f.properties?.name ?? '').toUpperCase() === 'DENVER')
+            .map((f) => ({ side: f.properties.side, moved: f.properties.place_moved, cls: f.properties.class, rank: f.properties.rank }));
+          const placeLayers = m.getStyle().layers.filter((l) => /^place-/.test(l.id)).map((l) => l.id);
+          return { src: src.slice(0, 6), placeLayers };
+        }).catch((e) => ({ error: String(e).slice(0, 300) }));
+        console.log('DENVER diag', JSON.stringify(diag));
+        await page.evaluate(() => {
+          const m = window.sheetsMap;
+          for (const l of m.getStyle().layers) if (l.type !== 'background' && !/^place-.*-planned$/.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none');
+        });
+        await page.waitForTimeout(700);
+        const alone = await page.evaluate(() => [...new Set(window.sheetsMap.queryRenderedFeatures()
+          .filter((f) => /^place-/.test(String(f.layer?.id ?? ''))).map((f) => String(f.properties?.name ?? '').toUpperCase()))].sort())
+          .catch((e) => String(e).slice(0, 300));
+        console.log('places with only the planned layers', JSON.stringify(alone));
+      }
     }
     themeErrors[theme] = errors.slice(0, 40);
     console.log(theme, 'pageerrors:', themeErrors[theme]);
