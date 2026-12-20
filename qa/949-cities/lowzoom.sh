@@ -7,7 +7,7 @@
 # The check needs the built map (the job's live build) and a server on 8788
 # (qa/playwright.config.mjs has no webServer of its own).
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "${GITHUB_WORKSPACE:-$(dirname "$0")/../..}"
 
 npm run dev > /tmp/dev-949.log 2>&1 &
 dev=$!

@@ -9,7 +9,7 @@
 # "After" builds the plan and bakes it into the ground tiles with this branch's
 # code. Both sets use this branch's style.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "${GITHUB_WORKSPACE:-$(dirname "$0")/../..}"
 
 rm -f public/data/basenames.json
 node scripts/tiles.mjs
