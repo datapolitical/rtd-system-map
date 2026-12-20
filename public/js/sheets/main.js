@@ -5,6 +5,7 @@ import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TI
 import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
+import { themePlan, applyThemeOps } from './theme-switch.js';
 import { prewarmPrograms } from './programs.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
@@ -293,11 +294,12 @@ if (drawingIn) {
 }
 
 // The camera stays continuous between the district and the closest drawing.
+const openingStyle = mapStyle(theme(), initialDrawing.whole ? [initialDrawing.id, SHEETS[OPENING].id] : [initialDrawing.id]);
 const map = new maplibregl.Map({
   container: 'map',
   // The district's first fallback with local lettering needs time to load
   // before a fast pinch can take the region's few names off the screen.
-  style: mapStyle(theme(), initialDrawing.whole ? [initialDrawing.id, SHEETS[OPENING].id] : [initialDrawing.id]),
+  style: openingStyle,
   validateStyle: false,
   center: asked?.center ?? home,
   zoom: start,
@@ -407,14 +409,43 @@ function themeButtonState() {
   themeButton.setAttribute('aria-pressed', String(dark));
   themeButton.title = `Switch to ${dark ? 'light' : 'dark'} mode`;
 }
+let themeRun = 0;
+// The style last made for a theme, kept so a switch diffs against it instead of building
+// both themes again. Reused only when the map's layers are still exactly its layers; a
+// layer added or removed since (Live, a pick, the location dot) sends it back to mapStyle.
+let themeStyle = { theme: theme(), style: openingStyle };
+const layersMatch = (style) => map.getLayersOrder().join() === style.layers.map((l) => l.id).join();
 function changeTheme(next) {
   if (next === theme()) return;
+  const was = theme();
   root.dataset.theme = next;
   document.querySelector('meta[name="theme-color"]').content = PALETTES[next].ground;
   themeButtonState();
   reveal();
-  map.once('styledata', () => { setPick(picked); map.setGlobalStateProperty('time', chosenTime); liveView?.styleChanged(); locateView?.styleChanged(); });
-  map.setStyle(mapStyle(next));
+  const from = themeStyle.theme === was && layersMatch(themeStyle.style) ? themeStyle.style : mapStyle(was);
+  const to = mapStyle(next);
+  const plan = themePlan(from, to);
+  if (!plan || !layersMatch(from)) {
+    map.once('styledata', () => {
+      themeStyle = { theme: next, style: to };
+      setPick(picked); map.setGlobalStateProperty('time', chosenTime); liveView?.styleChanged(); locateView?.styleChanged();
+    });
+    map.setStyle(to);
+    return;
+  }
+  // What the rider can see recolours in this task; the other drawings follow, one frame
+  // each, so no task carries all of them.
+  const now = new Set(['shared', ...handoff.needed().map(String)]);
+  const later = [...plan.groups.keys()].filter((g) => !now.has(g));
+  const run = ++themeRun;
+  for (const g of now) applyThemeOps(map, plan.groups.get(g), plan.order);
+  themeStyle = { theme: next, style: to };
+  const step = () => {
+    if (run !== themeRun || !later.length) return;
+    applyThemeOps(map, plan.groups.get(later.shift()), plan.order);
+    if (later.length) requestAnimationFrame(step);
+  };
+  if (later.length) requestAnimationFrame(step);
 }
 themeButtonState();
 themeButton.disabled = false;
@@ -432,6 +463,11 @@ themeButton.addEventListener('click', () => {
 });
 scheme.addEventListener('change', () => {
   if (!manualTheme) changeTheme(scheme.matches ? 'dark' : 'light');
+});
+// Build the style a switch will diff against in idle time, so the first tap does not.
+map.once('idle', () => {
+  const warm = () => { if (themeStyle.theme !== theme() || !layersMatch(themeStyle.style)) themeStyle = { theme: theme(), style: mapStyle(theme()) }; };
+  if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 1500);
 });
 
 // --- Waiting for the reader before doing what is for later ------------------------
@@ -627,7 +663,7 @@ function checkedEnds(r, request) {
       const source = `sheet-${activeDrawing().id}`;
       const shown = (props) => String(props?.edge ?? '') === '';
       stations = (map.getSource(source)
-        ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+        ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']], validate: false })
         : []).filter((f) => shown(f.properties ?? {}));
       const metresPerPx = endMetresPerPx(ends[0]?.geometry.coordinates[1] ?? 39.75, map.getZoom());
       nearNames = nearStationNames(ends, stations, (at) => { const q = map.project(at); return [q.x, q.y]; }, metresPerPx);
@@ -894,7 +930,7 @@ function townsOnScreen() {
   if (n >= 2.5 || !ids.length) return;
   const { clientWidth: wide, clientHeight: high } = map.getContainer();
   const off = new Set();
-  for (const t of map.querySourceFeatures('ground', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]] })) {
+  for (const t of map.querySourceFeatures('ground', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]], validate: false })) {
     const name = t.properties.name;
     if (!name || t.geometry.type !== 'Point') continue;
     const major = t.properties.class === 'city' && Number(t.properties.rank ?? 99) <= PLACE_MAJOR_RANK;
@@ -1467,7 +1503,7 @@ function slotSourceEntries() {
   const sheetSource = `sheet-${n}`;
   const project = (c) => map.project(c);
   const sourceFeatures = (source, opts) => {
-    try { return map.getSource(source) ? map.querySourceFeatures(source, opts) : []; } catch { return []; }
+    try { return map.getSource(source) ? map.querySourceFeatures(source, opts?.filter ? { ...opts, validate: false } : opts) : []; } catch { return []; }
   };
   let state = {};
   try { state = map.getGlobalState() ?? {}; } catch {}
