@@ -28,6 +28,8 @@ import { buildStreets } from './lib/streets.mjs';
 import { airportRoutes } from './lib/sheets.mjs';
 import { BUILDING_R, terminalCandidates, terminalFootprints } from './lib/footprints.mjs';
 import { snapPartTime } from './lib/parttime.mjs';
+import { readPack } from './lib/basemap.mjs';
+import { matchRoads, packRoads } from './lib/roadmatch.mjs';
 import { extendLineToPlatforms, hallRoofs, platformsToMarks, stationStructures } from './lib/structures.mjs';
 import { clipAtHalls, shortenAtHall, stopsOfHalls } from './lib/halls.mjs';
 import { countProblems } from './lib/counts.mjs';
@@ -871,6 +873,24 @@ async function main() {
   // The rail stations' shapes, and the roofs over the halls, drawn as one
   // layer: platforms, canopies and station buildings (network.js, 'structures').
   geo.structures = [...shapesAt.features, ...footprints.canopies];
+  // A bus shape that takes a bounded shortcut across a block, park or old
+  // airport ramp is drawn on the streets the map already draws between its
+  // entry and exit (scripts/lib/roadmatch.mjs; #957). A line on a loop or
+  // facility drive the map does not draw stays where it is.
+  const pack = await readPack();
+  if (pack) {
+    const roadChanges = [];
+    geo.routes = matchRoads(geo.routes, {
+      roads: packRoads(pack),
+      stops: geo.stops,
+      places: [...geo.stations, ...geo.terminals, ...geo.facilities],
+      precision: PRECISION,
+      changes: roadChanges,
+    });
+    if (roadChanges.length) {
+      console.log(`  bus lines moved onto their street: ${roadChanges.map((c) => `${c.route} (${c.off} m off)`).join(', ')}`);
+    }
+  }
   // A part-time excursion is drawn along the all-day line it shares: the dash
   // says the route is part-time, not that it wanders beside the street
   // (DESIGN.md, "Readable geometry"; scripts/lib/parttime.mjs; #82).
