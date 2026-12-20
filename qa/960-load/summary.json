@@ -1,0 +1,1159 @@
+{
+ "meta": {
+  "issue": 960,
+  "at": "2026-12-19T20:00:33.801Z",
+  "site": "live site, resolved from the documented address at run time (address not written)",
+  "redirectHops": 1,
+  "profile": {
+   "viewport": "390x844",
+   "deviceScaleFactor": 2,
+   "mobile": true,
+   "touch": true,
+   "cpu": 4,
+   "network": "Fast 4G: 1.6 Mbps down, 750 Kbps up, 150 ms RTT"
+  },
+  "pairs": 5,
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "gl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+ },
+ "cases": {
+  "first-light": {
+   "n": 5,
+   "ttfb": {
+    "median": 102.5,
+    "min": 92.2,
+    "max": 126.7
+   },
+   "fcp": {
+    "median": 284,
+    "min": 276,
+    "max": 296
+   },
+   "main": {
+    "median": 2123.4,
+    "min": 2119.7,
+    "max": 2149.8
+   },
+   "mapMade": {
+    "median": 3017,
+    "min": 2993.4,
+    "max": 3042
+   },
+   "load": {
+    "median": 7844.5,
+    "min": 7684.1,
+    "max": 7967.6
+   },
+   "idle": {
+    "median": 8352.1,
+    "min": 8187.3,
+    "max": 8489.8
+   },
+   "tap": {
+    "median": 13735.1,
+    "min": 12971.1,
+    "max": 14430.8
+   },
+   "tapLat": {
+    "median": 1871.4,
+    "min": 1197.7,
+    "max": 2307
+   },
+   "bytesLoad": {
+    "median": 931850,
+    "min": 931850,
+    "max": 932150
+   },
+   "reqLoad": {
+    "median": 35,
+    "min": 35,
+    "max": 36
+   },
+   "bytesIdle": {
+    "median": 942789,
+    "min": 942789,
+    "max": 943089
+   },
+   "reqIdle": {
+    "median": 37,
+    "min": 37,
+    "max": 38
+   },
+   "bytesAll": {
+    "median": 965099,
+    "min": 964799,
+    "max": 1084356
+   },
+   "reqAll": {
+    "median": 66,
+    "min": 65,
+    "max": 67
+   },
+   "tbt": {
+    "median": 3761,
+    "min": 3585,
+    "max": 3925
+   },
+   "afterLoadLong": {
+    "median": 5252,
+    "min": 4988,
+    "max": 5842
+   },
+   "maxAfterLoad": {
+    "median": 1529,
+    "min": 1447,
+    "max": 1588
+   }
+  },
+  "return-light": {
+   "n": 5,
+   "ttfb": {
+    "median": 4.7,
+    "min": 2.7,
+    "max": 8
+   },
+   "fcp": {
+    "median": 624,
+    "min": 208,
+    "max": 700
+   },
+   "main": {
+    "median": 680.8,
+    "min": 351.8,
+    "max": 771
+   },
+   "mapMade": {
+    "median": 979.8,
+    "min": 582,
+    "max": 1015
+   },
+   "load": {
+    "median": 4983.3,
+    "min": 4454.9,
+    "max": 5074.2
+   },
+   "idle": {
+    "median": 5482.9,
+    "min": 4961.4,
+    "max": 5550.9
+   },
+   "tap": {
+    "median": 10614.8,
+    "min": 9841.5,
+    "max": 11033
+   },
+   "tapLat": {
+    "median": 1900.4,
+    "min": 781.6,
+    "max": 2392.7
+   },
+   "bytesLoad": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "reqLoad": {
+    "median": 35,
+    "min": 35,
+    "max": 35
+   },
+   "bytesIdle": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "reqIdle": {
+    "median": 37,
+    "min": 37,
+    "max": 37
+   },
+   "bytesAll": {
+    "median": 866,
+    "min": 433,
+    "max": 866
+   },
+   "reqAll": {
+    "median": 67,
+    "min": 65,
+    "max": 67
+   },
+   "tbt": {
+    "median": 3137,
+    "min": 3004,
+    "max": 3179
+   },
+   "afterLoadLong": {
+    "median": 5286,
+    "min": 4250,
+    "max": 5326
+   },
+   "maxAfterLoad": {
+    "median": 1521,
+    "min": 1492,
+    "max": 1535
+   }
+  },
+  "first-dark": {
+   "n": 5,
+   "ttfb": {
+    "median": 104,
+    "min": 80.6,
+    "max": 175.4
+   },
+   "fcp": {
+    "median": 284,
+    "min": 276,
+    "max": 344
+   },
+   "main": {
+    "median": 2128.3,
+    "min": 2115.2,
+    "max": 2191
+   },
+   "mapMade": {
+    "median": 3036.4,
+    "min": 3027.3,
+    "max": 3102.4
+   },
+   "load": {
+    "median": 7900.3,
+    "min": 7467,
+    "max": 7937.1
+   },
+   "idle": {
+    "median": 8402.2,
+    "min": 7991.8,
+    "max": 8461.1
+   },
+   "tap": {
+    "median": 12884.4,
+    "min": 12530,
+    "max": 13698.1
+   },
+   "tapLat": {
+    "median": 1508.8,
+    "min": 787.3,
+    "max": 1854
+   },
+   "bytesLoad": {
+    "median": 931850,
+    "min": 931845,
+    "max": 931885
+   },
+   "reqLoad": {
+    "median": 35,
+    "min": 35,
+    "max": 35
+   },
+   "bytesIdle": {
+    "median": 942789,
+    "min": 942784,
+    "max": 942824
+   },
+   "reqIdle": {
+    "median": 37,
+    "min": 37,
+    "max": 37
+   },
+   "bytesAll": {
+    "median": 1084351,
+    "min": 964799,
+    "max": 1084391
+   },
+   "reqAll": {
+    "median": 66,
+    "min": 64,
+    "max": 67
+   },
+   "tbt": {
+    "median": 3783,
+    "min": 3462,
+    "max": 3867
+   },
+   "afterLoadLong": {
+    "median": 4435,
+    "min": 4223,
+    "max": 5137
+   },
+   "maxAfterLoad": {
+    "median": 1486,
+    "min": 1458,
+    "max": 1582
+   }
+  },
+  "return-dark": {
+   "n": 5,
+   "ttfb": {
+    "median": 3.5,
+    "min": 2.4,
+    "max": 14.3
+   },
+   "fcp": {
+    "median": 240,
+    "min": 208,
+    "max": 272
+   },
+   "main": {
+    "median": 425.2,
+    "min": 357.5,
+    "max": 730.6
+   },
+   "mapMade": {
+    "median": 673,
+    "min": 597.8,
+    "max": 982.5
+   },
+   "load": {
+    "median": 4778.2,
+    "min": 4487,
+    "max": 5138.2
+   },
+   "idle": {
+    "median": 5290,
+    "min": 4986.1,
+    "max": 5646.9
+   },
+   "tap": {
+    "median": 10045.6,
+    "min": 9441.1,
+    "max": 11145
+   },
+   "tapLat": {
+    "median": 1852.5,
+    "min": 785.4,
+    "max": 1957.7
+   },
+   "bytesLoad": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "reqLoad": {
+    "median": 35,
+    "min": 35,
+    "max": 35
+   },
+   "bytesIdle": {
+    "median": 0,
+    "min": 0,
+    "max": 0
+   },
+   "reqIdle": {
+    "median": 37,
+    "min": 37,
+    "max": 37
+   },
+   "bytesAll": {
+    "median": 866,
+    "min": 433,
+    "max": 866
+   },
+   "reqAll": {
+    "median": 67,
+    "min": 65,
+    "max": 67
+   },
+   "tbt": {
+    "median": 3178,
+    "min": 2956,
+    "max": 3303
+   },
+   "afterLoadLong": {
+    "median": 5016,
+    "min": 4139,
+    "max": 5377
+   },
+   "maxAfterLoad": {
+    "median": 1529,
+    "min": 1447,
+    "max": 1569
+   }
+  }
+ },
+ "groups": {
+  "cold": [
+   {
+    "group": "modules",
+    "bytes": 488674,
+    "count": 12,
+    "s": 251.1,
+    "e": 3207,
+    "window": 2955.9,
+    "transferSec": 2.44337
+   },
+   {
+    "group": "tiles",
+    "bytes": 296139,
+    "count": 14,
+    "s": 3029.9,
+    "e": 5905.8,
+    "window": 2875.9,
+    "transferSec": 1.480695
+   },
+   {
+    "group": "glyphs",
+    "bytes": 45997,
+    "count": 3,
+    "s": 2038.2,
+    "e": 2743,
+    "window": 704.8,
+    "transferSec": 0.229985
+   },
+   {
+    "group": "font",
+    "bytes": 39680,
+    "count": 1,
+    "s": 2045.7,
+    "e": 3011.2,
+    "window": 965.4999999999998,
+    "transferSec": 0.1984
+   },
+   {
+    "group": "data",
+    "bytes": 24115,
+    "count": 2,
+    "s": 2126.4,
+    "e": 2905.5,
+    "window": 779.0999999999999,
+    "transferSec": 0.120575
+   },
+   {
+    "group": "style",
+    "bytes": 9936,
+    "count": 1,
+    "s": 2039.8,
+    "e": 2560.6,
+    "window": 520.8,
+    "transferSec": 0.04968
+   },
+   {
+    "group": "rum",
+    "bytes": 0,
+    "count": 1,
+    "s": 707.3,
+    "e": 903.4,
+    "window": 196.10000000000002,
+    "transferSec": 0
+   }
+  ]
+ },
+ "largestCold": [
+  {
+   "path": "/vendor/maplibre-gl.mjs",
+   "group": "modules",
+   "kb": 240.1,
+   "bytes": 245899,
+   "perRun": 1,
+   "s": 251.1,
+   "e": 2014
+  },
+  {
+   "path": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+   "group": "modules",
+   "kb": 153.4,
+   "bytes": 157039,
+   "perRun": 1,
+   "s": 2186.7,
+   "e": 2186
+  },
+  {
+   "path": "/js/sheets/first.js",
+   "group": "modules",
+   "kb": 49.9,
+   "bytes": 51072,
+   "perRun": 1,
+   "s": 252.2,
+   "e": 1043.1
+  },
+  {
+   "path": "/vendor/overpass-latin.woff2",
+   "group": "font",
+   "kb": 38.8,
+   "bytes": 39680,
+   "perRun": 1,
+   "s": 2045.7,
+   "e": 3011.2
+  },
+  {
+   "path": "/tiles/sheet-1-overview-e7f24decb542.pmtiles",
+   "group": "tiles",
+   "kb": 22.8,
+   "bytes": 23382,
+   "perRun": 7,
+   "s": 3627.3,
+   "e": 4211.6
+  },
+  {
+   "path": "/data/sheets.json",
+   "group": "data",
+   "kb": 20.1,
+   "bytes": 20577,
+   "perRun": 1,
+   "s": 2127.4,
+   "e": 2905.5
+  },
+  {
+   "path": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+   "group": "glyphs",
+   "kb": 15.5,
+   "bytes": 15850,
+   "perRun": 1,
+   "s": 2039.1,
+   "e": 2735.4
+  },
+  {
+   "path": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+   "group": "glyphs",
+   "kb": 14.8,
+   "bytes": 15193,
+   "perRun": 1,
+   "s": 2039,
+   "e": 2726.7
+  },
+  {
+   "path": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+   "group": "glyphs",
+   "kb": 14.6,
+   "bytes": 14954,
+   "perRun": 1,
+   "s": 2038.2,
+   "e": 2719.2
+  },
+  {
+   "path": "/tiles/ground-overview-8675ae169b66.pmtiles",
+   "group": "tiles",
+   "kb": 12.7,
+   "bytes": 13001,
+   "perRun": 7,
+   "s": 3631.6,
+   "e": 4016.7
+  }
+ ],
+ "largestWarm": [
+  {
+   "path": "/vendor/maplibre-gl.mjs",
+   "group": "modules",
+   "kb": 1080.1,
+   "transferKB": 0,
+   "delivery": "cache-storage"
+  },
+  {
+   "path": "/js/sheets/first.js",
+   "group": "modules",
+   "kb": 143.1,
+   "transferKB": 0,
+   "delivery": "cache-storage"
+  },
+  {
+   "path": "/js/sheets/style.js",
+   "group": "modules",
+   "kb": 104.3,
+   "transferKB": 0,
+   "delivery": "cache-storage,cache"
+  },
+  {
+   "path": "/data/departures/index.json",
+   "group": "data",
+   "kb": 83.6,
+   "transferKB": 0,
+   "delivery": "cache-storage"
+  },
+  {
+   "path": "/vendor/maplibre-gl.css",
+   "group": "style",
+   "kb": 69.9,
+   "transferKB": 0,
+   "delivery": "cache-storage"
+  },
+  {
+   "path": "/data/sheets.json",
+   "group": "data",
+   "kb": 56.5,
+   "transferKB": 0,
+   "delivery": "cache-storage"
+  },
+  {
+   "path": "/data/departures/111.json",
+   "group": "data",
+   "kb": 46.9,
+   "transferKB": 0,
+   "delivery": "cache-storage"
+  },
+  {
+   "path": "/data/departures/86.json",
+   "group": "data",
+   "kb": 44.5,
+   "transferKB": 0,
+   "delivery": "cache-storage"
+  },
+  {
+   "path": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+   "group": "glyphs",
+   "kb": 39.5,
+   "transferKB": 0,
+   "delivery": "cache-storage"
+  },
+  {
+   "path": "/vendor/overpass-latin.woff2",
+   "group": "font",
+   "kb": 38.5,
+   "transferKB": 0,
+   "delivery": "cache-storage"
+  }
+ ],
+ "atFcp": [
+  {
+   "path": "/vendor/maplibre-gl.mjs",
+   "group": "modules",
+   "runs": 10,
+   "kb": 240.1
+  },
+  {
+   "path": "/js/sheets/first.js",
+   "group": "modules",
+   "runs": 10,
+   "kb": 49.9
+  },
+  {
+   "path": "/vendor/maplibre-gl.css",
+   "group": "style",
+   "runs": 1,
+   "kb": 9.7
+  }
+ ],
+ "stages": {
+  "first-light": [
+   1844,
+   896,
+   4831,
+   508,
+   5383
+  ],
+  "return-light": [
+   71,
+   244,
+   4012,
+   500,
+   5401
+  ],
+  "first-dark": [
+   1844,
+   909,
+   4818,
+   506,
+   4538
+  ],
+  "return-dark": [
+   185,
+   248,
+   4059,
+   501,
+   5060
+  ]
+ },
+ "runs": [
+  {
+   "theme": "light",
+   "kind": "first",
+   "pair": 1,
+   "ttfb": 126.7,
+   "fcp": 296,
+   "main": 2149.8,
+   "mapMade": 2993.4,
+   "load": 7967.6,
+   "idle": 8489.8,
+   "tap": 14430.8,
+   "tapLat": 2307,
+   "bytesLoad": 932150,
+   "reqLoad": 36,
+   "bytesIdle": 943089,
+   "reqIdle": 38,
+   "bytesAll": 965099,
+   "reqAll": 67,
+   "tbt": 3925,
+   "afterLoadLong": 5842,
+   "maxAfterLoad": 1588,
+   "controlled": true,
+   "saved": 43,
+   "errors": 0
+  },
+  {
+   "theme": "light",
+   "kind": "return",
+   "pair": 1,
+   "ttfb": 5.9,
+   "fcp": 684,
+   "main": 705.3,
+   "mapMade": 983.3,
+   "load": 4983.3,
+   "idle": 5482.9,
+   "tap": 9841.5,
+   "tapLat": 781.6,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 433,
+   "reqAll": 65,
+   "tbt": 3137,
+   "afterLoadLong": 4250,
+   "maxAfterLoad": 1507,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  },
+  {
+   "theme": "light",
+   "kind": "first",
+   "pair": 2,
+   "ttfb": 92.2,
+   "fcp": 280,
+   "main": 2123.4,
+   "mapMade": 3024.8,
+   "load": 7916.8,
+   "idle": 8443.1,
+   "tap": 14053.5,
+   "tapLat": 1979.4,
+   "bytesLoad": 931850,
+   "reqLoad": 35,
+   "bytesIdle": 942789,
+   "reqIdle": 37,
+   "bytesAll": 964799,
+   "reqAll": 66,
+   "tbt": 3852,
+   "afterLoadLong": 5454,
+   "maxAfterLoad": 1536,
+   "controlled": true,
+   "saved": 43,
+   "errors": 0
+  },
+  {
+   "theme": "light",
+   "kind": "return",
+   "pair": 2,
+   "ttfb": 8,
+   "fcp": 420,
+   "main": 597.8,
+   "mapMade": 840.3,
+   "load": 4900,
+   "idle": 5409,
+   "tap": 10826.4,
+   "tapLat": 2392.7,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 866,
+   "reqAll": 67,
+   "tbt": 3160,
+   "afterLoadLong": 5326,
+   "maxAfterLoad": 1492,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  },
+  {
+   "theme": "light",
+   "kind": "first",
+   "pair": 3,
+   "ttfb": 102.5,
+   "fcp": 284,
+   "main": 2138.3,
+   "mapMade": 3042,
+   "load": 7684.1,
+   "idle": 8187.3,
+   "tap": 12971.1,
+   "tapLat": 1197.7,
+   "bytesLoad": 931850,
+   "reqLoad": 35,
+   "bytesIdle": 942789,
+   "reqIdle": 37,
+   "bytesAll": 964799,
+   "reqAll": 65,
+   "tbt": 3585,
+   "afterLoadLong": 4988,
+   "maxAfterLoad": 1529,
+   "controlled": true,
+   "saved": 43,
+   "errors": 0
+  },
+  {
+   "theme": "light",
+   "kind": "return",
+   "pair": 3,
+   "ttfb": 3.4,
+   "fcp": 624,
+   "main": 680.8,
+   "mapMade": 979.8,
+   "load": 4991.8,
+   "idle": 5486.7,
+   "tap": 10614.8,
+   "tapLat": 2029.4,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 866,
+   "reqAll": 67,
+   "tbt": 3065,
+   "afterLoadLong": 4961,
+   "maxAfterLoad": 1521,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  },
+  {
+   "theme": "light",
+   "kind": "first",
+   "pair": 4,
+   "ttfb": 107.9,
+   "fcp": 276,
+   "main": 2119.7,
+   "mapMade": 3013.1,
+   "load": 7844.5,
+   "idle": 8352.1,
+   "tap": 13735.1,
+   "tapLat": 1871.4,
+   "bytesLoad": 931850,
+   "reqLoad": 35,
+   "bytesIdle": 942789,
+   "reqIdle": 37,
+   "bytesAll": 1084356,
+   "reqAll": 66,
+   "tbt": 3761,
+   "afterLoadLong": 5252,
+   "maxAfterLoad": 1503,
+   "controlled": true,
+   "saved": 41,
+   "errors": 0
+  },
+  {
+   "theme": "light",
+   "kind": "return",
+   "pair": 4,
+   "ttfb": 2.7,
+   "fcp": 208,
+   "main": 351.8,
+   "mapMade": 582,
+   "load": 4454.9,
+   "idle": 4961.4,
+   "tap": 10362.6,
+   "tapLat": 1876.2,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 866,
+   "reqAll": 67,
+   "tbt": 3004,
+   "afterLoadLong": 5320,
+   "maxAfterLoad": 1535,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  },
+  {
+   "theme": "light",
+   "kind": "first",
+   "pair": 5,
+   "ttfb": 92.7,
+   "fcp": 284,
+   "main": 2121.3,
+   "mapMade": 3017,
+   "load": 7786.3,
+   "idle": 8282.5,
+   "tap": 13581.7,
+   "tapLat": 1869.1,
+   "bytesLoad": 931850,
+   "reqLoad": 35,
+   "bytesIdle": 942789,
+   "reqIdle": 37,
+   "bytesAll": 1084356,
+   "reqAll": 66,
+   "tbt": 3731,
+   "afterLoadLong": 5249,
+   "maxAfterLoad": 1447,
+   "controlled": true,
+   "saved": 39,
+   "errors": 0
+  },
+  {
+   "theme": "light",
+   "kind": "return",
+   "pair": 5,
+   "ttfb": 4.7,
+   "fcp": 700,
+   "main": 771,
+   "mapMade": 1015,
+   "load": 5074.2,
+   "idle": 5550.9,
+   "tap": 11033,
+   "tapLat": 1900.4,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 866,
+   "reqAll": 67,
+   "tbt": 3179,
+   "afterLoadLong": 5286,
+   "maxAfterLoad": 1533,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "first",
+   "pair": 1,
+   "ttfb": 90.8,
+   "fcp": 280,
+   "main": 2118.8,
+   "mapMade": 3027.3,
+   "load": 7467,
+   "idle": 7991.8,
+   "tap": 12530,
+   "tapLat": 1551.2,
+   "bytesLoad": 931845,
+   "reqLoad": 35,
+   "bytesIdle": 942784,
+   "reqIdle": 37,
+   "bytesAll": 1084351,
+   "reqAll": 65,
+   "tbt": 3462,
+   "afterLoadLong": 4435,
+   "maxAfterLoad": 1481,
+   "controlled": true,
+   "saved": 39,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "return",
+   "pair": 1,
+   "ttfb": 3.1,
+   "fcp": 256,
+   "main": 669.6,
+   "mapMade": 929.9,
+   "load": 4988.7,
+   "idle": 5484.6,
+   "tap": 10862.3,
+   "tapLat": 1852.5,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 866,
+   "reqAll": 67,
+   "tbt": 3178,
+   "afterLoadLong": 5264,
+   "maxAfterLoad": 1512,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "first",
+   "pair": 2,
+   "ttfb": 175.4,
+   "fcp": 344,
+   "main": 2191,
+   "mapMade": 3102.4,
+   "load": 7920.3,
+   "idle": 8425.9,
+   "tap": 13698.1,
+   "tapLat": 1854,
+   "bytesLoad": 931850,
+   "reqLoad": 35,
+   "bytesIdle": 942789,
+   "reqIdle": 37,
+   "bytesAll": 1084356,
+   "reqAll": 66,
+   "tbt": 3783,
+   "afterLoadLong": 5137,
+   "maxAfterLoad": 1458,
+   "controlled": true,
+   "saved": 39,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "return",
+   "pair": 2,
+   "ttfb": 14.3,
+   "fcp": 272,
+   "main": 730.6,
+   "mapMade": 982.5,
+   "load": 5138.2,
+   "idle": 5646.9,
+   "tap": 11145,
+   "tapLat": 1897.1,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 866,
+   "reqAll": 67,
+   "tbt": 3303,
+   "afterLoadLong": 5377,
+   "maxAfterLoad": 1529,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "first",
+   "pair": 3,
+   "ttfb": 107.8,
+   "fcp": 284,
+   "main": 2128.3,
+   "mapMade": 3036.4,
+   "load": 7937.1,
+   "idle": 8461.1,
+   "tap": 12884.4,
+   "tapLat": 800.5,
+   "bytesLoad": 931850,
+   "reqLoad": 35,
+   "bytesIdle": 942789,
+   "reqIdle": 37,
+   "bytesAll": 964799,
+   "reqAll": 66,
+   "tbt": 3867,
+   "afterLoadLong": 4277,
+   "maxAfterLoad": 1582,
+   "controlled": true,
+   "saved": 43,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "return",
+   "pair": 3,
+   "ttfb": 3.5,
+   "fcp": 240,
+   "main": 425.2,
+   "mapMade": 673,
+   "load": 4487,
+   "idle": 4986.1,
+   "tap": 10045.6,
+   "tapLat": 1957.7,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 866,
+   "reqAll": 67,
+   "tbt": 2956,
+   "afterLoadLong": 5016,
+   "maxAfterLoad": 1569,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "first",
+   "pair": 4,
+   "ttfb": 80.6,
+   "fcp": 276,
+   "main": 2115.2,
+   "mapMade": 3029.4,
+   "load": 7821.3,
+   "idle": 8321.4,
+   "tap": 13293.5,
+   "tapLat": 1508.8,
+   "bytesLoad": 931885,
+   "reqLoad": 35,
+   "bytesIdle": 942824,
+   "reqIdle": 37,
+   "bytesAll": 1084391,
+   "reqAll": 67,
+   "tbt": 3759,
+   "afterLoadLong": 4834,
+   "maxAfterLoad": 1486,
+   "controlled": true,
+   "saved": 41,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "return",
+   "pair": 4,
+   "ttfb": 3.9,
+   "fcp": 208,
+   "main": 357.5,
+   "mapMade": 597.8,
+   "load": 4625.2,
+   "idle": 5126.2,
+   "tap": 9441.1,
+   "tapLat": 824.1,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 866,
+   "reqAll": 67,
+   "tbt": 3104,
+   "afterLoadLong": 4139,
+   "maxAfterLoad": 1447,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "first",
+   "pair": 5,
+   "ttfb": 104,
+   "fcp": 284,
+   "main": 2129.7,
+   "mapMade": 3038.7,
+   "load": 7900.3,
+   "idle": 8402.2,
+   "tap": 12712.2,
+   "tapLat": 787.3,
+   "bytesLoad": 931850,
+   "reqLoad": 35,
+   "bytesIdle": 942789,
+   "reqIdle": 37,
+   "bytesAll": 964799,
+   "reqAll": 64,
+   "tbt": 3820,
+   "afterLoadLong": 4223,
+   "maxAfterLoad": 1534,
+   "controlled": true,
+   "saved": 43,
+   "errors": 0
+  },
+  {
+   "theme": "dark",
+   "kind": "return",
+   "pair": 5,
+   "ttfb": 2.4,
+   "fcp": 220,
+   "main": 366.9,
+   "mapMade": 602.2,
+   "load": 4778.2,
+   "idle": 5290,
+   "tap": 9654.4,
+   "tapLat": 785.4,
+   "bytesLoad": 0,
+   "reqLoad": 35,
+   "bytesIdle": 0,
+   "reqIdle": 37,
+   "bytesAll": 433,
+   "reqAll": 65,
+   "tbt": 3257,
+   "afterLoadLong": 4237,
+   "maxAfterLoad": 1529,
+   "controlled": true,
+   "saved": null,
+   "errors": 0
+  }
+ ]
+}
