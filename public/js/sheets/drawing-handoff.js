@@ -375,5 +375,5 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     if (!map.isMoving()) settleOn(active);
   });
 
-  return { active: () => active, attachLayers, debug: () => debugState };
+  return { active: () => active, needed: () => debugState?.needed ?? [active.id], attachLayers, debug: () => debugState };
 }
