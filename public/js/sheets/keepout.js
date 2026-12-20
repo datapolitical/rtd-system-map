@@ -81,20 +81,22 @@ export function letteringScale(zoom, drawingZoom, nextZoom, sizeAt, sizeNext) {
  * `bx` grown by that much about the name's point, and no more (#445, corrected
  * screen-checks 2026-12-14).
  */
-export function coveredLabels(features, rects, project, scale = 1) {
+export function coveredLabels(features, rects, project, scale = 1, of = 'bx') {
   const covered = [];
   for (const f of features) {
-    const hit = labelBox(f, project, scale);
+    const hit = labelBox(f, project, scale, of);
     if (hit && rects.some((r) => hit.box.left < r.right && hit.box.right > r.left && hit.box.top < r.bottom && hit.box.bottom > r.top)) covered.push(hit.nid);
   }
   return covered;
 }
 
-/** A feature's measured box on screen (its `bx` from its point, with halo air), or null. */
-function labelBox(f, project, scale = 1) {
+/** A feature's measured box on screen (its `bx` from its point, with halo air), or null.
+ * `of` names another measured box the feature carries: a station name's `tx` is its words
+ * alone, without the row of letters under them (#947). */
+function labelBox(f, project, scale = 1, of = 'bx') {
   const nid = f.properties?.nid;
   if (nid == null || f.geometry?.type !== 'Point') return null;
-  const bx = String(f.properties.bx ?? '').split(',').map(Number);
+  const bx = String(f.properties[of] ?? f.properties.bx ?? '').split(',').map(Number);
   if (bx.length !== 4 || bx.some((v) => !Number.isFinite(v))) return null;
   const p = project(f.geometry.coordinates);
   return { nid, box: { left: p.x + bx[0] * scale - NAME_PAD, top: p.y + bx[1] * scale - NAME_PAD, right: p.x + bx[2] * scale + NAME_PAD, bottom: p.y + bx[3] * scale + NAME_PAD } };
@@ -115,11 +117,11 @@ function labelBox(f, project, scale = 1) {
  * in coveredLabels): at a band's top the unscaled box can fit by a few px while
  * the grown glyphs run past the edge (#685).
  */
-export function edgeLabels(features, { width, height } = {}, project, scale = 1) {
+export function edgeLabels(features, { width, height } = {}, project, scale = 1, of = 'bx') {
   if (!(width > 0) || !(height > 0)) return [];
   const off = [];
   for (const f of features) {
-    const hit = labelBox(f, project, scale);
+    const hit = labelBox(f, project, scale, of);
     if (hit && (hit.box.left < 0 || hit.box.top < 0 || hit.box.right > width || hit.box.bottom > height)) off.push(hit.nid);
   }
   return off;

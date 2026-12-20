@@ -957,7 +957,16 @@ function namesOffChromeFor(drawing, rects, box) {
     ...coveredLabels(names, rects, at, scale),
     ...edgeLabels(names, { width: box.width, height: box.height }, at, scale),
   ])].sort();
-  const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
+  // The name itself is judged by its words (`tx`): a row of terminus letters running to
+  // the screen's edge must not take the name with it (#947). Its letters keep the whole
+  // box (`bx`), so a chip that really runs off is still held off.
+  const droppedText = [...new Set([
+    ...coveredLabels(names, rects, at, scale, 'tx'),
+    ...edgeLabels(names, { width: box.width, height: box.height }, at, scale, 'tx'),
+  ])].sort();
+  const clauseOf = (list) => (list.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', list]]] : null);
+  const clause = clauseOf(dropped);
+  const textClause = clauseOf(droppedText);
   for (const id of ids) {
     const current = map.getFilter(id);
     // Our own clause from the last pass is not part of the base: strip it before
@@ -967,7 +976,8 @@ function namesOffChromeFor(drawing, rects, box) {
       ? ['all', ...f.slice(1).filter((x) => !(Array.isArray(x) && x[0] === '!' && JSON.stringify(x).includes('"nid"')))] : f);
     const base = strip(current);
     nameBase.set(id, base);
-    const filter = clause ? (base ? ['all', base, clause] : clause) : base;
+    const own = id === `name-${n}` ? textClause : clause;
+    const filter = own ? (base ? ['all', base, own] : own) : base;
     if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
     map.setFilter(id, filter);
   }

@@ -1,0 +1,26 @@
+import { SHEETS, SIZES, toPx, toLonLat, railLines, stationMarks, names } from '../../scripts/lib/sheets.mjs';
+const sheet = SHEETS.find((s) => s.id === 2);
+const origin = toPx([-105, 39.75], sheet.zoom);
+const at = (x, y) => toLonLat([origin[0] + x, origin[1] + y], sheet.zoom);
+const line = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
+const point = (properties, coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
+const all = (features) => ({ type: 'FeatureCollection', features });
+const probe = (label, name, x, y) => {
+  const rail = line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(-200, 0), at(200, 0)]);
+  const lines = railLines(all([rail]), sheet);
+  const marks = stationMarks(all([point({ id: 1, name, served: true, lines: 'A' }, at(x, y))]), lines, sheet);
+  const before = SIZES.nameReach;
+  SIZES.nameReach = Infinity;
+  const [plain] = names(marks, lines, [], sheet);
+  SIZES.nameReach = before;
+  const [fixed] = names(marks, lines, [], sheet);
+  const far = (n) => Math.max(n.textBox[2] - n.at[0], n.at[0] - n.textBox[0]).toFixed(1);
+  console.log(label, 'plain', JSON.stringify(plain.text), plain.anchor, far(plain), '| fixed', JSON.stringify(fixed.text), fixed.anchor, far(fixed));
+};
+probe('empower', 'Empower Field at Mile High', 0, 0);
+probe('ball', 'Ball Arena / Elitch Gardens', 0, 0);
+probe('union', 'Union Station', 0, 0);
+probe('jeffco', 'Jefferson CO Government-Golden', 0, 0);
+probe('single-word', 'Government-Golden', 0, 0);
+probe('single-word2', 'Supercalifragilistic', 0, 0);
+probe('jeffco-offset', 'Jefferson CO Government-Golden', 40, 40);
