@@ -87,7 +87,18 @@ earlier decisions:
   station area, ramp spur removal, part-end continuity, duplicate route codes
   by feature index, and untouched rail. Against an identity stub four targeted
   tests fail; with the module all nine pass.
-- `npm test` passes except two pre-existing `place-label-contrast` failures
-  (palette contrast on the base commit, untouched by this change).
-- Before/after phone pictures at zoom 17 (390×844, light and dark, real data,
-  transit-rendered assertion) are committed under `qa/957-captures/`.
+- `npm test` passes on the branch: 2133 tests, 0 failures.
+- `npm run check:recall` stays on its baseline: known case/build pairs 18/34,
+  planted faults 44/53 in the report and 48/53 pointed at them, the off-street
+  plant still 4/5. Nothing is worse than `baseline.json`.
+- The whole-district off-street pass (`qa/checks/run.mjs`, the street pass at
+  z16 and z17, light theme) reports 30 rows on the build before this change and
+  28 after. The only two rows that go are `169L` at `39.83580,-104.77033`
+  (`up to Infinity px`) and `52` at `39.76178,-105.00528` (`up to 59 px`); no
+  route gains a row and every other row is unchanged. `NB` keeps its row, as
+  decided above. Rows are in `qa/957-captures/offstreet-{before,after}.txt`.
+- Before/after phone pictures at zooms 13, 14, 15 and 16 (390×844, light and
+  dark, real data, each shot asserted to have transit drawn) are committed
+  under `qa/957-captures/`. At z16 both changed lines now sit on the street
+  (169L on the North Tower Road ramp, 52 on Osage Street) instead of crossing
+  open ground.
