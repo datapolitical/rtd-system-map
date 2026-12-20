@@ -1,0 +1,3563 @@
+[
+ {
+  "kind": "shape-direction",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.93029,-105.13481",
+  "key": "shape-direction|1|39.93029,-105.13481",
+  "severity": "fault",
+  "text": "25% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use.",
+  "measure": {
+   "share": 0.252,
+   "ratio": 1.26,
+   "size": "half",
+   "judgedPx": 621,
+   "resemblance": 0.802
+  },
+  "threshold": {
+   "maxDeg": 15,
+   "shareOver": 0.2,
+   "windowPx": 201,
+   "minJudgedPx": 600
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.93029,
+   "lon": -105.13481
+  },
+  "evidence": {
+   "size": "half",
+   "win": [
+    -2843,
+    1405
+   ],
+   "box": [
+    -8997646.783599094,
+    4441876.260257781,
+    -8991319.324538898,
+    4448203.719317976
+   ]
+  },
+  "crop": "pairs/shape-direction_1_39.93029_-105.13481.png"
+ },
+ {
+  "kind": "shape-direction",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.78819,-104.83253",
+  "key": "shape-direction|1|39.78819,-104.83253",
+  "severity": "fault",
+  "text": "31% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use.",
+  "measure": {
+   "share": 0.312,
+   "ratio": 1.2,
+   "size": "quarter",
+   "judgedPx": 303,
+   "resemblance": 0.803
+  },
+  "threshold": {
+   "maxDeg": 15,
+   "shareOver": 0.26,
+   "windowPx": 100,
+   "minJudgedPx": 300
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.78819,
+   "lon": -104.83253
+  },
+  "evidence": {
+   "size": "quarter",
+   "win": [
+    -5698,
+    2814
+   ],
+   "box": [
+    -8970196.314442422,
+    4427647.347346295,
+    -8967048.324860234,
+    4430795.336928481
+   ]
+  },
+  "crop": "pairs/shape-direction_1_39.78819_-104.83253.png"
+ },
+ {
+  "kind": "shape-direction",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.78819,-104.94291",
+  "key": "shape-direction|1|39.78819,-104.94291",
+  "severity": "fault",
+  "text": "28% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use.",
+  "measure": {
+   "share": 0.284,
+   "ratio": 1.09,
+   "size": "quarter",
+   "judgedPx": 443,
+   "resemblance": 0.739
+  },
+  "threshold": {
+   "maxDeg": 15,
+   "shareOver": 0.26,
+   "windowPx": 100,
+   "minJudgedPx": 300
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.78819,
+   "lon": -104.94291
+  },
+  "evidence": {
+   "size": "quarter",
+   "win": [
+    -5704,
+    2814
+   ],
+   "box": [
+    -8979640.283188984,
+    4427647.347346295,
+    -8976492.293606795,
+    4430795.336928481
+   ]
+  },
+  "crop": "pairs/shape-direction_1_39.78819_-104.94291.png"
+ },
+ {
+  "kind": "shape-direction",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.97200,-105.23728",
+  "key": "shape-direction|1|39.97200,-105.23728",
+  "severity": "fault",
+  "text": "28% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use.",
+  "measure": {
+   "share": 0.278,
+   "ratio": 1.07,
+   "size": "quarter",
+   "judgedPx": 327,
+   "resemblance": 0.818
+  },
+  "threshold": {
+   "maxDeg": 15,
+   "shareOver": 0.26,
+   "windowPx": 100,
+   "minJudgedPx": 300
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.972,
+   "lon": -105.23728
+  },
+  "evidence": {
+   "size": "quarter",
+   "win": [
+    -5720,
+    2827
+   ],
+   "box": [
+    -9004824.199846482,
+    4448109.279630511,
+    -9001676.210264293,
+    4451257.269212698
+   ]
+  },
+  "crop": "pairs/shape-direction_1_39.97200_-105.23728.png"
+ },
+ {
+  "kind": "shape-direction",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.98713,-105.28273",
+  "key": "shape-direction|1|39.98713,-105.28273",
+  "severity": "fault",
+  "text": "21% of the drawn bus line in this half-screen window runs more than 15 degrees off the direction of the streets those routes really use.",
+  "measure": {
+   "share": 0.208,
+   "ratio": 1.04,
+   "size": "half",
+   "judgedPx": 748,
+   "resemblance": 0.68
+  },
+  "threshold": {
+   "maxDeg": 15,
+   "shareOver": 0.2,
+   "windowPx": 201,
+   "minJudgedPx": 600
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.98713,
+   "lon": -105.28273
+  },
+  "evidence": {
+   "size": "half",
+   "win": [
+    -2847,
+    1407
+   ],
+   "box": [
+    -9010301.701719485,
+    4448203.719317976,
+    -9003974.24265929,
+    4454531.178378172
+   ]
+  },
+  "crop": "pairs/shape-direction_1_39.98713_-105.28273.png"
+ },
+ {
+  "kind": "shape-join",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.84503,-105.06085",
+  "key": "shape-join|1|39.84503,-105.06085",
+  "severity": "note",
+  "text": "9 real crossings drawn apart.",
+  "measure": {
+   "drawn-apart": 9,
+   "count": 9
+  },
+  "threshold": {
+   "touchPx": 1.5,
+   "meetPx": 4,
+   "apartPx": 5
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.84503,
+   "lon": -105.06085
+  },
+  "evidence": {
+   "events": [
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "100"
+     ],
+     "routesB": [
+      "53"
+     ],
+     "gapPx": 8.8
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "100"
+     ],
+     "routesB": [
+      "53"
+     ],
+     "gapPx": 8.8
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "51"
+     ],
+     "routesB": [
+      "53"
+     ],
+     "gapPx": 8.8
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "100"
+     ],
+     "routesB": [
+      "53"
+     ],
+     "gapPx": 8.8
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "100"
+     ],
+     "routesB": [
+      "53"
+     ],
+     "gapPx": 8.8
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "100"
+     ],
+     "routesB": [
+      "53"
+     ],
+     "gapPx": 8.8
+    }
+   ],
+   "first": {
+    "kind": "drawn-apart",
+    "routesA": [
+     "100"
+    ],
+    "routesB": [
+     "53"
+    ],
+    "gapPx": 8.8
+   },
+   "win": [
+    -2841,
+    1402
+   ],
+   "box": [
+    -8991319.324538898,
+    4432385.071667486,
+    -8984991.865478702,
+    4438712.530727682
+   ]
+  },
+  "crop": "pairs/shape-join_1_39.84503_-105.06085.png"
+ },
+ {
+  "kind": "shape-join",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "40.01555,-105.28273",
+  "key": "shape-join|1|40.01555,-105.28273",
+  "severity": "note",
+  "text": "6 real crossings drawn apart.",
+  "measure": {
+   "drawn-apart": 6,
+   "count": 6
+  },
+  "threshold": {
+   "touchPx": 1.5,
+   "meetPx": 4,
+   "apartPx": 5
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 40.01555,
+   "lon": -105.28273
+  },
+  "evidence": {
+   "events": [
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "BOLT"
+     ],
+     "routesB": [
+      "GS"
+     ],
+     "gapPx": 7.1
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "BOLT"
+     ],
+     "routesB": [
+      "GS"
+     ],
+     "gapPx": 7.4
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "GS"
+     ],
+     "routesB": [
+      "JUMP"
+     ],
+     "gapPx": 7.4
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "GS"
+     ],
+     "routesB": [
+      "JUMP"
+     ],
+     "gapPx": 7.1
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "205"
+     ],
+     "routesB": [
+      "GS"
+     ],
+     "gapPx": 7.1
+    },
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "205"
+     ],
+     "routesB": [
+      "GS"
+     ],
+     "gapPx": 7.4
+    }
+   ],
+   "first": {
+    "kind": "drawn-apart",
+    "routesA": [
+     "BOLT"
+    ],
+    "routesB": [
+     "GS"
+    ],
+    "gapPx": 7.1
+   },
+   "win": [
+    -2847,
+    1408
+   ],
+   "box": [
+    -9010301.701719485,
+    4451367.448848075,
+    -9003974.24265929,
+    4457694.907908271
+   ]
+  },
+  "crop": "pairs/shape-join_1_40.01555_-105.28273.png"
+ },
+ {
+  "kind": "shape-join",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.78819,-104.94991",
+  "key": "shape-join|1|39.78819,-104.94991",
+  "severity": "note",
+  "text": "2 lines meet that no real routes meet at.",
+  "measure": {
+   "false-junction": 2,
+   "count": 2
+  },
+  "threshold": {
+   "touchPx": 1.5,
+   "meetPx": 4,
+   "apartPx": 5
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.78819,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "events": [
+    {
+     "kind": "false-junction",
+     "routesA": [
+      "49"
+     ],
+     "routesB": [
+      "ART"
+     ]
+    },
+    {
+     "kind": "false-junction",
+     "routesA": [
+      "ART"
+     ],
+     "routesB": [
+      "37"
+     ]
+    }
+   ],
+   "first": {
+    "kind": "false-junction",
+    "routesA": [
+     "49"
+    ],
+    "routesB": [
+     "ART"
+    ]
+   },
+   "win": [
+    -2838,
+    1400
+   ],
+   "box": [
+    -8981828.135948602,
+    4426057.61260729,
+    -8975500.676888406,
+    4432385.071667486
+   ]
+  },
+  "crop": "pairs/shape-join_1_39.78819_-104.94991.png"
+ },
+ {
+  "kind": "shape-join",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.61767,-104.87595",
+  "key": "shape-join|1|39.61767,-104.87595",
+  "severity": "note",
+  "text": "1 lines meet that no real routes meet at.",
+  "measure": {
+   "false-junction": 1,
+   "count": 1
+  },
+  "threshold": {
+   "touchPx": 1.5,
+   "meetPx": 4,
+   "apartPx": 5
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.61767,
+   "lon": -104.87595
+  },
+  "evidence": {
+   "events": [
+    {
+     "kind": "false-junction",
+     "routesA": [
+      "66"
+     ],
+     "routesB": [
+      "AT"
+     ]
+    }
+   ],
+   "first": {
+    "kind": "false-junction",
+    "routesA": [
+     "66"
+    ],
+    "routesB": [
+     "AT"
+    ]
+   },
+   "win": [
+    -2836,
+    1394
+   ],
+   "box": [
+    -8975500.676888406,
+    4407075.235426701,
+    -8969173.21782821,
+    4413402.6944868965
+   ]
+  },
+  "crop": "pairs/shape-join_1_39.61767_-104.87595.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.67451,-104.94991",
+  "key": "shape-rail|1|39.67451,-104.94991",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 299 px of it sit more than 3 px from the true track (up to 7.4 px).",
+  "measure": {
+   "sidewaysPx": 299,
+   "farthestPx": 7.4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.67451,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "win": [
+    -2838,
+    1396
+   ],
+   "box": [
+    -8981828.135948602,
+    4413402.694486897,
+    -8975500.676888406,
+    4419730.153547093
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.67451_-104.94991.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.75977,-104.98689",
+  "key": "shape-rail|1|39.75977,-104.98689",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 285 px of it sit more than 3 px from the true track (up to 8.6 px).",
+  "measure": {
+   "sidewaysPx": 285,
+   "farthestPx": 8.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.75977,
+   "lon": -104.98689
+  },
+  "evidence": {
+   "win": [
+    -2839,
+    1399
+   ],
+   "box": [
+    -8984991.8654787,
+    4422893.883077192,
+    -8978664.406418504,
+    4429221.342137388
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.75977_-104.98689.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.81661,-105.02387",
+  "key": "shape-rail|1|39.81661,-105.02387",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 192 px of it sit more than 3 px from the true track (up to 7.6 px).",
+  "measure": {
+   "sidewaysPx": 192,
+   "farthestPx": 7.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.81661,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "win": [
+    -2840,
+    1401
+   ],
+   "box": [
+    -8988155.595008798,
+    4429221.342137388,
+    -8981828.135948602,
+    4435548.801197584
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.81661_-105.02387.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.84503,-104.94991",
+  "key": "shape-rail|1|39.84503,-104.94991",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 138 px of it sit more than 3 px from the true track (up to 7.7 px).",
+  "measure": {
+   "sidewaysPx": 138,
+   "farthestPx": 7.7,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.84503,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "win": [
+    -2838,
+    1402
+   ],
+   "box": [
+    -8981828.135948602,
+    4432385.071667486,
+    -8975500.676888406,
+    4438712.530727682
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.84503_-104.94991.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.81661,-104.76500",
+  "key": "shape-rail|1|39.81661,-104.76500",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 132 px of it sit more than 3 px from the true track (up to 8.1 px).",
+  "measure": {
+   "sidewaysPx": 132,
+   "farthestPx": 8.1,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.81661,
+   "lon": -104.765
+  },
+  "evidence": {
+   "win": [
+    -2833,
+    1401
+   ],
+   "box": [
+    -8966009.488298113,
+    4429221.342137388,
+    -8959682.029237917,
+    4435548.801197584
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.81661_-104.76500.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.75977,-104.83897",
+  "key": "shape-rail|1|39.75977,-104.83897",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 132 px of it sit more than 3 px from the true track (up to 10.6 px).",
+  "measure": {
+   "sidewaysPx": 132,
+   "farthestPx": 10.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.75977,
+   "lon": -104.83897
+  },
+  "evidence": {
+   "win": [
+    -2835,
+    1399
+   ],
+   "box": [
+    -8972336.947358308,
+    4422893.883077192,
+    -8966009.488298113,
+    4429221.342137388
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.75977_-104.83897.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.70293,-104.83897",
+  "key": "shape-rail|1|39.70293,-104.83897",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 117 px of it sit more than 3 px from the true track (up to 9.3 px).",
+  "measure": {
+   "sidewaysPx": 117,
+   "farthestPx": 9.3,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.70293,
+   "lon": -104.83897
+  },
+  "evidence": {
+   "win": [
+    -2835,
+    1397
+   ],
+   "box": [
+    -8972336.947358308,
+    4416566.424016995,
+    -8966009.488298113,
+    4422893.883077191
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.70293_-104.83897.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.56083,-104.87595",
+  "key": "shape-rail|1|39.56083,-104.87595",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 105 px of it sit more than 3 px from the true track (up to 7.2 px).",
+  "measure": {
+   "sidewaysPx": 105,
+   "farthestPx": 7.2,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.56083,
+   "lon": -104.87595
+  },
+  "evidence": {
+   "win": [
+    -2836,
+    1392
+   ],
+   "box": [
+    -8975500.676888406,
+    4400747.776366505,
+    -8969173.21782821,
+    4407075.235426701
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.56083_-104.87595.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.90187,-104.94991",
+  "key": "shape-rail|1|39.90187,-104.94991",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 93 px of it sit more than 3 px from the true track (up to 6.8 px).",
+  "measure": {
+   "sidewaysPx": 93,
+   "farthestPx": 6.8,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.90187,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "win": [
+    -2838,
+    1404
+   ],
+   "box": [
+    -8981828.135948602,
+    4438712.530727683,
+    -8975500.676888406,
+    4445039.9897878785
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.90187_-104.94991.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.78819,-104.91293",
+  "key": "shape-rail|1|39.78819,-104.91293",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 87 px of it sit more than 3 px from the true track (up to 6.2 px).",
+  "measure": {
+   "sidewaysPx": 87,
+   "farthestPx": 6.2,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.78819,
+   "lon": -104.91293
+  },
+  "evidence": {
+   "win": [
+    -2837,
+    1400
+   ],
+   "box": [
+    -8978664.406418504,
+    4426057.61260729,
+    -8972336.947358308,
+    4432385.071667486
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.78819_-104.91293.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.50399,-104.87595",
+  "key": "shape-rail|1|39.50399,-104.87595",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 60 px of it sit more than 3 px from the true track (up to 7.8 px).",
+  "measure": {
+   "sidewaysPx": 60,
+   "farthestPx": 7.8,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.50399,
+   "lon": -104.87595
+  },
+  "evidence": {
+   "win": [
+    -2836,
+    1390
+   ],
+   "box": [
+    -8975500.676888406,
+    4394420.317306308,
+    -8969173.21782821,
+    4400747.776366504
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.50399_-104.87595.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.64609,-104.83897",
+  "key": "shape-rail|1|39.64609,-104.83897",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 57 px of it sit more than 3 px from the true track (up to 6.9 px).",
+  "measure": {
+   "sidewaysPx": 57,
+   "farthestPx": 6.9,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.64609,
+   "lon": -104.83897
+  },
+  "evidence": {
+   "win": [
+    -2835,
+    1395
+   ],
+   "box": [
+    -8972336.947358308,
+    4410238.9649567995,
+    -8966009.488298113,
+    4416566.424016995
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.64609_-104.83897.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.73135,-105.13481",
+  "key": "shape-rail|1|39.73135,-105.13481",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 57 px of it sit more than 3 px from the true track (up to 6.2 px).",
+  "measure": {
+   "sidewaysPx": 57,
+   "farthestPx": 6.2,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.73135,
+   "lon": -105.13481
+  },
+  "evidence": {
+   "win": [
+    -2843,
+    1398
+   ],
+   "box": [
+    -8997646.783599094,
+    4419730.153547093,
+    -8991319.324538898,
+    4426057.612607289
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.73135_-105.13481.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.75977,-104.76500",
+  "key": "shape-rail|1|39.75977,-104.76500",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 48 px of it sit more than 3 px from the true track (up to 3.8 px).",
+  "measure": {
+   "sidewaysPx": 48,
+   "farthestPx": 3.8,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.75977,
+   "lon": -104.765
+  },
+  "evidence": {
+   "win": [
+    -2833,
+    1399
+   ],
+   "box": [
+    -8966009.488298113,
+    4422893.883077192,
+    -8959682.029237917,
+    4429221.342137388
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.75977_-104.76500.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.84503,-104.69104",
+  "key": "shape-rail|1|39.84503,-104.69104",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 27 px of it sit more than 3 px from the true track (up to 7.3 px).",
+  "measure": {
+   "sidewaysPx": 27,
+   "farthestPx": 7.3,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.84503,
+   "lon": -104.69104
+  },
+  "evidence": {
+   "win": [
+    -2831,
+    1402
+   ],
+   "box": [
+    -8959682.029237915,
+    4432385.071667486,
+    -8953354.570177719,
+    4438712.530727682
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.84503_-104.69104.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.58925,-105.02387",
+  "key": "shape-rail|1|39.58925,-105.02387",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 21 px of it sit more than 3 px from the true track (up to 4.0 px).",
+  "measure": {
+   "sidewaysPx": 21,
+   "farthestPx": 4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.58925,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "win": [
+    -2840,
+    1393
+   ],
+   "box": [
+    -8988155.595008798,
+    4403911.505896603,
+    -8981828.135948602,
+    4410238.964956799
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.58925_-105.02387.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.70293,-105.02387",
+  "key": "shape-rail|1|39.70293,-105.02387",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 18 px of it sit more than 3 px from the true track (up to 4.0 px).",
+  "measure": {
+   "sidewaysPx": 18,
+   "farthestPx": 4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.70293,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "win": [
+    -2840,
+    1397
+   ],
+   "box": [
+    -8988155.595008798,
+    4416566.424016995,
+    -8981828.135948602,
+    4422893.883077191
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.70293_-105.02387.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.75977,-105.06085",
+  "key": "shape-rail|1|39.75977,-105.06085",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 18 px of it sit more than 3 px from the true track (up to 3.6 px).",
+  "measure": {
+   "sidewaysPx": 18,
+   "farthestPx": 3.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.75977,
+   "lon": -105.06085
+  },
+  "evidence": {
+   "win": [
+    -2841,
+    1399
+   ],
+   "box": [
+    -8991319.324538898,
+    4422893.883077192,
+    -8984991.865478702,
+    4429221.342137388
+   ]
+  },
+  "crop": "pairs/shape-rail_1_39.75977_-105.06085.png"
+ },
+ {
+  "kind": "shape-kept",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.73135,-104.76500",
+  "key": "shape-kept|1|39.73135,-104.76500",
+  "severity": "note",
+  "text": "144 px of streets with a bus every 10 minutes or better have no drawn line, while 266 px of streets with a bus every 30 minutes or less often are drawn.",
+  "measure": {
+   "missingPx": 144,
+   "keptQuietPx": 266,
+   "bestHeadway": 10,
+   "routes": 1
+  },
+  "threshold": {
+   "frequentMin": 15,
+   "quietMin": 30,
+   "nearPx": 6,
+   "runPx": 60
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.73135,
+   "lon": -104.765
+  },
+  "evidence": {
+   "routes": [
+    "15"
+   ],
+   "win": [
+    -2833,
+    1398
+   ],
+   "box": [
+    -8966009.488298113,
+    4419730.153547093,
+    -8959682.029237917,
+    4426057.612607289
+   ]
+  },
+  "crop": "pairs/shape-kept_1_39.73135_-104.76500.png"
+ },
+ {
+  "kind": "shape-kept",
+  "rule": "SHAPE",
+  "drawing": "1",
+  "theme": null,
+  "target": "39.78819,-105.02387",
+  "key": "shape-kept|1|39.78819,-105.02387",
+  "severity": "note",
+  "text": "130 px of streets with a bus every 10 minutes or better have no drawn line, while 1173 px of streets with a bus every 30 minutes or less often are drawn.",
+  "measure": {
+   "missingPx": 130,
+   "keptQuietPx": 1173,
+   "bestHeadway": 10,
+   "routes": 1
+  },
+  "threshold": {
+   "frequentMin": 15,
+   "quietMin": 30,
+   "nearPx": 6,
+   "runPx": 60
+  },
+  "view": {
+   "zoom": 10.9,
+   "lat": 39.78819,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "routes": [
+    "31"
+   ],
+   "win": [
+    -2840,
+    1400
+   ],
+   "box": [
+    -8988155.595008798,
+    4426057.61260729,
+    -8981828.135948602,
+    4432385.071667486
+   ]
+  },
+  "crop": "pairs/shape-kept_1_39.78819_-105.02387.png"
+ },
+ {
+  "kind": "shape-jump",
+  "rule": "SHAPE",
+  "drawing": "1>1.5",
+  "theme": null,
+  "target": "40.01404,-105.27103",
+  "key": "shape-jump|1>1.5|40.01404,-105.27103",
+  "severity": "note",
+  "text": "At the hand-over from drawing 1 to 1.5, 5 routes jump up to 16.9 px sideways.",
+  "measure": {
+   "jumpPx": 16.9,
+   "lengthPx": 117,
+   "routes": 5
+  },
+  "threshold": {
+   "px": 5,
+   "capPx": 40,
+   "runPx": 16
+  },
+  "view": {
+   "zoom": 11,
+   "lat": 40.01404,
+   "lon": -105.27103
+  },
+  "evidence": {
+   "drawingLabel": "1>1.5",
+   "from": 1,
+   "to": 1.5,
+   "routes": [
+    "DASH",
+    "NB",
+    "205",
+    "BOLT",
+    "208"
+   ],
+   "win": [
+    -3051,
+    1509
+   ],
+   "box": [
+    -9009089.013092203,
+    4451410.954044247,
+    -9003185.285036443,
+    4457314.682100009
+   ]
+  },
+  "crop": "pairs/shape-jump_1>1.5_40.01404_-105.27103.png"
+ },
+ {
+  "kind": "shape-jump",
+  "rule": "SHAPE",
+  "drawing": "1>1.5",
+  "theme": null,
+  "target": "39.72235,-105.13301",
+  "key": "shape-jump|1>1.5|39.72235,-105.13301",
+  "severity": "note",
+  "text": "At the hand-over from drawing 1 to 1.5, 3 routes jump up to 12.3 px sideways.",
+  "measure": {
+   "jumpPx": 12.3,
+   "lengthPx": 41,
+   "routes": 3
+  },
+  "threshold": {
+   "px": 5,
+   "capPx": 40,
+   "runPx": 16
+  },
+  "view": {
+   "zoom": 11,
+   "lat": 39.72235,
+   "lon": -105.13301
+  },
+  "evidence": {
+   "drawingLabel": "1>1.5",
+   "from": 1,
+   "to": 1.5,
+   "routes": [
+    "116X",
+    "CV",
+    "EV"
+   ],
+   "win": [
+    -3047,
+    1498
+   ],
+   "box": [
+    -8997281.55698068,
+    4418940.449737558,
+    -8991377.82892492,
+    4424844.17779332
+   ]
+  },
+  "crop": "pairs/shape-jump_1>1.5_39.72235_-105.13301.png"
+ },
+ {
+  "kind": "shape-jump",
+  "rule": "SHAPE",
+  "drawing": "1>1.5",
+  "theme": null,
+  "target": "39.74887,-104.99500",
+  "key": "shape-jump|1>1.5|39.74887,-104.99500",
+  "severity": "note",
+  "text": "At the hand-over from drawing 1 to 1.5, 4 routes jump up to 8.6 px sideways.",
+  "measure": {
+   "jumpPx": 8.6,
+   "lengthPx": 27,
+   "routes": 4
+  },
+  "threshold": {
+   "px": 5,
+   "capPx": 40,
+   "runPx": 16
+  },
+  "view": {
+   "zoom": 11,
+   "lat": 39.74887,
+   "lon": -104.995
+  },
+  "evidence": {
+   "drawingLabel": "1>1.5",
+   "from": 1,
+   "to": 1.5,
+   "routes": [
+    "RX",
+    "8",
+    "48",
+    "MetroRide"
+   ],
+   "win": [
+    -3043,
+    1499
+   ],
+   "box": [
+    -8985474.100869156,
+    4421892.313765439,
+    -8979570.372813396,
+    4427796.041821201
+   ]
+  },
+  "crop": "pairs/shape-jump_1>1.5_39.74887_-104.99500.png"
+ },
+ {
+  "kind": "shape-direction",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.93665,-105.12690",
+  "key": "shape-direction|1.5|39.93665,-105.12690",
+  "severity": "fault",
+  "text": "37% of the drawn bus line in this quarter-screen window runs more than 15 degrees off the direction of the streets those routes really use.",
+  "measure": {
+   "share": 0.366,
+   "ratio": 1.41,
+   "size": "quarter",
+   "judgedPx": 329,
+   "resemblance": 0.711
+  },
+  "threshold": {
+   "maxDeg": 15,
+   "shareOver": 0.26,
+   "windowPx": 100,
+   "minJudgedPx": 300
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.93665,
+   "lon": -105.1269
+  },
+  "evidence": {
+   "size": "quarter",
+   "win": [
+    -11428,
+    5649
+   ],
+   "box": [
+    -8994593.233704373,
+    4444961.290048324,
+    -8993019.238913279,
+    4446535.284839418
+   ]
+  },
+  "crop": "pairs/shape-direction_1.5_39.93665_-105.12690.png"
+ },
+ {
+  "kind": "shape-join",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.85924,-105.06085",
+  "key": "shape-join|1.5|39.85924,-105.06085",
+  "severity": "note",
+  "text": "2 lines meet that no real routes meet at.",
+  "measure": {
+   "false-junction": 2,
+   "count": 2
+  },
+  "threshold": {
+   "touchPx": 1.5,
+   "meetPx": 4,
+   "apartPx": 5
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.85924,
+   "lon": -105.06085
+  },
+  "evidence": {
+   "events": [
+    {
+     "kind": "false-junction",
+     "routesA": [
+      "FF"
+     ],
+     "routesB": [
+      "51"
+     ]
+    },
+    {
+     "kind": "false-junction",
+     "routesA": [
+      "FF"
+     ],
+     "routesB": [
+      "51"
+     ]
+    }
+   ],
+   "first": {
+    "kind": "false-junction",
+    "routesA": [
+     "FF"
+    ],
+    "routesB": [
+     "51"
+    ]
+   },
+   "win": [
+    -5682,
+    2805
+   ],
+   "box": [
+    -8989737.45977385,
+    4435548.801197584,
+    -8986573.73024375,
+    4438712.530727682
+   ]
+  },
+  "crop": "pairs/shape-join_1.5_39.85924_-105.06085.png"
+ },
+ {
+  "kind": "shape-join",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.93029,-105.11632",
+  "key": "shape-join|1.5|39.93029,-105.11632",
+  "severity": "note",
+  "text": "1 lines meet that no real routes meet at.",
+  "measure": {
+   "false-junction": 1,
+   "count": 1
+  },
+  "threshold": {
+   "touchPx": 1.5,
+   "meetPx": 4,
+   "apartPx": 5
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.93029,
+   "lon": -105.11632
+  },
+  "evidence": {
+   "events": [
+    {
+     "kind": "false-junction",
+     "routesA": [
+      "FF"
+     ],
+     "routesB": [
+      "AB"
+     ]
+    }
+   ],
+   "first": {
+    "kind": "false-junction",
+    "routesA": [
+     "FF"
+    ],
+    "routesB": [
+     "AB"
+    ]
+   },
+   "win": [
+    -5685,
+    2810
+   ],
+   "box": [
+    -8994483.054068996,
+    4443458.1250228295,
+    -8991319.324538896,
+    4446621.854552927
+   ]
+  },
+  "crop": "pairs/shape-join_1.5_39.93029_-105.11632.png"
+ },
+ {
+  "kind": "shape-join",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.85924,-104.98689",
+  "key": "shape-join|1.5|39.85924,-104.98689",
+  "severity": "note",
+  "text": "1 lines meet that no real routes meet at.",
+  "measure": {
+   "false-junction": 1,
+   "count": 1
+  },
+  "threshold": {
+   "touchPx": 1.5,
+   "meetPx": 4,
+   "apartPx": 5
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.85924,
+   "lon": -104.98689
+  },
+  "evidence": {
+   "events": [
+    {
+     "kind": "false-junction",
+     "routesA": [
+      "7"
+     ],
+     "routesB": [
+      "93L"
+     ]
+    }
+   ],
+   "first": {
+    "kind": "false-junction",
+    "routesA": [
+     "7"
+    ],
+    "routesB": [
+     "93L"
+    ]
+   },
+   "win": [
+    -5678,
+    2805
+   ],
+   "box": [
+    -8983410.000713652,
+    4435548.801197584,
+    -8980246.271183552,
+    4438712.530727682
+   ]
+  },
+  "crop": "pairs/shape-join_1.5_39.85924_-104.98689.png"
+ },
+ {
+  "kind": "shape-join",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.77398,-104.96840",
+  "key": "shape-join|1.5|39.77398,-104.96840",
+  "severity": "note",
+  "text": "1 real crossings drawn apart.",
+  "measure": {
+   "drawn-apart": 1,
+   "count": 1
+  },
+  "threshold": {
+   "touchPx": 1.5,
+   "meetPx": 4,
+   "apartPx": 5
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.77398,
+   "lon": -104.9684
+  },
+  "evidence": {
+   "events": [
+    {
+     "kind": "drawn-apart",
+     "routesA": [
+      "24"
+     ],
+     "routesB": [
+      "ART"
+     ],
+     "gapPx": 6.2
+    }
+   ],
+   "first": {
+    "kind": "drawn-apart",
+    "routesA": [
+     "24"
+    ],
+    "routesB": [
+     "ART"
+    ],
+    "gapPx": 6.2
+   },
+   "win": [
+    -5677,
+    2799
+   ],
+   "box": [
+    -8981828.135948604,
+    4426057.61260729,
+    -8978664.406418504,
+    4429221.342137388
+   ]
+  },
+  "crop": "pairs/shape-join_1.5_39.77398_-104.96840.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.75977,-104.98689",
+  "key": "shape-rail|1.5|39.75977,-104.98689",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 512 px of it sit more than 3 px from the true track (up to 11.7 px).",
+  "measure": {
+   "sidewaysPx": 512,
+   "farthestPx": 11.7,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.75977,
+   "lon": -104.98689
+  },
+  "evidence": {
+   "win": [
+    -5678,
+    2798
+   ],
+   "box": [
+    -8983410.000713652,
+    4424475.747842241,
+    -8980246.271183552,
+    4427639.477372339
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.75977_-104.98689.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.67451,-104.94991",
+  "key": "shape-rail|1.5|39.67451,-104.94991",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 408 px of it sit more than 3 px from the true track (up to 11.0 px).",
+  "measure": {
+   "sidewaysPx": 408,
+   "farthestPx": 11,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.67451,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "win": [
+    -5676,
+    2792
+   ],
+   "box": [
+    -8980246.271183554,
+    4414984.559251946,
+    -8977082.541653454,
+    4418148.288782044
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.67451_-104.94991.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.80240,-105.00538",
+  "key": "shape-rail|1.5|39.80240,-105.00538",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 353 px of it sit more than 3 px from the true track (up to 10.1 px).",
+  "measure": {
+   "sidewaysPx": 353,
+   "farthestPx": 10.1,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.8024,
+   "lon": -105.00538
+  },
+  "evidence": {
+   "win": [
+    -5679,
+    2801
+   ],
+   "box": [
+    -8984991.865478702,
+    4429221.342137388,
+    -8981828.135948602,
+    4432385.071667486
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.80240_-105.00538.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.75977,-104.83897",
+  "key": "shape-rail|1.5|39.75977,-104.83897",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 252 px of it sit more than 3 px from the true track (up to 10.6 px).",
+  "measure": {
+   "sidewaysPx": 252,
+   "farthestPx": 10.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.75977,
+   "lon": -104.83897
+  },
+  "evidence": {
+   "win": [
+    -5670,
+    2798
+   ],
+   "box": [
+    -8970755.08259326,
+    4424475.747842241,
+    -8967591.35306316,
+    4427639.477372339
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.75977_-104.83897.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.73135,-105.00538",
+  "key": "shape-rail|1.5|39.73135,-105.00538",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 247 px of it sit more than 3 px from the true track (up to 9.9 px).",
+  "measure": {
+   "sidewaysPx": 247,
+   "farthestPx": 9.9,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.73135,
+   "lon": -105.00538
+  },
+  "evidence": {
+   "win": [
+    -5679,
+    2796
+   ],
+   "box": [
+    -8984991.865478702,
+    4421312.018312142,
+    -8981828.135948602,
+    4424475.74784224
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.73135_-105.00538.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.78819,-104.94991",
+  "key": "shape-rail|1.5|39.78819,-104.94991",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 243 px of it sit more than 3 px from the true track (up to 10.4 px).",
+  "measure": {
+   "sidewaysPx": 243,
+   "farthestPx": 10.4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.78819,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "win": [
+    -5676,
+    2800
+   ],
+   "box": [
+    -8980246.271183554,
+    4427639.477372339,
+    -8977082.541653454,
+    4430803.206902437
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.78819_-104.94991.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.53241,-104.87595",
+  "key": "shape-rail|1.5|39.53241,-104.87595",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 228 px of it sit more than 3 px from the true track (up to 12.3 px).",
+  "measure": {
+   "sidewaysPx": 228,
+   "farthestPx": 12.3,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.53241,
+   "lon": -104.87595
+  },
+  "evidence": {
+   "win": [
+    -5672,
+    2782
+   ],
+   "box": [
+    -8973918.812123358,
+    4399165.911601456,
+    -8970755.082593258,
+    4402329.641131554
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.53241_-104.87595.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.81661,-104.76500",
+  "key": "shape-rail|1.5|39.81661,-104.76500",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 216 px of it sit more than 3 px from the true track (up to 5.6 px).",
+  "measure": {
+   "sidewaysPx": 216,
+   "farthestPx": 5.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.81661,
+   "lon": -104.765
+  },
+  "evidence": {
+   "win": [
+    -5666,
+    2802
+   ],
+   "box": [
+    -8964427.623533064,
+    4430803.206902437,
+    -8961263.894002965,
+    4433966.936432535
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.81661_-104.76500.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.57504,-104.87595",
+  "key": "shape-rail|1.5|39.57504,-104.87595",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 216 px of it sit more than 3 px from the true track (up to 5.9 px).",
+  "measure": {
+   "sidewaysPx": 216,
+   "farthestPx": 5.9,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.57504,
+   "lon": -104.87595
+  },
+  "evidence": {
+   "win": [
+    -5672,
+    2785
+   ],
+   "box": [
+    -8973918.812123358,
+    4403911.505896603,
+    -8970755.082593258,
+    4407075.235426701
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.57504_-104.87595.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.66030,-104.83897",
+  "key": "shape-rail|1.5|39.66030,-104.83897",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 201 px of it sit more than 3 px from the true track (up to 10.6 px).",
+  "measure": {
+   "sidewaysPx": 201,
+   "farthestPx": 10.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.6603,
+   "lon": -104.83897
+  },
+  "evidence": {
+   "win": [
+    -5670,
+    2791
+   ],
+   "box": [
+    -8970755.08259326,
+    4413402.694486897,
+    -8967591.35306316,
+    4416566.424016995
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.66030_-104.83897.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.68872,-104.98689",
+  "key": "shape-rail|1.5|39.68872,-104.98689",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 192 px of it sit more than 3 px from the true track (up to 7.9 px).",
+  "measure": {
+   "sidewaysPx": 192,
+   "farthestPx": 7.9,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.68872,
+   "lon": -104.98689
+  },
+  "evidence": {
+   "win": [
+    -5678,
+    2793
+   ],
+   "box": [
+    -8983410.000713652,
+    4416566.424016995,
+    -8980246.271183552,
+    4419730.153547093
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.68872_-104.98689.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.66030,-104.91293",
+  "key": "shape-rail|1.5|39.66030,-104.91293",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 192 px of it sit more than 3 px from the true track (up to 6.2 px).",
+  "measure": {
+   "sidewaysPx": 192,
+   "farthestPx": 6.2,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.6603,
+   "lon": -104.91293
+  },
+  "evidence": {
+   "win": [
+    -5674,
+    2791
+   ],
+   "box": [
+    -8977082.541653456,
+    4413402.694486897,
+    -8973918.812123356,
+    4416566.424016995
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.66030_-104.91293.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.83082,-104.94991",
+  "key": "shape-rail|1.5|39.83082,-104.94991",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 162 px of it sit more than 3 px from the true track (up to 6.9 px).",
+  "measure": {
+   "sidewaysPx": 162,
+   "farthestPx": 6.9,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.83082,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "win": [
+    -5676,
+    2803
+   ],
+   "box": [
+    -8980246.271183554,
+    4432385.071667486,
+    -8977082.541653454,
+    4435548.801197584
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.83082_-104.94991.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.85924,-104.94991",
+  "key": "shape-rail|1.5|39.85924,-104.94991",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 159 px of it sit more than 3 px from the true track (up to 5.3 px).",
+  "measure": {
+   "sidewaysPx": 159,
+   "farthestPx": 5.3,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.85924,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "win": [
+    -5676,
+    2805
+   ],
+   "box": [
+    -8980246.271183554,
+    4435548.801197584,
+    -8977082.541653454,
+    4438712.530727682
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.85924_-104.94991.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.73135,-105.13481",
+  "key": "shape-rail|1.5|39.73135,-105.13481",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 159 px of it sit more than 3 px from the true track (up to 10.1 px).",
+  "measure": {
+   "sidewaysPx": 159,
+   "farthestPx": 10.1,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.73135,
+   "lon": -105.13481
+  },
+  "evidence": {
+   "win": [
+    -5686,
+    2796
+   ],
+   "box": [
+    -8996064.918834046,
+    4421312.018312142,
+    -8992901.189303946,
+    4424475.74784224
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.73135_-105.13481.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.83082,-104.72802",
+  "key": "shape-rail|1.5|39.83082,-104.72802",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 156 px of it sit more than 3 px from the true track (up to 10.5 px).",
+  "measure": {
+   "sidewaysPx": 156,
+   "farthestPx": 10.5,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.83082,
+   "lon": -104.72802
+  },
+  "evidence": {
+   "win": [
+    -5664,
+    2803
+   ],
+   "box": [
+    -8961263.894002965,
+    4432385.071667486,
+    -8958100.164472865,
+    4435548.801197584
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.83082_-104.72802.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.75977,-104.80198",
+  "key": "shape-rail|1.5|39.75977,-104.80198",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 147 px of it sit more than 3 px from the true track (up to 6.8 px).",
+  "measure": {
+   "sidewaysPx": 147,
+   "farthestPx": 6.8,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.75977,
+   "lon": -104.80198
+  },
+  "evidence": {
+   "win": [
+    -5668,
+    2798
+   ],
+   "box": [
+    -8967591.353063162,
+    4424475.747842241,
+    -8964427.623533063,
+    4427639.477372339
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.75977_-104.80198.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.70293,-104.82048",
+  "key": "shape-rail|1.5|39.70293,-104.82048",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 147 px of it sit more than 3 px from the true track (up to 12.6 px).",
+  "measure": {
+   "sidewaysPx": 147,
+   "farthestPx": 12.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.70293,
+   "lon": -104.82048
+  },
+  "evidence": {
+   "win": [
+    -5669,
+    2794
+   ],
+   "box": [
+    -8969173.21782821,
+    4418148.288782044,
+    -8966009.48829811,
+    4421312.018312142
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.70293_-104.82048.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.90187,-104.96840",
+  "key": "shape-rail|1.5|39.90187,-104.96840",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 132 px of it sit more than 3 px from the true track (up to 9.6 px).",
+  "measure": {
+   "sidewaysPx": 132,
+   "farthestPx": 9.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.90187,
+   "lon": -104.9684
+  },
+  "evidence": {
+   "win": [
+    -5677,
+    2808
+   ],
+   "box": [
+    -8981828.135948604,
+    4440294.395492732,
+    -8978664.406418504,
+    4443458.1250228295
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.90187_-104.96840.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.78819,-104.80198",
+  "key": "shape-rail|1.5|39.78819,-104.80198",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 129 px of it sit more than 3 px from the true track (up to 7.1 px).",
+  "measure": {
+   "sidewaysPx": 129,
+   "farthestPx": 7.1,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.78819,
+   "lon": -104.80198
+  },
+  "evidence": {
+   "win": [
+    -5668,
+    2800
+   ],
+   "box": [
+    -8967591.353063162,
+    4427639.477372339,
+    -8964427.623533063,
+    4430803.206902437
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.78819_-104.80198.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.80240,-105.06085",
+  "key": "shape-rail|1.5|39.80240,-105.06085",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 117 px of it sit more than 3 px from the true track (up to 8.3 px).",
+  "measure": {
+   "sidewaysPx": 117,
+   "farthestPx": 8.3,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.8024,
+   "lon": -105.06085
+  },
+  "evidence": {
+   "win": [
+    -5682,
+    2801
+   ],
+   "box": [
+    -8989737.45977385,
+    4429221.342137388,
+    -8986573.73024375,
+    4432385.071667486
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.80240_-105.06085.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.73135,-105.04236",
+  "key": "shape-rail|1.5|39.73135,-105.04236",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 114 px of it sit more than 3 px from the true track (up to 6.1 px).",
+  "measure": {
+   "sidewaysPx": 114,
+   "farthestPx": 6.1,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.73135,
+   "lon": -105.04236
+  },
+  "evidence": {
+   "win": [
+    -5681,
+    2796
+   ],
+   "box": [
+    -8988155.5950088,
+    4421312.018312142,
+    -8984991.8654787,
+    4424475.74784224
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.73135_-105.04236.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.84503,-104.69104",
+  "key": "shape-rail|1.5|39.84503,-104.69104",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 102 px of it sit more than 3 px from the true track (up to 7.6 px).",
+  "measure": {
+   "sidewaysPx": 102,
+   "farthestPx": 7.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.84503,
+   "lon": -104.69104
+  },
+  "evidence": {
+   "win": [
+    -5662,
+    2804
+   ],
+   "box": [
+    -8958100.164472867,
+    4433966.936432535,
+    -8954936.434942767,
+    4437130.665962633
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.84503_-104.69104.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.60346,-105.02387",
+  "key": "shape-rail|1.5|39.60346,-105.02387",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 102 px of it sit more than 3 px from the true track (up to 6.9 px).",
+  "measure": {
+   "sidewaysPx": 102,
+   "farthestPx": 6.9,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.60346,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "win": [
+    -5680,
+    2787
+   ],
+   "box": [
+    -8986573.73024375,
+    4407075.235426701,
+    -8983410.00071365,
+    4410238.964956799
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.60346_-105.02387.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.73135,-104.83897",
+  "key": "shape-rail|1.5|39.73135,-104.83897",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 99 px of it sit more than 3 px from the true track (up to 11.4 px).",
+  "measure": {
+   "sidewaysPx": 99,
+   "farthestPx": 11.4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.73135,
+   "lon": -104.83897
+  },
+  "evidence": {
+   "win": [
+    -5670,
+    2796
+   ],
+   "box": [
+    -8970755.08259326,
+    4421312.018312142,
+    -8967591.35306316,
+    4424475.74784224
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.73135_-104.83897.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.64609,-104.87595",
+  "key": "shape-rail|1.5|39.64609,-104.87595",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 85 px of it sit more than 3 px from the true track (up to 7.1 px).",
+  "measure": {
+   "sidewaysPx": 85,
+   "farthestPx": 7.1,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.64609,
+   "lon": -104.87595
+  },
+  "evidence": {
+   "win": [
+    -5672,
+    2790
+   ],
+   "box": [
+    -8973918.812123358,
+    4411820.8297218485,
+    -8970755.082593258,
+    4414984.559251946
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.64609_-104.87595.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.88766,-104.93142",
+  "key": "shape-rail|1.5|39.88766,-104.93142",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 51 px of it sit more than 3 px from the true track (up to 4.6 px).",
+  "measure": {
+   "sidewaysPx": 51,
+   "farthestPx": 4.6,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.88766,
+   "lon": -104.93142
+  },
+  "evidence": {
+   "win": [
+    -5675,
+    2807
+   ],
+   "box": [
+    -8978664.406418506,
+    4438712.530727683,
+    -8975500.676888406,
+    4441876.260257781
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.88766_-104.93142.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.71714,-105.20877",
+  "key": "shape-rail|1.5|39.71714,-105.20877",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 51 px of it sit more than 3 px from the true track (up to 7.7 px).",
+  "measure": {
+   "sidewaysPx": 51,
+   "farthestPx": 7.7,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.71714,
+   "lon": -105.20877
+  },
+  "evidence": {
+   "win": [
+    -5690,
+    2795
+   ],
+   "box": [
+    -9002392.377894241,
+    4419730.153547093,
+    -8999228.648364142,
+    4422893.883077191
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.71714_-105.20877.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.75977,-105.02387",
+  "key": "shape-rail|1.5|39.75977,-105.02387",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 48 px of it sit more than 3 px from the true track (up to 6.7 px).",
+  "measure": {
+   "sidewaysPx": 48,
+   "farthestPx": 6.7,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.75977,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "win": [
+    -5680,
+    2798
+   ],
+   "box": [
+    -8986573.73024375,
+    4424475.747842241,
+    -8983410.00071365,
+    4427639.477372339
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.75977_-105.02387.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.83082,-105.02387",
+  "key": "shape-rail|1.5|39.83082,-105.02387",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 46 px of it sit more than 3 px from the true track (up to 7.4 px).",
+  "measure": {
+   "sidewaysPx": 46,
+   "farthestPx": 7.4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.83082,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "win": [
+    -5680,
+    2803
+   ],
+   "box": [
+    -8986573.73024375,
+    4432385.071667486,
+    -8983410.00071365,
+    4435548.801197584
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.83082_-105.02387.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.93029,-104.96840",
+  "key": "shape-rail|1.5|39.93029,-104.96840",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 39 px of it sit more than 3 px from the true track (up to 9.5 px).",
+  "measure": {
+   "sidewaysPx": 39,
+   "farthestPx": 9.5,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.93029,
+   "lon": -104.9684
+  },
+  "evidence": {
+   "win": [
+    -5677,
+    2810
+   ],
+   "box": [
+    -8981828.135948604,
+    4443458.1250228295,
+    -8978664.406418504,
+    4446621.854552927
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.93029_-104.96840.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.75977,-104.94991",
+  "key": "shape-rail|1.5|39.75977,-104.94991",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 36 px of it sit more than 3 px from the true track (up to 10.1 px).",
+  "measure": {
+   "sidewaysPx": 36,
+   "farthestPx": 10.1,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.75977,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "win": [
+    -5676,
+    2798
+   ],
+   "box": [
+    -8980246.271183554,
+    4424475.747842241,
+    -8977082.541653454,
+    4427639.477372339
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.75977_-104.94991.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.77398,-104.91293",
+  "key": "shape-rail|1.5|39.77398,-104.91293",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 33 px of it sit more than 3 px from the true track (up to 5.4 px).",
+  "measure": {
+   "sidewaysPx": 33,
+   "farthestPx": 5.4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.77398,
+   "lon": -104.91293
+  },
+  "evidence": {
+   "win": [
+    -5674,
+    2799
+   ],
+   "box": [
+    -8977082.541653456,
+    4426057.61260729,
+    -8973918.812123356,
+    4429221.342137388
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.77398_-104.91293.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.57504,-105.02387",
+  "key": "shape-rail|1.5|39.57504,-105.02387",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 33 px of it sit more than 3 px from the true track (up to 4.0 px).",
+  "measure": {
+   "sidewaysPx": 33,
+   "farthestPx": 4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.57504,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "win": [
+    -5680,
+    2785
+   ],
+   "box": [
+    -8986573.73024375,
+    4403911.505896603,
+    -8983410.00071365,
+    4407075.235426701
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.57504_-105.02387.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.73135,-105.07934",
+  "key": "shape-rail|1.5|39.73135,-105.07934",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 30 px of it sit more than 3 px from the true track (up to 4.7 px).",
+  "measure": {
+   "sidewaysPx": 30,
+   "farthestPx": 4.7,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.73135,
+   "lon": -105.07934
+  },
+  "evidence": {
+   "win": [
+    -5683,
+    2796
+   ],
+   "box": [
+    -8991319.324538898,
+    4421312.018312142,
+    -8988155.595008798,
+    4424475.74784224
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.73135_-105.07934.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.63188,-105.02387",
+  "key": "shape-rail|1.5|39.63188,-105.02387",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 27 px of it sit more than 3 px from the true track (up to 4.1 px).",
+  "measure": {
+   "sidewaysPx": 27,
+   "farthestPx": 4.1,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.63188,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "win": [
+    -5680,
+    2789
+   ],
+   "box": [
+    -8986573.73024375,
+    4410238.964956799,
+    -8983410.00071365,
+    4413402.6944868965
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.63188_-105.02387.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.66030,-105.00538",
+  "key": "shape-rail|1.5|39.66030,-105.00538",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 24 px of it sit more than 3 px from the true track (up to 3.4 px).",
+  "measure": {
+   "sidewaysPx": 24,
+   "farthestPx": 3.4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.6603,
+   "lon": -105.00538
+  },
+  "evidence": {
+   "win": [
+    -5679,
+    2791
+   ],
+   "box": [
+    -8984991.865478702,
+    4413402.694486897,
+    -8981828.135948602,
+    4416566.424016995
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.66030_-105.00538.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.78819,-105.09783",
+  "key": "shape-rail|1.5|39.78819,-105.09783",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 21 px of it sit more than 3 px from the true track (up to 4.4 px).",
+  "measure": {
+   "sidewaysPx": 21,
+   "farthestPx": 4.4,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.78819,
+   "lon": -105.09783
+  },
+  "evidence": {
+   "win": [
+    -5684,
+    2800
+   ],
+   "box": [
+    -8992901.189303948,
+    4427639.477372339,
+    -8989737.459773848,
+    4430803.206902437
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.78819_-105.09783.png"
+ },
+ {
+  "kind": "shape-rail",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.71714,-105.17179",
+  "key": "shape-rail|1.5|39.71714,-105.17179",
+  "severity": "note",
+  "text": "A drawn rail line departs from the true track: 21 px of it sit more than 3 px from the true track (up to 3.9 px).",
+  "measure": {
+   "sidewaysPx": 21,
+   "farthestPx": 3.9,
+   "bends": 0,
+   "worstBendDeg": 0
+  },
+  "threshold": {
+   "sidewaysPx": 3,
+   "runPx": 16,
+   "bendDeg": 20,
+   "bends": 2
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.71714,
+   "lon": -105.17179
+  },
+  "evidence": {
+   "win": [
+    -5688,
+    2795
+   ],
+   "box": [
+    -8999228.648364143,
+    4419730.153547093,
+    -8996064.918834044,
+    4422893.883077191
+   ]
+  },
+  "crop": "pairs/shape-rail_1.5_39.71714_-105.17179.png"
+ },
+ {
+  "kind": "shape-kept",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.71714,-104.98689",
+  "key": "shape-kept|1.5|39.71714,-104.98689",
+  "severity": "note",
+  "text": "709 px of streets with a bus every 15 minutes or better have no drawn line, while 1262 px of streets with a bus every 30 minutes or less often are drawn.",
+  "measure": {
+   "missingPx": 709,
+   "keptQuietPx": 1262,
+   "bestHeadway": 15,
+   "routes": 2
+  },
+  "threshold": {
+   "frequentMin": 15,
+   "quietMin": 30,
+   "nearPx": 6,
+   "runPx": 60
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.71714,
+   "lon": -104.98689
+  },
+  "evidence": {
+   "routes": [
+    "0",
+    "0L"
+   ],
+   "win": [
+    -5678,
+    2795
+   ],
+   "box": [
+    -8983410.000713652,
+    4419730.153547093,
+    -8980246.271183552,
+    4422893.883077191
+   ]
+  },
+  "crop": "pairs/shape-kept_1.5_39.71714_-104.98689.png"
+ },
+ {
+  "kind": "shape-kept",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.74556,-104.98689",
+  "key": "shape-kept|1.5|39.74556,-104.98689",
+  "severity": "note",
+  "text": "679 px of streets with a bus every 10 minutes or better have no drawn line, while 1324 px of streets with a bus every 30 minutes or less often are drawn.",
+  "measure": {
+   "missingPx": 679,
+   "keptQuietPx": 1324,
+   "bestHeadway": 10,
+   "routes": 5
+  },
+  "threshold": {
+   "frequentMin": 15,
+   "quietMin": 30,
+   "nearPx": 6,
+   "runPx": 60
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.74556,
+   "lon": -104.98689
+  },
+  "evidence": {
+   "routes": [
+    "16",
+    "43",
+    "0",
+    "15",
+    "15L"
+   ],
+   "win": [
+    -5678,
+    2797
+   ],
+   "box": [
+    -8983410.000713652,
+    4422893.883077191,
+    -8980246.271183552,
+    4426057.612607289
+   ]
+  },
+  "crop": "pairs/shape-kept_1.5_39.74556_-104.98689.png"
+ },
+ {
+  "kind": "shape-kept",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.81661,-105.02387",
+  "key": "shape-kept|1.5|39.81661,-105.02387",
+  "severity": "note",
+  "text": "584 px of streets with a bus every 10 minutes or better have no drawn line, while 419 px of streets with a bus every 30 minutes or less often are drawn.",
+  "measure": {
+   "missingPx": 584,
+   "keptQuietPx": 419,
+   "bestHeadway": 10,
+   "routes": 1
+  },
+  "threshold": {
+   "frequentMin": 15,
+   "quietMin": 30,
+   "nearPx": 6,
+   "runPx": 60
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.81661,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "routes": [
+    "31"
+   ],
+   "win": [
+    -5680,
+    2802
+   ],
+   "box": [
+    -8986573.73024375,
+    4430803.206902437,
+    -8983410.00071365,
+    4433966.936432535
+   ]
+  },
+  "crop": "pairs/shape-kept_1.5_39.81661_-105.02387.png"
+ },
+ {
+  "kind": "shape-kept",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.67451,-104.94991",
+  "key": "shape-kept|1.5|39.67451,-104.94991",
+  "severity": "note",
+  "text": "143 px of streets with a bus every 15 minutes or better have no drawn line, while 377 px of streets with a bus every 30 minutes or less often are drawn.",
+  "measure": {
+   "missingPx": 143,
+   "keptQuietPx": 377,
+   "bestHeadway": 15,
+   "routes": 2
+  },
+  "threshold": {
+   "frequentMin": 15,
+   "quietMin": 30,
+   "nearPx": 6,
+   "runPx": 60
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.67451,
+   "lon": -104.94991
+  },
+  "evidence": {
+   "routes": [
+    "21",
+    "40"
+   ],
+   "win": [
+    -5676,
+    2792
+   ],
+   "box": [
+    -8980246.271183554,
+    4414984.559251946,
+    -8977082.541653454,
+    4418148.288782044
+   ]
+  },
+  "crop": "pairs/shape-kept_1.5_39.67451_-104.94991.png"
+ },
+ {
+  "kind": "shape-kept",
+  "rule": "SHAPE",
+  "drawing": "1.5",
+  "theme": null,
+  "target": "39.73135,-105.02387",
+  "key": "shape-kept|1.5|39.73135,-105.02387",
+  "severity": "note",
+  "text": "65 px of streets with a bus every 10 minutes or better have no drawn line, while 470 px of streets with a bus every 30 minutes or less often are drawn.",
+  "measure": {
+   "missingPx": 65,
+   "keptQuietPx": 470,
+   "bestHeadway": 10,
+   "routes": 2
+  },
+  "threshold": {
+   "frequentMin": 15,
+   "quietMin": 30,
+   "nearPx": 6,
+   "runPx": 60
+  },
+  "view": {
+   "zoom": 11.9,
+   "lat": 39.73135,
+   "lon": -105.02387
+  },
+  "evidence": {
+   "routes": [
+    "16",
+    "30"
+   ],
+   "win": [
+    -5680,
+    2796
+   ],
+   "box": [
+    -8986573.73024375,
+    4421312.018312142,
+    -8983410.00071365,
+    4424475.74784224
+   ]
+  },
+  "crop": "pairs/shape-kept_1.5_39.73135_-105.02387.png"
+ }
+]

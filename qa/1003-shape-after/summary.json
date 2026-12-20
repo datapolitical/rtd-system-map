@@ -1,0 +1,35 @@
+{
+ "source": "RTD route lines (routes.geojson) + feed shapes (download)",
+ "seconds": 13,
+ "summary": {
+  "1": {
+   "topZoom": 10.9,
+   "windows": 131,
+   "quarterWindows": 251,
+   "findings": {
+    "shape-direction": 5,
+    "shape-join": 4,
+    "shape-rail": 18,
+    "shape-kept": 2,
+    "shape-jump": 3
+   },
+   "worstResemblance": 0.6555779622610161,
+   "medianResemblance": 0.8355809262897926,
+   "sideJudged": 113
+  },
+  "1.5": {
+   "topZoom": 11.9,
+   "windows": 276,
+   "quarterWindows": 256,
+   "findings": {
+    "shape-direction": 1,
+    "shape-join": 4,
+    "shape-rail": 39,
+    "shape-kept": 5
+   },
+   "worstResemblance": 0.6417606339978534,
+   "medianResemblance": 0.8163085487817164,
+   "sideJudged": 188
+  }
+ }
+}
