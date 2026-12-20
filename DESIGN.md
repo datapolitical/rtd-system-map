@@ -2548,7 +2548,7 @@ draws it at its zoom (see "The key"). Nothing in the key is a second drawing.
 
 Basemap tints (light theme; `PALETTES.light` in `public/js/sheets/style.js`):
 land `#f5f3ef`, water `#d3e1ec`, parks `#e7ecdf`, roads `#e9e6e0` (streets
-`#ebe8e3`, freeways `#e0dcd4`), main street names `#8a8d95`.
+`#ebe8e3`, freeways `#e0dcd4`), main street names `#4a4f59`.
 
 **Type:** Overpass, a descendant of Highway Gothic, the US road-sign face.
 Weights 400, 600 and 800, tabular numerals. Scale: 13, 15, 17, 22, 28 px.
@@ -2617,7 +2617,11 @@ state; its icon and tooltip show the mode a tap will choose.
   (land, road, water, park, shield). Five light-theme labels were under it
   until 2026-11-06 (neighborhood 3.9, minor road names 4.0, shield numbers
   3.0, water names 2.8, park names 4.2) and were darkened just to the line,
-  so they stay the quietest text on the map.
+  so they stay the quietest text on the map. On 2026-12-19 (#948) place
+  words, street and bus-street names, water names and landmark names were
+  set to clear 4.5:1 on every ground in both themes, and the hall's length
+  label got its own ink and a ground halo; place words remain quieter than
+  city names and transit (`test/place-label-contrast.test.mjs`).
 - A chosen route's casing is the dark land color instead of white, and the
   20% fade is unchanged.
 - `color-scheme` and `theme-color` metas cover both themes.

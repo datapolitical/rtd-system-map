@@ -953,12 +953,16 @@ function namesOffChromeFor(drawing, rects, box) {
   const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
   const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
   const at = (c) => map.project(c);
-  const dropped = [...new Set([
-    ...coveredLabels(names, rects, at, scale),
-    ...edgeLabels(names, { width: box.width, height: box.height }, at, scale),
-  ])].sort();
-  const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
+  const covered = [...new Set(coveredLabels(names, rects, at, scale))].sort();
+  const off = new Set(edgeLabels(names, { width: box.width, height: box.height }, at, scale));
+  const dropped = [...new Set([...covered, ...off])].sort();
   for (const id of ids) {
+    // A name cut by the screen edge is left off whole, but its station's letters are held
+    // at the mark, which is on the screen: they stay, so the bar is not left blank. Under a
+    // control both go, the letters with the name they belong to.
+    const chip = id.startsWith('letter-chip') || id.startsWith('letter-square');
+    const held = chip ? covered : dropped;
+    const clause = held.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', held]]] : null;
     const current = map.getFilter(id);
     // Our own clause from the last pass is not part of the base: strip it before
     // remembering, or a pick's filter change is lost when the clause drops away and
@@ -975,8 +979,10 @@ function namesOffChromeFor(drawing, rects, box) {
 function namesOffChrome() {
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
-  const i = DRAWINGS.indexOf(activeDrawing());
-  for (const drawing of [DRAWINGS[i - 1], DRAWINGS[i], DRAWINGS[i + 1]].filter(Boolean)) namesOffChromeFor(drawing, rects, box);
+  // Every drawing with a name layer, not only the active one and its neighbours: a
+  // handoff can leave an older drawing's names drawn while the new one settles, and a
+  // name under a control or past the screen edge is judged the same wherever it came from.
+  for (const drawing of DRAWINGS) if (map.getLayer(`name-${drawing.id}`)) namesOffChromeFor(drawing, rects, box);
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
@@ -1655,6 +1661,12 @@ const keyClose = document.querySelector('#key-close');
 let keyOpen = false;
 function buildKeyPanel() {
   if (!keyCode) { loadKey().then(() => { if (keyOpen) buildKeyPanel(); }); return; }
+  // The panel is bottom-anchored, so a rebuild that changes its height moves the
+  // close button up under a finger already on it (a rest settle can change the
+  // drawing just after opening). While it is open, keep the outer box as it is
+  // and let new content scroll inside; the first build, before the reveal, sizes
+  // it naturally.
+  const openHeight = keyOpen ? keyPanel.getBoundingClientRect().height : 0;
   keyBody.innerHTML = keyCode.keySectionsHtml(keyCode.keySections({
     theme: theme(), drawingId: activeDrawing().id, colors, rail: meta.rail ?? [],
     groupLetters: groupList(stopGroups[0]?.rows ?? '').map((r) => r.letter),
@@ -1662,6 +1674,7 @@ function buildKeyPanel() {
     time: chosenTime,
   }));
   updateTimeUI();
+  if (openHeight) keyPanel.style.height = `${openHeight}px`;
   // The measured hours the chooser names come from the directory (readDirectory below);
   // once they are in, the words gain them.
   readDirectory().then(() => updateTimeUI()).catch(() => {});
@@ -1720,13 +1733,29 @@ function setChosenTime(t) {
   if (keyOpen) buildKeyPanel();
   readDirectory().then(() => { updateTimeUI(); say(`Showing ${timeLabel(t, { midday: timeWindows.midday ?? (meta.window ? [meta.window.from, meta.window.to] : undefined), eve: timeWindows.eve })}`); }).catch(() => say(`Showing ${timeName(t)}`));
 }
-function setKeyOpen(on, { focus = true } = {}) {
+let keyOpenRequest = 0;
+async function setKeyOpen(on, { focus = true } = {}) {
   if (!keyToggle || !keyPanel) return;
+  const request = ++keyOpenRequest;
+  // The panel's body is a dynamic import (#492). Opening before it lands
+  // showed a short panel that then grew by a few hundred pixels, moving the
+  // close button out from under a finger already on it. Wait for the content
+  // first (a later toggle wins if one arrives meanwhile), then reveal once.
+  if (on) {
+    if (!keyCode) { try { await loadKey(); } catch { /* show what we have */ } }
+    // The time chooser's words and buttons come from the directory.
+    try { await readDirectory(); } catch { /* build without it */ }
+    if (request !== keyOpenRequest) return;
+    // Fill the panel before it is shown: it is bottom-anchored, so any content
+    // added after the reveal moves the close button up under the tap that just
+    // opened it.
+    buildKeyPanel();
+  }
   keyOpen = on;
   keyPanel.hidden = !on;
+  if (!on) keyPanel.style.height = '';
   keyToggle.setAttribute('aria-expanded', String(on));
   if (on) {
-    buildKeyPanel();
     placeKey();
     if (focus) keyClose?.focus({ preventScroll: true });
   } else if (focus) keyToggle.focus({ preventScroll: true });
