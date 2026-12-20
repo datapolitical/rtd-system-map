@@ -14,7 +14,8 @@ test('GraphQL vehicles become the relay vehicle shape: ms timestamps, short rout
   assert.equal(at, NOW / 1000 - 5);
   const v = vehicle(list[0]);
   assert.deepEqual(v, { id: '1515', route: 'BOUND', trip: 'trip-1515', direction: null, lon: -104.98, lat: 39.74, bearing: 90, at: NOW / 1000 - 5, occupancy: 2, stop: 's', status: null, stop_sequence: null });
-  assert.equal(list[0].length, 12, 'same columns as the public feed');
+  assert.equal(list[0].length, 13, 'the public feed columns plus the headsign');
+  assert.equal(list[0][12], 'x');
 });
 
 test('a 2070 timestamp keeps the vehicle at its position and names it uncertain', () => {
