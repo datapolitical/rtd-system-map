@@ -117,3 +117,22 @@ the change was dropped. `npm run check:recall` on the same branch stayed at
 Recommendation: run this pixel spec where it has a real GPU (macOS/metal
 runner) or give it a software-GL budget deliberately; do not raise the timeout
 blindly and do not remove the idle wait.
+
+### Re-measured with the transit guard on (job 2346)
+
+The numbers above were taken before `openPage` asserted that the map drew
+anything. Re-ran the same bounded regional, phone-light capture on the
+2026-12-20 build, served by `npm run dev` with the stale `#poster` stamp
+stripped, and the guard confirmed transit drew:
+
+- `openPage` (transit asserted, one painted frame): 4.9 s
+- `captureView`: **62.5 s**, 22 labels, drawing sheet 0 (the regional view's
+  expected drawing; `drawingOnScreen` is the sheet id, not a feature count)
+- the test passed in 1.2 min
+
+That is the 66 s case again, so the conclusion is unchanged: the cost is
+runner- and load-dependent, not #996, and the 120 s spec limit is tight once
+`measureView` and the assertions are added. A two-repeat run that also did an
+unbounded `measureView` did not finish in the 24-minute job budget, the same
+occasional SwiftShader stall noted above.
+
