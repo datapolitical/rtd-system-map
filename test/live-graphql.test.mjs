@@ -3,18 +3,20 @@ import { test } from 'node:test';
 import { SourceError, TILES, chooseVehicles, fetchGraphqlVehicles, makeBackoff, tilesForBounds, vehiclesFromTiles } from '../live/src/graphql.mjs';
 import { routeNames } from '../scripts/lib/realtime.mjs';
 import { vehicleFeatures } from '../public/js/live-state.js';
-import { emptyState, refresh, vehicle, vehiclesFrom } from '../public/js/realtime.js';
+import { applyMessage, deltaMessage, emptyState, message, refresh, vehicle, vehiclesFrom, withVehicles } from '../public/js/realtime.js';
 
 const KEY = 'test-key-not-real';
 const NOW = 1794063578000; // ms
-const gv = (id, routeId, extra = {}) => ({ id, label: id, lat: 39.74, lng: -104.98, bearing: 90.4, timestamp: NOW - 5000, tripId: `trip-${id}`, routeId, directionName: 'North', occupancyStatus: 'FewSeatsAvailable', headsign: 'x', currentStop: { name: 's' }, ...extra });
+const gv = (id, routeId, extra = {}) => ({ id, label: id, lat: 39.74, lng: -104.98, bearing: 90.4, timestamp: NOW - 5000, tripId: `trip-${id}`, routeId, directionName: 'North', occupancyStatus: 'ModeratelyFull', headsign: 'x', currentStop: { name: 's' }, ...extra });
 
 test('GraphQL vehicles become the relay vehicle shape: ms timestamps, short route names, occupancy number', () => {
   const { at, list } = vehiclesFromTiles([[gv('1515', 'BOUND'), gv('7', '15')]], NOW);
   assert.equal(at, NOW / 1000 - 5);
   const v = vehicle(list[0]);
   assert.deepEqual(v, { id: '1515', route: 'BOUND', trip: 'trip-1515', direction: null, lon: -104.98, lat: 39.74, bearing: 90, at: NOW / 1000 - 5, occupancy: 2, stop: 's', status: null, stop_sequence: null });
-  assert.equal(list[0].length, 12, 'same columns as the public feed');
+  assert.equal(list[0].length, 14, 'the public feed columns plus the headsign and the direction name');
+  assert.equal(list[0][12], 'x');
+  assert.equal(list[0][13], 'North', 'GraphQL directionName rides in column 13');
 });
 
 test('a 2070 timestamp keeps the vehicle at its position and names it uncertain', () => {
@@ -205,4 +207,58 @@ test('route names new to this run are logged once, names only', async () => {
   await chooseVehicles(args);
   assert.equal(logs.filter((l) => l.includes('route names')).length, 1);
   assert.ok(logs.some((l) => l.endsWith('new=15,BOUND')));
+});
+
+test('occupancy: RTD GraphQL names map to the GTFS-RT numbers, in order; an unknown name is null', () => {
+  const names = ['Quiet', 'MildlyFull', 'ModeratelyFull', 'VeryFull', 'Crowded', 'Full', 'NotAcceptingPassengers', 'NoDataAvailable', 'NotBoardable'];
+  const { list } = vehiclesFromTiles([names.map((n, i) => gv(`o${i}`, '15', { occupancyStatus: n }))], NOW);
+  assert.deepEqual(list.map((r) => r[8]), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  const odd = vehiclesFromTiles([[gv('x', '15', { occupancyStatus: 'Mystery' }), gv('y', '15', { occupancyStatus: null }), gv('z', '15', { occupancyStatus: 'Empty' })]], NOW).list;
+  assert.deepEqual(odd.map((r) => r[8]), [null, null, 0], 'unknown or absent is null; the old spec name still maps');
+});
+
+test('no-trip vehicles go in notrip with a null trip and their direction; the trip list is unchanged', () => {
+  const r = vehiclesFromTiles([[gv('t1', '15'), gv('d1', '', { tripId: '', routeId: '', directionName: 'South', headsign: '' }), gv('d2', '20', { tripId: null }), gv('far', '', { tripId: '', lat: 0, lng: 0 })]], NOW);
+  assert.deepEqual(r.list.map((x) => x[0]), ['t1'], 'the list holds trip vehicles only, exactly as before');
+  assert.deepEqual(r.notrip.map((x) => [x[0], x[1], x[2], x[13]]), [['d1', null, null, 'South'], ['d2', '20', null, 'North']]);
+  assert.equal(r.notrip[0].length, 14);
+  assert.equal(vehiclesFromTiles([[gv('t1', '15')]], NOW).notrip, undefined, 'no notrip key when there are none');
+});
+
+test('a vehicle with no trip on one tile and a trip on its neighbour is the trip vehicle, once', () => {
+  const r = vehiclesFromTiles([[gv('m', '15', { tripId: '' })], [gv('m', '15')]], NOW);
+  assert.deepEqual(r.list.map((x) => x[0]), ['m']);
+  assert.equal(r.notrip, undefined);
+});
+
+test('fetchGraphqlVehicles with an injected fetch carries no-trip vehicles and directions', async () => {
+  const fetchImpl = async () => reply([gv('t1', '15'), gv('d1', '', { tripId: '', routeId: '', directionName: 'West' })]);
+  const r = await fetchGraphqlVehicles({ key: KEY, fetchImpl, nowMs: NOW, tiles: TILES.slice(0, 1) });
+  assert.equal(r.list.length, 1);
+  assert.equal(r.list[0][13], 'North');
+  assert.deepEqual(r.notrip.map((x) => [x[0], x[2], x[13]]), [['d1', null, 'West']]);
+});
+
+test('the stored/sent state for ordinary pages never holds no-trip rows; ?all=1 pages get them, snapshot and delta', () => {
+  const trip = vehiclesFromTiles([[gv('t1', '15'), gv('d1', '', { tripId: '', routeId: '', directionName: 'West' })]], NOW);
+  const notrip = trip.notrip;
+  const stored = { ...emptyState(), seq: 1, at: NOW, vehicles: { at: trip.at, list: trip.list } }; // the relay strips notrip before storing
+  assert.deepEqual(message(stored, 'snapshot').vehicles.list.map((r) => r[0]), ['t1']);
+  const all = message(withVehicles(stored, notrip), 'snapshot');
+  assert.deepEqual(all.vehicles.list.map((r) => r[0]), ['t1', 'd1']);
+  // d1 takes a trip next cycle and t1 ends its trip: both ids flip lists, the all-page tracks it.
+  const next2 = vehiclesFromTiles([[gv('t1', '', { tripId: '', routeId: '', lat: 39.75 }), gv('d1', '15', { lat: 39.76 })]], NOW + 10000);
+  const nextStored = { ...stored, seq: 2, vehicles: { at: next2.at, list: next2.list } };
+  const prevAll = withVehicles(stored, notrip), nextAll = withVehicles(nextStored, next2.notrip);
+  const delta = deltaMessage(prevAll, nextAll, { extras: true });
+  const applied = applyMessage(applyMessage(null, all), delta);
+  assert.deepEqual(applied.vehicles.list.sort((a, b) => (a[0] < b[0] ? -1 : 1)), nextAll.vehicles.list.sort((a, b) => (a[0] < b[0] ? -1 : 1)), 'the all-page ends with exactly the full state');
+  const t1 = applied.vehicles.list.find((r) => r[0] === 't1');
+  assert.equal(t1[2], null, 'a vehicle that left its trip is no-trip again, not stuck on its old trip');
+  assert.equal(applied.vehicles.list.find((r) => r[0] === 'd1')[13], 'North', 'the delta carries the new direction name');
+  // The ordinary page's delta keeps its twelve columns and sees only trip vehicles.
+  const plain = deltaMessage(stored, nextStored);
+  assert.ok(plain.changed.every((e) => e.length === 12));
+  assert.deepEqual(plain.changed.map((e) => e[0]), ['d1']);
+  assert.deepEqual(plain.gone, ['t1']);
 });

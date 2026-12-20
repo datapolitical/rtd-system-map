@@ -41,8 +41,17 @@ export const QUERY = `query GetVehiclesInBounds($bounds: VehicleBoundsInput!) {
   }
 }`;
 
-// GTFS-RT's occupancy enum, in its numeric order; GraphQL gives the name.
-export const OCCUPANCY = ['Empty', 'ManySeatsAvailable', 'FewSeatsAvailable', 'StandingRoomOnly', 'CrushedStandingRoomOnly', 'Full', 'NotAcceptingPassengers', 'NoDataAvailable', 'NotBoardable'];
+// GTFS-RT's occupancy enum, in its numeric order; GraphQL gives RTD's own name for each
+// value (rtd-departures src/lib.mjs OCCUPANCY_STATUS_BY_CODE, checked against RTD's schema
+// by introspection: Quiet is EMPTY, MildlyFull is MANY_SEATS_AVAILABLE, and so on). The
+// GTFS-RT spec names this relay used before never appear in RTD's replies, so every
+// vehicle's occupancy read as null; they stay below as aliases, harmless if ever sent.
+export const OCCUPANCY = ['Quiet', 'MildlyFull', 'ModeratelyFull', 'VeryFull', 'Crowded', 'Full', 'NotAcceptingPassengers', 'NoDataAvailable', 'NotBoardable'];
+const OCCUPANCY_SPEC_NAMES = ['Empty', 'ManySeatsAvailable', 'FewSeatsAvailable', 'StandingRoomOnly', 'CrushedStandingRoomOnly'];
+const occupancyCode = (name) => {
+  const i = OCCUPANCY.indexOf(name);
+  return i >= 0 ? i : OCCUPANCY_SPEC_NAMES.indexOf(name);
+};
 
 // RTD's marker for "no fix time" is a timestamp in 2070.
 const NO_FIX_MS = Date.UTC(2060, 0, 1);
@@ -110,15 +119,18 @@ export function readTile(body, tile) {
  * The vehicles worth drawing from every tile's vehicles, in the same shape as
  * `vehiclesFrom` (public/js/realtime.js): `{ at, list }`. Rows keep the same
  * columns. Differences from the public feed, deliberately:
- * - only vehicles with a trip (a vehicle with none is parked or in a garage; the
- *   public feed leaves those out too);
+ * - `list` holds only vehicles with a trip, as the public feed does; vehicles with
+ *   none (deadheading, between runs, parked) go in `notrip`, same columns with the trip
+ *   null, and are sent only to pages that ask for them (`?all=1`). The relay knows no
+ *   garages, so none are excluded: the asking page filters;
  * - `id` is the fleet number (GraphQL's label); `route` is RTD's short name,
  *   which for a few routes differs from GTFS (BOUND is BOND);
  * - timestamps arrive in milliseconds; a 2070 "no fix time" keeps the vehicle,
  *   dated to the snapshot, and names it in `uncertain`, never dropped or moved;
+ * - column 12 is the headsign (GraphQL only; the public feed has none);
  * - the stop column carries GraphQL's currentStop name (the page resolves it to the
- *   stop's coordinates to point at the next stop, #524), direction is null (GraphQL names
- *   it, GTFS-RT numbers it) and occupancy is
+ *   stop's coordinates to point at the next stop, #524), column 3 (GTFS-RT's numeric
+ *   direction) stays null, column 13 is GraphQL's directionName, and occupancy is
  *   turned back into GTFS-RT's number.
  * A vehicle on two tiles' edge is kept once. `at` is the newest real report,
  * never more than a minute ahead of the relay's clock.
@@ -127,11 +139,18 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
   const seen = new Set();
   const real = [];
   const picked = [];
+  const pickedNoTrip = [];
   for (const vehicles of tiles) {
     for (const v of vehicles) {
       const id = String(v.label || v.id || '');
-      if (!v.tripId || !v.routeId || !id || seen.has(id)) continue;
+      if (!id || seen.has(id)) continue;
       if (!(Math.abs(v.lat) > 0.001 && Math.abs(v.lng) > 0.001)) continue;
+      if (!v.tripId || !v.routeId) {
+        // Not marked seen: the same vehicle on a neighbouring tile may carry its trip.
+        const ms = Number(v.timestamp);
+        pickedNoTrip.push({ v, id, ms: !(ms > 0) || ms >= NO_FIX_MS ? null : ms });
+        continue;
+      }
       seen.add(id);
       const ms = Number(v.timestamp);
       const noFix = !(ms > 0) || ms >= NO_FIX_MS;
@@ -141,27 +160,33 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
   }
   // One vehicle with a bogus future time (below 2060) must not date the whole snapshot.
   const at = real.length ? Math.min(Math.floor(Math.max(...real) / 1000), Math.floor(nowMs / 1000) + 60) : Math.floor(nowMs / 1000);
+  const row = ({ v, id, ms }) => [
+    id,
+    v.routeId || null,
+    v.tripId || null,
+    null,
+    round(v.lng, 5),
+    round(v.lat, 5),
+    v.bearing == null ? null : Math.round(v.bearing),
+    ms == null ? at : Math.floor(ms / 1000),
+    occupancyCode(v.occupancyStatus) < 0 ? null : occupancyCode(v.occupancyStatus),
+    String(v.currentStop?.id ?? v.currentStop?.name ?? ''),
+    null,
+    v.stopSequence ?? v.currentStopSequence ?? v.currentStop?.sequence ?? null,
+    v.headsign || null, // column 12, beyond VEHICLE_COLUMNS: the page's decoder ignores it; Next Ride reads it
+    v.directionName || null, // column 13: GraphQL's direction name (North, Inbound...), for Next Ride
+  ];
   const list = [];
   const uncertain = [];
-  for (const { v, id, ms } of picked) {
-    if (ms == null) uncertain.push(id);
-    const occupancy = OCCUPANCY.indexOf(v.occupancyStatus);
-    list.push([
-      id,
-      v.routeId,
-      v.tripId,
-      null,
-      round(v.lng, 5),
-      round(v.lat, 5),
-      v.bearing == null ? null : Math.round(v.bearing),
-      ms == null ? at : Math.floor(ms / 1000),
-      occupancy < 0 ? null : occupancy,
-      String(v.currentStop?.id ?? v.currentStop?.name ?? ''),
-      null,
-      v.stopSequence ?? v.currentStopSequence ?? v.currentStop?.sequence ?? null,
-    ]);
+  for (const p of picked) {
+    if (p.ms == null) uncertain.push(p.id);
+    list.push(row(p));
   }
-  return uncertain.length ? { at, list, uncertain } : { at, list };
+  const noTripIds = new Set();
+  const notrip = pickedNoTrip.filter((p) => !seen.has(p.id) && !noTripIds.has(p.id) && noTripIds.add(p.id)).map(row);
+  const out = uncertain.length ? { at, list, uncertain } : { at, list };
+  if (notrip.length) out.notrip = notrip;
+  return out;
 }
 
 /**

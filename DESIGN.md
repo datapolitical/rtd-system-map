@@ -629,11 +629,13 @@ and the page switches between the measured classes by the chosen time.
 ### 5. Find anything
 
 One search box for routes (by number or name), stations, Park-n-Rides, stops
-(by name or stop number), landmarks, and street addresses.
+(by name or stop number), landmarks, street intersections, and street
+addresses.
 
-Built so far: routes, rail stations, Park-n-Rides and transit centers, and
-bus stops (on the classic map 2026-11-06; on today's sheets 2026-11-27, #238).
-Landmarks and street addresses are not built.
+Built so far: routes, rail stations, Park-n-Rides and transit centers, bus
+stops (on the classic map 2026-11-06; on today's sheets 2026-11-27, #238),
+landmarks (2026-12-19, #965) and street intersections (2026-12-19, #966).
+Street addresses are not built.
 
 ### 6. Understand rail and transfers
 
@@ -1211,6 +1213,89 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   never fails the cycle. Known behaviour: an outage that lasts through a polling
   gap over 10 minutes (nobody has Live open) clears the window and the "already
   alerted" flag, so it can alert again when polling resumes.
+
+- **Trip stops** (`live/src/trip.mjs`, decided 2026-12-20). Over the page's
+  Live WebSocket (any socket, viewer or card) the page sends
+  `{"type":"trip","tripId":"<id>"}`; the relay answers on that socket only with
+  `{"type":"trip","tripId":"<id>","stops":[{"stopId","stopName","stopSequence","status","predictedArrival","predictedDeparture","scheduledArrival","scheduledDeparture","lat","lng"}],"at":<ms>}`,
+  or `{"type":"trip","tripId","error":"<short reason>"}` (`unavailable`,
+  `timeout`, `too many requests`). Stops come from RTD's GraphQL `tripTimes`
+  (same key, header, 10-second timeout and key back-off as the vehicles; the key
+  never reaches a log or a message). `status` is RTD's `tripStopStatus`; times are
+  epoch milliseconds as RTD sends them, or null; an unknown trip is `stops: []`.
+  If RTD's schema refuses the departure fields the query is retried without them
+  (departures null). One shared cache per trip for 15 seconds (`at` is when RTD
+  was asked), at most 200 trips, and one in-flight call per trip however many
+  sockets ask. Each socket may ask for a trip once every 2 seconds. A
+  GraphQL vehicle row also carries its headsign as element 12 (after
+  `VEHICLE_COLUMNS`; the page ignores it).
+- **Vehicle row fields (live/src/graphql.mjs).** Elements 0-11 are
+  `VEHICLE_COLUMNS` (id, route, trip, direction, lon, lat, bearing, at,
+  occupancy, stop, status, stop_sequence); 12 is the headsign or null; 13 is
+  GraphQL's `directionName` (as RTD sends it, such as "North" or "Inbound")
+  or null. Element 3, GTFS-RT's numeric direction, stays null from GraphQL.
+  Occupancy (element 8) is GTFS-RT's number 0-8, mapped from RTD GraphQL's
+  names in order: Quiet, MildlyFull, ModeratelyFull, VeryFull, Crowded, Full,
+  NotAcceptingPassengers, NoDataAvailable, NotBoardable (the names are in
+  rtd-departures `src/lib.mjs`, checked there against RTD's schema; the
+  GTFS-RT spec's names such as ManySeatsAvailable are still accepted but RTD
+  does not send them). An unknown or missing name is null.
+- **No-trip vehicles, only on request.** GraphQL also reports vehicles with
+  no trip (deadheading, between runs, parked). A socket opened with
+  `?all=1` (`/live/stream?all=1`, passed through by `functions/live/stream.js`)
+  is sent them in the same `vehicles.list`, as rows with element 2 (trip)
+  null; element 1 (route) is RTD's value or null. The relay knows no garages,
+  so none are left out: the page filters. Every other socket, including this
+  map's, is sent only trip vehicles, byte for byte as before: the no-trip
+  rows are kept apart from the stored state (`live/src/worker.mjs`,
+  `NOTRIP_KEY`) and added per socket. Delta messages to an `all` socket carry
+  elements 12 and 13 too, and a route or trip that became null is sent as an
+  empty string; other sockets' deltas still carry only the twelve columns.
+- **Inferred routes, only on request (`?all=1`).** RTD sometimes sends a bus
+  with no trip, or with a Loop Extra route (`MLX`, `CCLX`, ...) that appears
+  in no feed. The relay guesses the route such a bus is running, with the
+  rules and thresholds of Next Ride's server (rtd-departures
+  `src/trip-inference.mjs`), ported to `live/src/inference.mjs`. A row gets
+  three more elements, only on `all` sockets (rows with no guess are
+  unchanged, and elements 1 and 2 are never altered):
+  - 14, `inferredRouteId`: the route id the vehicle feeds and the page's
+    colours use ("C", not GTFS's "101C"; derived from `routes.txt` at build
+    time, not listed);
+  - 15, `inferredHeadsign`: the matched trip's headsign or null;
+  - 16, evidence: `{ source, confidence, tripId, ... }`. `source` is
+    `gtfs-rt-tripupdate` (RTD's TripUpdate feed names this fleet number on a
+    trip running now; `fleet`, `startsInMin`; confidence high), `gtfs-block`
+    (the bus's last real trip, within the hour, is followed by a trip of the
+    same block that is running or about to start and the bus is at it;
+    `startsInMin`, `previousRouteId`; medium) or `movement` (the last 15
+    minutes of positions follow a static shape on a running trip that has no
+    bus: `followedKm`, `deviationMin`, `tripHasNoVehicle`; medium, or low when
+    other routes also fit). `retained: true` marks a guess kept by hysteresis.
+  Candidates are rows with no trip or no route, and Loop Extra rows: a route
+  not in the GTFS the index was built from, a trip not in it, an empty
+  headsign and direction "Unknown". A page shows the guess marked as one
+  (Next Ride: badge "101E?" style, dashed outline, "Likely Route X to Y").
+  A bus is left unguessed when it is parked, its fix is old, the TripUpdate
+  read is over 5 minutes old, its shape fits no running trip, the trip
+  already has a bus, or several routes fit about equally.
+
+  How it runs: after each cycle's message is sent and the next alarm set,
+  and only while an `all` socket is connected, `live/src/infer-run.mjs`
+  feeds the cycle's rows to the matcher (the TripUpdate feed is read at most
+  every 30 s, with a 3 s timeout) under a 4 s cap, so it never delays the
+  vehicle cycle. Its answer is attached to the next cycle's rows, one cycle
+  (10 s) behind. Position history, last-trip memory and hysteresis live in
+  object memory, so after a restart a bus needs about a minute of movement
+  before it is matched again. The index
+  (`live/src/trip-inference.json`, about 9.4 MB, 1.5 MB gzipped, git-ignored)
+  is built from the GTFS `build:data` already downloads, or alone with
+  `node scripts/trip-inference-index.mjs` (`npm run deploy:live` does that and deploys the relay); it holds shapes (3 m simplified),
+  per-trip timing profiles, block ids, calendars and the published route
+  names. It is bundled into the relay and loaded once, on first use, so
+  rebuild it and redeploy the relay (`npx wrangler deploy --config
+  live/wrangler.toml`) when RTD publishes a new schedule; past its last
+  service date inference turns itself off. The relay has no garage list, so
+  a parked bus is excluded only by the not-moving rule.
 
 ### Fault reports: the page reports its own faults (#305)
 
@@ -3480,17 +3565,32 @@ their tag or letter, or by tapping near the line.
 
 ### Search
 
-Search finds routes (by number, letter or name), rail stations, Park-n-Rides
-and transit centers, and bus stops (by name or stop number). It does not find
-addresses or landmarks yet. Results are a short list, at most eight, grouped
-as Routes, Stations, Park-n-Rides and transit centers, and Bus stops. An
+Search finds routes (by number, letter or name), rail stations, Park-n-Rides,
+transit centers, landmarks, areas, street intersections, and bus stops (by
+name or stop number). It does not find street addresses yet. Results are a
+short list, at most eight, grouped as Routes, Stations, Places, and Bus stops;
+a place's row says what it is (Park-n-Ride, transit center, landmark or area).
+An area is built from the base map's own district names: directional parts
+sharing a core that RTD's data also names ("Upper Downtown" and "Lower
+Downtown", and the landmark "Downtown Aquarium") become a place named for the
+core and its nearby city ("Downtown Denver"), found by the shared core
+("Downtown") as well (#1007). Two street
+names joined by "and" or "&" are a corner: a stop or place matches only when
+both streets are in its name, in either order, with St/Ave/Blvd and
+directions optional and a number matching only itself (17th is never 16th);
+when no stop is at the corner, the nearest stops are offered and said to be
+nearest, never shown as the corner (#966). An
 exact route number comes first; trains come before buses on a tie. A route
 shown by its timetable name is also found by RTD's map code for it ("BOND"
 finds the Bound). When the
 words typed are a station's or Park-n-Ride's whole name, that group leads,
 so "Union Station" is the station, then the lines that go there. A station
 typed by part of its name leads the lines and buses matched no better, and a
-route matched better than the station still leads it (#549). Choosing a
+route matched better than the station still leads it (#549); a place whose
+name starts with the typing leads a station that only has the word later, and
+an area found by its whole shared name leads a place that only starts with
+that word ("Downtown" leads with Downtown Denver, then Downtown Aquarium,
+#965, #1007). Choosing a
 result moves the map there and opens its panel. An empty result says so in
 plain words.
 
@@ -3509,8 +3609,9 @@ shows all of the route and picks it, as a tap on it does. A station or a
 Park-n-Ride is shown on the first sheet at zoom 13 or closer, and a bus stop
 on the first sheet that draws stops; the place is ringed until the next tap,
 because the finger did not choose it. The card is the one a tap opens. A
-stop's card adds its stop number, and a Park-n-Ride's the routes at stops
-within 400 m.
+stop's card adds its stop number, a Park-n-Ride's the routes at stops within
+400 m, and a landmark's the rail station nearest it and the routes at that
+station and at stops within 400 m.
 
 Search is its own code, apart from the map (`public/js/search/`): `find.js`
 holds the matching and the order, with no page in it, and `box.js` the box

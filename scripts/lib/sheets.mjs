@@ -192,6 +192,12 @@ export const SIZES = {
   // A name whose best spot still sits on this much line is left for a closer sheet.
   nameCrowd: 26,
   nameShorten: 3,
+  // How far a name's text may reach from its station before the reach starts to cost, and what
+  // each px past it costs (#947). A long one-row name reaches far enough that a phone's edge
+  // drops it whole (main.js, namesOffChrome); a two-row form of the same name reaches half as
+  // far, so the cost makes the narrower form win where both are equally clear.
+  nameReach: 100,
+  nameReachCost: 1,
   // What it costs a last station's name to stand beside its bar when the station before is closer than the name is tall.
   nameBeside: 20,
   // A station's other bar this far from its first is named too, so each end of a long station says what it is.
@@ -2022,7 +2028,11 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
               if (gap < rad) { chipHits++; chipCover += rad - gap; }
             }
           }
-          const rawScore = hits * 1000 + chipHits * 1000 + chipCover * 10 + (pointer ? inkedClear(box) : inked(box)) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
+          // The text's reach from the station, charged past `nameReach`: a name is kept on a
+          // phone whatever its row of letters does (#947).
+          const far = Math.max(x0 + w - c[0], c[0] - x0, 0);
+          const rawScore = hits * 1000 + chipHits * 1000 + chipCover * 10 + (pointer ? inkedClear(box) : inked(box)) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray
+            + Math.max(0, far - SIZES.nameReach) * SIZES.nameReachCost;
           const score = rawScore + (pref && anchor !== pref ? SIDE_COST : 0);
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
@@ -6131,11 +6141,18 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       const chipAt = (b, i) => (m.end && place.letters.length ? (overText ? spread([rowCx, rowCy], i, place.letters.length) : signAt(i)) : b.at);
       const reach = [place.box, ...place.letters.map((b, i) => { const c = chipAt(b, i); return [c[0] - chip, c[1] - chip, c[0] + chip, c[1] + chip]; })];
       const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
+      // The words alone, without the row of letters below them: the page keeps a name on the
+      // screen by this box, so a long terminus row at a phone's edge does not take the name
+      // with it (#947, Union Station at the z14 hub). The row is still in `bx` for its chips.
+      // Like `bx`, it is the measured box without the halo air the page adds.
+      const words = place.textBox ?? place.box;
+      const tx = [words[0] - n.at[0], words[1] - n.at[1], words[2] - n.at[0], words[3] - n.at[1]].map(fixed).join(',');
       const nameSize = n.minor ? SIZES.nameMinor : SIZES.name[sheet.id];
       const offset = rail ? place.offset.map((v, i) => v + attachment.shift[i] / nameSize) : place.offset;
       features.push(feature({ kind: 'station', shape: 'name', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines, minor: n.minor, text: place.text, anchor: place.anchor, side: place.anchor, offset, justify: place.justify, nid,
         ...((place.sideWhy ?? (k === 0 ? n.sideWhy : null)) ? { sideWhy: place.sideWhy ?? n.sideWhy } : {}),
-        bx: rail ? bx.split(',').map((v, i) => fixed(Number(v) + attachment.shift[i % 2])).join(',') : bx, ...tag },
+        bx: rail ? bx.split(',').map((v, i) => fixed(Number(v) + attachment.shift[i % 2])).join(',') : bx,
+        tx: rail ? tx.split(',').map((v, i) => fixed(Number(v) + attachment.shift[i % 2])).join(',') : tx, ...tag },
         { type: 'Point', coordinates: back(attachment.center) }));
       // On the whole district a name's letters are held to it in pixels, at its station: the page
       // rests that sheet closer than it is drawn on a wider screen (#152, main.js), and a letter

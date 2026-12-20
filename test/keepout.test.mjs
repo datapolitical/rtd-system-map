@@ -234,6 +234,22 @@ test('a pointing name whose box runs past the screen edge is dropped whole', () 
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 838)), ['5.0']);
 });
 
+// #947: Union Station at the z14 hub. Its words fit, but its row of seven terminus
+// letters runs 2 px past the right edge, and the name was dropped whole for it.
+const union = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: '0.0', bx: '32.6,-10,170,22.8', tx: '32.6,-10,115,22.8' } };
+const PHONE390 = { width: 390, height: 844 };
+
+test('a station name is judged by its words for the edge, its letters by the whole box (#947)', () => {
+  // Point at (228, 442): the whole box reaches 398, past 390; the words reach 343.
+  assert.deepEqual(edgeLabels([union], PHONE390, at(228, 442)), ['0.0']);
+  assert.deepEqual(edgeLabels([union], PHONE390, at(228, 442), 1, 'tx'), []);
+});
+
+test('a feature without the words\' box is judged by the whole box, as before', () => {
+  const noText = { ...union, properties: { nid: '0.0', bx: union.properties.bx } };
+  assert.deepEqual(edgeLabels([noText], PHONE390, at(228, 442), 1, 'tx'), ['0.0']);
+});
+
 test('a pointing name clear at its drawing size but past the edge once its lettering has grown is dropped (#685)', () => {
   // Same box as coveredLabels (#445): `bx` is in the drawing's own pixels, so the edge box
   // grows by the lettering scale about the point, never by the ground's spread. Unscaled,
