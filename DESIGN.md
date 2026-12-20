@@ -1289,7 +1289,7 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   before it is matched again. The index
   (`live/src/trip-inference.json`, about 9.4 MB, 1.5 MB gzipped, git-ignored)
   is built from the GTFS `build:data` already downloads, or alone with
-  `node scripts/trip-inference-index.mjs`; it holds shapes (3 m simplified),
+  `node scripts/trip-inference-index.mjs` (`npm run deploy:live` does that and deploys the relay); it holds shapes (3 m simplified),
   per-trip timing profiles, block ids, calendars and the published route
   names. It is bundled into the relay and loaded once, on first use, so
   rebuild it and redeploy the relay (`npx wrangler deploy --config

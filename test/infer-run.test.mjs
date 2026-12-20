@@ -91,7 +91,7 @@ test('a missing or out-of-date index turns inference off without throwing', asyn
 test('inference columns ride after the fourteen, change neither route nor trip, and reach the delta rows', () => {
   const base = row('6322', 'MLX', '116052861', NOW, 90);
   const state = { seq: 1, at: 1, vehicles: { at: 1, list: [base, row('1', 'E', 'E1', NOW, 0)] } };
-  const inferred = new Map([['6322', ['E', 'Union Station', { source: 'movement', confidence: 'medium' }]]]);
+  const inferred = new Map([['6322', ['E', 'Union Station', { source: 'movement', confidence: 'medium' }, '116052861']]]);
   const decorated = withInference(state, inferred);
   assert.equal(decorated.vehicles.list[0].length, 17);
   assert.deepEqual(decorated.vehicles.list[0].slice(0, 3), base.slice(0, 3));
@@ -102,6 +102,9 @@ test('inference columns ride after the fourteen, change neither route nor trip, 
   const m = deltaMessage(withVehicles(state, []), next, { extras: true });
   assert.equal(m.changed.length, 1);
   assert.deepEqual(m.changed[0].slice(12, 16), ['', 'Unknown', 'E', 'Union Station']);
+  // A bus that has since got a real trip is left as RTD says.
+  const retripped = { ...state, vehicles: { ...state.vehicles, list: [[...base.slice(0, 2), '555', ...base.slice(3)]] } };
+  assert.equal(withInference(retripped, inferred), retripped);
   // A 12-column public-feed row is padded to the page's width first.
   assert.equal(withInference({ vehicles: { list: [base.slice(0, 12)] } }, inferred).vehicles.list.length, 1);
 });

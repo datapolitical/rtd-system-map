@@ -53,7 +53,11 @@ export class LiveRoom extends DurableObject {
   // The index (scripts/trip-inference-index.mjs) is bundled but only loaded here, once, on first use.
   inferenceService = makeInferenceService({
     loadIndex: async () => (await import('./trip-inference.json')).default,
-    fetchTripUpdates: async () => decodeFeed(new Uint8Array(await (await fetch((this.env.FEEDS || RTD_FEEDS) + 'TripUpdate.pb', { signal: AbortSignal.timeout(3_000), cf: { cacheTtl: 0 } })).arrayBuffer())),
+    fetchTripUpdates: async () => {
+      const res = await fetch((this.env.FEEDS || RTD_FEEDS) + 'TripUpdate.pb', { signal: AbortSignal.timeout(3_000), cf: { cacheTtl: 0 } });
+      if (!res.ok) throw new Error(`TripUpdate.pb: HTTP ${res.status}`);
+      return decodeFeed(new Uint8Array(await res.arrayBuffer()));
+    },
     log: (m) => console.log(m),
   });
   _inferred = new Map(); // vehicle id -> [route, headsign, evidence] from the last inference pass
@@ -212,7 +216,7 @@ export class LiveRoom extends DurableObject {
     // Deltas only (#544): changed vehicles + changed alerts. A full snapshot
     // every 30 seqs (and on connect) bounds any drift; a seq gap resyncs too.
     const inferred = this._inferred, sentInferred = this._sentInferred;
-    this._sentInferred = inferred;
+    if (next.seq !== state.seq) this._sentInferred = inferred; // a tick carries no rows: the baseline stays what the sockets last got
     const wire = (all) => JSON.stringify(next.seq === state.seq ? tick(next)
       : next.seq % 30 === 0 ? message(all ? withInference(withVehicles(next, nextNoTrip), inferred) : next, 'snapshot')
       : all ? deltaMessage(withInference(withVehicles(state, prevNoTrip), sentInferred), withInference(withVehicles(next, nextNoTrip), inferred), { extras: true }) : deltaMessage(state, next));
@@ -244,16 +248,17 @@ export class LiveRoom extends DurableObject {
     await this.ctx.storage.setAlarm(Date.now() + VEHICLE_POLL_MS);
     // Route inference, after the snapshot is out and the next alarm is set: its answer rides the next cycle's
     // rows. Only while a `?all=1` page is connected, and capped, so it can never slow the vehicle cycle.
-    if (current.some((s) => s.deserializeAttachment()?.all)) {
-      try {
-        const rows = [...(next.vehicles?.list ?? []), ...nextNoTrip];
-        this._inferred = await Promise.race([
-          this.inferenceService.run(rows, { uncertain: next.vehicles?.uncertain }),
-          new Promise((resolve) => setTimeout(() => resolve(this._inferred), INFERENCE_TIMEOUT_MS)),
-        ]);
-      } catch (e) {
-        console.log(`route inference failed (${e?.name ?? 'error'}): ${e?.message}`);
-      }
+    if (!current.some((s) => s.deserializeAttachment()?.all)) this._inferred = new Map(); // nobody to send them to; none go stale
+    else if (!this._inferring) {
+      // One pass at a time. A pass that outlives the cap keeps running and its answer is kept when it lands.
+      const rows = [...(next.vehicles?.list ?? []), ...nextNoTrip];
+      this._inferring = this.inferenceService.run(rows, { uncertain: next.vehicles?.uncertain })
+        .then((out) => { this._inferred = out; })
+        .catch((e) => console.log(`route inference failed (${e?.name ?? 'error'}): ${e?.message}`))
+        .finally(() => { this._inferring = null; });
+      let timer;
+      await Promise.race([this._inferring, new Promise((resolve) => { timer = setTimeout(resolve, INFERENCE_TIMEOUT_MS); })]);
+      clearTimeout(timer);
     }
     // After publishing, so a slow or stuck push can never delay this cycle's
     // vehicles (and attemptSend is time-boxed anyway). Persisted because the

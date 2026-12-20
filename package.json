@@ -46,6 +46,7 @@
     "classic:report": "playwright show-report qa/report",
     "classic:sweep": "node qa/sweep/sweep.mjs",
     "deploy": "node scripts/deploy.mjs",
+    "deploy:live": "node scripts/trip-inference-index.mjs && wrangler deploy --config live/wrangler.toml",
     "watch:rtd": "node refresh/watch.mjs",
     "check:nightly": "node qa/screen/nightly.mjs",
     "check:nightly:list": "node qa/screen/findings-list.mjs",

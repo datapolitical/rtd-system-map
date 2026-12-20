@@ -32,10 +32,12 @@ export function withInferredColumns(row, inferred) {
   return [...out, inferred[0], inferred[1], inferred[2]];
 }
 
-/** `state` with the inference columns on every vehicle row that has one (`inferred`: id -> [route, headsign, evidence]). */
+/** `state` with the inference columns on every vehicle row that has one (`inferred`: id -> [route, headsign, evidence, trip the row had]). */
 export function withInference(state, inferred) {
   if (!inferred?.size || !state.vehicles?.list?.length) return state;
-  const list = state.vehicles.list.map((row) => (inferred.has(row[0]) ? withInferredColumns(row, inferred.get(row[0])) : row));
+  // Only a row still showing the trip it was guessed for: a bus that has since got a real trip is left as RTD says.
+  const current = (row) => inferred.has(row[0]) && (row[2] ?? null) === (inferred.get(row[0])[3] ?? null);
+  const list = state.vehicles.list.map((row) => (current(row) ? withInferredColumns(row, inferred.get(row[0])) : row));
   return { ...state, vehicles: { ...state.vehicles, list } };
 }
 
@@ -48,9 +50,9 @@ function evidenceOf(info) {
     e.followedKm = info.followedKm; e.deviationMin = info.deviationMin; e.tripHasNoVehicle = info.tripHasNoVehicle;
     if (info.corroboratedByTripUpdate) e.corroborated = true;
   } else if (info.source === 'gtfs-rt-tripupdate') {
-    e.fleet = info.fleet; e.startsInMin = info.startsInMin;
+    e.fleet = info.fleet; e.startsInMin = Math.round(info.startsInMin);
   } else {
-    e.startsInMin = info.startsInMin; e.previousRouteId = info.previousRouteId;
+    e.startsInMin = Math.round(info.startsInMin); e.previousRouteId = info.previousRouteId;
   }
   if (info.retained) e.retained = true;
   return e;
@@ -107,7 +109,8 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, now = Date.n
   async function run(rows, { uncertain = [] } = {}) {
     const startedAt = now();
     const idx = await ensureIndex();
-    if (!idx) { stats = { skipped: 'no-index' }; return new Map(); }
+    if (idx && idx.feedEnd && serviceDateString(new Date(startedAt)) > idx.feedEnd) { log(`route inference off: index feed ended ${idx.feedEnd}`); index = null; }
+    if (!index) { stats = { skipped: 'no-index' }; return new Map(); }
     const noFix = new Set(uncertain);
     const vehicles = [];
     let candidates = 0;
@@ -153,7 +156,8 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, now = Date.n
       },
     });
     const out = new Map();
-    for (const v of result.vehicles) if (v.inferredRouteId) out.set(v.id, [v.inferredRouteId, v.inferredHeadsign ?? null, evidenceOf(v.inference)]);
+    const tripOf = new Map(rows.map((r) => [String(r[0]), r[2] ?? null]));
+    for (const v of result.vehicles) if (v.inferredRouteId) out.set(v.id, [v.inferredRouteId, v.inferredHeadsign ?? null, evidenceOf(v.inference), tripOf.get(v.id)]);
     stats = { ...result.stats, ms: now() - startedAt, at: startedAt };
     return out;
   }
