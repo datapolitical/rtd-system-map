@@ -629,11 +629,13 @@ and the page switches between the measured classes by the chosen time.
 ### 5. Find anything
 
 One search box for routes (by number or name), stations, Park-n-Rides, stops
-(by name or stop number), landmarks, and street addresses.
+(by name or stop number), landmarks, street intersections, and street
+addresses.
 
-Built so far: routes, rail stations, Park-n-Rides and transit centers, and
-bus stops (on the classic map 2026-11-06; on today's sheets 2026-11-27, #238).
-Landmarks and street addresses are not built.
+Built so far: routes, rail stations, Park-n-Rides and transit centers, bus
+stops (on the classic map 2026-11-06; on today's sheets 2026-11-27, #238),
+landmarks (2026-12-19, #965) and street intersections (2026-12-19, #966).
+Street addresses are not built.
 
 ### 6. Understand rail and transfers
 
@@ -3479,17 +3481,25 @@ their tag or letter, or by tapping near the line.
 
 ### Search
 
-Search finds routes (by number, letter or name), rail stations, Park-n-Rides
-and transit centers, and bus stops (by name or stop number). It does not find
-addresses or landmarks yet. Results are a short list, at most eight, grouped
-as Routes, Stations, Park-n-Rides and transit centers, and Bus stops. An
+Search finds routes (by number, letter or name), rail stations, Park-n-Rides,
+transit centers, landmarks, street intersections, and bus stops (by name or
+stop number). It does not find street addresses yet. Results are a short list,
+at most eight, grouped as Routes, Stations, Places, and Bus stops; a place's
+row says what it is (Park-n-Ride, transit center or landmark). Two street
+names joined by "and" or "&" are a corner: a stop or place matches only when
+both streets are in its name, in either order, with St/Ave/Blvd and
+directions optional and a number matching only itself (17th is never 16th);
+when no stop is at the corner, the nearest stops are offered and said to be
+nearest, never shown as the corner (#966). An
 exact route number comes first; trains come before buses on a tie. A route
 shown by its timetable name is also found by RTD's map code for it ("BOND"
 finds the Bound). When the
 words typed are a station's or Park-n-Ride's whole name, that group leads,
 so "Union Station" is the station, then the lines that go there. A station
 typed by part of its name leads the lines and buses matched no better, and a
-route matched better than the station still leads it (#549). Choosing a
+route matched better than the station still leads it (#549); a place whose
+name starts with the typing leads a station that only has the word later
+("Downtown" is Downtown Aquarium before Littleton / Downtown, #965). Choosing a
 result moves the map there and opens its panel. An empty result says so in
 plain words.
 
@@ -3508,8 +3518,9 @@ shows all of the route and picks it, as a tap on it does. A station or a
 Park-n-Ride is shown on the first sheet at zoom 13 or closer, and a bus stop
 on the first sheet that draws stops; the place is ringed until the next tap,
 because the finger did not choose it. The card is the one a tap opens. A
-stop's card adds its stop number, and a Park-n-Ride's the routes at stops
-within 400 m.
+stop's card adds its stop number, a Park-n-Ride's the routes at stops within
+400 m, and a landmark's the rail station nearest it and the routes at that
+station and at stops within 400 m.
 
 Search is its own code, apart from the map (`public/js/search/`): `find.js`
 holds the matching and the order, with no page in it, and `box.js` the box

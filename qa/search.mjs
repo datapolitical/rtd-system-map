@@ -21,7 +21,7 @@ const check = (ok, what) => { if (!ok) failures.push(what); return ok; };
 if (mode === 'data') {
   const { buildIndex, find } = await import('../public/js/search/find.js');
   const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data', f), 'utf8'));
-  const index = buildIndex({ directory: read('directory.json'), facilities: read('facilities.geojson'), stops: read('stops.geojson') });
+  const index = buildIndex({ directory: read('directory.json'), facilities: read('facilities.geojson'), stops: read('stops.geojson'), landmarks: read('landmarks.geojson') });
   const count = { routes: 0, stations: 0, places: 0, stops: 0, stopNames: 0 };
   for (const e of index.routes) {
     count.routes++;
@@ -50,7 +50,7 @@ if (mode === 'data') {
   }
   // Every facility is somewhere: its own result, or the station it stands at.
   const facilities = read('facilities.geojson').features.length;
-  console.log(`routes ${count.routes}, stations ${count.stations}, Park-n-Rides and transit centers ${count.places} (of ${facilities} facilities; the rest are at a station), `
+  console.log(`routes ${count.routes}, stations ${count.stations}, Park-n-Rides, transit centers and landmarks ${count.places} (of ${facilities} facilities; the rest are at a station), `
     + `stops ${count.stops} by number and ${count.stopNames} names`);
 } else if (mode === 'page' && base) {
   const { chromium } = await import('@playwright/test');
