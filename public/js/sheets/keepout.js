@@ -133,11 +133,28 @@ export function controlRects(elements, box) {
 }
 
 /**
+ * The screen's own edge, as four thin rectangles just inside the map's box (#954). A word that
+ * runs past the edge is cut, so it is kept whole on the screen or not placed at all: covering
+ * the edge with the same unseen marks as a control makes a label that would cross it give way,
+ * exactly as one under the search bar does. Only text is moved or dropped; lines and vehicles
+ * never are.
+ */
+export function frameRects({ width, height } = {}) {
+  if (!(width > 0) || !(height > 0)) return [];
+  return [
+    { left: 0, top: 0, right: width, bottom: 1 },
+    { left: 0, top: height - 1, right: width, bottom: height },
+    { left: 0, top: 0, right: 1, bottom: height },
+    { left: width - 1, top: 0, right: width, bottom: height },
+  ];
+}
+
+/**
  * Keeps the source in step with the controls: after the map moves (a few times a second while it
  * does, and once it stops), and when the window changes size. `elements()` lists the controls.
  * Returns a function that redraws now.
  */
-export function watchKeepout(map, elements, { every = 120 } = {}) {
+export function watchKeepout(map, elements, { every = 120, frame = true } = {}) {
   let last = '', timer = 0, at = 0;
   const draw = () => {
     timer = 0; at = Date.now();
@@ -145,7 +162,8 @@ export function watchKeepout(map, elements, { every = 120 } = {}) {
     const source = map.getSource?.(KEEPOUT_SOURCE);
     if (!source) return;
     const box = map.getContainer().getBoundingClientRect();
-    const data = keepoutData(controlRects(elements(), box), (p) => map.unproject(p));
+    const rects = [...controlRects(elements(), box), ...(frame ? frameRects(box) : [])];
+    const data = keepoutData(rects, (p) => map.unproject(p));
     const key = JSON.stringify(data.features.map((f) => f.geometry.coordinates));
     if (key === last) return;
     last = key;
