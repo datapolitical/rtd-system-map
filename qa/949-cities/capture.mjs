@@ -145,9 +145,9 @@ try {
       await page.waitForTimeout(700);
       console.log(`DENVER diag ${what}`, JSON.stringify(await read()));
     };
-    await tryIt('anchor centre', () => window.sheetsMap.setLayoutProperty('place-0-planned', 'text-anchor', 'center'));
-    await tryIt('radial 0', () => window.sheetsMap.setLayoutProperty('place-0-planned', 'text-radial-offset', 0));
-    await tryIt('allow overlap', () => window.sheetsMap.setLayoutProperty('place-0-planned', 'text-allow-overlap', true));
+    await tryIt('anchor centre', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-anchor', 'center'); });
+    await tryIt('radial 0', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-radial-offset', 0); });
+    await tryIt('allow overlap', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-allow-overlap', true); });
     await ctx.close();
   }
 } finally {
