@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { devCommand } from './lib/ports.mjs';
 import { staleTiles } from './lib/tile-zooms.mjs';
+import { preparePage } from './prepare-page.mjs';
 
 const live = process.argv[2] === 'live';
 const root = path.resolve(import.meta.dirname, '..');
@@ -37,6 +38,12 @@ if (!live) {
     });
     if (code !== 0) process.exit(code);
   }
+  // The tracked index.html carries the #poster stamp of the last deploy, and
+  // the tiles here can be another build (a reused cache, or the recut above).
+  // A stamp naming absent archives makes every PMTiles read "wrong magic" and
+  // the map draws no transit, so strip it before serving: the page then reads
+  // this build's archives.json. A matching stamp is kept.
+  await preparePage({ mode: 'strip', label: 'dev' });
 }
 
 const { args, env } = devCommand(live);

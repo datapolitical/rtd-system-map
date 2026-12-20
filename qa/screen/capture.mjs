@@ -26,7 +26,7 @@ export async function launch(engine, { software = false } = {}) {
 }
 
 /** One page per theme: blocked service workers, stubbed analytics, Live off. */
-export async function openPage(browser, { url, theme, viewport, hash = '' }) {
+export async function openPage(browser, { url, theme, viewport, hash = '', transit = true }) {
   const vp = VIEWPORTS[viewport];
   const context = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: vp.dpr, colorScheme: theme, serviceWorkers: 'block' });
   const page = await context.newPage();
@@ -37,6 +37,11 @@ export async function openPage(browser, { url, theme, viewport, hash = '' }) {
   await page.waitForFunction(() => window.sheetsReady && Boolean(window.sheetsMap), null, { timeout: 120_000 });
   await page.waitForFunction(() => !document.querySelector('#poster'), null, { timeout: 120_000 });
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
+  // An opened map with no transit is not evidence (qa/lib/transit-guard.mjs):
+  // every check that opens a page gets the same loud failure as a capture, so
+  // a stale tile stamp can never be mistaken for a map or label defect. Opt
+  // out only for a page that is deliberately not the map.
+  if (transit) await assertTransitRendered(page, { label: `open ${theme} ${viewport}` });
   await page.addStyleTag({ content: '.__scr-hide{visibility:hidden!important}' });
   const zooms = await page.evaluate(() => ({ ...window.sheetsZooms, max: window.sheetsMap.getMaxZoom(), min: window.sheetsMap.getMinZoom() }));
   const home = await page.evaluate(() => { const m = window.sheetsMap, c = m.getCenter(); return { zoom: m.getZoom(), lat: c.lat, lon: c.lng }; });

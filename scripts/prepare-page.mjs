@@ -1,0 +1,46 @@
+// Keep the served page's #poster tile stamp in step with the tiles on disk.
+//
+//   node scripts/prepare-page.mjs [--fail] [--page public/index.html] [--tiles public/tiles]
+//
+// public/index.html is tracked and carries the stamp of the last deploy, while
+// public/tiles is gitignored build output. A checkout that reuses a cached
+// build, or recuts tiles for newer code, then serves archive names that do not
+// exist: every PMTiles read comes back "wrong magic", no transit draws, and a
+// capture only shows the ground. scripts/lib/page-stamp.mjs explains it.
+//
+// Default: strip a mismatched stamp (the page falls back to archives.json) and
+// warn. --fail: throw instead, for a build that must never ship a stale stamp.
+// A matching stamp, or no archives.json yet, is left alone. Run by
+// scripts/dev.mjs and scripts/job-prepare.sh, so every served map is either
+// stamped correctly or unstamped, never stamped wrong.
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { prepareStamp } from './lib/page-stamp.mjs';
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : fallback; };
+
+/** @returns {Promise<{stale: boolean, reason: string|null}>} */
+export async function preparePage({ page = 'public/index.html', tiles = 'public/tiles', mode = 'strip', label = 'prepare-page' } = {}) {
+  let html;
+  try { html = await readFile(page, 'utf8'); } catch { return { stale: false, reason: null }; }
+  let archives;
+  try {
+    const doc = JSON.parse(await readFile(`${tiles}/archives.json`, 'utf8'));
+    archives = Array.isArray(doc) ? doc : doc.archives ?? [];
+  } catch {
+    console.warn(`${label}: no ${tiles}/archives.json; leaving #poster's stamp alone`);
+    return { stale: false, reason: null };
+  }
+  const out = prepareStamp(html, archives, { mode, label });
+  if (out.stale) await writeFile(page, out.html);
+  return { stale: out.stale, reason: out.reason };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await preparePage({
+    page: opt('--page', 'public/index.html'),
+    tiles: opt('--tiles', 'public/tiles'),
+    mode: args.includes('--fail') ? 'fail' : 'strip',
+  });
+}
