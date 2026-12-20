@@ -158,6 +158,16 @@ try {
     await tryIt('radial 0', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-radial-offset', 0); });
     await tryIt('allow overlap', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-allow-overlap', true); });
     await tryIt('overlap off again', () => { window.sheetsMap.setLayoutProperty('place-0-planned', 'text-allow-overlap', false); });
+    const only = async (what, list) => {
+      await page.evaluate((names) => { window.sheetsMap.setFilter('place-0-planned', ['in', ['get', 'name'], ['literal', names]]); }, list);
+      await page.waitForTimeout(700);
+      console.log(`DENVER diag only ${what}`, JSON.stringify(await read()));
+    };
+    await only('Denver', ['Denver']);
+    await only('Denver+Parker', ['Denver', 'Parker']);
+    await only('Denver+Longmont', ['Denver', 'Longmont']);
+    await only('all', ['Aurora', 'Broomfield', 'Denver', 'Lakewood', 'Longmont', 'Parker', 'Thornton']);
+    await page.evaluate(() => { window.sheetsMap.setFilter('place-0-planned', null); });
     for (const [what, re] of [['keep-off', '^keep-off-\\d'], ['letter', '^letter(-chip)?-\\d'], ['name', '^name-\\d'], ['station', '^station(-divider)?-\\d']]) {
       await page.evaluate((r) => { const m = window.sheetsMap; for (const l of m.getStyle().layers) if (new RegExp(r).test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none'); }, re);
       await page.waitForTimeout(700);
