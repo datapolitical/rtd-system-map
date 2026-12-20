@@ -142,12 +142,19 @@ export function makeTripService({ getKey, fetchImpl = fetch, now = Date.now, url
   };
 }
 
-/** Per-socket limit: one request per trip per gap, and a cap on how many trips a socket tracks. */
-export function tripAllowed(seen, tripId, nowMs, gap = TRIP_SOCKET_GAP_MS) {
+export const TRIP_SOCKET_WINDOW_MS = 60_000;
+
+/**
+ * Per-socket limits: one request per trip per `gap`, and at most TRIP_SOCKET_TRIPS_MAX
+ * distinct trips per window, so unique ids cannot burn the key's quota. `seen` maps
+ * tripId -> last request time; entries older than the window are dropped first.
+ */
+export function tripAllowed(seen, tripId, nowMs, gap = TRIP_SOCKET_GAP_MS, window = TRIP_SOCKET_WINDOW_MS) {
+  for (const id of Object.keys(seen)) if (nowMs - seen[id] >= window) delete seen[id];
   const last = seen[tripId];
-  if (last != null && nowMs - last < gap) return false;
+  if (last != null) {
+    if (nowMs - last < gap) return false;
+  } else if (Object.keys(seen).length >= TRIP_SOCKET_TRIPS_MAX) return false;
   seen[tripId] = nowMs;
-  const ids = Object.keys(seen);
-  if (ids.length > TRIP_SOCKET_TRIPS_MAX) for (const id of ids) if (nowMs - seen[id] >= gap) delete seen[id];
   return true;
 }

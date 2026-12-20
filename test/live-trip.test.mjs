@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { TRIP_CACHE_MAX, TRIP_TTL_MS, fetchTripStops, makeTripService, parseTripRequest, serviceDate, tripAllowed } from '../live/src/trip.mjs';
+import { TRIP_CACHE_MAX, TRIP_SOCKET_TRIPS_MAX, TRIP_TTL_MS, fetchTripStops, makeTripService, parseTripRequest, serviceDate, tripAllowed } from '../live/src/trip.mjs';
 
 const KEY = 'secret-key-not-real-123';
 const T0 = Date.UTC(2026, 11, 20, 18, 0, 0);
@@ -115,4 +115,12 @@ test('tripAllowed: one request per trip per 2 s per socket', () => {
   assert.equal(tripAllowed(seen, 'a', 2500), false);
   assert.equal(tripAllowed(seen, 'b', 2500), true);
   assert.equal(tripAllowed(seen, 'a', 3000), true);
+});
+
+test('tripAllowed: a socket cannot send unlimited distinct trip ids', () => {
+  const seen = {};
+  for (let i = 0; i < TRIP_SOCKET_TRIPS_MAX; i++) assert.equal(tripAllowed(seen, `t${i}`, 1000 + i), true);
+  assert.equal(tripAllowed(seen, 'new', 5000), false, 'over the cap');
+  assert.equal(tripAllowed(seen, 't0', 5000), true, 'a tracked trip still allowed after its gap');
+  assert.equal(tripAllowed(seen, 'new', 62_000), true, 'window passed');
 });
