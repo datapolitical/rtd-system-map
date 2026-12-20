@@ -41,6 +41,14 @@ const stops = { features: [
 const index = buildIndex({ directory, facilities, stops });
 const top = (q) => shortList(find(index, q));
 const names = (q) => top(q).flatMap(([, list]) => list.map((x) => describe(x).main));
+// The landmarks RTD's search layer names, drawn from the base map (#965).
+const landmarks = { features: [
+  point([-104.98, 39.7402], { name: 'Coors Field', address: 'Blake St @ 20th St' }),
+  point([-104.99, 39.737], { name: 'Denver Art Museum', address: '100 W 14th Ave' }),
+  point([-105.0, 39.75], { name: 'Downtown Aquarium', address: '700 Water St' }),
+] };
+const withLandmarks = buildIndex({ directory, facilities, stops, landmarks });
+const topPlace = (q) => shortList(find(withLandmarks, q));
 
 test('an exact route number comes first, before routes that only start with it', () => {
   const [[group, list]] = top('15');
@@ -119,6 +127,39 @@ test('a Park-n-Ride at a station is the station; the others are found by name', 
   assert.deepEqual(names('ken caryl'), ['Ken Caryl / C-470', 'Ken Caryl PnR Gate A']);
   assert.equal(placeKind({ class: 'PNR', spaces: 268 }), 'Park-n-Ride');
   assert.equal(placeKind({ class: 'TS', spaces: 0 }), 'Transit center');
+});
+
+// #965: a newcomer types where they want to go. The landmark layer the base map already draws
+// is searchable as a place, without a hardcoded list of names.
+test('a landmark is a place, found by its own name (#965)', () => {
+  assert.deepEqual(topPlace('coors field')[0][1][0].e.p.name, 'Coors Field');
+  assert.deepEqual(topPlace('denver art museum')[0][1][0].e.p.name, 'Denver Art Museum');
+  // A misspelling still finds it, as it does a station.
+  assert.equal(topPlace('coor field')[0][1][0].e.p.name, 'Coors Field');
+  assert.deepEqual(describe(find(withLandmarks, 'coors field').places[0]), {
+    main: 'Coors Field', sub: 'Landmark · Blake St @ 20th St', label: 'Coors Field, Landmark, Blake St @ 20th St',
+    mark: { kind: 'place', text: '★' },
+  });
+});
+
+test('choosing a landmark moves there and names the nearest station and routes (#965)', () => {
+  const hit = result(find(withLandmarks, 'coors field').places[0], withLandmarks);
+  assert.equal(hit.kind, 'place');
+  assert.deepEqual(hit.at, [-104.98, 39.7402]);
+  assert.equal(hit.note, 'Landmark · Blake St @ 20th St');
+  assert.match(hit.lead, /^Nearest station 16th Street \/ California, \d/);
+  const routes = hit.routes.map((x) => x.route);
+  assert.ok(routes.includes('15') && routes.includes('15L'), `routes at the station and the stop (${routes})`);
+});
+
+// The match alone places a group in its tier: a place whose name starts with the typing leads a
+// station that only has the word later ("Downtown" is the aquarium, not Littleton / Downtown).
+test('a place matched from its first word leads a station matched later (#965)', () => {
+  const dt = buildIndex({
+    directory: { ...directory, stations: [...directory.stations, { id: 99, name: 'Littleton / Downtown Station', label: 'Littleton / Downtown', at: [-105.015, 39.611], served: true, lines: 'C', buses: '' }] },
+    landmarks,
+  });
+  assert.equal(shortList(find(dt, 'downtown'))[0][1][0].e.p.name, 'Downtown Aquarium');
 });
 
 test('the list is never longer than eight, and every group that matched keeps a row', () => {
@@ -204,6 +245,54 @@ test('a station typed by part of its name leads the routes that match it worse (
   assert.equal(top('nion')[0][1][0].e.s.label, 'Union Station');
 });
 
+// #966: an intersection typed with "and" (or "&") finds the corner where both streets meet,
+// in either order, with St/Ave/Blvd optional -- and never a stop on a different street.
+const cornerStops = { features: [
+  point([-104.99, 39.74], { id: '1', name: '17th Ave & Broadway', lines: '15', heading: 'Eastbound' }),
+  point([-105.27, 40.00], { id: '2', name: '16th and Broadway', lines: 'HOP', heading: '' }),
+  point([-104.98, 39.74], { id: '3', name: 'W 13th Ave & Broadway', lines: '15', heading: 'Eastbound' }),
+  point([-104.97, 39.74], { id: '4', name: 'Broadway & W 13th Ave', lines: '15', heading: 'Westbound' }),
+  point([-104.9, 39.7], { id: '5', name: 'Colorado Blvd & 17th Ave', lines: '15', heading: 'Northbound' }),
+  point([-104.98, 39.73], { id: '6', name: 'S Broadway & W Alameda Ave', lines: '15', heading: 'Southbound' }),
+  point([-104.97, 39.73], { id: '7', name: 'W Alameda Ave & S Broadway', lines: '15', heading: 'Northbound' }),
+  point([-104.98, 39.7405], { id: '8', name: 'Colfax & Broadway Civic Center Station', lines: '15', heading: '' }),
+  point([-104.96, 39.74], { id: '9', name: '16th Street & Court Pl', lines: '15', heading: '' }),
+] };
+const corner = buildIndex({ directory: { routes: [], stations: [] }, facilities: { features: [] }, stops: cornerStops });
+const cornerNames = (q) => shortList(find(corner, q)).flatMap(([, list]) => list.map((x) => describe(x).main));
+
+test('an intersection finds the corner where both streets meet (#966)', () => {
+  for (const [q, streets] of [
+    ['17th and Broadway', ['17th', 'broadway']],
+    ['13th and Broadway', ['13th', 'broadway']],
+    ['Colorado and 17th', ['colorado', '17th']],
+    ['Broadway and Alameda', ['broadway', 'alameda']],
+    ['Colfax and Broadway', ['colfax', 'broadway']],
+    ['Broadway & 17th', ['17th', 'broadway']], // either order
+    ['17th Ave and Broadway Blvd', ['17th', 'broadway']], // St/Ave/Blvd optional
+    ['Court and 16th', ['court', '16th']], // a street whose name is also a kind ("Court Pl")
+  ]) {
+    const first = (cornerNames(q)[0] ?? '').toLowerCase();
+    for (const street of streets) assert.ok(first.includes(street), `${q}: ${first} names ${street}`);
+  }
+  // A number matches only itself: 17th is never 16th.
+  assert.ok(!cornerNames('17th and Broadway').some((n) => /16th/i.test(n)), '17th is not 16th');
+  // No stop at the corner: nothing on another street is presented as the match.
+  assert.deepEqual(cornerNames('Broadway and Yarrow'), []);
+});
+
+test('no stop at the corner: the nearest stops are offered, and said to be nearest (#966)', () => {
+  const near = buildIndex({ directory: { routes: [], stations: [] }, facilities: { features: [] }, stops: { features: [
+    point([-105.0000, 39.7400], { id: '11', name: 'Broadway & 20th Ave', lines: '15', heading: 'Northbound' }),
+    point([-105.0006, 39.7404], { id: '12', name: '20th Ave & Yarrow St', lines: '15', heading: 'Eastbound' }),
+    point([-104.0000, 39.0000], { id: '13', name: 'Broadway & 100th Ave', lines: '15', heading: '' }),
+  ] } });
+  const list = shortList(find(near, 'Broadway and Yarrow')).flatMap(([, items]) => items);
+  assert.ok(list.length > 0, 'the nearest stops are offered');
+  for (const item of list) assert.match(describe(item).sub, /^Nearest to broadway and yarrow\b/, `${describe(item).main} is said to be nearest`);
+  assert.ok(!list.some((item) => describe(item).main === 'Broadway & 100th Ave'), 'a stop far away is not offered');
+});
+
 const HAVE_REAL = ['directory.json', 'facilities.geojson', 'stops.geojson', 'routes.geojson']
   .every((f) => existsSync(new URL(`../public/data/${f}`, import.meta.url)));
 const realSkip = HAVE_REAL ? false : 'public/data is not built here';
@@ -272,6 +361,18 @@ test('a real route number still finds its route first (#549)', { skip: realSkip 
   const groups = shortList(find(real, route.route));
   assert.equal(groups[0][0], 'routes');
   assert.equal(groups[0][1][0].e.r.route, route.route);
+});
+
+// #965 on the real build: every landmark the base map draws is found by its own name.
+test('every real landmark is found by its name (#965)', { skip: realSkip }, () => {
+  const directory = readReal('directory.json');
+  const landmarks = readReal('landmarks.geojson');
+  const real = buildIndex({ directory, facilities: readReal('facilities.geojson'), stops: readReal('stops.geojson'), landmarks });
+  assert.ok(landmarks.features.length > 100, 'the real build has landmarks');
+  for (const f of landmarks.features) {
+    const name = f.properties.name;
+    assert.ok(find(real, name).places.some((x) => x.e.p.name === name), `"${name}" is not found as a place`);
+  }
 });
 
 // Chris, 2026-11-27: search is its own module that never reads sheet state, so the zoomable map

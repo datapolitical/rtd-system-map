@@ -570,8 +570,8 @@
 <form id="finder" role="search" aria-label="Search the map" autocomplete="off">
   <div class="bar">
     <svg class="glass" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.6" cy="8.6" r="5.7"/><path d="m12.9 12.9 4.3 4.3"/></svg>
-    <input id="search" type="text" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list" aria-label="Search routes, stations and stops"
-      placeholder="Search routes, stations, stops" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <input id="search" type="text" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list" aria-label="Search routes, stations, places and stops"
+      placeholder="Search routes, stations, places" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
     <button type="button" class="clear" aria-label="Clear search" hidden>&times;</button>
   </div>
   <div class="pop" hidden>
@@ -697,10 +697,16 @@
     // opening drawing is the finest sheet the opening view uses.
     const sheetZooms = families.filter(([name]) => name.startsWith('sheet-')).map(([, tz]) => tz);
     const openingSheetZoom = sheetZooms.length ? Math.max(...sheetZooms) : null;
+    // The map stages the opening drawing's tile managers at floor(drawing.zoom)
+    // (drawing-handoff.js), not at the fractional opening zoom: the opening view is a
+    // quarter step into the drawing's band, so that staged zoom is floor(z). Cover it,
+    // or the column one tile over is warmed only after the archive header -> directory
+    // chain (#968).
+    const stagedZoom = Math.floor(z);
     for (const [name, tz] of families) {
       if (name.startsWith('sheet-') && tz < openingSheetZoom) continue;
       const n = 2 ** tz;
-      const size = (512 * 2 ** z) / n; // a tile's width on the screen
+      const size = (512 * 2 ** stagedZoom) / n; // a tile's width on the screen
       const cx = ((lon + 180) / 360) * n;
       const cy = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2) * n;
       for (let x = Math.floor(cx - innerWidth / 2 / size); x <= Math.floor(cx + innerWidth / 2 / size); x++) {

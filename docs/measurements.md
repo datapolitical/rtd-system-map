@@ -25,7 +25,15 @@ follows the maintainer's sign-off.
       on slow 4G, where the map library alone takes about 2 s to download.
       Step 3's own basemap style drops the 117 KB sprite, which helps
       further. Re-measured 2026-11-05 against the floor as it now reads
-      (typical 4G): 1.7 s to rail.
+      (typical 4G): 1.7 s to rail. Re-measured live on 2026-12-19 (390×844,
+      Fast 4G 1.6 Mbps / 150 ms, 4× CPU, headless Chromium on a CI runner
+      with software GL): first visit paints the poster at 0.28 s, draws the
+      opening sheet at 7.8 s (dark 7.9 s) after 910 KB / 35 requests, and
+      the first tap answers at 13.7 s (dark 12.9 s); a return visit draws
+      the sheet at 5.0 s (dark 4.8 s) with 0 B network / 35 requests from
+      the service worker and answers the first tap at 10.6 s (dark 10.0 s).
+      Absolute times are inflated by SwiftShader rendering; see
+      `qa/960-load/REPORT.md`.
    2. **Build-step geometry and color.** Contrast-adjusted rail colors and
       bullet letter colors; computed shared track with per-line offsets
       (including one-way couplets); bus corridors with combined frequency.
