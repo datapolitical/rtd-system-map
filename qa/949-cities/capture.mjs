@@ -50,12 +50,14 @@ const srv = createServer(async (req, res) => {
 srv.listen(0, '127.0.0.1', () => console.log('PORT=' + srv.address().port));
 `;
 const server = spawn(process.execPath, ['--input-type=module', '-e', serverSrc], { stdio: ['ignore', 'pipe', 'inherit'] });
+let startTimer;
 const port = await new Promise((resolve, reject) => {
   let buf = '';
   server.stdout.on('data', (d) => { buf += d; const m = /PORT=(\d+)/.exec(buf); if (m) resolve(Number(m[1])); });
   server.on('exit', (c) => reject(new Error(`server exited ${c}`)));
-  setTimeout(() => { server.kill('SIGKILL'); reject(new Error('server start timeout: ' + buf)); }, 30000);
+  startTimer = setTimeout(() => { server.kill('SIGKILL'); reject(new Error('server start timeout: ' + buf)); }, 30000);
 });
+clearTimeout(startTimer);
 console.log(`serving public/ on ephemeral port ${port} (child pid ${server.pid})`);
 const base = `http://127.0.0.1:${port}`;
 
@@ -106,7 +108,7 @@ try {
         const m = window.sheetsMap;
         const all = m.getStyle().layers;
         const placeLayers = all.filter((l) => /^place-[\d.]+(-planned)?$/.test(l.id)).map((l) => l.id);
-        const transitLayers = all.filter((l) => l.source === 'routes' && (l.type === 'line' || l.type === 'symbol')).map((l) => l.id);
+        const transitLayers = all.filter((l) => String(l.source ?? '').startsWith('routes') && (l.type === 'line' || l.type === 'symbol')).map((l) => l.id);
         const places = m.queryRenderedFeatures({ layers: placeLayers })
           .map((f) => String(f.properties?.name ?? '').toUpperCase()).filter(Boolean);
         const transit = m.queryRenderedFeatures({ layers: transitLayers }).length;
@@ -125,6 +127,6 @@ try {
   console.log(`stopped server child pid ${server.pid}`);
 }
 await writeFile(new URL(`${label}/index.json`, out), JSON.stringify({ label, results, themeErrors }, null, 2));
-const bad = results.filter((r) => r.error || !r.transit);
+const bad = results.filter((r) => r.error || !r.transit || (label === 'after' && !r.places?.includes(r.place.toUpperCase())));
 if (bad.length) { console.error('captures with no transit drawn or an error:', bad.map((b) => b.name)); process.exitCode = 1; }
 console.log('done', results.length);
