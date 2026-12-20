@@ -1,0 +1,137 @@
+[
+  {
+    "id": "union-z12.5-light",
+    "url": "http://127.0.0.1:8788/?tiles=loose&theme=light#12.5/39.754278/-105.001775",
+    "zoom": 12.5,
+    "centre": {
+      "lng": -105.001775,
+      "lat": 39.754278
+    },
+    "transitLayers": 134,
+    "transitFeats": 1367,
+    "gatePass": true,
+    "tileSample": [
+      {
+        "url": "/tiles/ground/12/853/1554.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/12/853/1553.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/sheet-2/12/853/1554.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/sheet-2/12/853/1553.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/12/853/1554.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/12/853/1553.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      }
+    ],
+    "tileCount": 6
+  },
+  {
+    "id": "union-z12.5-dark",
+    "url": "http://127.0.0.1:8788/?tiles=loose&theme=dark#12.5/39.754278/-105.001775",
+    "zoom": 12.5,
+    "centre": {
+      "lng": -105.001775,
+      "lat": 39.754278
+    },
+    "transitLayers": 126,
+    "transitFeats": 1266,
+    "gatePass": true,
+    "tileSample": [
+      {
+        "url": "/tiles/ground/12/853/1554.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/12/853/1553.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/sheet-2/12/853/1554.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/sheet-2/12/853/1553.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/12/853/1554.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/12/853/1553.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      }
+    ],
+    "tileCount": 6
+  },
+  {
+    "id": "downtown-z10-light",
+    "url": "http://127.0.0.1:8788/?tiles=loose&theme=light#10/39.748/-104.997",
+    "zoom": 10,
+    "centre": {
+      "lng": -104.997,
+      "lat": 39.748
+    },
+    "transitLayers": 134,
+    "transitFeats": 2480,
+    "gatePass": true,
+    "tileSample": [
+      {
+        "url": "/tiles/ground/10/213/388.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/10/212/388.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/10/213/389.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/10/213/387.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/10/212/389.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      },
+      {
+        "url": "/tiles/ground/10/212/387.pbf",
+        "status": 200,
+        "ct": "application/x-protobuf"
+      }
+    ],
+    "tileCount": 18
+  }
+]

@@ -1,0 +1,108 @@
+
+> check:nightly
+> node qa/screen/nightly.mjs --skip-data --url http://127.0.0.1:8788 --out qa/.scratch/screen/nightly1497
+
+shot-1: 30 labels, 13 unstable, 4.746s
+shot-2: 30 labels, 0 unstable, 10.486s
+shot-3: 14 labels, 1 unstable, 5.209s
+shot-4: 26 labels, 0 unstable, 5.385s
+shot-5: 26 labels, 15 unstable, 15.075s
+pin-p14-rotated: 30 labels, 13 unstable, 6.847s
+pin-p01-8.9: 25 labels, 0 unstable, 5.48s
+pin-p01-9.7-ne: 12 labels, 4 unstable, 5.087s
+pin-p01-9.7-w: 16 labels, 8 unstable, 9.239s
+pin-p01-9.7-s: 12 labels, 8 unstable, 15.846s
+pin-p04: 14 labels, 9 unstable, 68.155s
+pin-p05-cc: 49 labels, 30 unstable, 5.482s
+pin-p05-eng: 52 labels, 32 unstable, 6.009s
+pin-p05-wm: 48 labels, 30 unstable, 7.723s
+pin-p05-9.7: 15 labels, 4 unstable, 18.484s
+pin-p05-osage: 35 labels, 14 unstable, 5.281s
+pin-p06-12.85: 37 labels, 14 unstable, 4.499s
+pin-p06-11.9: 27 labels, 16 unstable, 5.216s
+pin-p07: 50 labels, 31 unstable, 6.043s
+pin-p08-GC: 47 labels, 5 unstable, 5.679s
+pin-p01-8.9: 25 labels, 0 unstable, 5.39s
+pin-p01-9.7-ne: 12 labels, 0 unstable, 5.152s
+pin-p01-9.7-w: 16 labels, 1 unstable, 5.088s
+pin-p01-9.7-s: 12 labels, 1 unstable, 4.563s
+pin-p04: 14 labels, 0 unstable, 26.756s
+pin-p05-cc: 49 labels, 0 unstable, 5.343s
+pin-p05-eng: 52 labels, 1 unstable, 17.676s
+pin-p05-wm: 48 labels, 0 unstable, 5.81s
+pin-p05-9.7: 15 labels, 0 unstable, 12.6s
+pin-p05-osage: 35 labels, 0 unstable, 5.136s
+pin-p06-12.85: 37 labels, 0 unstable, 4.441s
+pin-p06-11.9: 27 labels, 0 unstable, 12.231s
+pin-p07: 50 labels, 0 unstable, 6.559s
+pin-p08-GC: 47 labels, 2 unstable, 6.758s
+pin-p14-rotated: 30 labels, 1 unstable, 4.807s
+
+coverage record (seed 2026-W51): /Users/myagent/mac-jobs.noindex/1497/wt/qa/.scratch/screen/nightly1497/browser/coverage.json
+coverage d0 dark (seed 2026-W51): cells 0/0 (-), never 0; stations 56/77 (73%), labels 100/134 drawn (75%), pins 13/13 (100%)
+coverage d0 light (seed 2026-W51): cells 0/0 (-), never 0; stations 56/77 (73%), labels 92/94 drawn (98%), pins 13/13 (100%)
+coverage d1 dark (seed 2026-W51): cells 0/0 (-), never 0; stations 25/77 (33%), labels 11/26 drawn (42%), pins 0/0 (-)
+coverage d1.5 dark (seed 2026-W51): cells 0/0 (-), never 0; stations 32/77 (42%), labels 117/256 drawn (46%), pins 8/8 (100%)
+coverage d1.5 light (seed 2026-W51): cells 0/0 (-), never 0; stations 32/77 (42%), labels 225/226 drawn (100%), pins 8/8 (100%)
+coverage d2 dark (seed 2026-W51): cells 0/0 (-), never 0; stations 14/77 (18%), labels 120/179 drawn (67%), pins 5/5 (100%)
+coverage d2 light (seed 2026-W51): cells 0/0 (-), never 0; stations 14/77 (18%), labels 146/149 drawn (98%), pins 5/5 (100%)
+pins measured across the district: 27 of 27 (100%)
+findings: 223 (7 faults) from 35 views
+  chrome-covers: 4
+  chrome-faint: 1
+  control-unnamed: 4
+  end-detached: 11
+  gap-thin: 18
+  ink-thin: 69
+  label-covered: 1
+  label-faint: 2
+  label-far: 8
+  label-jump: 1
+  label-under-control: 34
+  line-gap: 1
+  mark-covered: 9
+  name-missing: 5
+  names-uneven: 11
+  number-rotated: 33
+  number-sparse: 3
+  thumb-reach: 8
+measured this run (35 views, drawings 4, dark and light): label bus-number: 123/125, label bus-number-homeless: 9/9, label bus-stack: 18/18, label express-shield: 52/53, label freeway: 84/84, label letter: 114/230, label letter-chip: 126/210, label name: 263/308, label place: 22/27; mark airport-plane: 16/16, mark letter-chip: 68/68, mark mark: 313/313, mark pointer: 17/17, mark station: 995/995; line bus-pair: 34/34, line c10: 4625/4625, line c15: 12253/12253, line c3: 647/647, line c30: 8393/8393, line c5: 1736/1736, line c60: 7783/7783, line hall: 18/18, line rail: 21500/21500
+Measured in this run's views only: a sample of the district, not the whole network.
+id                kind                 status       result          shot    shotResult      targets                                                                                            
+p01-8.9           label-covered        open         missed          shot-4  missed          -denver airport -eastlake 124th -wheat ridge wa -jefferson co g -union stn -ridgegate park -lincoln
+p01-9.7-ne        label-covered        open         missed          shot-3  missed          -union stn                                                                                         
+p01-9.7-w         label-covered        open         missed          shot-3  missed          -jefferson co g -union stn                                                                         
+p01-9.7-s         label-covered        open         not reproduced  shot-3  missed                                                                                                             
+p02               label-far            not-a-fault  clean           shot-4  clean                                                                                                              
+p03-N             end-detached         open         missed          shot-3  missed                                                                                                             
+p03-G             end-detached         open         missed          shot-3  missed                                                                                                             
+p03-C             end-detached         open         missed          shot-3  missed                                                                                                             
+p04               line-wobble          open         missed          shot-3  missed                                                                                                             
+p05-cc            label-under-control  open         missed          shot-5  missed          -westminster -englewood                                                                            
+p05-eng           label-under-control  open         missed          shot-5  missed          -englewood                                                                                         
+p05-wm            label-under-control  open         missed          shot-5  missed          -commerce city  -westminster                                                                       
+p05-9.7           label-under-control  open         missed          shot-3  missed          -lincoln -ridgegate park                                                                           
+p05-osage         label-under-control  open         missed          shot-1  missed          -10th osage                                                                                        
+p06-12.85         label-cut            open         missed          shot-1  missed          -ball arena eli -empower field                                                                     
+p06-11.9          label-cut            open         missed          shot-2  missed          -ball arena eli -empower field                                                                     
+p07               names-uneven         open         found (partly)  shot-5  missed          -alameda -evans +colorado -yale                                                                    
+p08-NE            colour-close         open         not this stage                                                                                                                             
+p08-GC            colour-close         open         not this stage  shot-1  not this stage                                                                                                     
+p09-styles        judgment             open         not this stage                                                                                                                             
+p09-grid          judgment             open         not this stage  shot-1  not this stage                                                                                                     
+p10-control       truth-rail           not-a-fault  not this stage                                                                                                                             
+p11-yale          label-far            open         missed          shot-5  missed          -yale                                                                                              
+p12-live-switch   judgment             open         not this stage  shot-5  not this stage                                                                                                     
+p13-zoom-buttons  judgment             open         not this stage  shot-5  not this stage                                                                                                     
+p14-rotated       number-rotated       open         found           shot-1  found                                                                                                              
+p16-name-jump-12  label-jump           open         missed                                  -union station                                                                                     
+on the phone screenshots' own cameras: 18 pins judged; found 1, partly 0, missed 17
+
+pins this stage can judge: 18; found 1, partly 1, missed 16; not reproduced here: 1; not this stage's kind: 7
+controls: 499 clean labels, 0 raised a finding
+rules-only run: zero model calls
+/Users/myagent/mac-jobs.noindex/1497/wt/qa/.scratch/screen/nightly1497/browser/report.html
+wrote /Users/myagent/mac-jobs.noindex/1497/wt/qa/.scratch/screen/nightly1497/browser (35 views, 0 errors)
+pack: /Users/myagent/mac-jobs.noindex/1497/wt/qa/.scratch/screen/nightly1497/pack (1.9 MB)
+nightly: 5 groups (0 in the baseline), 495 s, peak 1819 MB
+wrote /Users/myagent/mac-jobs.noindex/1497/wt/qa/.scratch/screen/nightly1497/nightly.json
