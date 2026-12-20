@@ -85,6 +85,14 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   // gets another _updateSources to undo it (dump2: name-1.5 back at minzoom 24, idle).
   let lastZoom = null;
   let debugState = {};
+  // Gate changes wait for the frame boundary (#992). Changing a symbol layer's
+  // minzoom/maxzoom inside style._updateSources makes it visible after
+  // MapLibre has already decided placement and upload for the frame: a bucket
+  // that was empty at upload() then draws with no dynamic layout buffer
+  // ("Cannot read properties of undefined (reading 'updateData')"). show()
+  // records the wanted gate here; flushGates() writes it between frames.
+  let pendingGates = new Map();
+  let inFrame = false;
   // The crossfade expressions each fading layer was built with, so the rest state
   // can replace them with a plain opacity and movement can put them back.
   let fadePaint = new Map();
@@ -153,6 +161,21 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     settleTimer?.unref?.();
   }
 
+  // Write the gates show() asked for, between frames. Placement is asked to run
+  // again so a newly shown layer's bucket is built and uploaded before it is
+  // drawn: layer gates are not part of placement's own change detection.
+  function flushGates() {
+    if (!pendingGates.size) return;
+    const batch = pendingGates;
+    pendingGates = new Map();
+    for (const [layer, { minzoom, maxzoom }] of batch) {
+      if (layer.minzoom !== minzoom) layer.minzoom = minzoom;
+      if (layer.maxzoom !== maxzoom) layer.maxzoom = maxzoom;
+    }
+    map.style?.triggerSymbolPlacement?.();
+    map.triggerRepaint?.();
+  }
+
   // A neighbouring drawing's fading layers (#331) show only inside the ±LETTER_FADE window
   // around the edge the two drawings share, gated to that window so MapLibre hides them
   // outside it without another show(). (The live layers' own gates are all 0/24 — mapStyle
@@ -174,12 +197,14 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         const first = from.get(baseId(layer.id)) ?? 0;
         // show() runs from _updateSources on every frame of a move, but the gates it
         // computes change only when the drawing does (the fade window is a fixed span
-        // around an edge). Assigning an unchanged minzoom/maxzoom still marks the style
-        // changed and keeps isStyleLoaded() false through the whole sweep, so write only
-        // what differs: an idempotent show() leaves the style settled.
+        // around an edge). It records the change instead of writing it mid-frame (#992);
+        // flushGates() writes it after the frame, and only what differs, so an
+        // idempotent show() leaves the style settled.
         const gate = (minzoom, maxzoom) => {
-          if (layer.minzoom !== minzoom) layer.minzoom = minzoom;
-          if (layer.maxzoom !== maxzoom) layer.maxzoom = maxzoom;
+          if (layer.minzoom === minzoom && layer.maxzoom === maxzoom) { pendingGates.delete(layer); return; }
+          const waiting = pendingGates.get(layer);
+          if (waiting && waiting.minzoom === minzoom && waiting.maxzoom === maxzoom) return;
+          pendingGates.set(layer, { minzoom, maxzoom });
         };
         if (visible) gate(first, 24);
         else if (fading && Math.max(boundary - LETTER_FADE, first) < boundary + LETTER_FADE) {
@@ -188,6 +213,8 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         else { gate(24, 24); hidden.add(layer.id); }
       }
     }
+    // Called outside a frame (style load, a settle timer), writing now is safe.
+    if (!inFrame) flushGates();
   }
 
   function attachLayers(specs) {
@@ -225,6 +252,9 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     if (!map.isMoving()) settleOn(active);
   });
   map.on('idle', () => { resting = false; });
+  // The gates show() recorded during a frame are written once it has been drawn,
+  // so the next frame places and uploads the newly shown layers first (#992).
+  map.on('render', flushGates);
 
   map.on('style.load', () => {
     const style = map.style;
@@ -232,6 +262,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     restFor = null;
     restSettled = false;
     fadePaint = new Map();
+    pendingGates = new Map();
     const updateSources = style._updateSources.bind(style);
     const managers = style.tileManagers;
     // The camera a drawing will be shown with: the live view at the drawing's own
@@ -281,6 +312,8 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     // the staged sources before tile selection, then choose the drawing
     // before the same frame's symbol placement and paint.
     style._updateSources = (camera, coordinates) => {
+      inFrame = true;
+      try {
       const previousZoom = lastZoom;
       lastZoom = camera.zoom;
       // Only a zoom move turns the crossfade back on. A pan keeps the settled
@@ -371,6 +404,9 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       debugState.activeAfter = active.id;
       activeCovered = covered(active);
       if (!map.isMoving()) settleOn(active);
+      } finally {
+        inFrame = false;
+      }
     };
     if (!map.isMoving()) settleOn(active);
   });
