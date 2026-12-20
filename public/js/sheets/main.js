@@ -956,12 +956,18 @@ function namesOffChromeFor(drawing, rects, box) {
   const covered = [...new Set(coveredLabels(names, rects, at, scale))].sort();
   const off = new Set(edgeLabels(names, { width: box.width, height: box.height }, at, scale));
   const dropped = [...new Set([...covered, ...off])].sort();
+  // The name itself is judged by its words (`tx`): a row of terminus letters running to
+  // the screen's edge must not take the name with it (#947). Its letters keep the whole
+  // box (`bx`), so a chip that really runs off is still held off.
+  const coveredText = [...new Set(coveredLabels(names, rects, at, scale, 'tx'))].sort();
+  const offText = new Set(edgeLabels(names, { width: box.width, height: box.height }, at, scale, 'tx'));
+  const droppedText = [...new Set([...coveredText, ...offText])].sort();
   for (const id of ids) {
     // A name cut by the screen edge is left off whole, but its station's letters are held
     // at the mark, which is on the screen: they stay, so the bar is not left blank. Under a
     // control both go, the letters with the name they belong to.
     const chip = id.startsWith('letter-chip') || id.startsWith('letter-square');
-    const held = chip ? covered : dropped;
+    const held = id === `name-${n}` ? droppedText : chip ? covered : dropped;
     const clause = held.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', held]]] : null;
     const current = map.getFilter(id);
     // Our own clause from the last pass is not part of the base: strip it before
