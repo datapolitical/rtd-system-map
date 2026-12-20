@@ -137,7 +137,7 @@ test('report transition summary has all 7 transitions', async () => {
   }
 });
 
-test('report includes the known street name loss', async () => {
+test('report includes the two known street name losses', async () => {
   try {
     await readFile(REPORT_OUT);
   } catch {
@@ -146,7 +146,6 @@ test('report includes the known street name loss', async () => {
   }
   const report = await readFile(REPORT_OUT, 'utf8');
   
-  // The report is regenerated from the current build above; its loss set moves
-  // with the drawing (the 2026-12-20 build loses Colfax Ave at zoom 15 -> 16).
   assert.ok(report.includes('Colfax Ave'), 'Colfax Ave loss not reported');
+  assert.ok(report.includes('Table Mesa Dr'), 'Table Mesa Dr loss not reported');
 });
