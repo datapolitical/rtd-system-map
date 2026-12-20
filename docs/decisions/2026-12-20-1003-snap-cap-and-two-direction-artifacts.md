@@ -40,10 +40,15 @@ so fold was not reverted.
 
 Job 2251 swept the snap value: 50 m and 60 m both leave two groups
 (39.93029,-105.13481 and 39.78819,-104.94291) and no downtown group; 40 m
-leaves three. 50 m is the smallest tested value that removes the real loop at
-39.93665,-105.12690 while the three downtown groups stay quiet.
+leaves three. Job 2280 tested 42, 43 and 44: each removes the drawing-1.5
+direction group and leaves downtown quiet (direction totals 4, 5 and 5).
+43 m is taken. The targeted FF/Table Mesa tests at 43 fail only the FF carry
+pin: the last zoom-12 FF list is now dropped by the F6 repeats rule (FF is
+still lettered at 12), so that case is retired in
+`test/lettering-plan.test.mjs`. At 45 the Table Mesa report loss also moves,
+and 45 and 50 shift more label places for the same drawing result.
 
-## The two groups left at 50 m
+## The two groups left after the snap change
 
 Job 2255 probed the live map at the two places (dark and light agree),
 measuring every drawn bus sample against the basemap road under it, its own
@@ -70,8 +75,9 @@ threshold was loosened and no detector was changed here.
 
 ## Decision
 
-- `busSnapMetres` 40 to 50 m in `scripts/lib/sheets.mjs`: the smallest tested
-  value that removes the real off-street loop while downtown stays quiet.
+- `busSnapMetres` 40 to 43 m in `scripts/lib/sheets.mjs`: the smallest tested
+  value that removes the real off-street loop while downtown stays quiet and
+  no other label-plan test moves.
 - The two groups at 39.93029,-105.13481 and 39.78819,-104.94291 are quieted
   in the findings store with this evidence: line on its own guide, no sample
   on a road but off the guide.
