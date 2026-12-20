@@ -116,6 +116,7 @@ export function readTile(body, tile) {
  *   which for a few routes differs from GTFS (BOUND is BOND);
  * - timestamps arrive in milliseconds; a 2070 "no fix time" keeps the vehicle,
  *   dated to the snapshot, and names it in `uncertain`, never dropped or moved;
+ * - column 12 is the headsign (GraphQL only; the public feed has none);
  * - the stop column carries GraphQL's currentStop name (the page resolves it to the
  *   stop's coordinates to point at the next stop, #524), direction is null (GraphQL names
  *   it, GTFS-RT numbers it) and occupancy is
@@ -159,6 +160,7 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
       String(v.currentStop?.id ?? v.currentStop?.name ?? ''),
       null,
       v.stopSequence ?? v.currentStopSequence ?? v.currentStop?.sequence ?? null,
+      v.headsign || null, // column 12, beyond VEHICLE_COLUMNS: the page's decoder ignores it; Next Ride reads it
     ]);
   }
   return uncertain.length ? { at, list, uncertain } : { at, list };

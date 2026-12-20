@@ -1214,6 +1214,22 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   gap over 10 minutes (nobody has Live open) clears the window and the "already
   alerted" flag, so it can alert again when polling resumes.
 
+- **Trip stops** (`live/src/trip.mjs`, decided 2026-12-20). Over the page's
+  Live WebSocket (any socket, viewer or card) the page sends
+  `{"type":"trip","tripId":"<id>"}`; the relay answers on that socket only with
+  `{"type":"trip","tripId":"<id>","stops":[{"stopId","stopName","stopSequence","status","predictedArrival","predictedDeparture","scheduledArrival","scheduledDeparture","lat","lng"}],"at":<ms>}`,
+  or `{"type":"trip","tripId","error":"<short reason>"}` (`unavailable`,
+  `timeout`, `too many requests`). Stops come from RTD's GraphQL `tripTimes`
+  (same key, header, 10-second timeout and key back-off as the vehicles; the key
+  never reaches a log or a message). `status` is RTD's `tripStopStatus`; times are
+  epoch milliseconds as RTD sends them, or null; an unknown trip is `stops: []`.
+  If RTD's schema refuses the departure fields the query is retried without them
+  (departures null). One shared cache per trip for 15 seconds (`at` is when RTD
+  was asked), at most 200 trips, and one in-flight call per trip however many
+  sockets ask. Each socket may ask for a trip once every 2 seconds. A
+  GraphQL vehicle row also carries its headsign as element 12 (after
+  `VEHICLE_COLUMNS`; the page ignores it).
+
 ### Fault reports: the page reports its own faults (#305)
 
 The continuous map watches itself while it moves and posts at most one

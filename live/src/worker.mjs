@@ -13,6 +13,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { ALERTS_EVERY_MS, POLL_MS, VEHICLE_POLL_MS, alertsFrom, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList, wantsAlerts } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
 import { chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
+import { makeTripService, parseTripRequest, tripAllowed } from './trip.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
 import { MAX_BYTES, initialFaultState, recordReport, validateReport } from './faults.mjs';
 
@@ -40,6 +41,9 @@ export class LiveRoom extends DurableObject {
   // Memory only: reset when the object restarts, which is also when route names are logged again.
   backoff = makeBackoff();
   seenRoutes = new Set();
+  // Trip stops (live/src/trip.mjs): shared cache + in-flight sharing; per-socket limits in memory.
+  tripSeen = new WeakMap();
+  tripService = makeTripService({ getKey: () => this.env.RTD_GRAPHQL_API_KEY, log: (m) => console.log(m) });
 
   async fetch(request) {
     const { pathname } = new URL(request.url);
@@ -275,6 +279,8 @@ export class LiveRoom extends DurableObject {
   // with no stops, #13); an empty list with no alerts means its card closed. It is
   // answered at once, and polling is made sure of. Anything else anyone sends is ignored.
   async webSocketMessage(socket, text) {
+    const tripId = parseTripRequest(text);
+    if (tripId) return this.sendTrip(socket, tripId);
     if (typeof text !== 'string' || text.length > 2048 || !this.ctx.getTags(socket).includes('card')) return;
     const stops = watchList(text);
     if (!stops) return;
@@ -283,6 +289,13 @@ export class LiveRoom extends DurableObject {
     if (!stops.length && !alerts) return;
     await this.sendPredictions([{ socket, stops, alerts }]);
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
+  }
+
+  // A page tapped a vehicle: its stops go to that socket only. Always answered, quickly.
+  async sendTrip(socket, tripId) {
+    const seen = this.tripSeen.get(socket) ?? this.tripSeen.set(socket, {}).get(socket);
+    const reply = tripAllowed(seen, tripId, Date.now()) ? await this.tripService.trip(tripId) : { type: 'trip', tripId, error: 'too many requests' };
+    try { socket.send(JSON.stringify(reply)); } catch { /* gone: its close handler tidies up */ }
   }
 
   webSocketClose(socket, code, reason) {
