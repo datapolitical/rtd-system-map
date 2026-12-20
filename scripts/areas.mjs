@@ -1,5 +1,5 @@
 // Writes public/data/areas.geojson from the committed base map and the built
-// landmarks (#1007). Run after the landmarks exist: `npm run build:areas`.
+// landmarks (#1007). Run after the landmarks exist: `node scripts/areas.mjs`.
 // The full build writes the same file (scripts/build-data.mjs).
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
