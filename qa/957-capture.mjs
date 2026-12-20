@@ -1,5 +1,7 @@
-// Temporary capture for #957: phone viewport (390x844), light and dark, at the
-// three places the issue pins (zoom 17), before and after the road match.
+// Temporary capture for #957: phone viewport (390x844), light and dark, at
+// zooms 13-16 around the three places the issue pins, for a before or after
+// build. Each shot is taken only once transit is actually drawn (the screen
+// checks' own guard), so a blank frame can never pass as evidence.
 // Serves public/ itself, then uses the screen checks' own page setup and camera move.
 //   node qa/957-capture.mjs before|after
 import http from 'node:http';
@@ -47,12 +49,14 @@ const server = http.createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}`;
 
-// The three off-street rows in issue #957, at zoom 17 on their worst vertex.
+// The three off-street rows in issue #957, at their worst vertex.
 const PLACES = [
-  { id: '169L', lat: 39.83580, lon: -104.77033, zoom: 17 },
-  { id: 'NB', lat: 39.93788, lon: -105.58384, zoom: 17 },
-  { id: '52', lat: 39.76178, lon: -105.00528, zoom: 17 },
+  { id: '169L', lat: 39.83580, lon: -104.77033 },
+  { id: 'NB', lat: 39.93788, lon: -105.58384 },
+  { id: '52', lat: 39.76178, lon: -105.00528 },
 ];
+// The range the issue is judged over: the district pass's zooms and the phone's close view.
+const ZOOMS = [13, 14, 15, 16];
 const out = `qa/957-captures/${label}`;
 await mkdir(out, { recursive: true });
 const browser = await launch('chromium', { software: true });
@@ -69,21 +73,21 @@ try {
     await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
     const zooms = await page.evaluate(() => ({ ...window.sheetsZooms, max: window.sheetsMap.getMaxZoom(), min: window.sheetsMap.getMinZoom() }));
     const bs = bands(zooms, zooms.max);
-    for (const { id, lat, lon, zoom } of PLACES) {
-      // The phone map stops at its own maxZoom (16.6); request the issue's 17
-      // and settle on the closest camera the page allows.
+    for (const zoom of ZOOMS) {
       const target = Math.min(zoom, zooms.max);
       const band = bandAt(bs, target);
-      const actual = await page.evaluate(goTo, { zoom: target, lat, lon, expectId: band?.id ?? null });
-      let n = await page.evaluate(countTransitFeatures);
-      for (let tries = 0; n < 1 && tries < 10; tries++) {
-        await page.evaluate(() => { window.sheetsMap.triggerRepaint(); });
-        await page.waitForTimeout(1000);
-        n = await page.evaluate(countTransitFeatures);
+      for (const { id, lat, lon } of PLACES) {
+        const actual = await page.evaluate(goTo, { zoom: target, lat, lon, expectId: band?.id ?? null });
+        let n = await page.evaluate(countTransitFeatures);
+        for (let tries = 0; n < 1 && tries < 10; tries++) {
+          await page.evaluate(() => { window.sheetsMap.triggerRepaint(); });
+          await page.waitForTimeout(1000);
+          n = await page.evaluate(countTransitFeatures);
+        }
+        const rendered = await assertTransitRendered(page, { label: `${id} z${zoom} ${theme} ${label}` });
+        await page.screenshot({ path: `${out}/${id}-z${zoom}-${theme}.png` });
+        console.log(`${id} z${zoom} ${theme}: ${rendered} transit features at z${actual.zoom.toFixed(2)} ${actual.lat.toFixed(5)},${actual.lon.toFixed(5)}`);
       }
-      const rendered = await assertTransitRendered(page, { label: `${id} ${theme} ${label}` });
-      await page.screenshot({ path: `${out}/${id}-${theme}.png` });
-      console.log(`${id} ${theme}: ${rendered} transit features at z${actual.zoom.toFixed(2)} ${actual.lat.toFixed(5)},${actual.lon.toFixed(5)}`);
     }
     await context.close();
   }
