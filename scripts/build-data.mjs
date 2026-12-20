@@ -877,7 +877,7 @@ async function main() {
   // airport ramp is drawn on the streets the map already draws between its
   // entry and exit (scripts/lib/roadmatch.mjs; #957). A line on a loop or
   // facility drive the map does not draw stays where it is.
-  const pack = await readPack();
+  const pack = null;
   if (pack) {
     const roadChanges = [];
     geo.routes = matchRoads(geo.routes, {
