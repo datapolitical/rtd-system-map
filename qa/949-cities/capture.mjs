@@ -137,7 +137,12 @@ try {
       const names = [...new Set(rendered.filter((f) => /^place-/.test(String(f.layer?.id ?? ''))).map((f) => String(f.properties?.name ?? '')))].sort();
       const denver = m.querySourceFeatures('ground', { sourceLayer: 'place' }).filter((f) => /^denver$/i.test(String(f.properties?.name ?? '')));
       const pts = denver.map((f) => { const q = m.project(f.geometry.coordinates); return [Math.round(q.x), Math.round(q.y), f.properties.side, f.properties.place_moved]; });
-      return { names, pts };
+      const [dx, dy] = pts[0] ?? [0, 0];
+      const near = rendered.filter((f) => f.geometry?.type === 'Point').map((f) => {
+        const q = m.project(f.geometry.coordinates);
+        return { l: f.layer?.id, t: f.properties?.name ?? f.properties?.text ?? f.properties?.route ?? '', x: Math.round(q.x), y: Math.round(q.y), d: Math.round(Math.hypot(q.x - dx, q.y - dy)) };
+      }).filter((o) => o.d < 160).sort((a, b) => a.d - b.d).slice(0, 25);
+      return { names, pts, near };
     });
     console.log('DENVER diag normal', JSON.stringify(await read()));
     const tryIt = async (what, fn) => {
