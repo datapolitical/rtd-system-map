@@ -22,7 +22,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { textWidth } from '../glyphs.mjs';
 import { SIZES, metresPerPixel, toPx } from './sheets.mjs';
-import { BUS_NUMBER_FROM, BUS_STREET_FROM, PLACE_MAJOR_RANK, PLACE_SIZE, ROW_HEIGHT, placeClassesAt, sample } from '../../public/js/sheets/style.js';
+import { BUS_NUMBER_FROM, BUS_STREET_FROM, PLACE_MAJOR_RANK, PLACE_SIZE, RAIL_KEEPOUT, ROW_HEIGHT, placeClassesAt, sample } from '../../public/js/sheets/style.js';
 
 // The classes the page letters from the first sheet that draws neighbourhoods
 // inward, most important first. This is style.js's `classes` at `place-<n>`
@@ -298,6 +298,14 @@ export function roomOfSheet(drawn, sheet) {
       // A spare street name only fills free room (sheets.mjs, fillNames): a place name keeps its own.
       // The figures' one row and its halo, along the stretch they are set on.
       for (const part of lineParts(f.geometry.coordinates)) boxesAlong(part.map(px), listSize * 0.6 + 4, room);
+    } else if (sheet.whole && p.kind === 'rail-room') {
+      // The whole-district sheet keeps lettering off rail with an invisible
+      // collision-only symbol (style.js, keep-off): its box is the rail's own
+      // room, and it blocks place names even though it allows overlaps itself.
+      // Reserve the same box so a planned city name avoids it.
+      const [x, y] = path(f)[0];
+      const r = (RAIL_KEEPOUT.size + RAIL_KEEPOUT.offsetScale * Number(p.room ?? 0)) / 2 + RAIL_KEEPOUT.padding;
+      room.add([x - r, y - r, x + r, y + r]);
     } else if (numbers && p.kind === 'bus-stack') {
       // A list too long for its stretch is stacked in two rows, turned with the
       // street (style.js, busStack): the upright box around the turned text.
