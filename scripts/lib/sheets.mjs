@@ -273,9 +273,9 @@ export const SIZES = {
   // (24 m, streets.mjs) so its carriageways still draw as one line and a
   // branch can rejoin its source, and below the narrowest downtown block so
   // two streets are never made one. The rounding radius is capped separately.
-  // The snap is 43 m (was 40): the smallest tested that removes the off-street
+  // The snap is 45 m (was 40): the smallest tested that removes the off-street
   // loop at the Interlocken junction while the downtown grid stays quiet (#1003).
-  busSnapMetres: 43,
+  busSnapMetres: 45,
   busWeldMetres: 30,
   busRoundRadiusMetres: 30,
   busBridgeMetres: 110,
