@@ -296,7 +296,10 @@ export const PALETTES = {
     // busiest bus street had when bus streets were grey. Rail's own inks were set against it.
     railFloor: '#79818d',
     hall: '#243147', hallEdge: '#6a7a98',
-    mark: '#ffffff', markEdge: '#0e141d', name: '#f3f5f9', place: '#5f6b82', city: '#9ba5b8', streetName: '#5c6780', busStreetName: '#7b869b', number: '#c9d2e4', stop: '#aab6cf', waterName: '#7388a5',
+    // Basemap lettering inks clear 4.5:1 on every ground they sit on in both themes (#948): place and
+    // street names stay quieter than city names and transit, and the hall's length label stands
+    // stronger on the hall fill.
+    mark: '#ffffff', markEdge: '#0e141d', name: '#f3f5f9', place: '#a0abc0', city: '#bcc6d8', streetName: '#a0abc0', busStreetName: '#aab6cf', hallName: '#c5cfe0', number: '#c9d2e4', stop: '#aab6cf', waterName: '#90a4c0',
     // A picked bus route: the brightest ink on the sheet, nearly the station names', and no rail line's hue.
     pick: '#eef1f6',
   },
@@ -307,7 +310,7 @@ export const PALETTES = {
     busWash: { mid: [0.78, 0.07], top: [0.72, 0.09], strength: 0.9 },
     railFloor: '#70757c',
     hall: '#dcd8cf', hallEdge: '#979ba3',
-    mark: '#ffffff', markEdge: '#1b2230', name: '#161c28', place: '#8b8f98', city: '#555a63', streetName: '#8a8d95', busStreetName: '#73777f', number: '#3a4560', stop: '#566179', waterName: '#48667c',
+    mark: '#ffffff', markEdge: '#1b2230', name: '#161c28', place: '#4a4f59', city: '#424751', streetName: '#4a4f59', busStreetName: '#444953', hallName: '#333842', number: '#3a4560', stop: '#566179', waterName: '#3d5c73',
     pick: '#1d2433',
   },
 };
@@ -1173,10 +1176,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
         'text-padding': RAIL_KEEPOUT.padding, 'text-allow-overlap': true, 'text-rotation-alignment': 'viewport' },
       paint: { 'text-opacity': 0 } } : { filter: kind('rail'), ...unseen });
     // What a hall is, down its length; placed first, so a street's name gives way to it.
-    // Its halo keeps the walk's dots (the station's row of dots, above) off its letters.
+    // One halo, in the ground's ink: it keeps the walk's dots (the station's row of dots,
+    // above) off its letters and its ink clears 4.5:1 on the hall fill (#948).
     layer('hall-name', 'symbol', { filter: kind('hall-name'),
       layout: { 'symbol-placement': 'line-center', 'text-field': ['upcase', ['get', 'text']], 'text-font': FONT.medium, 'text-size': 9.5, 'text-letter-spacing': 0.18, 'text-padding': 6 },
-      paint: { 'text-color': c.place, 'text-halo-color': c.hall, 'text-halo-width': 1.6 } });
+      paint: { 'text-color': c.hallName, 'text-halo-color': c.ground, 'text-halo-width': 1.2 } });
     // A stop's ring holds its ground too: a route number never sits on a stop. One unseen
     // mark the size of the ring and a little air, placed before the numbers.
     if (n >= 4) layers.push({ id: `keep-off-stop-${n}`, type: 'symbol', source: `sheet-${n}`, filter: ['==', ['get', 'kind'], 'stop'], ...band,
