@@ -137,7 +137,7 @@ test('report transition summary has all 7 transitions', async () => {
   }
 });
 
-test('report includes the known street name loss, and the one #1003 resolved is gone', async () => {
+test('report includes the two known street name losses', async () => {
   try {
     await readFile(REPORT_OUT);
   } catch {
@@ -147,8 +147,5 @@ test('report includes the known street name loss, and the one #1003 resolved is 
   const report = await readFile(REPORT_OUT, 'utf8');
   
   assert.ok(report.includes('Colfax Ave'), 'Colfax Ave loss not reported');
-  // Table Mesa Dr was the second known loss. At the 45 m bus snap (#1003) a route
-  // list no longer takes every stretch near it, so the report no longer lists it:
-  // keep that as a guard that the loss stays fixed.
-  assert.ok(!report.includes('Table Mesa Dr'), 'Table Mesa Dr loss is back');
+  assert.ok(report.includes('Table Mesa Dr'), 'Table Mesa Dr loss not reported');
 });

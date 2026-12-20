@@ -512,9 +512,9 @@ const realCarryCases = [
   ['route-list', '38', [-104.92036, 39.7747], 14, 16],
   // Audit F6 (#834) leaves a route number off where every route it lists is already
   // named within a screen (390 px), so 11 of 12 FF lists at zoom 12 were dropped and
-  // the old pin named one of them. #1003's wider bus corner snap drops the last one
-  // too, by the same rule (FF is still lettered at 12), so there is no zoom-12 FF list
-  // left to carry and the case is retired rather than pinned to a place that is gone.
+  // the old pin named one of them. The surviving list stands at [-104.918381, 39.795022]
+  // and still carries 12 -> 14 -> 16.
+  ['route-list', 'FF', [-104.918381, 39.795022], 12, 14],
   // #834 removed the repeated ART list beside Champa St, letting the street name move
   // ~176 px along its own street; it still carries 14 -> 16.
   ['street-name', 'Champa St', [-104.991509, 39.748665], 14, 16],
