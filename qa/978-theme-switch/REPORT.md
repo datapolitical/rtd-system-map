@@ -68,16 +68,21 @@ A supplementary hardware-GPU probe (Apple M2 Pro, Metal, CPU 4x) measured the
 tap's first task at 287-387 ms before the idle warming and active-drawing trim,
 with the following frame-split chunks at 73-164 ms each.
 
-Raw numbers: `before-light.json`, `before-dark.json`, `after.json`. Endpoint
-captures: `before-light.png`, `before-dark.png`, `after-light.png`,
-`after-dark.png`.
+Raw numbers: `before-light.json`, `before-dark.json`, `after.json`. The
+endpoint captures the job took (`before-light.png`, `before-dark.png`,
+`after-light.png`, `after-dark.png`) drew no transit at all (the Mac job had no
+built data), so they were removed rather than kept as misleading evidence; the
+timings above are from the same runs and carry the same caveat.
+`capture.mjs` retakes them with the transit guard and a per-frame flash diff
+(`node qa/978-theme-switch/capture.mjs`).
 
 ## No flash of mixed themes
 
-`no-flash-mid.png` is the first painted frame 30 ms after the tap at z13.6
-(a crossfade edge, handoff `needed` = [2.5, 0, 3]); `no-flash-final.png` is the
-same view settled. Pixel comparison: 31 of 2,962,440 pixels differ, maximum
-channel delta 1 (antialiasing). At z14 the two were pixel-identical.
+The two frames compared (first painted frame 30 ms after the tap at z13.6, a
+crossfade edge, handoff `needed` = [2.5, 0, 3]; and the same view settled):
+31 of 2,962,440 pixels differ, maximum channel delta 1 (antialiasing). At z14
+the two were pixel-identical. Those frames drew no transit either, so they are
+not kept; `capture.mjs` repeats the comparison with transit drawn.
 
 ## Verification
 
