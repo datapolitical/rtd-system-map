@@ -1043,7 +1043,11 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const plannedPlace = ['has', 'side'];
     layers.push({ id: `place-${n}-planned`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
       filter: [...placeFilter, plannedPlace],
-      layout: { ...placeLayout, 'text-anchor': ['get', 'side'], 'text-radial-offset': areaDrawing ? 0.4 : 0.9 },
+      // The plan already proved this name clear of every reserved label and line,
+      // so MapLibre must not drop it again for the ink the plan cannot see (an
+      // invisible keep-off mark, a station's own collision box). Without this,
+      // DENVER is placed in the plan but never drawn at the widest zooms (#949).
+      layout: { ...placeLayout, 'text-anchor': ['get', 'side'], 'text-radial-offset': areaDrawing ? 0.4 : 0.9, 'text-allow-overlap': true },
       paint: placePaint });
     layers.push({ id: `place-${n}`, type: 'symbol', source: 'ground', 'source-layer': 'place', ...band,
       filter: [...placeFilter, ['!', plannedPlace]],
