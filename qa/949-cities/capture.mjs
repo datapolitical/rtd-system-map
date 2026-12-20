@@ -104,16 +104,17 @@ try {
       await page.waitForTimeout(900);
       const name = `${s.place}-z${s.zoom}-${theme}.png`;
       await page.screenshot({ path: new URL(`${label}/${name}`, out).pathname });
-      const info = await page.evaluate(({ lat, lon }) => {
+      const info = await page.evaluate(() => {
         const m = window.sheetsMap;
         const all = m.getStyle().layers;
         const placeLayers = all.filter((l) => /^place-[\d.]+(-planned)?$/.test(l.id)).map((l) => l.id);
-        const transitLayers = all.filter((l) => String(l.source ?? '').startsWith('routes') && (l.type === 'line' || l.type === 'symbol')).map((l) => l.id);
-        const places = m.queryRenderedFeatures({ layers: placeLayers })
+        const rendered = m.queryRenderedFeatures();
+        const places = rendered.filter((f) => /^place-/.test(String(f.layer?.id ?? '')))
           .map((f) => String(f.properties?.name ?? '').toUpperCase()).filter(Boolean);
-        const transit = m.queryRenderedFeatures({ layers: transitLayers }).length;
-        return { zoom: m.getZoom(), places: [...new Set(places)].sort(), transit, placeLayers: placeLayers.length };
-      }, { lat: p.lat, lon: p.lon }).catch((e) => ({ error: String(e).slice(0, 300) }));
+        const transit = rendered.filter((f) => String(f.layer?.source ?? '').startsWith('routes')).length;
+        const sources = [...new Set(rendered.map((f) => String(f.layer?.source ?? '')))].sort();
+        return { zoom: m.getZoom(), places: [...new Set(places)].sort(), transit, placeLayers: placeLayers.length, rendered: rendered.length, sources };
+      }).catch((e) => ({ error: String(e).slice(0, 300) }));
       results.push({ name, place: s.place, zoom: s.zoom, theme, ...info });
       console.log(name, JSON.stringify(info));
     }

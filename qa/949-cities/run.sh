@@ -28,7 +28,7 @@ await writeFile('public/index.html', out.html);
 }
 
 strip_stamp
-node qa/949-cities/capture.mjs before
+node qa/949-cities/capture.mjs before || echo "before capture failed; continuing to after"
 
 npm run build:basenames
 node scripts/tiles.mjs
