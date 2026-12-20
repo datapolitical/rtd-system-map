@@ -1229,6 +1229,28 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   sockets ask. Each socket may ask for a trip once every 2 seconds. A
   GraphQL vehicle row also carries its headsign as element 12 (after
   `VEHICLE_COLUMNS`; the page ignores it).
+- **Vehicle row fields (live/src/graphql.mjs).** Elements 0-11 are
+  `VEHICLE_COLUMNS` (id, route, trip, direction, lon, lat, bearing, at,
+  occupancy, stop, status, stop_sequence); 12 is the headsign or null; 13 is
+  GraphQL's `directionName` (as RTD sends it, such as "North" or "Inbound")
+  or null. Element 3, GTFS-RT's numeric direction, stays null from GraphQL.
+  Occupancy (element 8) is GTFS-RT's number 0-8, mapped from RTD GraphQL's
+  names in order: Quiet, MildlyFull, ModeratelyFull, VeryFull, Crowded, Full,
+  NotAcceptingPassengers, NoDataAvailable, NotBoardable (the names are in
+  rtd-departures `src/lib.mjs`, checked there against RTD's schema; the
+  GTFS-RT spec's names such as ManySeatsAvailable are still accepted but RTD
+  does not send them). An unknown or missing name is null.
+- **No-trip vehicles, only on request.** GraphQL also reports vehicles with
+  no trip (deadheading, between runs, parked). A socket opened with
+  `?all=1` (`/live/stream?all=1`, passed through by `functions/live/stream.js`)
+  is sent them in the same `vehicles.list`, as rows with element 2 (trip)
+  null; element 1 (route) is RTD's value or null. The relay knows no garages,
+  so none are left out: the page filters. Every other socket, including this
+  map's, is sent only trip vehicles, byte for byte as before: the no-trip
+  rows are kept apart from the stored state (`live/src/worker.mjs`,
+  `NOTRIP_KEY`) and added per socket. Delta messages to an `all` socket carry
+  elements 12 and 13 too, and a route or trip that became null is sent as an
+  empty string; other sockets' deltas still carry only the twelve columns.
 
 ### Fault reports: the page reports its own faults (#305)
 
