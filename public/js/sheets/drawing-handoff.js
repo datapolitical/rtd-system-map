@@ -311,9 +311,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
     // MapLibre sets manager.used from visible layers before this call. Add
     // the staged sources before tile selection, then choose the drawing
     // before the same frame's symbol placement and paint.
-    style._updateSources = (camera, coordinates) => {
-      inFrame = true;
-      try {
+    const updateFrame = (camera, coordinates) => {
       const previousZoom = lastZoom;
       lastZoom = camera.zoom;
       // Only a zoom move turns the crossfade back on. A pan keeps the settled
@@ -404,9 +402,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       debugState.activeAfter = active.id;
       activeCovered = covered(active);
       if (!map.isMoving()) settleOn(active);
-      } finally {
-        inFrame = false;
-      }
+    };
+    style._updateSources = (camera, coordinates) => {
+      inFrame = true;
+      try { updateFrame(camera, coordinates); } finally { inFrame = false; }
     };
     if (!map.isMoving()) settleOn(active);
   });
