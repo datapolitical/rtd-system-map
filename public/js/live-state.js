@@ -16,6 +16,20 @@ export const NOTE_MS = 7000;
 /** Age uses the feed's own timestamp; receipt of an old cached snapshot cannot freshen it. */
 export const positionAge = (latest, now) => latest?.vehicles?.at > 0 ? Math.max(0, now / 1000 - latest.vehicles.at) : null;
 
+/**
+ * How a readout that names buses (Go) may read the positions at `now` (ms): `current` while
+ * the feed's own timestamp is no older than STALE_S, the same boundary as Live's pulse;
+ * `stale` after that, a last snapshot that is no longer live; with no snapshot at all,
+ * `waiting` inside the first WAIT_MS and `down` after it. `age` is in seconds, or null.
+ */
+export function positionsState(feedAt, now, waited) {
+  if (feedAt > 0) {
+    const age = Math.max(0, now / 1000 - feedAt);
+    return { state: age > STALE_S ? 'stale' : 'current', age };
+  }
+  return { state: waited < WAIT_MS ? 'waiting' : 'down', age: null };
+}
+
 export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false, preparing = false }) {
   const age = positionAge(latest, now);
   const stale = age != null && age > STALE_S;
