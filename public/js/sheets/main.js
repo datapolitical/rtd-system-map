@@ -1963,7 +1963,7 @@ const ensureLive = () => (liveView ? Promise.resolve(liveView) : (startingLive ?
     window.sheetsLive = liveView; // QA hooks (capture.mjs), like window.sheetsMap
     return liveView;
   } catch {
-    status.textContent = 'Live positions aren’t loading right now. Try Live again.';
+    status.textContent = globalThis.navigator?.onLine === false ? 'You’re offline.' : 'Live positions aren’t loading right now. Try Live again.';
     placeKey();
     return null;
   } finally { startingLive = null; liveButton.setAttribute('aria-busy', 'false'); }
