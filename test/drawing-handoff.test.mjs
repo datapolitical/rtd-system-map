@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DRAWINGS, LETTER_FADE, SHEETS, drawingAt, sheetStyle, PALETTES } from '../public/js/sheets/style.js';
-import { drawingHandoff, installDrawingLayers, SETTLE_MS } from '../public/js/sheets/drawing-handoff.js';
+import { drawingHandoff, installDrawingLayers, installDrawingLayersSoon, SETTLE_MS } from '../public/js/sheets/drawing-handoff.js';
 import { withLandmarks } from '../public/js/sheets/zoomin.js';
 
 const [first, second, third, fourth] = DRAWINGS;
@@ -113,8 +113,35 @@ test('repairing an inverted pair moves the old anchor below an interleaved outsi
   assert.equal(map.getLayer(overlay.id), overlay);
 });
 
+test('the other drawings install in short slices, not one long task (#970)', async () => {
+  // A tap queued during the install waits for the whole task, so adding hundreds of layers
+  // at once made a tap just after load answer late. A clock that advances with each layer
+  // shows the slice budget is kept; the one-shot install would spend all 100 in one turn.
+  let clock = 0;
+  const { map } = layerRegistry({ layers: [], sources: {} });
+  const add = map.style.addLayer;
+  map.style.addLayer = (spec, before) => { clock += 1; add(spec, before); };
+  const specs = Array.from({ length: 100 }, (_, i) => ({ id: `layer-${i}`, type: 'background' }));
+  const queue = [];
+  let attached = 0;
+  const done = installDrawingLayersSoon(map, specs, {
+    budget: 5, now: () => clock, schedule: (fn) => queue.push(fn), afterSlice: () => attached++,
+  });
+  const slices = [];
+  while (queue.length) {
+    const start = clock;
+    queue.shift()();
+    slices.push(clock - start);
+  }
+  await done;
+  assert.ok(slices.length > 15, `the install yields between slices (${slices.length})`);
+  assert.ok(Math.max(...slices) <= 6, `each slice stays within the budget: ${slices.join(',')}`);
+  assert.equal(attached, slices.length, 'what each slice added is attached before the next');
+  assert.deepEqual(map.getLayersOrder(), specs.map((s) => s.id), 'and every layer ends up in order');
+});
+
 // A MapLibre stand-in with just what drawingHandoff reaches into.
-function fakeMap(zoom, initial, { moving = true, covered = null, from = null } = {}) {
+function fakeMap(zoom, initial, { moving = true, covered = null, from = null, now = null } = {}) {
   const sets = ['ground', 'sheet', 'routes'];
   const isCovered = (id) => covered === null || covered.includes(id);
   const managers = Object.fromEntries(DRAWINGS.flatMap(({ id }) => sets.map((set) => [`${set}-${id}`, {
@@ -148,8 +175,9 @@ function fakeMap(zoom, initial, { moving = true, covered = null, from = null } =
       else { layer.paint[prop] = value; paintWrites.push([id, prop, value]); }
     },
     getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => state.moving,
+    easeTo: (options) => { state.eased = options; },
   };
-  const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
+  const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false, ...(now ? { now } : {}) });
   handlers['style.load']();
   return { map, managers, style, handoff, queried, layers, paintWrites, setMoving: (v) => { state.moving = v; }, fire: (type) => { handlers[type]?.(); return type === 'render' ? Promise.resolve() : undefined; },
     update: (z) => style._updateSources({ zoom: z }, []) };
@@ -182,6 +210,61 @@ test('on a fast zoom the band and the next drawing are requested before the boun
   // drawn until the incoming one is ready, and a reversal makes the old drawing
   // the next one again, so one step of look-ahead covers both directions.
   assert.ok(!used.includes(fourth), 'no speculative drawing further ahead');
+});
+
+test('a slow band makes a programmatic zoom fetch the landing, not every band it passes (#1067)', () => {
+  // On a phone network each band's archives compete with the landing drawing's.
+  // easeTo announces its end zoom; when the band under the camera has not
+  // arrived after a moment, the handoff requests the landing instead and
+  // leaves the bands between alone. The overview stays as cover.
+  const end = DRAWINGS.at(-1);
+  let clock = 0;
+  const { managers, update, map } = fakeMap(second.zoom, second, { moving: true, covered: [second.id], now: () => clock });
+  map.easeTo({ zoom: end.zoom });
+  update(11.2); // the 11 drawing is now wanted, and only the overview can draw
+  assert.ok(!sheetUsed(managers).includes(end), 'nothing is committed on the first frame');
+  clock = 700;
+  update(11.3);
+  const used = sheetUsed(managers);
+  assert.ok(used.includes(second), 'the drawing on screen stays requested as cover');
+  assert.ok(used.includes(end), 'the announced landing is requested once the band is late');
+  assert.ok(!used.includes(DRAWINGS[3]), 'the band passed through is not downloaded');
+});
+
+test('a fast band keeps the band-by-band handoff (#1067)', () => {
+  // With every band covered at once (a fast link) the landing is never fetched
+  // instead of the band: nothing changes for a fast network.
+  const end = DRAWINGS.at(-1);
+  let clock = 0;
+  const { managers, update, map } = fakeMap(second.zoom, second, { moving: true, now: () => clock });
+  map.easeTo({ zoom: end.zoom });
+  update(11.2);
+  clock = 700;
+  update(11.3);
+  assert.ok(!sheetUsed(managers).includes(end), 'no landing-only switch when the band arrives');
+});
+
+test('a zoom that reverses stops fetching its old landing (#1067)', () => {
+  const end = DRAWINGS.at(-1);
+  const { managers, update, map } = fakeMap(first.zoom, first, { moving: true });
+  map.easeTo({ zoom: end.zoom });
+  update(12.5);
+  update(11.5); // more than 0.75 back from the furthest point
+  assert.ok(!sheetUsed(managers).includes(end), 'the abandoned landing is dropped');
+});
+
+test('the landing is forgotten at moveend, so a short zoom loads its own band (#1067)', () => {
+  const end = DRAWINGS.at(-1);
+  const { managers, update, map, setMoving, fire } = fakeMap(first.zoom, first, { moving: true });
+  map.easeTo({ zoom: end.zoom });
+  update(11.4);
+  assert.ok(sheetUsed(managers).includes(end), 'fetching the announced landing mid-move');
+  setMoving(false);
+  fire('moveend');
+  update(11.4);
+  const used = sheetUsed(managers);
+  assert.ok(!used.includes(end), 'the landing is not kept once the camera stopped short');
+  assert.ok(used.includes(DRAWINGS.find((d) => d.zoom === 11)), 'the band under the camera is requested');
 });
 
 test('during a move the whole-district drawing keeps its first local drawing', () => {
