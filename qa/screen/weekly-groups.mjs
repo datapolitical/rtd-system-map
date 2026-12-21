@@ -36,9 +36,10 @@ export async function main(argv) {
   const trusted = journeyTrusted(await readFile(path.join(HERE, 'look/models.md'), 'utf8').catch(() => ''));
   const run = runInfo(process.env, arg('--site') ?? NIGHTLY.site);
   const groups = weeklyGroups(report, { trusted, link: run.site });
+  const skipped = report.skipped ?? null;
   const out = arg('--out') ?? path.join(dir, 'weekly.json');
-  await writeFile(out, JSON.stringify({ version: 1, made: new Date().toISOString(), run, summary: { failed: [], model: { calls: report.stats?.calls ?? null, tokens: report.stats ? (report.stats.input ?? 0) + (report.stats.output ?? 0) : null, cost: report.stats?.cost ?? null }, traceWrongHeld: trusted ? 0 : (report.traceWrong ?? []).length }, groups }, null, 1) + '\n');
-  console.log(`weekly: ${groups.length} confirmed model fault(s)${trusted ? '' : `; ${(report.traceWrong ?? []).length} trace-wrong held back (journey questions not trusted)`}; wrote ${out}`);
+  await writeFile(out, JSON.stringify({ version: 1, made: new Date().toISOString(), run, summary: { failed: [], model: { calls: report.stats?.calls ?? null, tokens: report.stats ? (report.stats.input ?? 0) + (report.stats.output ?? 0) : null, cost: report.stats?.cost ?? null, skipped }, traceWrongHeld: trusted ? 0 : (report.traceWrong ?? []).length }, groups }, null, 1) + '\n');
+  console.log(`weekly: ${groups.length} confirmed model fault(s)${trusted ? '' : `; ${(report.traceWrong ?? []).length} trace-wrong held back (journey questions not trusted)`}${skipped ? `; model step skipped: ${skipped}` : ''}; wrote ${out}`);
   return 0;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).then((c) => { process.exitCode = c; }).catch((e) => { console.error(e.stack ?? e); process.exitCode = 2; });

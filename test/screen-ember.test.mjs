@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { makeModel, opencodeCommand, engineOf } from '../qa/screen/look/model.mjs';
-import { askOrNull } from '../qa/screen/look/weekly.mjs';
+import { askOrNull, runWeeklyOptional, weeklyLine } from '../qa/screen/look/weekly.mjs';
 import { judgeCommand } from '../qa/screen/look/judge.mjs';
 import { driftPlan, driftAlert, driftRow } from '../qa/screen/look/drift.mjs';
 import { CONFIG } from '../qa/screen/config.mjs';
@@ -124,4 +124,57 @@ test('weekly.mjs command line: the stations file path points at public/data from
   const src = readFileSync(new URL('../qa/screen/look/weekly.mjs', import.meta.url), 'utf8');
   const rel = src.match(/new URL\('([^']*stations\.geojson)'/)[1];
   assert.equal(rel, '../../../public/data/stations.geojson');
+});
+
+// A run folder with one view: the weekly step's critique reads its rider.png.
+async function weeklyRun() {
+  const d = await mkdtemp(join(tmpdir(), 'ember-run-'));
+  await mkdir(join(d, 'dark', 'v1'), { recursive: true });
+  await writeFile(join(d, 'dark/v1/record.json'), JSON.stringify({ id: 'v1', theme: 'dark', drawing: 0, size: { dpr: 3 } }));
+  await writeFile(join(d, 'dark/v1/rider.png'), await readFile(await png(join(d, 'dark/v1'))));
+  return d;
+}
+
+test('weekly model step is optional: a command that cannot start is a skipped report, not a failed run', async () => {
+  const d = await weeklyRun();
+  const command = async () => { throw Object.assign(new Error('spawn opencode ENOENT'), { code: 'ENOENT' }); };
+  const rep = await runWeeklyOptional(d, { stations: [], command, logPrefix: join(d, 'scratch') });
+  assert.match(rep.skipped, /spawn opencode ENOENT/);
+  assert.deepEqual(rep.traceWrong, []);
+  assert.equal(rep.stats, null);
+  const saved = JSON.parse(await readFile(join(d, 'model-report.json'), 'utf8'));
+  assert.match(saved.skipped, /spawn opencode ENOENT/);
+  assert.equal(saved.critique, null);
+});
+
+test('weekly model step: a command that works returns its report, with no skip', async () => {
+  const d = await weeklyRun();
+  const command = async () => ({ text: JSON.stringify({ works: [], doesNotWork: [], biggestFixes: [] }), usage: { input: 3, output: 2, cost: 0 } });
+  const rep = await runWeeklyOptional(d, { stations: [], command, logPrefix: join(d, 'scratch') });
+  assert.equal(rep.skipped, undefined);
+  assert.deepEqual(rep.critique.biggestFixes, []);
+  assert.equal(rep.stats.calls, 1);
+  assert.equal(JSON.parse(await readFile(join(d, 'model-report.json'), 'utf8')).skipped, undefined);
+});
+
+test('weekly line: the same shape for a run and a skip', () => {
+  assert.equal(weeklyLine({ skipped: 'spawn opencode ENOENT' }), 'weekly model step skipped: spawn opencode ENOENT');
+  assert.equal(weeklyLine({ stats: { calls: 2, input: 10, output: 5, cost: 0 }, seconds: 3, traceWrong: [{}, {}] }), 'weekly model step: 2 calls, 15 tokens, cost 0, 3s; trace-wrong 2');
+});
+
+test('weekly groups: a skipped model report still makes a weekly file, carrying the reason', async () => {
+  const d = await mkdtemp(join(tmpdir(), 'ember-groups-'));
+  await writeFile(join(d, 'model-report.json'), JSON.stringify({ model: 'm-free', skipped: 'spawn opencode ENOENT', critique: null, trace: [], traceWrong: [], secondLook: {}, stats: null, seconds: 0 }));
+  const out = execFileSync('node', ['qa/screen/weekly-groups.mjs', d, '--out', join(d, 'weekly.json')], { encoding: 'utf8' });
+  assert.match(out, /model step skipped: spawn opencode ENOENT/);
+  const w = JSON.parse(await readFile(join(d, 'weekly.json'), 'utf8'));
+  assert.equal(w.groups.length, 0);
+  assert.equal(w.summary.model.skipped, 'spawn opencode ENOENT');
+});
+
+test('run.mjs uses the optional weekly step and prints its line, so a missing model cannot fail the run', () => {
+  const src = readFileSync(new URL('../qa/screen/run.mjs', import.meta.url), 'utf8');
+  assert.match(src, /runWeeklyOptional\(/);
+  assert.match(src, /weeklyLine\(rep\)/);
+  assert.doesNotMatch(src, /rep\.stats\.calls/);
 });

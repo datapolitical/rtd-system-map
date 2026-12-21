@@ -4,6 +4,8 @@
 // `trace-wrong` only when the second call gives the same wrong answer. Everything else is rules
 // (check:screen, zero model calls); this file runs only under --weekly.
 //   node qa/screen/look/weekly.mjs RUN_DIR [--max-questions N] [--max-calls N] [--model M] [--questions-only|--critique-only] [--scratch DIR]
+// The `--weekly` step of run.mjs uses runWeeklyOptional: a model that cannot run is reported as skipped, never
+// fails the run (the captures and the rules are already on disk).
 // --scratch DIR keeps the model cache under DIR, so a second measurement on the same captures is a real second reading, not cache hits.
 // The model sees the rider's screen alone, never the record. Pictures are the map's own captures.
 import { readFile, writeFile } from 'node:fs/promises';
@@ -132,9 +134,9 @@ export async function askOrNull(m, args, count) {
   return null;
 }
 
-export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuestions = 24, stations = [], critiqueOnly = false, questionsOnly = false, logPrefix = 'qa/.scratch/screen' } = {}) {
+export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuestions = 24, stations = [], critiqueOnly = false, questionsOnly = false, logPrefix = 'qa/.scratch/screen', command = null } = {}) {
   const records = await loadRecords(runDir);
-  const m = makeModel({ logFile: `${runDir}/model-calls.jsonl`, cacheDir: `${logPrefix}/model-cache`, maxCalls });
+  const m = makeModel({ logFile: `${runDir}/model-calls.jsonl`, cacheDir: `${logPrefix}/model-cache`, maxCalls, ...(command ? { command } : {}) });
   const started = Date.now();
   // Which whole-view rubric rows, if any, the model may score. Calibration is a separate, frozen,
   // held-out measurement (#606); until a row clears its floors this says none, and the report says so.
@@ -192,6 +194,28 @@ export async function runWeekly(runDir, { model = MODEL, maxCalls = 60, maxQuest
   report.seconds = Math.round((Date.now() - started) / 1000);
   await writeFile(`${runDir}/model-report.json`, JSON.stringify(report, null, 1));
   return report;
+}
+
+const oneLine = (e) => String(e?.message ?? e).split('\n')[0].slice(0, 300);
+
+/** The weekly model step as an optional step: the captures and the rules are already on disk, so a model that
+ * cannot run (no `opencode` command, no route, a call cap) must not take the run down with it. It writes a report
+ * with `skipped` and no faults, so the weekly file and the findings list still have something to read, and returns
+ * it. A model step that runs returns its report unchanged. */
+export async function runWeeklyOptional(runDir, opts = {}) {
+  try { return await runWeekly(runDir, opts); } catch (e) {
+    const report = { model: opts.model ?? MODEL, skipped: oneLine(e), critique: null, trace: [], traceWrong: [],
+      secondLook: { asked: 0, retried: 0, unparsed: 0, wrong: 0, parsed: 0 }, stats: null, seconds: 0 };
+    await writeFile(`${runDir}/model-report.json`, JSON.stringify(report, null, 1));
+    return report;
+  }
+}
+
+/** The one line the run prints for the weekly step, run or skipped. Pure. */
+export function weeklyLine(rep) {
+  if (rep.skipped) return `weekly model step skipped: ${rep.skipped}`;
+  const s = rep.stats ?? {};
+  return `weekly model step: ${s.calls ?? 0} calls, ${(s.input ?? 0) + (s.output ?? 0)} tokens, cost ${s.cost ?? 0}, ${rep.seconds ?? 0}s; trace-wrong ${(rep.traceWrong ?? []).length}`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
