@@ -1,0 +1,242 @@
+{
+ "measured": "2026-12-21T09:56:06.894Z",
+ "url": "http://127.0.0.1:8788",
+ "duration": 6000,
+ "cpu": 4,
+ "results": {
+  "slow4g-light": {
+   "frames": 43,
+   "moveEndS": 6.26,
+   "windowS": 9.04,
+   "stopReason": "caught-up",
+   "activeTakeovers": {
+    "1": 0.65,
+    "4": 9.04
+   },
+   "firstLoaded": {
+    "g-0": 0.65,
+    "s-0": 0.65,
+    "g-1": 0.65,
+    "s-1": 0.65,
+    "g-4": 8.8,
+    "s-4": 9.04
+   },
+   "usedFrames": {
+    "g-0": 43,
+    "s-0": 43,
+    "g-1": 43,
+    "s-1": 43,
+    "g-1.5": 6,
+    "s-1.5": 6,
+    "g-4": 9,
+    "s-4": 9
+   },
+   "finalActive": 4,
+   "finalTilesLoaded": true,
+   "archives": {
+    "sheet-1.5-overview-adc8db7b386d.pmtiles": {
+     "requests": 5,
+     "bytes": 164724,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 4057,
+     "last": 5812,
+     "dup": 0
+    },
+    "ground-overview-8675ae169b66.pmtiles": {
+     "requests": 4,
+     "bytes": 44636,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 4,
+     "first": 4061,
+     "last": 4838,
+     "dup": 0
+    },
+    "0-255.pbf": {
+     "requests": 3,
+     "bytes": 81489,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 4957,
+     "last": 11955,
+     "dup": 2
+    },
+    "ground-mid-5941ce27898d.pmtiles": {
+     "requests": 7,
+     "bytes": 157509,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 7,
+     "first": 5398,
+     "last": 7898,
+     "dup": 0
+    },
+    "deploy-manifest.json": {
+     "requests": 1,
+     "bytes": 27736,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 7260,
+     "last": 7642,
+     "dup": 0
+    },
+    "ground-street-sw-75b043a16601.pmtiles": {
+     "requests": 7,
+     "bytes": 225888,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 7439,
+     "last": 11034,
+     "dup": 2
+    },
+    "sheet-4-street-497aa8608e86.pmtiles": {
+     "requests": 2,
+     "bytes": 35266,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 2,
+     "first": 10527,
+     "last": 11467,
+     "dup": 0
+    },
+    "8192-8447.pbf": {
+     "requests": 1,
+     "bytes": 3033,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 11653,
+     "last": 11843,
+     "dup": 0
+    }
+   }
+  },
+  "slow4g-dark": {
+   "frames": 27,
+   "moveEndS": 6.17,
+   "windowS": 6.17,
+   "stopReason": "caught-up",
+   "activeTakeovers": {
+    "1": 0.68,
+    "4": 5.24
+   },
+   "firstLoaded": {
+    "g-0": 0.68,
+    "s-0": 0.68,
+    "g-1": 0.68,
+    "s-1": 0.68,
+    "g-4": 4.6,
+    "s-4": 4.93
+   },
+   "usedFrames": {
+    "g-0": 27,
+    "s-0": 27,
+    "g-1": 25,
+    "s-1": 25,
+    "g-1.5": 7,
+    "s-1.5": 7,
+    "g-4": 20,
+    "s-4": 20
+   },
+   "finalActive": 4,
+   "finalTilesLoaded": false,
+   "archives": {
+    "sheet-1.5-overview-adc8db7b386d.pmtiles": {
+     "requests": 5,
+     "bytes": 164724,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 4372,
+     "last": 6453,
+     "dup": 0
+    },
+    "ground-overview-8675ae169b66.pmtiles": {
+     "requests": 4,
+     "bytes": 44636,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 4,
+     "first": 4376,
+     "last": 5116,
+     "dup": 0
+    },
+    "0-255.pbf": {
+     "requests": 3,
+     "bytes": 81496,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 5228,
+     "last": 7823,
+     "dup": 2
+    },
+    "sheet-4-street-497aa8608e86.pmtiles": {
+     "requests": 2,
+     "bytes": 35266,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 2,
+     "first": 5279,
+     "last": 6549,
+     "dup": 0
+    },
+    "ground-street-sw-75b043a16601.pmtiles": {
+     "requests": 7,
+     "bytes": 173853,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 5471,
+     "last": 8793,
+     "dup": 2
+    },
+    "ground-mid-5941ce27898d.pmtiles": {
+     "requests": 7,
+     "bytes": 157509,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 7,
+     "first": 5739,
+     "last": 8274,
+     "dup": 0
+    },
+    "8192-8447.pbf": {
+     "requests": 1,
+     "bytes": 3033,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 7210,
+     "last": 7441,
+     "dup": 0
+    },
+    "deploy-manifest.json": {
+     "requests": 1,
+     "bytes": 27736,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 7379,
+     "last": 8042,
+     "dup": 0
+    },
+    "sheet-3.5-street-dd3f52b3c4e0.pmtiles": {
+     "requests": 1,
+     "bytes": 0,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 9482,
+     "last": 9482,
+     "dup": 0
+    }
+   }
+  }
+ }
+}
