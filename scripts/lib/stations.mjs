@@ -1,7 +1,9 @@
 import { csvRows, iso, readCsv, serviceDates, ymd } from './gtfs.mjs';
 
-// A station counts as served if trains call there within this many days.
-const WINDOW_DAYS = 7;
+// A station counts as served if trains call there within this many days. The
+// screen check reads the same window (qa/screen/lib/feed.mjs), so it never
+// reports service the drawing is not yet meant to carry.
+export const WINDOW_DAYS = 7;
 // How far a GTFS station can be from the station on RTD's map it matches.
 const MATCH_METERS = 300;
 
