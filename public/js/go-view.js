@@ -225,6 +225,12 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
   // The search is one round button in Go; it opens to the full field while it has the focus.
   const searchIn = () => { root.classList.add('go-search'); };
   const searchOut = () => setTimeout(() => { if (!finder?.contains(document.activeElement)) root.classList.remove('go-search'); }, 0);
+  // Escape with nothing left in the box folds it back to the round button, as Tab away does.
+  function dismissSearch() {
+    if (!on) return;
+    root.classList.remove('go-search');
+    finder?.querySelector('input')?.blur();
+  }
   const flag = (e) => { if (e?.originalEvent) moved = true; };
   const settle = () => { if (!on) return; centre = map.getCenter().toArray(); watchAround(); if (!entry) tick(); };
 
@@ -292,5 +298,5 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     picked = null; drawn = ''; shownKey = '';
   }
 
-  return { enter, exit, update, get on() { return on; } };
+  return { enter, exit, update, dismissSearch, get on() { return on; } };
 }
