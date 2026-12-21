@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, sizeMarkers, pillEdge, pillHalf, markerOrder, soonestEach, compass, arrival, goList, MARKER_TEXT, riderStop, restVehicles, stopGrid, nearestStopsIn, tierOrder, alertsNear, goLine, EST_MPS } from '../public/js/go.js';
+import { distanceM, bearingDeg, angleBetween, distanceText, nearestStops, watchedStops, bubbles, bubbleText, bubbleWords, bubbleData, sizeMarkers, pillEdge, pillHalf, markerOrder, soonestEach, compass, arrival, goList, MARKER_TEXT, riderStop, restVehicles, stopGrid, nearestStopsIn, tierOrder, alertsNear, goLine, feedRead, EST_MPS } from '../public/js/go.js';
 import { readView, writeView, withMode } from '../public/js/sheets/address.js';
+import { translateString } from '../public/js/lang.js';
 
 const here = [-104.9903, 39.7392];
 const north = (m) => [here[0], here[1] + m / 111195]; // m metres north of `here`
@@ -93,6 +94,48 @@ test('alerts nearby: only point marks within reach, nearest first', () => {
 test('the top line says where it is working from', () => {
   assert.match(goLine({ from: 'map', heading: 0, alerts: 0 }), /From here \(map centre\)/);
   assert.match(goLine({ from: 'rider', heading: 2, alerts: 1 }), /^Around you · 2 heading this way · 1 alert nearby$/);
+});
+
+test('the feed reads as current only from a fresh snapshot on a connected, ready relay (#988)', () => {
+  const nowS = 1_000_000, staleS = 120, waitMs = 10_000;
+  const never = feedRead({ feedAt: null, nowS, failed: true, waited: 30_000, staleS, waitMs });
+  assert.deepEqual(never, { age: null, stale: false, down: true, preparing: false, current: false, loading: false });
+  const waiting = feedRead({ feedAt: null, nowS, waited: 3_000, staleS, waitMs });
+  assert.equal(waiting.loading, true, 'nothing yet, no fault: still finding out');
+  assert.equal(waiting.current, false);
+  const fresh = feedRead({ feedAt: nowS - 20, nowS, staleS, waitMs });
+  assert.deepEqual([fresh.age, fresh.stale, fresh.current], [20, false, true]);
+  const old = feedRead({ feedAt: nowS - 121, nowS, staleS, waitMs });
+  assert.deepEqual([old.age, old.stale, old.current], [121, true, false], 'a snapshot past STALE_S is not live');
+  const dropped = feedRead({ feedAt: nowS - 20, nowS, failed: true, staleS, waitMs });
+  assert.deepEqual([dropped.age, dropped.current], [20, false], 'a recently frozen snapshot still is not live once the relay drops');
+  assert.equal(feedRead({ feedAt: nowS - 20, nowS, incompatible: true, staleS, waitMs }).current, false);
+  assert.equal(feedRead({ feedAt: nowS - 20, nowS, preparing: true, staleS, waitMs }).current, false, 'the map is not ready to draw it yet');
+  assert.equal(feedRead({ feedAt: nowS - 20, nowS, unavailable: true, staleS, waitMs }).current, false);
+});
+
+test('Go never claims a count or a zero when the feed is not current (#988)', () => {
+  const nowS = 1_000_000, staleS = 120, waitMs = 10_000;
+  const unavailable = feedRead({ feedAt: null, nowS, failed: true, waited: 30_000, staleS, waitMs });
+  assert.equal(goLine({ from: 'rider', heading: 0, alerts: 8, feed: unavailable }), 'Around you · live positions unavailable');
+  const loading = feedRead({ feedAt: null, nowS, waited: 1_000, staleS, waitMs });
+  assert.equal(goLine({ from: 'rider', heading: 0, alerts: 0, feed: loading }), 'Around you · finding what is heading your way…');
+  const frozen = feedRead({ feedAt: nowS - 150, nowS, failed: true, staleS, waitMs });
+  assert.equal(goLine({ from: 'rider', heading: 20, alerts: 8, feed: frozen }), 'Around you · last live positions 3 min ago');
+  const current = feedRead({ feedAt: nowS - 10, nowS, staleS, waitMs });
+  assert.equal(goLine({ from: 'rider', heading: 2, alerts: 1, feed: current }), 'Around you · 2 heading this way · 1 alert nearby', 'a current feed keeps the count');
+  // The list's title carries the same warning, and its foot stops counting too.
+  const list = goList({ order: [{ route: '15', bearing: 180, minutes: 3, dist: 900 }], from: 'rider', alerts: 8, feed: frozen });
+  assert.equal(list.title, 'Last live positions 3 min ago');
+  assert.equal(list.foot, '');
+});
+
+test('Go’s new feed words are translated, age and all', () => {
+  assert.equal(translateString('es', 'Around you · live positions unavailable'), 'A tu alrededor · posiciones en vivo no disponibles');
+  assert.equal(translateString('es', 'Around you · last live positions 2 min ago'), 'A tu alrededor · últimas posiciones en vivo hace 2 min');
+  assert.equal(translateString('es', 'Live positions unavailable'), 'Posiciones en vivo no disponibles');
+  assert.equal(translateString('es', 'Last live positions 1 hr ago'), 'Últimas posiciones en vivo hace 1 h');
+  assert.equal(translateString('es', 'Around you · finding what is heading your way…'), 'A tu alrededor · buscando qué viene hacia ti…');
 });
 
 test('the share link carries the mode and nothing of the rider', () => {

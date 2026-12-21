@@ -26,21 +26,25 @@ export const drawingBands = new Map(DRAWINGS.map((d, i) => [d.id, [i ? d.zoom : 
 /** From this zoom in, Go's markers draw every vehicle (a style zoom range, never code run on a pan); below it Live's own small marks
  * stay on, faded (Smooth in use, #469). One number, read by both sides of the hand-over. */
 export const GO_FROM = 12.5;
+/** A Go marker whose positions are not current (the relay is down or the snapshot is stale, #988) is faded to the
+ * same strength as Live's stale dot, so a frozen vehicle never reads as live. Its position and heading stay exact. */
+export const GO_NOT_CURRENT_OPACITY = 0.45;
 /** Go (#400): the vehicles heading toward the rider are drawn as compact coloured markers: the route number inside and
  * a pointer on the side it is heading. Times and distances are in Go's list, never beside a marker (Chris, 2026-12-11).
  * How a marker looks is all here (goLayers, pillImage, tipImage), so another marker design swaps in at one place. */
-export function goLayers(go = false) {
+export function goLayers(go = false, stale = false) {
   // The marker and its pointer always draw (allow-overlap), at the vehicle's true place, and sit ABOVE the map's names and badges.
   // Go-only experiment (#496, Chris 2026-12-13): vehicles do not reserve name space. A vehicle can cover its own stop's name;
   // its reported position and heading remain exact (Principle 1). Live keeps its existing name placement. Secondary
   // markers (not heading the rider's way) are smaller, not fainter, so every marker reads at full colour. The number's size (`size`)
   // and the pointer's (`tip`) come with each point (go.js bubbleData); the capsules shrink a little when the map is zoomed out.
   const draw = { 'icon-allow-overlap': true, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
+  const ink = { 'icon-opacity': stale ? GO_NOT_CURRENT_OPACITY : 1 };
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'bearing'],
-      layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) } },
+      layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) }, paint: ink },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'pill'],
-      layout: { ...draw, 'icon-ignore-placement': go, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) } }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
+      layout: { ...draw, 'icon-ignore-placement': go, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) }, paint: ink }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
   ];
 }
 // The marker's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
@@ -195,7 +199,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   }
   let on = false, timer = null, rest = null, noteTimer = null, unavailable = false;
   let routes = null, tracks = null, routeGroups = null, alertNames, dataRequest = null, drawnLatest = null, positions = empty(), goVehicles = [];
-  let priorPos = new Map(), pillFor = new Map(), goFaded = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stopNameById = new Map(), stopIdByNormName = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
+  let priorPos = new Map(), pillFor = new Map(), goFaded = false, goStale = false, goData = empty(), alertData = empty(), drawnAlertsAt = null, routeFeatureList = [], stopPoints = new Map(), stopNames = new Map(), stopNameById = new Map(), stopIdByNormName = new Map(), stationPoints = new Map(), platformMarks = new Map(), alertPopup = null;
   // Live 2a (#369): next-90-minute tiers from the feed's departures tables and calendar.
   let nowData = null, nowRequest = null, nowTiers = null, nowMinute = -1, nowDrawn = null; // nowDrawn: what the map's restyle was last made from
   const holdTiers = createTierHold(); // #12: a line changes tier only once the new tier has held ~10 minutes
@@ -323,12 +327,12 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     goVersion++; // and Go's markers name those images: Go draws them again at the refresh below
     decorate(positions); map.getSource('live-vehicles')?.setData(positions);
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
-    for (const layer of goLayers(goFaded)) if (!map.getLayer(layer.id)) map.addLayer(layer);
+    for (const layer of goLayers(goFaded, goStale)) if (!map.getLayer(layer.id)) map.addLayer(layer);
     // Drop stale per-drawing copies this install did not derive (e.g. a narrow `…-0` copy from
     // before the sheets were in): they stay in the stack and steal text placement from the wide
     // copies (#424 gate Q4 rerun, Mac job 302: failures always retained `-0` copies, passes none).
     // Only live.js adds `live-*` layers, so nothing else can be removed here.
-    const keepLayers = new Set([...alertLayers(), ...goLayers()].map((l) => l.id));
+    const keepLayers = new Set([...alertLayers(), ...goLayers(false, goStale)].map((l) => l.id));
     for (const l of (typeof map.getStyle === 'function' ? (map.getStyle()?.layers ?? []) : [])) {
       if (l.id.startsWith('live-') && !keepLayers.has(l.id) && !keepCopies.has(l.id)) map.removeLayer(l.id);
     }
@@ -710,7 +714,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       if (!hidden) map.setLayerZoomRange(id, lo, hi);
       for (const prop of ['icon-opacity', 'text-opacity']) if (l.paint?.[prop] !== undefined) map.setPaintProperty(id, prop, goFaded ? fadedOpacity() : offOpacity);
     }
-    for (const l of goLayers()) if (map.getLayer(l.id)) {
+    for (const l of goLayers(false, goStale)) if (map.getLayer(l.id)) {
       map.setLayoutProperty(l.id, 'icon-ignore-placement', goFaded || l.layout['icon-ignore-placement']);
     }
   }
@@ -727,6 +731,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     vehicles: () => goVehicles,
     alerts: () => alertData.features,
     feedAt: () => feed.state().latest?.vehicles?.at ?? null,
+    // What Go needs to tell a current answer from a frozen one (#988): the relay's own state, how long
+    // Live has waited, and whether the page's data and layers are ready to draw what it holds.
+    feed() { const s = feed.state(); return { failed: s.failed, incompatible: s.incompatible, waited: s.waited, unavailable, preparing: !routes || !tracks || !map.getSource('live-vehicles') }; },
     // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
     // One setData for all of the feed's vehicles, off screen too. Which ones get the main marker is Go's business (rider and feed);
     // what changes with zoom is the layers' own zoom ranges.
@@ -744,7 +751,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       goData = { type: 'FeatureCollection', features };
       map.getSource(GO_SOURCE)?.setData(goData);
     },
-    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); this.quiet(false); this.fade(false); },
+    clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); this.quiet(false); this.fade(false); this.stale(false); },
     version: () => goVersion,
     // Go asks to be called at the end of each Live refresh; the returned function stops it.
     onRefresh(fn) { goHooks.add(fn); return () => goHooks.delete(fn); },
@@ -754,6 +761,14 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     quiet(on) { if (on) captureLiveNow(map); goQuiet = !!on; quietMap(); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
     fade(on) { goFaded = on; fadeMarks(); },
+    // The feed is down or its snapshot stale: every Go marker fades to Live's stale strength (#988).
+    // Positions, headings and the marker count are untouched; only the opacity changes.
+    stale(on) {
+      const next = !!on;
+      if (next === goStale) return;
+      goStale = next;
+      for (const l of goLayers(false, goStale)) if (map.getLayer(l.id) && typeof map.setPaintProperty === 'function') map.setPaintProperty(l.id, 'icon-opacity', goStale ? GO_NOT_CURRENT_OPACITY : 1);
+    },
   };
   // QA hooks ship only when the page is asked for them (?qa=1, the capture scripts);
   // a rider's page never exposes snapshot/treatment injection.
@@ -783,7 +798,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       return { sources: { 'live-vehicles': { type: 'geojson', data: positions }, 'live-alerts': { type: 'geojson', data: alertData }, [GO_SOURCE]: { type: 'geojson', data: goData } },
         under: [...alertLayers().filter(underLabels).flatMap((l) => belowLabels(base, l)),
           ...vehicleLayers().map(goStyled).flatMap((l) => belowSheetLabels(base, l, drawingBands))],
-        over: [...alertLayers().filter((l) => !underLabels(l)), ...goLayers(goFaded)] };
+        over: [...alertLayers().filter((l) => !underLabels(l)), ...goLayers(goFaded, goStale)] };
     },
   };
 }

@@ -37,7 +37,7 @@ const rig = (loadStops, vehicles = [], opts = {}) => {
   const project = (at) => ({ x: 187, y: 333 - (at[1] - here[1]) * 111195 / 10 });
   const map = { getZoom: () => opts.zoom ?? 15, getCenter: () => ({ toArray: () => here }), on: (n, f) => { calls.push(`on:${n}`); handlers[n] = f; }, off: (n) => { calls.push(`off:${n}`); delete handlers[n]; }, easeTo: (o) => { calls.push('ease'); eases.push(o); }, setPadding: (p) => pads.push(p),
     getContainer: () => ({ getBoundingClientRect: () => ({ top: 0, bottom: 667, height: 667, width: 375 }) }), project, unproject: ([x, y]) => ({ lng: x, lat: y }) };
-  const live = { go: { version: () => version, onRefresh: (fn) => { hooks.push(fn); return () => { hooks = hooks.filter((x) => x !== fn); }; }, fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => { if (opts.breaks?.()) throw new Error('style swapping'); return vehicles; }, alerts: () => [] } };
+  const live = { go: { version: () => version, onRefresh: (fn) => { hooks.push(fn); return () => { hooks = hooks.filter((x) => x !== fn); }; }, fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => { if (opts.breaks?.()) throw new Error('style swapping'); return vehicles; }, alerts: () => [], feedAt: () => opts.feedAt ?? null, feed: () => opts.feed ?? {}, stale: (v) => calls.push(`stale:${v}`) } };
   const starts = [];
   const locate = { active: false, lastCentre: null, denied: opts.grants === false, start: (x) => { calls.push(x.hold ? 'locate' : 'locate-centre'); starts.push(x); if (opts.grants && x.hold) { locate.active = true; locate.lastCentre = here; } }, off: () => { calls.push('locate-off'); locate.active = false; } };
   const liveCode = { watcher: () => { calls.push('watcher'); return { watch() {}, state: () => null }; }, fresh: () => false, liveFor: () => null };
@@ -250,5 +250,34 @@ test('the move waits for the first vehicles, and only so long (#469)', async () 
   assert.equal(moves(), 0, 'no vehicles yet: not moved');
   r.feed();
   assert.equal(moves(), 1, 'the first update lets it go');
+  r.go.exit();
+});
+
+test('Go says the feed is unavailable or how old it is, never a zero, and fades frozen vehicles in place (#988)', async () => {
+  const vs = [bus('a', '15', 400), bus('b', '20', 900)];
+  const opts = { grants: true, feedAt: Date.now() / 1000 - 300, feed: { failed: true } };
+  const r = rig(async () => ({ features: [] }), vs, opts);
+  await r.go.enter();
+  assert.match(r.els.line.textContent, /^Around you · last live positions \d+ min ago$/);
+  assert.equal(r.els.line.classList.contains('sr'), false, 'the warning is on the screen, not only for screen readers');
+  assert.ok(r.calls.includes('stale:true'), 'frozen markers are faded, not shown as live');
+  const marks = r.drawn.at(-1).features;
+  assert.deepEqual(marks.map((f) => f.properties.id).sort(), ['a', 'b'], 'frozen vehicles are still drawn, not hidden');
+  assert.deepEqual(marks.map((f) => f.geometry.coordinates), vs.map((v) => v.at), 'each stays at its true last position');
+  // The relay comes back with a fresh snapshot: the count returns, the markers restore, the line is screen-reader-only again.
+  opts.feedAt = Date.now() / 1000; opts.feed = {};
+  r.feed();
+  assert.match(r.els.line.textContent, /heading this way/);
+  assert.equal(r.els.line.classList.contains('sr'), true);
+  assert.ok(r.calls.includes('stale:false'));
+  r.go.exit();
+});
+
+test('with the relay never reachable Go says the feed is unavailable instead of "nothing heading this way" (#988)', async () => {
+  const r = rig(async () => ({ features: [] }), [], { grants: true, feed: { failed: true, waited: 30000 } });
+  await r.go.enter();
+  assert.equal(r.els.line.textContent, 'Around you · live positions unavailable');
+  assert.equal(r.els.line.classList.contains('sr'), false);
+  assert.ok(r.calls.includes('stale:true'));
   r.go.exit();
 });

@@ -7,7 +7,9 @@
 // It is not written to the address, history or storage, and no request carries it: the stops the
 // relay is asked about come from the map's centre rounded to ~1 km (go.js watchedStops), the
 // same thing the map's tile requests already show.
-import { bubbles, restVehicles, sizeMarkers, bubbleData, markerOrder, stopGrid, nearestStopsIn, watchedStops, alertsNear, distanceM, goList, goLine, riderStop } from './go.js';
+import { bubbles, restVehicles, sizeMarkers, bubbleData, markerOrder, stopGrid, nearestStopsIn, watchedStops, alertsNear, distanceM, goList, goLine, riderStop, feedRead } from './go.js';
+import { STALE_S } from './realtime.js';
+import { WAIT_MS } from './live-state.js';
 
 // Build a Directions link to Google Maps (or Apple Maps on Apple devices) for a place.
 function directionsLink(lat, lon, name) {
@@ -45,8 +47,17 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
   let lastAt = null;   // where the rider (or the map centre) was when the markers were last worked out
   let centre = null;   // the map's centre as it was when the map last stopped (the origin when location is off)
   let watchKey = '';
+  let lastFeedKey = ''; // what the feed's state was when Go last worked out its words (#988)
 
   const origin = () => (locate.active && locate.lastCentre ? { at: locate.lastCentre, from: 'rider' } : { at: centre ?? map.getCenter().toArray(), from: 'map' });
+
+  // What the live feed can honestly say right now (#988): its age, whether it is stale or
+  // down, and whether the map is ready to draw what it holds. The same reading decides Go's
+  // words and its marker fade, and a change in it is worth a refresh even with no new data.
+  function feedNow(nowS = Date.now() / 1000) {
+    return feedRead({ feedAt: live.go.feedAt(), nowS, ...(live.go.feed?.() ?? {}), staleS: STALE_S, waitMs: WAIT_MS });
+  }
+  const feedKey = (f) => (f.current ? 'current' : `${f.age == null ? '-' : Math.round(f.age)}|${f.loading ? 'loading' : 'quiet'}|${f.down ? 'down' : 'up'}`);
 
   function predictions(now) {
     const state = watch?.state() ?? null;
@@ -72,27 +83,34 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     return { o, now, list, vehicles, order: markerOrder(list, picked) };
   }
 
-  function update() {
+  function update({ markers = true } = {}) {
     if (!on || !features) return;
-    const { o, list, vehicles, order } = compute();
+    const { o, now, list, vehicles, order } = compute();
     seen = live.go.version(); dirty = false; lastAt = o.at;
+    const feed = feedNow(now / 1000), alerts = alertsNear(live.go.alerts(), o.at).length;
+    lastFeedKey = feedKey(feed);
     if (showList) {
-      const alerts = alertsNear(live.go.alerts(), o.at).length;
       const why = o.from === 'map' ? (locate.denied ? 'Location denied, so this is from the map centre' : 'Location is off, so this is from the map centre') : '';
-      drawList(goList({ order, from: o.from, alerts, why, stop: near[0] ?? null }), goLine({ from: o.from, heading: list.length, alerts }));
+      drawList(goList({ order, from: o.from, alerts, why, stop: near[0] ?? null, feed }), goLine({ from: o.from, heading: list.length, alerts, feed }));
       pad();
     } else {
-      line.textContent = goLine({ from: o.from, heading: list.length, alerts: alertsNear(live.go.alerts(), o.at).length }); // one sentence, for a screen reader
-      line.classList.add('sr');
+      line.textContent = goLine({ from: o.from, heading: list.length, alerts, feed }); // one sentence, also for a screen reader
+      // The warning is on the screen too while the feed is not current; with a current feed the
+      // sentence stays for screen readers only (#988). With the list, its title carries the warning.
+      if (feed.current) line.classList.add('sr'); else line.classList.remove('sr');
     }
+    live.go.stale?.(!feed.current); // frozen vehicles fade, at their true positions; a current feed restores them
+    if (!markers) return;
     // Every vehicle of the feed gets a marker, the ones heading the rider's way the main one; one setData, off screen too.
     live.go.draw(bubbleData(sizeMarkers([...order, ...restVehicles({ vehicles, taken: new Set(order.map((b) => b.id)) })], riderStop(near)))); // gold ring only at one clear stop (#535)
   }
 
   // Called at the end of every Live refresh (every 5 s, and on each feed message): only what really changed is worked out again.
+  // A feed that goes stale or comes back changes the words (and the fade) even with no new data; the markers then stay as drawn.
   function tick() {
     if (!on || !features) return;
-    if (dirty || live.go.version() !== seen || lastAt == null || distanceM(origin().at, lastAt) > MOVE_M) update();
+    const changed = dirty || live.go.version() !== seen || lastAt == null || distanceM(origin().at, lastAt) > MOVE_M;
+    if (changed || feedKey(feedNow()) !== lastFeedKey) update({ markers: changed });
     entryStep();
   }
 
@@ -232,7 +250,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     // Entering Go is the rider's own action: location starts (the browser asks once) only if it is
     // not on already and Go has not asked before; denied or off, Go works from the map centre.
     // A link that opens in Go (ask false) keeps its own view and asks nothing.
-    moved = !ask; seen = -1; dirty = true; lastAt = null; nearAt = null; watchKey = ''; centre = map.getCenter().toArray();
+    moved = !ask; seen = -1; dirty = true; lastAt = null; nearAt = null; watchKey = ''; lastFeedKey = ''; centre = map.getCenter().toArray();
     entry = { since: Date.now(), ask, rider: false };
     if (ask && (locate.active || !asked)) { asked = true; startedLocate = !locate.active; entry.rider = true; locate.start({ hold: true }); } // asks; Go itself moves the camera, once
     try {

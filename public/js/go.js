@@ -6,6 +6,7 @@
 // else. It is never returned inside anything that is stored, put in an address or sent.
 
 import { translateString } from './lang.js';
+import { ageText } from './age.js';
 
 /** Straight-line walking/vehicle distances are rough; these say how far Go looks, in metres. */
 export const VEHICLE_RADIUS_M = 1800;   // a vehicle further than this is not "around you" unless RTD predicts it at a near stop
@@ -267,20 +268,50 @@ export function arrival(b) {
 }
 
 /**
+ * What Go can honestly say about the live feed, from what Live already knows (#988).
+ * `feedAt` is the snapshot's feed time in seconds (null before one arrives), `nowS` the clock,
+ * `failed`/`incompatible` the relay's state, `unavailable` the page's own data failure and
+ * `preparing` its routes or layers not ready yet; `waited` is seconds since Live started.
+ * `staleS` and `waitMs` are the same limits Live uses. `age` is null before any snapshot;
+ * `current` is only a fresh snapshot from a connected relay the map can draw.
+ */
+export function feedRead({ feedAt = null, nowS, failed = false, incompatible = false, unavailable = false, preparing = false, waited = 0, staleS, waitMs }) {
+  const age = Number.isFinite(feedAt) && feedAt > 0 ? Math.max(0, nowS - feedAt) : null;
+  const stale = age != null && age > staleS;
+  const down = failed || incompatible || unavailable;
+  const current = age != null && !stale && !down && !preparing;
+  const loading = !current && !down && (age == null ? waited < waitMs : preparing);
+  return { age, stale, down, preparing: !!preparing, current, loading };
+}
+
+/**
  * Go's list: `rows` (one a route, soonest first, the picked route on top), and the `foot` under them: how many more
  * vehicles are coming than the rows show (else the nearest stop), the alerts nearby, and why this is from the map centre when it is.
+ * `feed` is feedRead's reading: while it is not current the title says so, and no count is claimed from old data.
  */
-export function goList({ order, from, alerts = 0, why = '', stop = null, rows = LIST_ROWS }) {
+export function goList({ order, from, alerts = 0, why = '', stop = null, rows = LIST_ROWS, feed = null }) {
   const each = soonestEach(order).slice(0, rows), more = order.length - each.length;
-  const title = !order.length ? 'Nothing is heading this way right now' : from === 'rider' ? 'Coming toward you' : 'Coming toward the map centre';
-  const foot = [more > 0 ? `+${more} more heading this way` : stop ? `Nearest stop: ${stop.name} · ${distanceText(stop.dist)}` : '',
-    alerts ? `${alerts} alert${alerts === 1 ? '' : 's'} nearby` : '', why].filter(Boolean).join(' · ');
+  const quiet = feed != null && !feed.current;
+  const title = quiet
+    ? feed.loading ? 'Finding what is heading your way…' : feed.age == null ? 'Live positions unavailable' : `Last live positions ${ageText(feed.age)}`
+    : !order.length ? 'Nothing is heading this way right now' : from === 'rider' ? 'Coming toward you' : 'Coming toward the map centre';
+  const foot = [more > 0 && !quiet ? `+${more} more heading this way` : !quiet && stop ? `Nearest stop: ${stop.name} · ${distanceText(stop.dist)}` : '',
+    alerts && !quiet ? `${alerts} alert${alerts === 1 ? '' : 's'} nearby` : '', why].filter(Boolean).join(' · ');
   return { title, rows: each.map(arrival), foot, from };
 }
 
-/** The words for Go's top line. `from` is 'rider' (location on) or 'map' (From here). */
-export function goLine({ from, heading, alerts }) {
+/**
+ * The words for Go's top line. `from` is 'rider' (location on) or 'map' (From here).
+ * With `feed` (feedRead's reading) not current, the line says the feed's state and its age
+ * instead of a count: a zero or a number from frozen positions would read as live (#988).
+ */
+export function goLine({ from, heading, alerts, feed = null }) {
   const where = from === 'rider' ? 'Around you' : 'From here (map centre)';
+  if (feed != null && !feed.current) {
+    if (feed.loading) return `${where} · finding what is heading your way…`;
+    if (feed.age == null) return `${where} · live positions unavailable`;
+    return `${where} · last live positions ${ageText(feed.age)}`;
+  }
   const buses = heading === 0 ? 'nothing heading this way' : `${heading} heading this way`;
   const warn = alerts ? ` · ${alerts} alert${alerts === 1 ? '' : 's'} nearby` : '';
   return `${where} · ${buses}${warn}`;
