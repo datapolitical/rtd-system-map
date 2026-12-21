@@ -33,6 +33,16 @@ export function summarise(findings, families) {
   };
 }
 
+/**
+ * A plant's findings, marked so its pin matches them and not a real fault of the same kind:
+ * each finding the planted run has and the clean run does not carries evidence.plant.
+ * (A finding both runs have is not the plant's, whatever its kind or target.)
+ */
+export const markPlant = (planted, clean, plant) => {
+  const cleanKeys = new Set(clean.map((f) => f.key));
+  return planted.map((f) => (cleanKeys.has(f.key) ? f : { ...f, evidence: { ...f.evidence, plant } }));
+};
+
 /** Does a finding fit a pin's `match`? kind, drawing (one or a list), near { lat, lon, km } of the finding's view, theme, severity, a target regex, a measure condition { path, lt|gt }, and evidence { field: value } (a plant's own mark). */
 export function fits(match, f) {
   if (match.kind && f.kind !== match.kind) return false;

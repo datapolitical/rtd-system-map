@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { buildFeed } from '../qa/screen/lib/feed.mjs';
 import { TRUTH_PLANTS } from '../qa/screen/lib/data-families.mjs';
-import { fits, scoreDataPins } from '../qa/screen/lib/data-score.mjs';
+import { fits, markPlant, scoreDataPins } from '../qa/screen/lib/data-score.mjs';
 import { truth } from '../qa/screen/truth.mjs';
 
 const TODAY = '20300110';
@@ -90,7 +90,7 @@ test('each truth plant is caught on data like the real thing, and the clean cont
     assert.ok(mutated, `${plant.id} can be planted in this data`);
     const pin = pins.find((p) => p.plant === plant.id);
     assert.ok(pin, `${plant.id} has a pin`);
-    const planted = run(mutated).map((f) => ({ ...f, family: 'plants' }));
+    const planted = markPlant(run(mutated), clean, plant.id).map((f) => ({ ...f, family: 'plants' }));
     const cleanPlants = clean.map((f) => ({ ...f, family: 'plants' }));
     assert.ok(faultFits(planted, pin.match).length, `${plant.id} is caught as ${JSON.stringify(pin.match)}; got ${JSON.stringify(planted.filter((f) => f.severity === 'fault').map((f) => [f.kind, f.target]))}`);
     assert.equal(faultFits(cleanPlants, pin.match).length, 0, `${plant.id} does not fire on the clean control`);

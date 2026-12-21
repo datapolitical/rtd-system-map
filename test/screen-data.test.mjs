@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { diffBaseline, faultKeys, fits, normalise, reportMarkdown, scoreDataPins, summarise } from '../qa/screen/lib/data-score.mjs';
+import { diffBaseline, faultKeys, fits, markPlant, normalise, reportMarkdown, scoreDataPins, summarise } from '../qa/screen/lib/data-score.mjs';
 import { runFamilies } from '../qa/screen/data-checks.mjs';
 
 const f = (kind, drawing, target, severity = 'fault', extra = {}) => ({ kind, drawing, theme: null, target, severity, text: `${kind} ${target}`, ...extra });
@@ -72,6 +72,14 @@ test('pins: a plant can name itself in the finding evidence, so it does not matc
   assert.equal(run({ x: { planted: [real], clean: [real] } }), 'missed');
   assert.ok(fits({ evidence: { plant: 'x' } }, marked));
   assert.ok(!fits({ evidence: { plant: 'x' } }, real));
+});
+
+test('a plant marks only what it added, so a clean fault of the same kind stays out of its pin', () => {
+  const shared = { ...f('truth-bus', '4', 'route 131'), key: 'truth-bus|4|route 131' };
+  const own = { ...f('truth-bus', '4', 'route 400'), key: 'truth-bus|4|route 400', evidence: { win: [1, 2] } };
+  const marked = markPlant([shared, own], [shared], 'truth-bus-missing');
+  assert.equal(marked[0].evidence, undefined, 'the clean run has it too, so it is not the plant\'s');
+  assert.deepEqual(marked[1].evidence, { win: [1, 2], plant: 'truth-bus-missing' });
 });
 
 test('fits: kind, drawing, theme, severity, a target pattern and a measure condition', () => {
