@@ -3,7 +3,7 @@
 # and typical 4G with the per-frame handoff log and the PMTiles waterfall.
 # Needs public/{data,tiles} (the live build on a GitHub job, or a local build).
 set -uo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 PORT=8788 npm run dev > /tmp/1067-dev.log 2>&1 &
 DEV=$!
 trap 'kill "$DEV" 2>/dev/null' EXIT
