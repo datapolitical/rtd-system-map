@@ -120,8 +120,13 @@ wrong, and both are fixed:
   map drew the cover. It now re-reads the lists when the style grows; no assertion
   changed.
 
-Paired runs after both (two reps a side, alternating, 30 tests each): base
-4 failed / 26 passed both reps; final 4 and 5 failed. Both fail the same four on
+An earlier paired run (two reps a side, alternating, zoom-handoff, steps and key)
+gave base 4 failed and final 4-5; but those pairs swapped only two files, and once
+#1026 rewrote main.js that was no longer main. Rerun against main's whole `public/`
+with the same qa spec on both sides: main fails 8 of 10 zoom-handoff tests and this
+branch fails the same 8, in both reps (cold pinch and ease at Alameda and Boulder,
+both themes, `frames without expected labels`). The check is red on main on a
+software-GL runner; the branch is no worse. Both fail the same four on
 every rep - "a continuous zoom sweep keeps a transit drawing visible through the
 handoffs" and the Alameda cold pinch's "frames without expected labels", light and
 dark - which fail the same way on main on this runner. The fifth final failure was

@@ -61,9 +61,14 @@ The zoom-handoff spec also read `map.getStyle().layers` once, right after
 `sheetsReady`. With a sliced install that snapshot is stale by design, so at z16
 it queried only the opening drawing's layers and reported "frames without the map
 drawing" while the map drew the cover. It now re-reads the lists when the style
-grows; every assertion is unchanged. With both changes the branch matches main:
-2 failures, the Alameda pinch's "frames without expected labels", which fails the
-same way on main.
+grows; every assertion is unchanged.
+
+Later comparisons that swapped only drawing-handoff.js and main.js stopped
+representing main once #1026 rewrote main.js (#979), so they were rerun against
+main's whole `public/` with the same qa spec on both sides: main fails 8 of 10
+(the cold pinch and ease at Alameda and Boulder, `frames without expected
+labels`, every theme) and this branch fails the same 8. The cold-pinch check is
+red on main on a software-GL runner, and the branch is no worse.
 
 ## Principles (merge)
 
