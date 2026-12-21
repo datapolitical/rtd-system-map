@@ -20,5 +20,8 @@ export function onRequest({ request, env }) {
   const gz = q.get('gz') === '1'; // page advertises it can gunzip binary frames (#544)
   const params = new URLSearchParams(card ? { for: 'card' } : {});
   if (gz) params.set('gz', '1');
+  // `?all=1`: also send the vehicles that have no trip (deadheading, between runs), marked trip null.
+  // Only the Next Ride page asks; this map's own page never does and is sent what it always was.
+  if (!card && q.get('all') === '1') params.set('all', '1');
   return room.fetch(new Request(`https://live-room.internal/stream${params.size ? `?${params}` : ''}`, request));
 }

@@ -1,0 +1,8 @@
+STEPS exit=0 seconds=77
+zoom sweep: 85 frames, background #f5f3ef, 0 with no transit
+zoom sweep: 101 frames, background #f5f3ef, 0 with no transit
+zoom sweep: 99 frames, background #f5f3ef, 0 with no transit
+zoom sweep: 98 frames, background #0e141d, 0 with no transit
+zoom sweep: 79 frames, background #0e141d, 0 with no transit
+zoom sweep: 98 frames, background #0e141d, 0 with no transit
+  6 passed (1.2m)

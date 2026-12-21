@@ -372,6 +372,37 @@ export async function plantRun() {
     }
     Object.assign(out, found);
   }
+  // shape-direction: one route's real street directions turned on drawing 1, so the drawn line is
+  // judged against a street running the wrong way. Nothing names a route or a place: both come from
+  // the sheet. The finding carries evidence.plant so its pin matches the plant, not a real fault.
+  {
+    const { buildDrawn } = await import('./shape-ctx.mjs');
+    const { makeProj } = await import('./shape-geo.mjs');
+    const { detectDirection } = await import('../detect/shape-direction.mjs');
+    const { SHAPE_CONFIG } = await import('./shape-config.mjs');
+    const { bands, loadTruth } = await import('../shape.mjs');
+    const b = bands().find((x) => String(x.id) === '1');
+    const features = JSON.parse(await readFile(path.join(DATA, `sheet-${b.id}.geojson`), 'utf8')).features;
+    const { lat0, truth } = await loadTruth({ feed: false });
+    const ctx = buildDrawn({ id: String(b.id), features, proj: makeProj(lat0), zoom: b.top, lat0, cfg: SHAPE_CONFIG });
+    const family = (f) => ({ ...f, family: 'plants' });
+    const place = (f) => `${f.drawing}|${Math.round(f.view.lat * 1e4)},${Math.round(f.view.lon * 1e4)}`;
+    const clean = detectDirection(ctx, truth).findings.filter((f) => f.kind === 'shape-direction');
+    const cleanPlaces = new Set(clean.map(place));
+    const drawn = new Map();
+    for (const l of ctx.lines) if (l.kind === 'bus') for (const r of l.routes) drawn.set(r, (drawn.get(r) ?? 0) + l.samples.length);
+    const routes = [...drawn].sort((a, c) => c[1] - a[1]).map(([r]) => r);
+    for (const route of routes.slice(0, 6)) {
+      const segs = new Set();
+      for (const list of truth.index.grid.values()) for (const s of list) if (s.tag.route === route) segs.add(s);
+      if (segs.size < 20) continue;
+      const before = new Map([...segs].map((s) => [s, s.dir]));
+      for (const s of segs) s.dir = (s.dir + 25 * Math.PI / 180) % Math.PI;
+      const got = detectDirection(ctx, truth).findings.filter((f) => f.kind === 'shape-direction' && !cleanPlaces.has(place(f)));
+      for (const [s, dir] of before) s.dir = dir;
+      if (got.length) { out['wrong-street-direction'] = { planted: got.map((f) => family({ ...f, evidence: { ...f.evidence, plant: 'wrong-street-direction' } })), clean: clean.map(family) }; break; }
+    }
+  }
   // #114 generality experiments (2026-12-15): one seeded fault per class that lacked
   // unpointed proof, each scored by the whole-model detector that already exists for
   // it against a clean control on the same data. No new detector: where none exists

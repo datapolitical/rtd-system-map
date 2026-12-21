@@ -30,7 +30,8 @@ for (const { viewport, view } of cases) {
     try {
       const dir = testInfo.outputPath('screen');
       const capture = await captureView(session, { ...view, viewport, theme, set: 'regression' }, dir);
-      expect(capture.drawingOnScreen).toBe(0);
+      // drawingSheet is the sheet id drawn on screen (0 = the regional overview), not a feature count.
+      expect(capture.drawingSheet).toBe(0);
       expect(capture.camera.actual.timedOut).toBe(false);
       // Compare real rail cores with and without text. A rectangle touching an
       // antialiased edge does not by itself mean the rail became invisible.

@@ -1,6 +1,8 @@
 # The Live relay: a Durable Object (live/src/worker.mjs) that polls RTD's
 # GTFS-realtime feeds while anyone has Live on and pushes changes to the pages
 # over WebSockets. The Pages project binds to it (wrangler.toml at the root).
+# Route inference bundles live/src/trip-inference.json, which is not in git:
+#   node scripts/trip-inference-index.mjs   (or `npm run build:data`)
 # Deploy from the repository root:
 #   npx wrangler deploy --config live/wrangler.toml
 name = "rtd-system-map-live"

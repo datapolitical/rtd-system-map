@@ -5,6 +5,7 @@ import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TI
 import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
+import { themePlan, applyThemeOps } from './theme-switch.js';
 import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
 import { withLandmarks } from './zoomin.js';
@@ -295,11 +296,12 @@ if (drawingIn) {
 }
 
 // The camera stays continuous between the district and the closest drawing.
+const openingStyle = mapStyle(theme(), initialDrawing.whole ? [initialDrawing.id, SHEETS[OPENING].id] : [initialDrawing.id]);
 const map = new maplibregl.Map({
   container: 'map',
   // The district's first fallback with local lettering needs time to load
   // before a fast pinch can take the region's few names off the screen.
-  style: mapStyle(theme(), initialDrawing.whole ? [initialDrawing.id, SHEETS[OPENING].id] : [initialDrawing.id]),
+  style: openingStyle,
   validateStyle: false,
   center: asked?.center ?? home,
   zoom: start,
@@ -409,14 +411,43 @@ function themeButtonState() {
   themeButton.setAttribute('aria-pressed', String(dark));
   themeButton.title = `Switch to ${dark ? 'light' : 'dark'} mode`;
 }
+let themeRun = 0;
+// The style last made for a theme, kept so a switch diffs against it instead of building
+// both themes again. Reused only when the map's layers are still exactly its layers; a
+// layer added or removed since (Live, a pick, the location dot) sends it back to mapStyle.
+let themeStyle = { theme: theme(), style: openingStyle };
+const layersMatch = (style) => map.getLayersOrder().join() === style.layers.map((l) => l.id).join();
 function changeTheme(next) {
   if (next === theme()) return;
+  const was = theme();
   root.dataset.theme = next;
   document.querySelector('meta[name="theme-color"]').content = PALETTES[next].ground;
   themeButtonState();
   reveal();
-  map.once('styledata', () => { setPick(picked); map.setGlobalStateProperty('time', chosenTime); liveView?.styleChanged(); locateView?.styleChanged(); });
-  map.setStyle(mapStyle(next));
+  const from = themeStyle.theme === was && layersMatch(themeStyle.style) ? themeStyle.style : mapStyle(was);
+  const to = mapStyle(next);
+  const plan = themePlan(from, to);
+  if (!plan || !layersMatch(from)) {
+    map.once('styledata', () => {
+      themeStyle = { theme: next, style: to };
+      setPick(picked); map.setGlobalStateProperty('time', chosenTime); liveView?.styleChanged(); locateView?.styleChanged();
+    });
+    map.setStyle(to);
+    return;
+  }
+  // What the rider can see recolours in this task; the other drawings follow, one frame
+  // each, so no task carries all of them.
+  const now = new Set(['shared', ...handoff.needed().map(String)]);
+  const later = [...plan.groups.keys()].filter((g) => !now.has(g));
+  const run = ++themeRun;
+  for (const g of now) applyThemeOps(map, plan.groups.get(g), plan.order);
+  themeStyle = { theme: next, style: to };
+  const step = () => {
+    if (run !== themeRun || !later.length) return;
+    applyThemeOps(map, plan.groups.get(later.shift()), plan.order);
+    if (later.length) requestAnimationFrame(step);
+  };
+  if (later.length) requestAnimationFrame(step);
 }
 themeButtonState();
 themeButton.disabled = false;
@@ -434,6 +465,11 @@ themeButton.addEventListener('click', () => {
 });
 scheme.addEventListener('change', () => {
   if (!manualTheme) changeTheme(scheme.matches ? 'dark' : 'light');
+});
+// Build the style a switch will diff against in idle time, so the first tap does not.
+map.once('idle', () => {
+  const warm = () => { if (themeStyle.theme !== theme() || !layersMatch(themeStyle.style)) themeStyle = { theme: theme(), style: mapStyle(theme()) }; };
+  if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 1500);
 });
 
 // --- Waiting for the reader before doing what is for later ------------------------
@@ -629,7 +665,7 @@ function checkedEnds(r, request) {
       const source = `sheet-${activeDrawing().id}`;
       const shown = (props) => String(props?.edge ?? '') === '';
       stations = (map.getSource(source)
-        ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+        ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']], validate: false })
         : []).filter((f) => shown(f.properties ?? {}));
       const metresPerPx = endMetresPerPx(ends[0]?.geometry.coordinates[1] ?? 39.75, map.getZoom());
       nearNames = nearStationNames(ends, stations, (at) => { const q = map.project(at); return [q.x, q.y]; }, metresPerPx);
@@ -896,7 +932,7 @@ function townsOnScreen() {
   if (n >= 2.5 || !ids.length) return;
   const { clientWidth: wide, clientHeight: high } = map.getContainer();
   const off = new Set();
-  for (const t of map.querySourceFeatures('ground', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]] })) {
+  for (const t of map.querySourceFeatures('ground', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]], validate: false })) {
     const name = t.properties.name;
     if (!name || t.geometry.type !== 'Point') continue;
     const major = t.properties.class === 'city' && Number(t.properties.rank ?? 99) <= PLACE_MAJOR_RANK;
@@ -930,10 +966,14 @@ map.on('idle', townsOnScreen);
 // (PR709 evidence, residuals 19 and 40: "Eastlake / 124th Ave", "Wheat Ridge / Ward Road"
 // and the AURORA / Peoria / Thornton Crossroads edges). Panning or zooming brings it back.
 const nameBase = new Map();
+// The station names one drawing's source holds in view, asked once per view (a
+// moveend and the idle after it share the answer).
+const namesOf = (drawing) => sourceFeatures(`sheet-${drawing.id}`, { sourceLayer: TILE_LAYER,
+  filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] });
 /** Keep one drawing's station names and their letters off the controls.
- * Every drawing in the crossfade is filtered, not just the active one: at a band edge the
- * neighbouring drawing's names are still drawn (fadesAtEdge), and filtering only the
- * active drawing let the neighbour's copy run under the search bar (#926). */
+ * Every drawing the handoff keeps drawn is filtered, not just the active one: at a band
+ * edge the neighbouring drawing's names are still drawn (fadesAtEdge), and filtering only
+ * the active drawing let the neighbour's copy run under the search bar (#926). */
 function namesOffChromeFor(drawing, rects, box) {
   const n = drawing.id;
   // On the whole-district sheet every chip belongs to a line's far end, and the chip is
@@ -943,10 +983,7 @@ function namesOffChromeFor(drawing, rects, box) {
   // so it stays on the map even when its name is dropped; only the names are filtered.
   const ids = [`name-${n}`, `letter-${n}`, ...(drawing.whole ? [] : [`letter-chip-${n}`, `letter-square-${n}`]), `pointer-${n}`].filter((id) => map.getLayer(id));
   if (!ids.length) return;
-  const source = `sheet-${n}`;
-  const names = map.getSource(source)
-    ? map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
-    : [];
+  const names = namesOf(drawing);
   // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
   // far as the lettering grows across the band (keepout.js, letteringScale), never by the
   // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
@@ -955,12 +992,22 @@ function namesOffChromeFor(drawing, rects, box) {
   const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
   const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
   const at = (c) => map.project(c);
-  const dropped = [...new Set([
-    ...coveredLabels(names, rects, at, scale),
-    ...edgeLabels(names, { width: box.width, height: box.height }, at, scale),
-  ])].sort();
-  const clause = dropped.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', dropped]]] : null;
+  const covered = [...new Set(coveredLabels(names, rects, at, scale))].sort();
+  const off = new Set(edgeLabels(names, { width: box.width, height: box.height }, at, scale));
+  const dropped = [...new Set([...covered, ...off])].sort();
+  // The name itself is judged by its words (`tx`): a row of terminus letters running to
+  // the screen's edge must not take the name with it (#947). Its letters keep the whole
+  // box (`bx`), so a chip that really runs off is still held off.
+  const coveredText = [...new Set(coveredLabels(names, rects, at, scale, 'tx'))].sort();
+  const offText = new Set(edgeLabels(names, { width: box.width, height: box.height }, at, scale, 'tx'));
+  const droppedText = [...new Set([...coveredText, ...offText])].sort();
   for (const id of ids) {
+    // A name cut by the screen edge is left off whole, but its station's letters are held
+    // at the mark, which is on the screen: they stay, so the bar is not left blank. Under a
+    // control both go, the letters with the name they belong to.
+    const chip = id.startsWith('letter-chip') || id.startsWith('letter-square');
+    const held = id === `name-${n}` ? droppedText : chip ? covered : dropped;
+    const clause = held.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', held]]] : null;
     const current = map.getFilter(id);
     // Our own clause from the last pass is not part of the base: strip it before
     // remembering, or a pick's filter change is lost when the clause drops away and
@@ -971,14 +1018,61 @@ function namesOffChromeFor(drawing, rects, box) {
     nameBase.set(id, base);
     const filter = clause ? (base ? ['all', base, clause] : clause) : base;
     if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
-    map.setFilter(id, filter);
+    // Each setFilter is its own step: MapLibre re-evaluates the layer's buckets in
+    // it (30-56 ms on a phone GPU for a names layer, #979), so two in one task
+    // would make a long task of our own.
+    enqueueSettle(() => map.setFilter(id, filter));
   }
 }
+// --- Settling work, one step a frame (#979) -------------------------------------
+// Work that follows every gesture (names off the controls, the key's corner, rail
+// colours, street names) asks the map for source or rendered features. One gesture
+// used to run it all in a few tasks, each holding several queries: 0.8-1.7 s of
+// first-party map work after every pan, pinch and fling on a phone (#959). Steps now
+// run one per animation frame from a shared queue, so a tap is answered between
+// them, and a step whose view has gone is dropped. A view is the camera, style,
+// size and theme since the last change; source data has its own epoch, so tiles
+// arriving never throw the work away (they only make the answers worth asking
+// again, which the next settling does).
+let settleView = 0;
+let settleEpoch = 0;
+const settleQueue = [];
+let settlePlanned = false;
+const planSettle = () => { if (settlePlanned) return; settlePlanned = true; requestAnimationFrame(settlePump); };
+function settlePump() {
+  settlePlanned = false;
+  const step = settleQueue.shift();
+  if (step?.view === settleView) step.run();
+  if (settleQueue.length) planSettle();
+}
+const enqueueSettle = (run) => { settleQueue.push({ view: settleView, run }); planSettle(); };
+const settleNewView = () => { settleView++; settleQueue.length = 0; };
+// The keepout source is redrawn by the map's own moveend handler; it is not a
+// name, mark or line any of this scores, so it does not count as new data.
+map.on('sourcedata', (e) => { if (e.sourceId !== KEEPOUT_SOURCE) settleEpoch++; });
+map.on('movestart', settleNewView);
+map.on('resize', settleNewView);
+map.on('style.load', settleNewView);
+// A theme change edits the style in place (no style.load): its layers are a new view too.
+new MutationObserver(settleNewView).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+let namesPassView = -1;
 function namesOffChrome() {
+  if (!map.isStyleLoaded() || map.isMoving() || namesPassView === settleView) return;
+  namesPassView = settleView;
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
-  const i = DRAWINGS.indexOf(activeDrawing());
-  for (const drawing of [DRAWINGS[i - 1], DRAWINGS[i], DRAWINGS[i + 1]].filter(Boolean)) namesOffChromeFor(drawing, rects, box);
+  // Every drawing the handoff keeps drawn, not every drawing with a name layer: the
+  // others' names are not on screen, so their stations cannot sit under a control or
+  // past an edge. A handoff's outgoing drawing is still in `needed`, so it is judged
+  // too, as the old all-drawings loop did for anything actually drawn.
+  const ids = [...new Set([activeDrawing().id, ...handoff.needed()])];
+  for (const id of ids) {
+    const drawing = DRAWINGS.find((d) => d.id === id);
+    if (!drawing || !map.getLayer(`name-${drawing.id}`)) continue;
+    // The query is one step and the name work the next: a step holds one map query.
+    enqueueSettle(() => namesOf(drawing));
+    enqueueSettle(() => namesOffChromeFor(drawing, rects, box));
+  }
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
@@ -1010,14 +1104,21 @@ function streetsOnScreen() {
   streetKey = key;
   map.setFilter(id, filter);
 }
-map.on('idle', streetsOnScreen);
+let streetView = -1;
+map.on('idle', () => { if (streetView !== settleView) { streetView = settleView; enqueueSettle(streetsOnScreen); } });
 new ResizeObserver(keepVisible).observe(card);
 // Each line's colour, as the sheets draw it (a station lists its lines by letter only).
 const colorOf = new Map();
+let railView = -1;
 map.on('idle', () => {
-  const source = `sheet-${activeDrawing().id}`;
-  if (!map.getSource(source)) return;
-  for (const f of map.querySourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
+  if (railView === settleView) return;
+  railView = settleView;
+  // One source query, in its own step with the names' (settle queue, #979).
+  enqueueSettle(() => {
+    const source = `sheet-${activeDrawing().id}`;
+    if (!map.getSource(source)) return;
+    for (const f of sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
+  });
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
@@ -1454,26 +1555,54 @@ function slotFree(slot, stops) {
 // depend on where the key stands, and moving the key can only shrink a corner's
 // rendered part, so choosing on settling cannot oscillate. Only the key moves for
 // these: names, route lists, letters and marks are never shifted or hidden for it.
-// Scored once per settling (slotScores, called from placeKey on moveend/idle),
-// never while the map moves.
+// The queries one scoring asks, named as the entries they feed. `n` is the
+// active drawing's id: the sheet source, its place classes and the landmark tiers
+// all follow from it and the map's zoom, never from a typed-in zoom or layer list.
+function slotQueries(n) {
+  const sheetSource = `sheet-${n}`;
+  // Place names as this drawing sets them (style.js): cities and towns on the wide
+  // drawings, neighbourhoods closer in, a place sharing a station's name not set twice.
+  const classes = n < 2.5 ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
+  const tiers = [[1, 15], [2, 16], [3, 17]].filter(([, minzoom]) => map.getZoom() >= minzoom).map(([tier]) => tier);
+  return {
+    station: { source: sheetSource, opts: { sourceLayer: TILE_LAYER,
+      filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] } },
+    place: { source: 'ground', opts: { sourceLayer: 'place',
+      filter: ['in', ['get', 'class'], ['literal', classes]] } },
+    hall: { source: sheetSource, opts: { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'hall-label'] } },
+    landmarks: tiers.length ? { source: 'landmarks', opts: { filter: ['in', ['get', 'tier'], ['literal', tiers]] } } : null,
+    routes: { source: sheetSource, opts: { sourceLayer: TILE_LAYER,
+      filter: ['in', ['get', 'kind'], ['literal', ['bus-label', 'bus-stack']]] } },
+  };
+}
+// Source features already asked for in this view. A view is the camera, style and
+// source data since the last move, data update, resize or theme change (settleView
+// and settleEpoch above), so one query serves the entries step and any later trigger in the same
+// view, and nothing is re-asked. The map's own features are the truth: no query is
+// answered from a copy of the source.
+let keyFeatures = null; // { view, byQuery: Map }
+function sourceFeatures(source, opts) {
+  if (!map.getSource(source)) return [];
+  const query = opts?.filter ? { ...opts, validate: false } : opts;
+  if (keyFeatures?.view !== settleView || keyFeatures?.epoch !== settleEpoch) keyFeatures = { view: settleView, epoch: settleEpoch, byQuery: new Map() };
+  const key = `${source}|${JSON.stringify(query ?? {})}`;
+  if (!keyFeatures.byQuery.has(key)) {
+    let features = [];
+    try { features = map.querySourceFeatures(source, query); } catch { /* a source still loading answers nothing */ }
+    keyFeatures.byQuery.set(key, features);
+  }
+  return keyFeatures.byQuery.get(key);
+}
 function slotSourceEntries() {
   if (!keySlotCode) return { station: [], place: [], hall: [], landmark: [], routes: [] };
   const { stationEntries, placeEntries, hallEntries, landmarkEntries, routeEntries } = keySlotCode;
   const n = activeDrawing().id;
-  const sheetSource = `sheet-${n}`;
+  const queries = slotQueries(n);
   const project = (c) => map.project(c);
-  const sourceFeatures = (source, opts) => {
-    try { return map.getSource(source) ? map.querySourceFeatures(source, opts) : []; } catch { return []; }
-  };
   let state = {};
   try { state = map.getGlobalState() ?? {}; } catch {}
-  const station = stationEntries(sourceFeatures(sheetSource, { sourceLayer: TILE_LAYER,
-    filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] }), project, state);
-  // Place names as this drawing sets them (style.js): cities and towns on the wide
-  // drawings, neighbourhoods closer in, a place sharing a station's name not set twice.
-  const classes = n < 2.5 ? ['city', 'town'] : ['suburb', 'quarter', 'neighbourhood'];
-  const place = placeEntries(sourceFeatures('ground', { sourceLayer: 'place',
-    filter: ['in', ['get', 'class'], ['literal', classes]] }), project, {
+  const station = stationEntries(sourceFeatures(queries.station.source, queries.station.opts), project, state);
+  const place = placeEntries(sourceFeatures(queries.place.source, queries.place.opts), project, {
     named: new Set(stations.map((s) => String(s).toUpperCase())),
     sizeFor: (p) => {
       const major = p.class === 'city' && Number(p.rank ?? 99) <= PLACE_MAJOR_RANK;
@@ -1482,11 +1611,8 @@ function slotSourceEntries() {
         upper: !area, maxEm: area ? AREA_MAX_WIDTH : 8 };
     },
   });
-  const hall = hallEntries(sourceFeatures(sheetSource, { sourceLayer: TILE_LAYER,
-    filter: ['==', ['get', 'kind'], 'hall-label'] }), project, sample(NAME_SIZE, n) - 2);
-  const tiers = [[1, 15], [2, 16], [3, 17]].filter(([, minzoom]) => map.getZoom() >= minzoom).map(([tier]) => tier);
-  const landmark = tiers.length ? landmarkEntries(sourceFeatures('landmarks',
-    { filter: ['in', ['get', 'tier'], ['literal', tiers]] }), project) : [];
+  const hall = hallEntries(sourceFeatures(queries.hall.source, queries.hall.opts), project, sample(NAME_SIZE, n) - 2);
+  const landmark = queries.landmarks ? landmarkEntries(sourceFeatures(queries.landmarks.source, queries.landmarks.opts), project) : [];
   // A route list's lift beside its street, as style.js sets it (liftBeside): beside
   // a paired street, clear of both lines and the gap between them.
   const numberSize = sample(NUMBER_SIZE, n);
@@ -1494,11 +1620,10 @@ function slotSourceEntries() {
     ? busStreetWidth(n, p.xcls ?? p.cls) + 2 * sample(RAIL_GAP, n) + 2 * busStreetWidth(n, p.acls)
     : busStreetWidth(n, p.cls));
   const liftFor = (p, stack) => (-numberOffset(n, streetWidth(p)) + (stack ? ROW_HEIGHT / 2 : 0)) * numberSize;
-  const routes = routeEntries(sourceFeatures(sheetSource, { sourceLayer: TILE_LAYER,
-    filter: ['in', ['get', 'kind'], ['literal', ['bus-label', 'bus-stack']]] }), project, numberSize, liftFor);
+  const routes = routeEntries(sourceFeatures(queries.routes.source, queries.routes.opts), project, numberSize, liftFor);
   return { station, place, hall, landmark, routes };
 }
-function slotScores() {
+function slotScores(source = slotSourceEntries()) {
   if (!keySlotCode) return Object.fromEntries(SLOTS.map((slot) => [slot, { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 0 }]));
   const { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, distinctCount, countLetters, countShields, countRouteLists, nameIdentity, boxesIntersect } = keySlotCode;
   const n = activeDrawing().id;
@@ -1510,7 +1635,6 @@ function slotScores() {
   const letterIds = present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
   const shieldIds = present(keyShieldLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
   const networkIds = layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
-  const source = slotSourceEntries();
   const sourceRoutes = routeIds.length ? source.routes : [];
   const scores = {};
   for (const slot of SLOTS) {
@@ -1571,8 +1695,12 @@ function keyMoving() {
 // now under it, or a closure mark Live has just drawn there, sends it moving; if every
 // free corner covers one of them, the least-covering one is taken and the key stays on
 // screen (#431). Only the key moves.
+//
+// The scores come from the map a query at a time (startKeyScore below): this fast part
+// decides whether a scoring is needed and starts it. The key keeps its corner until
+// the scores land, and a repeat trigger for the same view reuses the last scores.
 function placeKey() {
-  if (!keyBox || !map.isStyleLoaded()) return;
+  if (!keyBox || !map.isStyleLoaded() || map.isMoving()) return;
   const stops = keyStops();
   const g = stops.findIndex((s) => s.length);
   // keyMarkersLive() is false until key-slot.js loads, so trigger that load
@@ -1590,13 +1718,19 @@ function placeKey() {
   }
   const free = SLOTS.filter((slot) => slotFree(slot, stops[g]));
   if (!free.length) return keyShown(false);
-  const scores = slotScores();
   if (!keySlotCode) { loadKeySlot().then(() => placeKey()); return; }
-  const keep = keySlot && free.includes(keySlot) && !keySlotCode.coversProtected(scores[keySlot]);
-  if (!keep) keySlot = keySlotCode.chooseSlot(free, (slot) => scores[slot]);
+  // One free corner needs no scores: it is taken whichever corner covers less.
+  if (free.length === 1) { keySlot = free[0]; return showKeySlot(); }
+  if (keyScores?.view === settleView && keyScores.epoch === settleEpoch) return keyApply(keyScores.scores);
+  if (keyRun?.view === settleView) return; // the scoring in flight places it
+  startKeyScore();
+}
+// Puts the key in its chosen corner. A key that moves corner is set there unseen,
+// then fades in.
+function showKeySlot() {
+  if (!keySlot) return keyShown(false);
   const r = slotRect(keySlot);
   const moved = keyBox.dataset.slot !== keySlot;
-  // A key that moves corner is set there unseen, then fades in.
   if (moved) {
     keyShown(false);
     keyBox.classList.add('still');
@@ -1609,13 +1743,56 @@ function placeKey() {
   keyBox.style.top = `${r.top}px`;
   keyShown(true);
 }
+// Takes the least-covering free corner from a finished scoring. The stops and free
+// corners are read again now: the card or a control may have changed while it ran.
+function keyApply(scores) {
+  const stops = keyGroup === null ? [] : (keyStops()[keyGroup] ?? []);
+  const free = stops.length ? SLOTS.filter((slot) => slotFree(slot, stops)) : [];
+  if (!free.length) return keyShown(false);
+  const keep = keySlot && free.includes(keySlot) && !keySlotCode.coversProtected(scores[keySlot]);
+  if (!keep) keySlot = keySlotCode.chooseSlot(free, (slot) => scores[slot]);
+  showKeySlot();
+}
+// --- The key's scoring schedule (#979) ------------------------------------------
+// A scoring asks the map what a corner would cover (slotSourceEntries, slotScores).
+// One gesture used to run several full scorings, each a run of source queries in one
+// task: 0.8-1.7 s of first-party map work after every pan, pinch and fling (#959).
+// A scoring now runs one map query per animation frame, so a tap is answered
+// between them. A repeat trigger in the same view reuses the scores; a camera move,
+// source data, a resize, a style or theme change is a new view, and a scoring for
+// an older view stops at its next step.
+let keyScores = null; // { view, epoch, scores }: the last finished scoring
+let keyRun = null; // { view, source, scores }: the scoring in flight
+let keyPlanned = false;
+// Every trigger (moveend, idle, a card opening, Live's refresh) shares one run a frame.
+function planKey() {
+  if (keyPlanned) return;
+  keyPlanned = true;
+  requestAnimationFrame(() => { keyPlanned = false; placeKey(); });
+}
+// One map query per step, in the shared settling queue (settleView above): each
+// step's cost is one query (the largest measured single call was 48 ms on a phone
+// GPU), never a settling's whole set.
+function startKeyScore() {
+  const queries = slotQueries(activeDrawing().id);
+  const run = { view: settleView, epoch: settleEpoch, source: null, scores: null };
+  keyRun = run;
+  for (const q of Object.values(queries)) if (q) enqueueSettle(() => sourceFeatures(q.source, q.opts));
+  enqueueSettle(() => { run.source = slotSourceEntries(); });
+  enqueueSettle(() => { run.scores = slotScores(run.source); });
+  enqueueSettle(() => {
+    if (keyRun === run) keyRun = null;
+    keyScores = { view: run.view, epoch: run.epoch, scores: run.scores };
+    if (run.view === settleView) keyApply(run.scores);
+  });
+}
 if (keyBox) {
   keyShown(false);
   map.on('move', keyMoving);
   map.on('moveend', placeKey);
   map.on('idle', placeKey);
-  addEventListener('resize', () => { keySlot = null; placeKey(); });
-  new MutationObserver(() => requestAnimationFrame(placeKey)).observe(card, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  addEventListener('resize', () => { keySlot = null; planKey(); });
+  new MutationObserver(planKey).observe(card, { attributes: true, attributeFilter: ['hidden', 'class'] });
   // The locate stack can appear/disappear without a map move (tap -> denied
   // pill, tip show/dismiss, locate on/off showing its off button): re-place
   // the key so it never sits under any of them (PR #394 review, serious).
@@ -1626,9 +1803,9 @@ if (keyBox) {
     // or it stays printed over by the stack it has just grown under.
     ['#go-line', { attributes: true, attributeFilter: ['hidden', 'class'], childList: true, characterData: true }]]) {
     const el = document.querySelector(sel);
-    if (el) new MutationObserver(() => requestAnimationFrame(placeKey)).observe(el, opts);
+    if (el) new MutationObserver(planKey).observe(el, opts);
   }
-  new ResizeObserver(() => requestAnimationFrame(placeKey)).observe(card);
+  new ResizeObserver(planKey).observe(card);
   keyBox.addEventListener('click', (e) => {
     if (keyGroup === null) return;
     const g = stopGroups[keyGroup];
@@ -1657,6 +1834,12 @@ const keyClose = document.querySelector('#key-close');
 let keyOpen = false;
 function buildKeyPanel() {
   if (!keyCode) { loadKey().then(() => { if (keyOpen) buildKeyPanel(); }); return; }
+  // The panel is bottom-anchored, so a rebuild that changes its height moves the
+  // close button up under a finger already on it (a rest settle can change the
+  // drawing just after opening). While it is open, keep the outer box as it is
+  // and let new content scroll inside; the first build, before the reveal, sizes
+  // it naturally.
+  const openHeight = keyOpen ? keyPanel.getBoundingClientRect().height : 0;
   keyBody.innerHTML = keyCode.keySectionsHtml(keyCode.keySections({
     theme: theme(), drawingId: activeDrawing().id, colors, rail: meta.rail ?? [],
     groupLetters: groupList(stopGroups[0]?.rows ?? '').map((r) => r.letter),
@@ -1664,6 +1847,7 @@ function buildKeyPanel() {
     time: chosenTime,
   }));
   updateTimeUI();
+  if (openHeight) keyPanel.style.height = `${openHeight}px`;
   // The measured hours the chooser names come from the directory (readDirectory below);
   // once they are in, the words gain them.
   readDirectory().then(() => updateTimeUI()).catch(() => {});
@@ -1722,14 +1906,30 @@ function setChosenTime(t) {
   if (keyOpen) buildKeyPanel();
   readDirectory().then(() => { updateTimeUI(); say(`Showing ${timeLabel(t, { midday: timeWindows.midday ?? (meta.window ? [meta.window.from, meta.window.to] : undefined), eve: timeWindows.eve })}`); }).catch(() => say(`Showing ${timeName(t)}`));
 }
-function setKeyOpen(on, { focus = true } = {}) {
+let keyOpenRequest = 0;
+async function setKeyOpen(on, { focus = true } = {}) {
   if (!keyToggle || !keyPanel) return;
+  const request = ++keyOpenRequest;
+  // The panel's body is a dynamic import (#492). Opening before it lands
+  // showed a short panel that then grew by a few hundred pixels, moving the
+  // close button out from under a finger already on it. Wait for the content
+  // first (a later toggle wins if one arrives meanwhile), then reveal once.
+  if (on) {
+    if (!keyCode) { try { await loadKey(); } catch { /* show what we have */ } }
+    // The time chooser's words and buttons come from the directory.
+    try { await readDirectory(); } catch { /* build without it */ }
+    if (request !== keyOpenRequest) return;
+    // Fill the panel before it is shown: it is bottom-anchored, so any content
+    // added after the reveal moves the close button up under the tap that just
+    // opened it.
+    buildKeyPanel();
+  }
   keyOpen = on;
   keyPanel.hidden = !on;
+  if (!on) keyPanel.style.height = '';
   keyToggle.setAttribute('aria-expanded', String(on));
   if (on) {
-    buildKeyPanel();
-    placeKey();
+    planKey();
     if (focus) keyClose?.focus({ preventScroll: true });
   } else if (focus) keyToggle.focus({ preventScroll: true });
 }
@@ -1885,17 +2085,17 @@ const ensureLive = () => (liveView ? Promise.resolve(liveView) : (startingLive ?
   const status = document.querySelector('#live-status');
   status.textContent = 'Loading live positions…';
   status.classList.add('shown');
-  placeKey();
+  planKey();
   try {
     const { initLive } = await import('../live.js');
-    liveView = initLive(map, { meta, directory: readDirectory, theme, changed: placeKey, controlled: true });
+    liveView = initLive(map, { meta, directory: readDirectory, theme, changed: planKey, controlled: true });
     // A route card's vehicle rows follow the feed (#13), redrawn in place on each refresh.
     liveView.go.onRefresh(() => { if (shown?.kind === 'route' && !card.hidden) renderRouteVehicles(shown); });
     window.sheetsLive = liveView; // QA hooks (capture.mjs), like window.sheetsMap
     return liveView;
   } catch {
-    status.textContent = 'Live positions aren’t loading right now. Try Live again.';
-    placeKey();
+    status.textContent = globalThis.navigator?.onLine === false ? 'You’re offline.' : 'Live positions aren’t loading right now. Try Live again.';
+    planKey();
     return null;
   } finally { startingLive = null; liveButton.setAttribute('aria-busy', 'false'); }
 })()));
@@ -1934,7 +2134,7 @@ async function setMode(next, { ask = true } = {}) {
   }
   writeMode();
   updateTimeUI();
-  placeKey();
+  planKey();
 }
 liveButton.addEventListener('click', () => setMode('live'));
 modeButtons.network.addEventListener('click', () => setMode('network'));

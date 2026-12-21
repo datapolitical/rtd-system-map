@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, watchKeepout, coveredLabels, edgeLabels, letteringScale, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
+import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, frameRects, watchKeepout, coveredLabels, edgeLabels, letteringScale, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
 
 const identity = ([x, y]) => ({ lng: x, lat: y });
 
@@ -53,6 +53,31 @@ test('main.js puts the layer last among the sheet layers, before Live and locate
   assert.ok(main.indexOf('keepoutLayer(') < main.indexOf('const live = liveView?.styleParts'));
   for (const sel of ["'#finder .bar'", "'#steps'", "'#theme-toggle'", "'#locate-toggle'", "'#mode-control'"]) assert.ok(main.includes(`document.querySelector(${sel})`), sel);
   assert.match(main, /watchKeepout\(map,/);
+});
+
+test('the screen frame is four thin rectangles just inside the map, and nothing for an empty box (#954)', () => {
+  const frame = frameRects({ width: 390, height: 844 });
+  assert.equal(frame.length, 4);
+  for (const r of frame) {
+    assert.ok(r.right > r.left && r.bottom > r.top);
+    assert.ok(r.left >= 0 && r.top >= 0 && r.right <= 390 && r.bottom <= 844);
+  }
+  // Every edge is covered: a point 0.5 px inside each one lies in a frame rectangle.
+  const inside = (x, y) => frame.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  for (const [x, y] of [[0.5, 400], [389.5, 400], [200, 0.5], [200, 843.5]]) assert.ok(inside(x, y), `${x},${y}`);
+  assert.deepEqual(frameRects({ width: 0, height: 844 }), []);
+  assert.deepEqual(frameRects(), []);
+});
+
+test('watchKeepout covers the screen frame by default, and can leave it out', () => {
+  const sets = [];
+  const map = { on() {}, getSource: () => ({ setData: (d) => sets.push(d) }), getContainer: () => ({ getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 844 }) }), unproject: identity };
+  watchKeepout(map, () => [])();
+  assert.ok(sets[0].features.length > 0, 'the frame alone still makes marks');
+  const framed = sets[0].features.length;
+  watchKeepout(map, () => [], { frame: false })();
+  assert.equal(sets.at(-1).features.length, 0, 'no controls and no frame: no marks');
+  assert.ok(framed > 0);
 });
 
 test('watchKeepout redraws after a move and skips identical marks', async () => {
@@ -180,6 +205,11 @@ test('main.js drops covered station names (and their letters) off the map contro
   assert.doesNotMatch(main, /2 \*\* \(map\.getZoom\(\) - activeDrawing\(\)\.zoom\)/, 'no ground-spread scale (screen-checks 2026-12-14)');
   assert.match(main, /#live-button/, 'the Live button is chrome a station name must keep off');
   assert.match(main, /map\.on\('moveend', namesOffChrome\)/);
+  // Every drawing the handoff keeps drawn is judged, not only the active one: the
+  // outgoing drawing's names are still on screen during a handoff (and querying the
+  // other drawings' sources was most of the settling cost, #979).
+  assert.match(main, /const ids = \[\.\.\.new Set\(\[activeDrawing\(\)\.id, \.\.\.handoff\.needed\(\)\]\)\]/);
+  assert.match(main, /enqueueSettle\(\(\) => namesOffChromeFor\(drawing, rects, box\)\)/);
   assert.match(main, /map\.on\('idle', namesOffChrome\)/);
   assert.ok(main.includes('`name-${n}`'), 'the station-name layer is filtered');
   assert.ok(main.includes(`['get', 'nid']`), 'the clause matches the build nid');
@@ -205,6 +235,22 @@ test('a pointing name whose box runs past the screen edge is dropped whole', () 
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(80, 280)), ['5.0']);
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 4)), ['5.0']);
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 838)), ['5.0']);
+});
+
+// #947: Union Station at the z14 hub. Its words fit, but its row of seven terminus
+// letters runs 2 px past the right edge, and the name was dropped whole for it.
+const union = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: '0.0', bx: '32.6,-10,170,22.8', tx: '32.6,-10,115,22.8' } };
+const PHONE390 = { width: 390, height: 844 };
+
+test('a station name is judged by its words for the edge, its letters by the whole box (#947)', () => {
+  // Point at (228, 442): the whole box reaches 398, past 390; the words reach 343.
+  assert.deepEqual(edgeLabels([union], PHONE390, at(228, 442)), ['0.0']);
+  assert.deepEqual(edgeLabels([union], PHONE390, at(228, 442), 1, 'tx'), []);
+});
+
+test('a feature without the words\' box is judged by the whole box, as before', () => {
+  const noText = { ...union, properties: { nid: '0.0', bx: union.properties.bx } };
+  assert.deepEqual(edgeLabels([noText], PHONE390, at(228, 442), 1, 'tx'), ['0.0']);
 });
 
 test('a pointing name clear at its drawing size but past the edge once its lettering has grown is dropped (#685)', () => {
