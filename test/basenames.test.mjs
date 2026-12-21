@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readPack } from '../scripts/lib/basemap.mjs';
-import { ALL_PLACE_CLASSES, GROUND_NAME_CONTRACT, GROUND_NAME_PRIORITY, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, groundNameAdapter, groundNameCandidates, groundNameObstacles, nameBox, placeBaseNames, placeId, planOf, readPlaces, intermediateFrames, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, GROUND_NAME_CONTRACT, GROUND_NAME_PRIORITY, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, groundNameAdapter, groundNameCandidates, groundNameObstacles, inwardSides, nameBox, placeBaseNames, placeId, planOf, readPlaces, intermediateFrames, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 import { PLACE_SIZE } from '../public/js/sheets/style.js';
 
@@ -65,6 +65,38 @@ test('a name takes its point, and gives way to a route list there', { skip: noGr
   assert.ok(placed.moved > 0, `moved ${placed.moved} m`);
   const box = nameBox(name.name.toUpperCase(), placed.at, sheet.zoom, size);
   assert.ok(!(box[0] < list[2] && list[0] < box[2] && box[1] < list[3] && list[1] < box[3]), 'clear of the list');
+});
+
+test('a wide name near its whole-district frame keeps its text inward (#1099)', () => {
+  const zoom = 10, size = 10;
+  const at = [-105.0, 39.75];
+  const [x, y] = toPx(at, zoom);
+  // A frame whose west edge is 5 px east of the point: a centred name crosses it.
+  const west = toLonLat([x - 5, y], zoom)[0];
+  const frame = [west, toLonLat([x, y + 300], zoom)[1], toLonLat([x + 300, y], zoom)[0], toLonLat([x, y - 300], zoom)[1]];
+  const name = { name: 'Boulder', cls: 'city', rank: 7, from: zoom, at, id: 'place:city:boulder:0,0' };
+  const base = { zoom, size, classes: ['city', 'town'], frame };
+  // 'left' sets the text to the right of the point, inward from the west edge;
+  // a side across the text fits too, ordered after the inward ones.
+  const framePx = [x - 5, y - 300, x + 300, y + 300];
+  assert.deepEqual(inwardSides('BOULDER', at, zoom, size, framePx), ['left', 'top-left', 'bottom-left']);
+  assert.deepEqual(inwardSides('BOULDER', at, zoom, size, [x - 300, y - 300, x + 300, y + 300]), []);
+  const out = placeBaseNames([name], [{ ...base, room: new Room() }]);
+  assert.equal(out.names.length, 1);
+  assert.equal(out.names[0].side, 'left', 'the side points inward from the crossed edge');
+  assert.equal(out.names[0].moved, 0, 'the point itself is kept');
+  // With the inward text taken, the name is not dropped: it moves to keep the
+  // inward side, which is what keeps a largest city's name whole on the screen.
+  const room = new Room();
+  room.add([x + 6, y - size, x + 120, y + size]);
+  const blocked = placeBaseNames([name], [{ ...base, room }]);
+  assert.equal(blocked.names.length, 1);
+  assert.ok(['left', 'top-left', 'bottom-left'].includes(blocked.names[0].side), `side ${blocked.names[0].side} points inward`);
+  assert.ok(blocked.names[0].moved > 0, `moved ${blocked.names[0].moved} m`);
+  // A name that is not a largest city keeps the old order: here the centre.
+  const small = { ...name, cls: 'town', rank: 20 };
+  const plain = placeBaseNames([small], [{ ...base, room: new Room() }]);
+  assert.equal(plain.names[0].side, 'center');
 });
 
 test('a name keeps one ground position from its first zoom inward', { skip: noGround }, () => {

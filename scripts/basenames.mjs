@@ -55,12 +55,17 @@ if (!sheets.length || missing.length) {
 const planPath = path.join(DATA, 'lettering-plan.json');
 const letteringPlan = existsSync(planPath) ? JSON.parse(readFileSync(planPath, 'utf8')) : null;
 
+// The district's frame, for the whole-district sheet: its names are placed on
+// the screen that shows the district, so one near the frame's edge keeps its
+// text inward (basenames.mjs, placeBaseNames; main.js leaves a cut name off).
+const sheetsDoc = existsSync(path.join(DATA, 'sheets.json')) ? JSON.parse(readFileSync(path.join(DATA, 'sheets.json'), 'utf8')) : null;
+const districtFrame = sheetsDoc?.frame ?? null;
 const frames = [];
 for (const sheet of sheets) {
   const drawn = JSON.parse(readFileSync(path.join(DATA, `sheet-${sheet.id}.geojson`), 'utf8'));
   const room = roomOfSheet(drawn, sheet);
   if (letteringPlan) roomOfPlan(letteringPlan, sheet.zoom, room);
-  frames.push({ zoom: sheet.zoom, size: placeSize(sheet), classes: placeClassesAt(sheet.id, true), room });
+  frames.push({ zoom: sheet.zoom, size: placeSize(sheet), classes: placeClassesAt(sheet.id, true), room, ...(sheet.whole && districtFrame ? { frame: districtFrame } : {}) });
 }
 // #235 stage 3: the drawings between sheets (11, 13, 15) carry planned ink no
 // sheet frame sees; reserve it from the plan so a place is checked at every
