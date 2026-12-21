@@ -575,6 +575,20 @@
   #map-error { position: absolute; z-index: 3; left: 50%; top: var(--under); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 10px 14px;
     background: var(--card); color: var(--ink); border-radius: 16px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center; }
   @media (prefers-reduced-motion: reduce) { #poster, #key { transition: none; } #sketch path:not(.base) { animation: none; } }
+  /* A narrow phone wraps the credit to two lines (30 px from its 8 px bottom), under the
+     bottom row: the row would cut the theme button, zoom steps, locate, Key and Go panel.
+     Lift the whole bottom stack above it; the credit keeps its readable line height (#1062). */
+  @media (max-width: 520px) {
+    #steps, #theme-toggle, #locate-wrap, #key-toggle { bottom: max(40px, calc(env(safe-area-inset-bottom) + 32px)); }
+    #key-panel { bottom: calc(max(40px, calc(env(safe-area-inset-bottom) + 32px)) + 52px); }
+    #locate-status { bottom: calc(max(92px, calc(env(safe-area-inset-bottom) + 84px)) + var(--card-lift, 0px)); }
+    #locate-tip { bottom: calc(max(196px, calc(env(safe-area-inset-bottom) + 188px)) + var(--card-lift, 0px)); }
+    #go-strip { bottom: max(40px, calc(env(safe-area-inset-bottom) + 34px)); }
+    html.go #locate-wrap { bottom: calc(max(40px, calc(env(safe-area-inset-bottom) + 34px)) + var(--go-lift) + var(--card-lift, 0px)); }
+    html.go #locate-status { bottom: calc(max(48px, calc(env(safe-area-inset-bottom) + 42px)) + var(--go-lift) + var(--card-lift, 0px)); }
+    html.go #locate-tip { bottom: calc(max(144px, calc(env(safe-area-inset-bottom) + 138px)) + var(--go-lift) + var(--card-lift, 0px)); }
+    #card { bottom: max(96px, calc(env(safe-area-inset-bottom) + 88px)); }
+  }
 </style>
 <script>
   // The browser bar takes the shown theme's own ground, read from its CSS token rather than

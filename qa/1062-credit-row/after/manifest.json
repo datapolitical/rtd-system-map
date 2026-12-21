@@ -1,0 +1,151 @@
+[
+  {
+    "theme": "light",
+    "url": "http://127.0.0.1:8788/",
+    "camera": {
+      "zoom": 10.25,
+      "center": [
+        -105.001777,
+        39.74593199061688
+      ]
+    },
+    "counts": {
+      "bus-rim": 235,
+      "bus": 764,
+      "bus-spine": 200,
+      "bus-part-time-rim": 53,
+      "bus-part-time": 45,
+      "bus-limited": 7,
+      "rail-rim": 349,
+      "rail-casing": 178,
+      "rail": 349,
+      "station": 41,
+      "station-divider": 1,
+      "name": 15,
+      "letter": 13,
+      "letter-chip": 7,
+      "bus-over-rim": 0,
+      "bus-over": 0,
+      "bus-over-spine": 0,
+      "bus-number": 0,
+      "bus-stack": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "boxes": {
+      "steps": {
+        "left": 12,
+        "top": 676,
+        "right": 144,
+        "bottom": 720,
+        "width": 132,
+        "height": 44
+      },
+      "theme button": {
+        "left": 337,
+        "top": 676,
+        "right": 381,
+        "bottom": 720,
+        "width": 44,
+        "height": 44
+      },
+      "credit": {
+        "left": 8,
+        "top": 722,
+        "right": 393,
+        "bottom": 752,
+        "width": 385,
+        "height": 30
+      }
+    },
+    "transit": 2257,
+    "errors": [],
+    "assertion": {
+      "buttonSize": true,
+      "buttonOnScreen": true,
+      "buttonLowerRight": true,
+      "clearOfSteps": true,
+      "clearOfCredit": true
+    },
+    "pass": true,
+    "files": [
+      "393x760-light.png",
+      "393x760-light-boxes.png"
+    ]
+  },
+  {
+    "theme": "dark",
+    "url": "http://127.0.0.1:8788/",
+    "camera": {
+      "zoom": 10.25,
+      "center": [
+        -105.001777,
+        39.74593199061688
+      ]
+    },
+    "counts": {
+      "bus-rim": 235,
+      "bus": 764,
+      "bus-spine": 200,
+      "bus-part-time-rim": 53,
+      "bus-part-time": 45,
+      "bus-limited": 7,
+      "rail-rim": 349,
+      "rail": 349,
+      "station": 41,
+      "station-divider": 1,
+      "name": 15,
+      "letter": 13,
+      "letter-chip": 7,
+      "bus-over-rim": 0,
+      "bus-over": 0,
+      "bus-over-spine": 0,
+      "bus-number": 0,
+      "bus-stack": 0,
+      "bus-number-homeless": 0,
+      "bus-stack-homeless": 0,
+      "bus-street": 0
+    },
+    "boxes": {
+      "steps": {
+        "left": 12,
+        "top": 676,
+        "right": 144,
+        "bottom": 720,
+        "width": 132,
+        "height": 44
+      },
+      "theme button": {
+        "left": 337,
+        "top": 676,
+        "right": 381,
+        "bottom": 720,
+        "width": 44,
+        "height": 44
+      },
+      "credit": {
+        "left": 8,
+        "top": 722,
+        "right": 393,
+        "bottom": 752,
+        "width": 385,
+        "height": 30
+      }
+    },
+    "transit": 2079,
+    "errors": [],
+    "assertion": {
+      "buttonSize": true,
+      "buttonOnScreen": true,
+      "buttonLowerRight": true,
+      "clearOfSteps": true,
+      "clearOfCredit": true
+    },
+    "pass": true,
+    "files": [
+      "393x760-dark.png",
+      "393x760-dark-boxes.png"
+    ]
+  }
+]
