@@ -1649,7 +1649,13 @@ function slotScoreContext() {
   if (!keySlotCode) return null;
   const { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds } = keySlotCode;
   const n = activeDrawing().id;
-  const layers = map.getStyle().layers;
+  // The style's layers as the key's predicates read them (id, type, source,
+  // visibility, zoom band), built from the public layer order: map.getStyle()
+  // serializes the whole style, ~30 ms at z16 (#1084).
+  const layers = map.getLayersOrder().map((id) => {
+    const l = map.getLayer(id);
+    return { id, type: l.type, source: l.source, layout: { visibility: l.visibility ?? 'visible' }, minzoom: l.minzoom, maxzoom: l.maxzoom };
+  });
   const present = (ids) => ids.filter((id) => !map.getLayer || map.getLayer(id));
   return {
     nameIds: present(keyNameLayerIds(layers)),
