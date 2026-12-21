@@ -305,3 +305,12 @@ test('the held set is one state per station, shared by its name, letters, chips 
   assert.deepEqual(held.get('7.0'), { offName: true, offLetter: true, offChip: true, offPointer: true });
   assert.deepEqual(held.get('8.0'), { offName: false, offLetter: false, offChip: false, offPointer: false });
 });
+
+test('a few px of control jitter makes the same marks, and snapping only grows a rect (#1086)', async () => {
+  const { snapRect } = await import('../public/js/sheets/keepout.js');
+  assert.deepEqual(snapRect({ left: 12, top: 70, right: 226, bottom: 104 }), snapRect({ left: 12, top: 70, right: 223, bottom: 104 }));
+  const s = snapRect({ left: 5, top: 7, right: 8, bottom: 9 });
+  assert.ok(s.left <= 5 && s.top <= 7 && s.right >= 8 && s.bottom >= 9, 'grown outward, never shrunk');
+  assert.deepEqual(keepoutData([snapRect({ left: 12, top: 70, right: 226, bottom: 104 })], identity),
+    keepoutData([snapRect({ left: 12, top: 70, right: 223, bottom: 104 })], identity));
+});

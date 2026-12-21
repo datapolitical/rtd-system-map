@@ -21,6 +21,17 @@ export function keepoutLayer(font) {
     paint: { 'text-opacity': 0 } };
 }
 
+/**
+ * A control's rectangle grown out to the mark grid. A status line whose words change by a
+ * few px (a count going from 9 to 10) then makes the very same marks, so the source is not
+ * rewritten and MapLibre does not re-place every symbol for nothing (#1086). Grown, never
+ * shrunk: a name still keeps out of the whole control.
+ */
+export function snapRect(rect, step = STEP) {
+  return { left: Math.floor(rect.left / step) * step, top: Math.floor(rect.top / step) * step,
+    right: Math.ceil(rect.right / step) * step, bottom: Math.ceil(rect.bottom / step) * step };
+}
+
 /** Screen points (px, within the map) that cover `rect` and `margin` around it, one every STEP px. */
 export function cellsFor(rect, margin = MARGIN) {
   const left = rect.left - margin, top = rect.top - margin, right = rect.right + margin, bottom = rect.bottom + margin;
@@ -203,7 +214,7 @@ export function watchKeepout(map, elements, { every = 120, frame = true } = {}) 
     const source = map.getSource?.(KEEPOUT_SOURCE);
     if (!source) return;
     const box = map.getContainer().getBoundingClientRect();
-    const rects = [...controlRects(elements(), box), ...(frame ? frameRects(box) : [])];
+    const rects = [...controlRects(elements(), box), ...(frame ? frameRects(box) : [])].map((r) => snapRect(r));
     const data = keepoutData(rects, (p) => map.unproject(p));
     const key = JSON.stringify(data.features.map((f) => f.geometry.coordinates));
     if (key === last) return;

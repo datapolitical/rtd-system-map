@@ -259,13 +259,18 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
   let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
+  // One refresh, one redraw (#1086): while a refresh is being assembled its source
+  // updates are collected and written together at the end, so MapLibre paints once
+  // instead of once per setData. Outside a refresh (install, toggle, a tap) a write
+  // goes straight to the source, as before.
+  let batch = null;
+  const putData = (id, data) => { if (batch) batch.set(id, data); else map.getSource(id)?.setData(data); };
   const draw = (data) => {
     positions = data;
-    const source = map.getSource('live-vehicles');
     // getStyle serializes every layer, including Live's route expressions (#485).
     // Source readiness is all this path needs; install decorates pending data itself.
-    if (routes && source) decorate(data);
-    source?.setData(data);
+    if (routes && map.getSource('live-vehicles')) decorate(data);
+    putData('live-vehicles', data);
   };
 
   let reinstalled = false;
@@ -356,8 +361,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     drawnAlertsAt = key;
     const stationsDrawn = new Map([...stationPoints].map(([id, st]) => [id, platformMarks.has(id) ? { ...st, at: platformMarks.get(id) } : st]));
     alertData = alertFeatures(latest?.alerts, { routes, routeFeatures: routeFeatureList, stops: stopPoints, stations: stationsDrawn, aliases: meta.live?.routes ?? {} });
-    map.getSource('live-alerts')?.setData(alertData);
-    scheduleNumbers();
+    putData('live-alerts', alertData);
     setStoppedAll(stoppedRoutes(alertData));
   }
 
@@ -373,11 +377,19 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // ink/side fields have no reader, so do not compute or send them with every report.
     draw({ type: 'FeatureCollection', features: next });
     goVersion++;
-    scheduleNumbers();
   }
 
-  // Numbers find their clear side once the map has placed its own labels (idle), then again
-  // after each move; until then they keep the side they had.
+  // Alert marks take the spot live-places.js finds clear of names: in a refresh that is
+  // done in the same pass as the vehicles' update (#1086; the names do not move when only
+  // vehicles do), so one frame carries all of it. After a camera move it waits for idle:
+  // the names must have been placed first.
+  function settleNow() {
+    settleMarks(map, {
+      positions, alertData, nameLayers: alertNames, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
+      setVehicles: () => putData('live-vehicles', positions),
+      setAlerts: () => putData('live-alerts', alertData),
+    });
+  }
   let numbersQueued = false;
   function scheduleNumbers() {
     if (numbersQueued || !on || (map.getZoom() < NUMBERS_FROM && map.getZoom() < TRAINS_FROM)) return;
@@ -385,11 +397,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     map.once('idle', () => {
       numbersQueued = false;
       if (!on) return;
-      settleMarks(map, {
-        positions, alertData, nameLayers: alertNames, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
-        setVehicles: () => map.getSource('live-vehicles')?.setData(positions),
-        setAlerts: () => map.getSource('live-alerts')?.setData(alertData),
-      });
+      settleNow();
     });
   }
 
@@ -425,9 +433,22 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       clearTimeout(noteTimer);
       if (note && !info.line) noteTimer = setTimeout(refresh, NOTE_MS);
     }
-    redraw(state.latest);
-    if (on && nowData && nowMinute !== clockIn(new Date(), nowData.index.tz).minutes) recomputeNow();
-    for (const fn of goHooks) fn();
+    // Everything this refresh changes is written in one frame: each source once.
+    batch = new Map();
+    try {
+      redraw(state.latest);
+      if (on && nowData && nowMinute !== clockIn(new Date(), nowData.index.tz).minutes) recomputeNow();
+      for (const fn of goHooks) fn();
+      // Mid-pan the names are moving under the marks: keep that placement off the
+      // gesture and let the idle step do it (#1085), so a feed update costs no more
+      // than its own sources while the rider is panning. With no alert marks there is
+      // nothing to place, so no idle step is booked at all.
+      if (alertData.features.length) { if (map.isMoving?.()) scheduleNumbers(); else settleNow(); }
+    } finally {
+      const pending = batch;
+      batch = null;
+      for (const [id, data] of pending) map.getSource(id)?.setData(data);
+    }
   }
 
   async function load() {
@@ -615,9 +636,16 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     }
     return ramp.at(-1)[1];
   };
+  // Any overlap at all, in screen px.
+  const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  // One cell of the overlap grid below, in px: larger than any capsule's box, so a box
+  // touches at most a 3x3 neighbourhood of cells.
+  const STACK_CELL = 64;
   function deStack(data, zoom) {
     if (zoom < NUMBERS_FROM) return;
-    const boxes = [];
+    // Every kept box is filed in each cell it spans; a new box only meets the boxes in
+    // its own neighbourhood, instead of every box kept so far (#1086: was O(n²)).
+    const cells = new Map();
     const features = data.features.filter((f) => f.properties.pill)
       .sort((a, b) => (a.properties.rest ? 1 : 0) - (b.properties.rest ? 1 : 0) || b.properties.z - a.properties.z);
     for (const f of features) {
@@ -625,11 +653,25 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       const size = LIVE_TEXT[p.mode] ?? LIVE_TEXT.bus;
       const k = rampAt(p.mode === 'rail' ? TRAIN_CAP_RAMP : BUS_CAP_RAMP, zoom);
       const box = [at.x - p.pillW * k, at.y - p.pillH * k, at.x + p.pillW * k, at.y + p.pillH * k];
-      if (boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) {
+      const x0 = Math.floor(box[0] / STACK_CELL), x1 = Math.floor(box[2] / STACK_CELL);
+      const y0 = Math.floor(box[1] / STACK_CELL), y1 = Math.floor(box[3] / STACK_CELL);
+      let stacked = false;
+      for (let cx = x0 - 1; cx <= x1 + 1 && !stacked; cx++) {
+        for (let cy = y0 - 1; cy <= y1 + 1 && !stacked; cy++) {
+          if (cells.get(`${cx}:${cy}`)?.some((b) => meets(box, b))) stacked = true;
+        }
+      }
+      if (stacked) {
         const bare = pillOf(p.route, '', size);
         if (!bare) continue;
         Object.assign(p, { pill: bare.name, text: '' }, tipFor('', p.bearing, size, [bare.hw, bare.hh]));
-      } else boxes.push(box);
+      } else {
+        for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
+          const key = `${cx}:${cy}`;
+          const list = cells.get(key);
+          if (list) list.push(box); else cells.set(key, [box]);
+        }
+      }
     }
   }
   const decorate = (data) => { decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor); deStack(data, map.getZoom()); };
@@ -748,7 +790,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
         features.push(f);
       }
       goData = { type: 'FeatureCollection', features };
-      map.getSource(GO_SOURCE)?.setData(goData);
+      putData(GO_SOURCE, goData);
     },
     clear() { goData = empty(); map.getSource(GO_SOURCE)?.setData(goData); this.quiet(false); this.fade(false); },
     version: () => goVersion,
