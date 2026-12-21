@@ -4525,7 +4525,8 @@ const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[
  * closer than `every`. A label sits within one block where a block holds it, and runs on across
  * cross streets only where none does. Returns `{ path, rows, routes, cls, n }` for each;
  * `width(street, rows)` is the room a list needs in one row or stacked in two, and
- * `ok(path, rows)` can turn a stretch down (no room beside it). With `slide`, a label turned
+ * `ok(path, rows, run)` can turn a stretch down (no room beside it); `run` is the
+ * label's own run, so a caller can tell the street it names from the ones around it. With `slide`, a label turned
  * down where it would sit is moved along its run, a few pixels at a time, nearest first and
  * within a block before across one, to the first place `ok` takes. With `repeats: { apart,
  * share }`, a label is left off where at least `share` of its routes are already named by
@@ -4613,7 +4614,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           if (a[0] > b[0] + 1e-6 || (Math.abs(a[0] - b[0]) <= 1e-6 && a[1] < b[1])) path = [...path].reverse();
           // Stacked rows are set straight, so they go only where the street is.
           if (rows > 1 && path.some((q) => toSegment(q, path[0], path.at(-1)).d > 2)) continue;
-          if (!ok(path, rows)) continue;
+          if (!ok(path, rows, run)) continue;
           if (coverage && !clear(path, rows)) continue;
           // The same numbers do not repeat within sight of each other: where every route
           // this list names is already named by a label nearby, it is left off (repeats).
@@ -5913,6 +5914,39 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     const pts = beside(path, rows);
     return squares.some((q) => pts.some((p) => Math.abs(p[0] - q.at[0]) < squareRoom && Math.abs(p[1] - q.at[1]) < squareRoom));
   };
+  // Nor across another street's line (#952): a list laid over a crossing street reads as that
+  // street's numbers (Principle 4), and a two-row stack there is a wall across several lines
+  // (Principle 5). The whole band the figures take is tested exactly, as a turned rectangle
+  // against each segment of the bus streets near it, never against the one it names (a list
+  // sits beside its own street).
+  const crossesStreet = (path, rows, run) => {
+    const own = (run?.of ?? []).map((s) => s.path);
+    const [a, b] = [path[0], path.at(-1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    const k = side(path, rows) < 0 ? -1 : 1;
+    const up = [(k * dy) / l, (-k * dx) / l];
+    const tall = 4 + 2.5 + (0.72 + SIZES.busRowHeight * (rows - 1)) * size + 2;
+    // A pixel of air round the figures, so a line that grazes the box counts as under them.
+    const pad = 1.5;
+    const u = [dx / l, dy / l];
+    const a2 = [a[0] - u[0] * pad, a[1] - u[1] * pad], b2 = [b[0] + u[0] * pad, b[1] + u[1] * pad];
+    const up2 = [up[0] * (tall + pad), up[1] * (tall + pad)];
+    const box = [a2, b2, [b2[0] + up2[0], b2[1] + up2[1]], [a2[0] + up2[0], a2[1] + up2[1]]];
+    const xs = box.map((p) => p[0]), ys = box.map((p) => p[1]);
+    const near = nearBus.near([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]).filter((o) => !own.includes(o.path));
+    // Separating axes: two convex shapes miss if an edge of either leaves a gap.
+    const separated = (A, B) => {
+      for (const poly of [A, B]) for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length];
+        const ax = [-(q[1] - p[1]), q[0] - p[0]];
+        const proj = (pts) => pts.map(([x, y]) => x * ax[0] + y * ax[1]);
+        const [pa, pb] = [proj(A), proj(B)];
+        if (Math.max(...pa) <= Math.min(...pb) || Math.max(...pb) <= Math.min(...pa)) return true;
+      }
+      return false;
+    };
+    return near.some((o) => o.path.some((p, i) => i > 0 && !separated(box, [o.path[i - 1], p])));
+  };
   // A route number reads along its street, so it goes only where the stretch it is set on is
   // straight enough to turn its figures by one angle: no segment may swing past the page's
   // own line limit (`text-max-angle`, 25°) from the stretch's chord (#597). Below the figures
@@ -5989,7 +6023,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   // The wider drawing's anchors for route lists and street names (#331), so a shared copy
   // keeps its place across the band edge. Null on the widest drawing, which has none.
   const listPrior = wider ? listPriors(wider, sheet.zoom) : null;
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows, own) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path) && !crossesStreet(path, rows, own), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);
