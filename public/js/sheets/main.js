@@ -970,6 +970,8 @@ map.on('idle', townsOnScreen);
 // change is sent only where this differs, so a pan that moves nothing under a control
 // sends nothing at all.
 const nameChromeState = new Map();
+// Held-state changes gathered this pass, sent together in one frame (flushNameChrome).
+let pendingNameChrome = [];
 // The station names one drawing's source holds in view, asked once per view (a
 // moveend and the idle after it share the answer).
 const namesOf = (drawing) => sourceFeatures(`sheet-${drawing.id}`, { sourceLayer: TILE_LAYER,
@@ -1004,12 +1006,15 @@ function namesOffChromeFor(drawing, rects, box) {
     nameChromeState.set(key, state);
     changes.push([nid, state]);
   }
-  if (changes.length) enqueueSettle(() => applyNameChromeState(n, changes));
+  if (changes.length) pendingNameChrome.push([n, changes]);
 }
-/** Send one drawing's changed held states. Not a filter: MapLibre keeps the tiles and only
- * re-evaluates the paint of the features whose state changed, with no placement pass. */
-function applyNameChromeState(n, changes) {
-  for (const [nid, state] of changes) map.setFeatureState({ source: `sheet-${n}`, sourceLayer: TILE_LAYER, id: nid }, state);
+/** Send every drawing's changed held states in one frame. The updates are cheap (a state
+ * write, not a tile reload), so batching them costs nothing and lets one placement serve
+ * all the drawings instead of one each. */
+function flushNameChrome() {
+  const all = pendingNameChrome;
+  pendingNameChrome = [];
+  for (const [n, changes] of all) for (const [nid, state] of changes) map.setFeatureState({ source: `sheet-${n}`, sourceLayer: TILE_LAYER, id: nid }, state);
 }
 // --- Settling work, one step a frame (#979) -------------------------------------
 // Work that follows every gesture (names off the controls, the key's corner, rail
@@ -1046,6 +1051,7 @@ let namesPassView = -1;
 function namesOffChrome() {
   if (!map.isStyleLoaded() || map.isMoving() || namesPassView === settleView) return;
   namesPassView = settleView;
+  pendingNameChrome = [];
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
   // Every drawing the handoff keeps drawn, not every drawing with a name layer: the
@@ -1060,6 +1066,9 @@ function namesOffChrome() {
     enqueueSettle(() => namesOf(drawing));
     enqueueSettle(() => namesOffChromeFor(drawing, rects, box));
   }
+  // After every drawing's pass, one frame applies all their changes (the passes above
+  // only gather them), so one placement serves the whole gesture.
+  enqueueSettle(flushNameChrome);
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);

@@ -73,8 +73,8 @@ function namesOffChromeForBody(drawing, rects, box) {`,
 map.on('idle', () => { if (window.__n1065) window.__n1065.ev = 'idle'; namesOffChrome(); });`,
     },
     {
-      from: 'if (changes.length) enqueueSettle(() => applyNameChromeState(n, changes));',
-      to: `if (changes.length) enqueueSettle(() => { const __t = performance.now(); try { applyNameChromeState(n, changes); } finally { window.__n1065?.filter.push({ ms: performance.now() - __t, id: \`state-\${n}\`, n: changes.length, gesture: window.__n1065?.gesture }); } });`,
+      from: 'enqueueSettle(flushNameChrome);',
+      to: `enqueueSettle(() => { const __t = performance.now(); const __ids = pendingNameChrome.map(([d, c]) => d + ':' + c.length).join(','); try { flushNameChrome(); } finally { window.__n1065?.filter.push({ ms: performance.now() - __t, id: 'state-' + __ids, gesture: window.__n1065?.gesture }); } });`,
     },
     {
       from: 'enqueueSettle(() => namesOf(drawing));',
