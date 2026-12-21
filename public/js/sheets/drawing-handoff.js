@@ -84,15 +84,20 @@ export function installDrawingLayersSoon(map, specs, { budget = 10, afterSlice =
   });
 }
 
-function warm(needed, target, active, moving) {
+function warm(needed, target, active, moving, targetReady) {
   const index = DRAWINGS.indexOf(target);
   // Only the band and the one above it: a drawing warmed at its own zoom from a
   // wide camera covers a huge area, and those requests clog the queue for the
   // drawing the camera is about to reach. The handoff keeps the outgoing drawing
   // drawn until the incoming one is ready, so a reversal re-warms as it arrives.
   needed.add(target);
+  // The step above is only staged once the band itself is on screen (or is
+  // the drawing shown): before that it competes with it, and on a phone
+  // network the archive it starts can hold the link past the whole zoom
+  // (#1067: ground-mid, 6.1 MB, began just before the switch and ignored the
+  // later abort). A fast link covers the band at once and stages it as before.
   const next = DRAWINGS[index + 1];
-  if (next) needed.add(next);
+  if (next && (targetReady || target === active)) needed.add(next);
   const previous = DRAWINGS[index - 1];
   if (!moving && previous) needed.add(previous);
   // Keep coarse cover through every move, not only a jump of more than one band:
@@ -108,8 +113,8 @@ function warm(needed, target, active, moving) {
 // Start before the boundary, while limiting how much closer detail a wide view requests.
 const canCover = (drawing, zoom) => drawing.whole || zoom >= drawing.zoom - 1.75;
 
-function coversViewport(manager) {
-  if (!manager.used) return false;
+function coversViewport(manager, requireUsed = true) {
+  if (!manager || (requireUsed && !manager.used)) return false;
   // MapLibre can hold tiles for symbol fade after they leave the viewport.
   const tiles = manager.getIds().map((id) => manager.getTileByID(id)).filter((tile) => !tile.holdingForSymbolFade());
   return tiles.length > 0 && tiles.every((tile) => tile.hasData());
@@ -407,6 +412,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible, now = () 
       const routes = routesVisible();
       const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
         coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
+      // Whether a drawing's tiles are all in, without asking whether it is used
+      // this frame: warm() runs before this frame's `used` flags are set.
+      const hasTiles = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`], false) &&
+        coversViewport(managers[`sheet-${id}`], false) && (!routes || coversViewport(managers[`routes-${id}`], false));
       const clock = now();
       if (target !== seenTarget) { seenTarget = target; targetSince = clock; }
       if (landingZoom !== null && camera.zoom < landingZoom) {
@@ -445,7 +454,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible, now = () 
       // Installing hidden layers after load must not download future views.
       // Keep pre-boundary preparation and fallback coverage during a move/handoff.
       const moving = map.isMoving() || active !== target;
-      if (!deep && canWarm() && moving) warm(needed, target, active, moving);
+      if (!deep && canWarm() && moving) warm(needed, target, active, moving, hasTiles(target));
       for (const drawing of DRAWINGS) {
         const { id } = drawing;
         const used = needed.has(drawing) && layers.has(id) && (canCover(drawing, camera.zoom) || drawing === landing);
