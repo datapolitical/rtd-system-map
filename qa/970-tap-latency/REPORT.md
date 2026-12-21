@@ -102,3 +102,27 @@ render work while tiles stream in. During-load dark p90 is noisy (285.4 against
 Pixel identity, same 8 views, HEAD bundle against main's: **0 changed pixels in all
 8** on the real GPU too (`runs/merge-verify/summary.txt`, `same.log`, and the four
 `run-*.json` records with renderer strings).
+
+### The pinch check on the merged branch
+
+zooms and pinches right after `sheetsReady` run while the install is still going,
+which the one-shot install never allowed. On one GitHub runner (software GL), main
+failed 2 of 10 zoom-handoff tests and the merged branch 8 of 10. Two things were
+wrong, and both are fixed:
+
+- The install walked the style backwards, so the whole-district drawing - #996's
+  fallback cover - was installed last, and a pinch in the middle had nothing to
+  fall back on. It now installs in style order, bottom to top; the final order is
+  unchanged (the unit test checks it).
+- The zoom-handoff spec read the style's layer list once, at `sheetsReady`. With a
+  sliced install that list is stale by design, so at z16 it queried only the
+  opening drawing's layers and reported "frames without the map drawing" while the
+  map drew the cover. It now re-reads the lists when the style grows; no assertion
+  changed.
+
+Paired runs after both (two reps a side, alternating, 30 tests each): base
+4 failed / 26 passed both reps; final 4 and 5 failed. Both fail the same four on
+every rep - "a continuous zoom sweep keeps a transit drawing visible through the
+handoffs" and the Alameda cold pinch's "frames without expected labels", light and
+dark - which fail the same way on main on this runner. The fifth final failure was
+a transient MapLibre symbol-draw TypeError that also appears in main's logs.
