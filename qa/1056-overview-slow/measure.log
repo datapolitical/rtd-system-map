@@ -1,0 +1,160 @@
+slow4g light run 1: opened, sweeping 6000 ms from z10 to z16
+slow4g light run 1: gesture 6116.8 ms, window 66153.8 ms (cap), stretched 65108 ms (98%: 5071 in the gesture + 60037 after), longest 59851 ms at drawing 4; boundaries 11:none 12:none 13:none 14:none 15:none 16:none; final active=1 tilesLoaded=false; after nudge active=1 tilesLoaded=false
+slow4g dark run 1: opened, sweeping 6000 ms from z10 to z16
+slow4g dark run 1: gesture 6098.1 ms, window 66195.2 ms (cap), stretched 65169 ms (98%: 5072 in the gesture + 60097 after), longest 59912 ms at drawing 4; boundaries 11:none 12:none 13:none 14:none 15:none 16:none; final active=1 tilesLoaded=false; after nudge active=1 tilesLoaded=false
+typical4g light run 1: opened, sweeping 6000 ms from z10 to z16
+typical4g light run 1: gesture 6116.1 ms, window 26885.8 ms (caught-up), stretched 25854 ms (96%: 5085 in the gesture + 20768 after), longest 11291 ms at drawing 4; boundaries 11:25854 12:24848 13:23847 14:22851 15:21842 16:20768; final active=4 tilesLoaded=false; after nudge active=4 tilesLoaded=false
+typical4g dark run 1: opened, sweeping 6000 ms from z10 to z16
+typical4g dark run 1: gesture 6107.9 ms, window 27068.8 ms (caught-up), stretched 25900 ms (96%: 5071 in the gesture + 20829 after), longest 10547 ms at drawing 4; boundaries 11:25900 12:24903 13:23907 14:22909 15:21892 16:20829; final active=4 tilesLoaded=false; after nudge active=4 tilesLoaded=false
+captures light: 11.5, 12.5, 13.5, 14.5, 15.5
+captures dark: 11.5, 12.5, 13.5, 14.5, 15.5
+{
+ "slow4g-light": {
+  "runs": 1,
+  "gestureMs": 6116.8,
+  "windowMs": 66153.8,
+  "stretchedMs": 65108,
+  "gestureStretchedMs": 5071,
+  "tailStretchedMs": 60037,
+  "stretchedShare": 0.984,
+  "longestMs": 59851,
+  "stretchedZoom": 4.98,
+  "bands": {
+   "11": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "12": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "13": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "14": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "15": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "16": {
+    "delayMs": null,
+    "overshoot": null
+   }
+  }
+ },
+ "slow4g-dark": {
+  "runs": 1,
+  "gestureMs": 6098.1,
+  "windowMs": 66195.2,
+  "stretchedMs": 65169,
+  "gestureStretchedMs": 5072,
+  "tailStretchedMs": 60097,
+  "stretchedShare": 0.984,
+  "longestMs": 59912,
+  "stretchedZoom": 5,
+  "bands": {
+   "11": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "12": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "13": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "14": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "15": {
+    "delayMs": null,
+    "overshoot": null
+   },
+   "16": {
+    "delayMs": null,
+    "overshoot": null
+   }
+  }
+ },
+ "typical4g-light": {
+  "runs": 1,
+  "gestureMs": 6116.1,
+  "windowMs": 26885.8,
+  "stretchedMs": 25854,
+  "gestureStretchedMs": 5085,
+  "tailStretchedMs": 20768,
+  "stretchedShare": 0.962,
+  "longestMs": 11291,
+  "stretchedZoom": 4.99,
+  "bands": {
+   "11": {
+    "delayMs": 25854,
+    "overshoot": 5
+   },
+   "12": {
+    "delayMs": 24848,
+    "overshoot": 4
+   },
+   "13": {
+    "delayMs": 23847,
+    "overshoot": 3
+   },
+   "14": {
+    "delayMs": 22851,
+    "overshoot": 2
+   },
+   "15": {
+    "delayMs": 21842,
+    "overshoot": 1
+   },
+   "16": {
+    "delayMs": 20768,
+    "overshoot": 0
+   }
+  }
+ },
+ "typical4g-dark": {
+  "runs": 1,
+  "gestureMs": 6107.9,
+  "windowMs": 27068.8,
+  "stretchedMs": 25900,
+  "gestureStretchedMs": 5071,
+  "tailStretchedMs": 20829,
+  "stretchedShare": 0.957,
+  "longestMs": 10547,
+  "stretchedZoom": 4.99,
+  "bands": {
+   "11": {
+    "delayMs": 25900,
+    "overshoot": 5
+   },
+   "12": {
+    "delayMs": 24903,
+    "overshoot": 4
+   },
+   "13": {
+    "delayMs": 23907,
+    "overshoot": 3
+   },
+   "14": {
+    "delayMs": 22909,
+    "overshoot": 2
+   },
+   "15": {
+    "delayMs": 21892,
+    "overshoot": 1
+   },
+   "16": {
+    "delayMs": 20829,
+    "overshoot": 0
+   }
+  }
+ }
+}
