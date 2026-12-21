@@ -4598,9 +4598,11 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     const place = (run, { coverage = false, covered = null } = {}) => {
       const top = run.of.reduce((a, b) => (CLASS_ORDER.indexOf(b.cls) > CLASS_ORDER.indexOf(a.cls) ? b : a));
       const label = { ...top, routes: run.list };
-      // In one row where the run holds the list that way; in two, stacked, where it holds only that.
-      const rows = [1, 2].find((r) => run.len >= width(label, r));
-      if (!rows) return;
+      // In one row where the run holds the list that way; in two, stacked, where it holds only
+      // that. Where neither fits, it is still set, in two rows: a list is all of its street's
+      // routes or none, never a count of the rest, and a route with no number is a rider's
+      // wrong fact (Principle 1). The street's own room gives way.
+      const rows = [1, 2].find((r) => run.len >= width(label, r)) ?? 2;
       const need = width(label, rows);
       const count = Math.max(1, Math.floor(run.len / every));
       // A little slack past the figures, so the page's own measure of them still fits.
