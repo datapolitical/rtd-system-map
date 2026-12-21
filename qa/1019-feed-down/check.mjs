@@ -119,6 +119,8 @@ const read = (page) => page.evaluate(() => {
   return {
     line: line.textContent, visuallyHidden: line.classList.contains('sr'), lineShown: !line.hidden && !!line.offsetHeight,
     go: go && typeof go === 'object' ? go.features.map((f) => ({ id: String(f.properties.id), stale: f.properties.stale === true, at: f.geometry.coordinates })) : [],
+    // Transit really drawn: with no feed at all the map must still show the network, or the capture proves nothing.
+    transit: (() => { let n = 0; for (const l of m.getStyle().layers) if (/bus-|rail/.test(l.id)) { try { n += m.queryRenderedFeatures({ layers: [l.id] }).length; } catch { /* layer not drawn yet */ } } return n; })(),
     feedAt: window.sheetsLive?.go?.feedAt?.() ?? null, now: Date.now() / 1000,
   };
 });
@@ -156,9 +158,10 @@ async function never(browser, theme) {
   if (/nothing heading this way|\d+ heading this way/.test(state.line)) fail.push(`the line still claims: ${state.line}`);
   if (pixels.share < 0.02) fail.push(`the line's words are not inked (ink share ${pixels.share.toFixed(3)})`);
   if (state.go.length) fail.push(`${state.go.length} markers drawn with no feed`);
+  if (!(state.transit > 0)) fail.push('no transit drawn on the map');
   if (errors.length) fail.push(`page errors: ${errors.join(' | ')}`);
   await context.close();
-  return { view: `${theme}/never`, pass: fail.length === 0, fail, line: state.line, ink: pixels, markers: state.go.length };
+  return { view: `${theme}/never`, pass: fail.length === 0, fail, line: state.line, ink: pixels, markers: state.go.length, transit: state.transit };
 }
 
 async function cut(browser, theme) {
@@ -188,6 +191,7 @@ async function cut(browser, theme) {
   if (/heading this way/.test(after.line)) fail.push(`the line still counts: ${after.line}`);
   if (!/last updated \d+ min ago/.test(after.line)) fail.push(`the line gives no age: ${after.line}`);
   if (after.visuallyHidden) fail.push('the age line is hidden from sight (sr)');
+  if (!(before.transit > 0 && after.transit > 0)) fail.push(`no transit drawn on the map (${before.transit} -> ${after.transit})`);
   if (before.go.length !== after.go.length) fail.push(`markers changed: ${before.go.length} -> ${after.go.length}`);
   for (const a of after.go) {
     const b = before.go.find((x) => x.id === a.id);
@@ -213,7 +217,7 @@ async function cut(browser, theme) {
   } else fail.push('no marker on screen to measure');
   if (errors.length) fail.push(`page errors: ${errors.join(' | ')}`);
   await context.close();
-  return { view: `${theme}/cut`, pass: fail.length === 0, fail, before: before.line, after: after.line, markers: after.go.length, fade: fadeReading, feedAt: after.feedAt, now: after.now };
+  return { view: `${theme}/cut`, pass: fail.length === 0, fail, before: before.line, after: after.line, markers: after.go.length, transit: after.transit, fade: fadeReading, feedAt: after.feedAt, now: after.now };
 }
 
 // ---------------------------------------------------------------------------------------------
