@@ -1,6 +1,6 @@
 {
  "version": 1,
- "made": "2026-12-21T05:29:55.338Z",
+ "made": "2026-12-21T05:37:01.971Z",
  "url": "http://127.0.0.1:8788",
  "viewport": {
   "width": 390,
@@ -23,7 +23,8 @@
      255
     ]
    },
-   "markers": 0
+   "markers": 0,
+   "transit": 441
   },
   {
    "view": "light/cut",
@@ -32,6 +33,7 @@
    "before": "From here (map centre) · nothing heading this way · 3 alerts nearby",
    "after": "From here (map centre) · Live positions last updated 5 min ago",
    "markers": 8,
+   "transit": 438,
    "fade": {
     "id": "20261214_A_A_1",
     "at": [
@@ -43,8 +45,8 @@
     "p10": 0.45,
     "p90": 0.46
    },
-   "feedAt": 1797830953,
-   "now": 1797831274.863
+   "feedAt": 1797831385,
+   "now": 1797831703.042
   },
   {
    "view": "dark/never",
@@ -52,16 +54,17 @@
    "fail": [],
    "line": "From here (map centre) · Live positions aren’t loading right now",
    "ink": {
-    "share": 0.0793992756338204,
-    "sum": 1346975,
-    "px": 5086,
+    "share": 0.07919632821281379,
+    "sum": 1345724,
+    "px": 5073,
     "ground": [
      26,
      34,
      46
     ]
    },
-   "markers": 0
+   "markers": 0,
+   "transit": 419
   },
   {
    "view": "dark/cut",
@@ -70,6 +73,7 @@
    "before": "From here (map centre) · nothing heading this way · 3 alerts nearby",
    "after": "From here (map centre) · Live positions last updated 6 min ago",
    "markers": 8,
+   "transit": 416,
    "fade": {
     "id": "20261214_A_A_1",
     "at": [
@@ -81,8 +85,8 @@
     "p10": 0.45,
     "p90": 0.46
    },
-   "feedAt": 1797830953,
-   "now": 1797831294.593
+   "feedAt": 1797831385,
+   "now": 1797831721.366
   }
  ]
 }
