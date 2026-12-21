@@ -33,6 +33,8 @@ const END = 16;
 const NETWORKS = {
   slow4g: { latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 },
   typical4g: { latency: 170, downloadThroughput: 9e6 / 8, uploadThroughput: 3e6 / 8 },
+  // The control: no network throttling (CDP -1 is "no limit").
+  fast: { latency: 0, downloadThroughput: -1, uploadThroughput: -1 },
 };
 const PROFILES = arg('profiles', 'slow4g').split(',');
 const THEMES = arg('themes', 'light').split(',');
