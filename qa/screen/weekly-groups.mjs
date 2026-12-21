@@ -44,7 +44,7 @@ export async function main(argv) {
   const pinRows = (score?.pins ?? []).map(({ id, kind, status, result, shot, shotResult }) => ({ id, kind, status, result, ...(shot ? { shot, shotResult } : {}) }));
   const previousFile = arg('--previous');
   const previous = previousFile ? JSON.parse(await readFile(previousFile, 'utf8')) : null;
-  const worse = worsePins(previous?.pins?.rows ?? previous?.pins ?? [], pinRows);
+  const worse = worsePins(previous?.summary?.pins?.rows ?? previous?.pins?.rows ?? previous?.pins ?? [], pinRows);
   const out = arg('--out') ?? path.join(dir, 'weekly.json');
   await writeFile(out, JSON.stringify({ version: 1, made: new Date().toISOString(), run, summary: { failed: [], model: { calls: report.stats?.calls ?? null, tokens: report.stats ? (report.stats.input ?? 0) + (report.stats.output ?? 0) : null, cost: report.stats?.cost ?? null, skipped }, traceWrongHeld: trusted ? 0 : (report.traceWrong ?? []).length, pins: { rows: pinRows, worse } }, groups }, null, 1) + '\n');
   console.log(`weekly: ${groups.length} confirmed model fault(s)${trusted ? '' : `; ${(report.traceWrong ?? []).length} trace-wrong held back (journey questions not trusted)`}${skipped ? `; model step skipped: ${skipped}` : ''}; ${worsePinsLine(worse, { judged: pinRows.length })}; wrote ${out}`);
