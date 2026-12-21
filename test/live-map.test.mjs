@@ -236,7 +236,7 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
   }
 });
 
-function harness(random) {
+function harness(random, { isOnline } = {}) {
   let now = at * 1000, changes = 0;
   const sockets = [], jobs = new Set();
   class Socket {
@@ -245,7 +245,7 @@ function harness(random) {
     send(message) { this.onmessage({ data: typeof message === 'string' ? message : JSON.stringify(message) }); }
   }
   const target = new EventTarget();
-  const feed = liveFeed('wss://example.com/live/stream', { Socket, events: target, changed: () => changes++, clock: () => now, ...(random ? { random } : {}),
+  const feed = liveFeed('wss://example.com/live/stream', { Socket, events: target, changed: () => changes++, clock: () => now, ...(random ? { random } : {}), ...(isOnline ? { isOnline } : {}),
     later: (fn, wait) => { const j = { fn, wait }; jobs.add(j); return j; }, cancel: (j) => jobs.delete(j),
   });
   return { feed, sockets, jobs, target, advance: (ms) => { now += ms; }, changes: () => changes,
@@ -389,4 +389,53 @@ test('the network returning reconnects within 1 s, not after the old backoff, an
   h.sockets.at(-1).send(snapshot(undefined, { at: t * 1000, vehicles: { at: t, list: [row('train', 'X')] } }));
   assert.equal(liveStatus(h.feed.state()).stale, false);
   assert.equal(h.sockets.length, n);
+});
+
+test('offline, Live says so and waits for the network instead of retrying (#1020)', () => {
+  let net = false;
+  const h = harness(undefined, { isOnline: () => net });
+  h.feed.start();
+  assert.equal(h.sockets.length, 0, 'no connection attempt while offline');
+  assert.equal(h.jobs.size, 0, 'no retry timer while offline');
+  assert.equal(h.feed.state().offline, true);
+  const line = liveStatus(h.feed.state()).line;
+  assert.match(line, /offline/i);
+  assert.doesNotMatch(line, /Try Live again/, 'no retry is offered that cannot work');
+  net = true;
+  h.target.dispatchEvent(new Event('online'));
+  assert.equal(h.jobs.size, 1, 'going online starts the next attempt');
+  h.retry();
+  assert.equal(h.sockets.length, 1);
+});
+
+test('a connection dropped while offline is not retried; going online reconnects (#1020)', () => {
+  let net = true;
+  const h = harness(undefined, { isOnline: () => net });
+  h.feed.start();
+  h.sockets[0].send(snapshot());
+  net = false;
+  h.target.dispatchEvent(new Event('offline'));
+  assert.equal(h.sockets[0].closed, true, 'the dead connection is let go');
+  assert.equal(h.jobs.size, 0, 'no retry timer while offline');
+  assert.equal(h.feed.state().offline, true);
+  const line = liveStatus(h.feed.state()).line;
+  assert.match(line, /offline/i);
+  assert.match(line, /last positions/i, 'positions already drawn are kept and called the last ones');
+  assert.doesNotMatch(line, /Try Live again/);
+  net = true;
+  h.target.dispatchEvent(new Event('online'));
+  assert.equal(h.jobs.size, 1);
+  h.retry();
+  assert.equal(h.sockets.length, 2);
+  h.sockets[1].send(snapshot());
+  assert.equal(h.feed.state().offline, false);
+  assert.equal(liveStatus(h.feed.state()).line, null, 'an answer clears the offline line');
+});
+
+test('offline outranks the retry wordings and stops the live pulse (#1020)', () => {
+  const s = statusAt(10, { offline: true, unavailable: true, preparing: true, failed: true });
+  assert.match(s.line, /offline/i);
+  assert.doesNotMatch(s.line, /Try Live again/);
+  assert.equal(s.pulse, false);
+  assert.match(statusAt(10, { offline: true }).line, /last positions/i);
 });
