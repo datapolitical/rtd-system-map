@@ -2472,7 +2472,9 @@ both that file's and `scripts/lib/sheets.mjs`'s `SHEETS`): beside each bus
 street, on the side the build chose for that stretch, sits the list of
 every route that street carries, in one row, or in two stacked rows where
 one row is too long for its stretch, set clear of the line itself so no
-figure is cut by it. A stack's side is judged over the whole band its rows
+figure is cut by it, and never laid across another street's line, so its
+figures cannot read as that street's (#952). A stack's side is judged over
+the whole band its rows
 take, not the middle row alone, so a parallel street under either row
 counts as crowding it; where neither side is clear, the list is set in its
 shorter form in one row if that fits, else the street is not labelled on

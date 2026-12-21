@@ -2000,6 +2000,21 @@ test('a route number is not set on a tight bend, and one on a hall is not the ha
   assert.equal(labels({ ...empty, streets: all([beside]), terminals: null }).length, 1);
 });
 
+test('a route list is not laid across another street\'s line (#952)', () => {
+  const empty = { routes: all([]), stations: all([]), stops: null };
+  // Only the run's own list: the crossing street names route 9 of its own.
+  const lists = (data) => drawSheet(data, near).features.filter((f) => (f.properties.kind === 'bus-label' || f.properties.kind === 'bus-stack')
+    && String(f.properties.label ?? '').split(/[ ,]+/).includes('1'));
+  const run = line({ mode: 'bus', cls: 'c15', routes: '1 2 3', n: 3, hw: 15, zoom: 'near' }, [at3(0, 0), at3(200, 0)]);
+  assert.equal(lists({ ...empty, streets: all([run]), terminals: null }).length, 1, 'the list is set on open ground');
+  // A street crossing right where the figures would sit, on either side of the run.
+  const crossing = line({ mode: 'bus', cls: 'c60', routes: '9', n: 1, hw: 60, zoom: 'near' }, [at3(100, -40), at3(100, 40)]);
+  assert.equal(lists({ ...empty, streets: all([run, crossing]), terminals: null }).length, 0, 'no list is set across it');
+  // The same crossing well outside the band the figures take does not stop the list.
+  const beyond = line({ mode: 'bus', cls: 'c60', routes: '9', n: 1, hw: 60, zoom: 'near' }, [at3(100, 40), at3(100, 80)]);
+  assert.equal(lists({ ...empty, streets: all([run, beyond]), terminals: null }).length, 1);
+});
+
 test('a list too long for one row is stacked in two beside a straight street, turned the way the street runs', async () => {
   const { stacked } = await import('../scripts/lib/sheets.mjs');
   const { sheetStyle } = await import('../public/js/sheets/style.js');

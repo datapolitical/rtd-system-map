@@ -137,7 +137,7 @@ test('report transition summary has all 7 transitions', async () => {
   }
 });
 
-test('report includes the two known street name losses', async () => {
+test('report includes every street name the plan records as lost', async () => {
   try {
     await readFile(REPORT_OUT);
   } catch {
@@ -145,7 +145,11 @@ test('report includes the two known street name losses', async () => {
     return;
   }
   const report = await readFile(REPORT_OUT, 'utf8');
-  
-  assert.ok(report.includes('Colfax Ave'), 'Colfax Ave loss not reported');
-  assert.ok(report.includes('Table Mesa Dr'), 'Table Mesa Dr loss not reported');
+  // The losses are data-dependent (which street names give way changes with the
+  // lettering), so read them from the plan the report is made from instead of
+  // pinning two names.
+  const plan = JSON.parse(await readFile(path.join(DATA_DIR, 'lettering-plan.json'), 'utf8'));
+  const lost = plan.labels.filter((l) => l.loss);
+  assert.ok(lost.length, 'the plan records at least one street name loss');
+  for (const l of lost) assert.ok(report.includes(l.text), `${l.text} loss not reported`);
 });
