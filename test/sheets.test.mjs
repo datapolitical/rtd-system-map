@@ -2582,24 +2582,25 @@ test('a station\'s own letters never cover its name: the row moves, the name sta
 });
 
 test('a hub\'s row of line letters is one compact group: spaced by the drawn disc, in balanced rows (#950)', () => {
-  // Union Station carries seven lines' letters under one name. At the opening view they
-  // were a single seven-chip line whose pitch (2r + 2) ignored the casing rim, so discs
-  // overlapped and the row stretched across the hub. The row is now balanced rows of at
-  // most four, each chip spaced by the disc as the eye sees it.
+  // Seven lines ending under one name at the opening view: they were one long row
+  // whose chip pitch (2r + 2) ignored the casing rim, so discs overlapped and the
+  // row stretched across the hub. The row is now balanced rows of at most four,
+  // each chip spaced by the disc as the eye draws it.
   const opens = SHEETS.find((s) => s.opens);
   const o = toPx([-105, 39.75], opens.zoom);
   const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], opens.zoom);
-  const routesAll = ['A', 'B', 'G', 'N', 'C', 'E', 'W'].map((route, i) =>
+  const routes = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const routesAll = routes.map((route, i) =>
     line({ mode: 'rail', route, color: '#57C1E9', slot: i - 3 }, [ll(0, 0), ll(-160 + i * 50, 220)]));
   const drawn = drawSheet({
     routes: all(routesAll),
-    stations: all([point({ id: 1, name: 'Union Station', served: true, hub: true, end: true, lines: 'A B G N C E W' }, ll(0, 0))]),
+    stations: all([point({ id: 1, name: 'Big Hub', served: true, hub: true, end: true, lines: routes.join(' ') }, ll(0, 0))]),
     streets: all([]), terminals: null, stops: all([]),
   }, opens, { continuous: true }).features;
   const name = drawn.find((f) => f.properties.shape === 'name' && f.properties.id === 1 && !f.properties.alt && !f.properties.railAlt);
   assert.ok(name, 'the hub is named');
   const chips = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.small && f.properties.nid === name.properties.nid && !f.properties.railAlt);
-  assert.deepEqual(chips.map((f) => f.properties.route).sort(), ['A', 'B', 'C', 'E', 'G', 'N', 'W'], 'every line ending at the hub keeps its letter');
+  assert.deepEqual(chips.map((f) => f.properties.route).sort(), routes, 'every line ending at the hub keeps its letter');
   const r = SIZES.nameLetter[opens.id];
   const extent = chipExtent(r);
   const mark = toPx(name.geometry.coordinates, opens.zoom);
