@@ -365,7 +365,7 @@ export async function measureView(dir, { keep = false } = {}) {
   const agree = railAgreement(A, R, cap.routeColours ?? {});
   const record = {
     version: 1, id: cap.id, set: cap.set, why: cap.why, theme: cap.theme, viewport: cap.viewport, size: cap.size,
-    camera: cap.camera, ...(cap.picked ? { picked: cap.picked } : {}), ...(cap.plant ? { plant: cap.plant } : {}), drawing: cap.drawingOnScreen ?? cap.drawing, env: cap.env, seconds: cap.seconds,
+    camera: cap.camera, ...(cap.picked ? { picked: cap.picked } : {}), ...(cap.plant ? { plant: cap.plant } : {}), drawing: cap.drawingSheet ?? cap.drawingOnScreen ?? cap.drawing, env: cap.env, seconds: cap.seconds,
     rail: rail.rail, ends, badges, numbers, railAgree: agree,
     controls: cap.controls.map((c) => ({ ...c, texts: (c.texts ?? []).map((t) => controlText(t, rider, A, dpr)) })), labels, marks,
     lines: cap.lines.map((l, i) => ({ key: `${l.layer}|${i}`, cls: l.cls ?? l.layer, routes: l.route, color: l.color, width: null, px: l.px })),
