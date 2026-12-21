@@ -522,10 +522,11 @@ export function annotateInferredTrips(vehicles, {
   getLastTrip,
   coveredTripIds = new Set(),
   tripUpdateLabelsByTrip = new Map(),
+  vehiclePositionLabelsByTrip = new Map(),
   state = new Map(),
   deadlineMs = Infinity // wall-clock cap: work not started by then is skipped (reason 'time-cap')
 } = {}) {
-  const stats = { candidates: 0, inferred: 0, retained: 0, sources: { 'gtfs-rt-tripupdate': 0, 'gtfs-block': 0, movement: 0 }, reasons: {} };
+  const stats = { candidates: 0, inferred: 0, retained: 0, sources: { 'gtfs-rt-vehicleposition': 0, 'gtfs-rt-tripupdate': 0, 'gtfs-block': 0, movement: 0 }, reasons: {} };
   if (!index || !Array.isArray(vehicles)) return { vehicles, stats };
   const bump = (reason) => { stats.reasons[reason] = (stats.reasons[reason] || 0) + 1; };
 
@@ -539,13 +540,16 @@ export function annotateInferredTrips(vehicles, {
   // Trips another bus carries in VehiclePosition / GraphQL.
   const feedTrips = new Set();
   for (const v of vehicles) if (realTripOf(v)) feedTrips.add(realTripOf(v));
-  const tripsByLabel = new Map();
-  for (const [tripId, fleet] of tripUpdateLabelsByTrip) {
-    const label = fleetLabel(fleet);
-    if (!label) continue;
-    if (!tripsByLabel.has(String(label))) tripsByLabel.set(String(label), []);
-    tripsByLabel.get(String(label)).push(String(tripId));
-  }
+  const labelIndex = (byTrip) => {
+    const byLabel = new Map();
+    for (const [tripId, fleet] of byTrip) {
+      const label = fleetLabel(fleet);
+      if (!label) continue;
+      if (!byLabel.has(String(label))) byLabel.set(String(label), []);
+      byLabel.get(String(label)).push(String(tripId));
+    }
+    return byLabel;
+  };
 
   for (const vehicle of vehicles) {
     if (!vehicle || typeof vehicle !== 'object') continue;
@@ -571,23 +575,29 @@ export function annotateInferredTrips(vehicles, {
     results.set(vehicle, { fields, retained: false, tripId: trip.tripId, source });
   };
 
-  // Source 1: TripUpdate fleet label.
-  const afterTripUpdate = [];
-  for (const entry of pending) {
-    const { vehicle, key } = entry;
-    const ids = [fleetLabel(vehicle.label), fleetLabel(vehicle.id)].filter(Boolean).map(String);
-    const tripIds = [...new Set(ids.flatMap((id) => tripsByLabel.get(id) ?? []))];
-    const active = tripIds.length ? inferFromTripUpdate(index, tripIds, { nowMs, blockedTripIds: new Set([...feedTrips, ...claimed]) }) : null;
-    if (!active) {
-      afterTripUpdate.push(entry);
-      continue;
+  // Sources 1 and 2: the fleet number RTD's own feeds name on a trip, VehiclePosition first, then TripUpdate.
+  // A trip running now that no other bus holds. These are known trips, not guesses (infer-run.mjs sends them so).
+  let afterTripUpdate = pending;
+  for (const [source, byTrip] of [['gtfs-rt-vehicleposition', vehiclePositionLabelsByTrip], ['gtfs-rt-tripupdate', tripUpdateLabelsByTrip]]) {
+    const tripsByLabel = labelIndex(byTrip);
+    const rest = [];
+    for (const entry of afterTripUpdate) {
+      const { vehicle, key } = entry;
+      const ids = [fleetLabel(vehicle.label), fleetLabel(vehicle.id)].filter(Boolean).map(String);
+      const tripIds = [...new Set(ids.flatMap((id) => tripsByLabel.get(id) ?? []))];
+      const active = tripIds.length ? inferFromTripUpdate(index, tripIds, { nowMs, blockedTripIds: new Set([...feedTrips, ...claimed]) }) : null;
+      if (!active) {
+        rest.push(entry);
+        continue;
+      }
+      const fields = sourceFields(active.trip, source, {
+        fleet: ids[0],
+        startsInMin: startsInMin(active, nowMs),
+        tripHasNoVehicle: false
+      });
+      settle(vehicle, key, active.trip, active, fields, source);
     }
-    const fields = sourceFields(active.trip, 'gtfs-rt-tripupdate', {
-      fleet: ids[0],
-      startsInMin: startsInMin(active, nowMs),
-      tripHasNoVehicle: false
-    });
-    settle(vehicle, key, active.trip, active, fields, 'gtfs-rt-tripupdate');
+    afterTripUpdate = rest;
   }
 
   // Source 2: next trip in the block of the bus's last real trip.

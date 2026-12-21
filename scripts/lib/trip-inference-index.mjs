@@ -78,12 +78,15 @@ export function buildTripInferenceIndex(text) {
   }
   const routeIds = new Map(); // route_id -> id the feeds use
   const routeNames = new Set();
+  const gtfsRoutes = []; // [feed id, short name, long name, route_type]: the relay's route table (live/src/derived.mjs)
   for (const { at, row } of records(text['routes.txt'])) {
     const id = row[at.route_id];
     const short = at.route_short_name === undefined ? '' : row[at.route_short_name].trim();
     routeIds.set(id, feedRouteId(id, short));
     routeNames.add(id);
     if (short) routeNames.add(short);
+    const cell = (name) => (at[name] === undefined ? '' : (row[at[name]] ?? '').trim());
+    gtfsRoutes.push([routeIds.get(id), short, cell('route_long_name'), Number(cell('route_type')) || 0]);
   }
 
   const trips = new Map();
@@ -159,6 +162,7 @@ export function buildTripInferenceIndex(text) {
     version: INFERENCE_INDEX_VERSION,
     feedEnd,
     routes: [...routeNames],
+    gtfsRoutes,
     calendar: pick('calendar.txt', ['service_id', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'start_date', 'end_date']),
     calendarDates: pick('calendar_dates.txt', ['service_id', 'date', 'exception_type']),
     shapes,

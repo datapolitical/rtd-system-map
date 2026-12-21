@@ -1297,6 +1297,98 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   service date inference turns itself off. The relay has no garage list, so
   a parked bus is excluded only by the not-moving rule.
 
+### Live data: the relay is the source of truth (`?all=1`)
+
+Chris decided 2026-12-20: what is happening on the network is worked out on the
+relay side; a page only draws. This applies to the rows and messages sent to a
+socket opened with `?all=1` (Next Ride's map). Every other socket, including the
+map's own, is sent exactly what it was before: fourteen-column rows, no route
+table. New data is only ever extra columns after the existing ones, which a page
+that does not know them ignores.
+
+**Row columns.** Every vehicle row on an `?all=1` socket is 23 wide
+(`ALL_COLUMNS` in `live/src/infer-run.mjs` is the list the tests read):
+
+| # | column | meaning |
+|---|---|---|
+| 0-11 | id, route, trip, direction, lon, lat, bearing, at, occupancy, stop, status, stopSequence | as in the map's decoder. Route and trip are RTD's, except on a *known* row (below). |
+| 12 | headsign | GraphQL's; on a known row with none, the known trip's headsign |
+| 13 | directionName | GraphQL's ("North", "Unknown"...) |
+| 14 | inferredRouteId | the route a no-trip bus is *guessed* to be running (the page marks it as a guess), else null |
+| 15 | inferredHeadsign | |
+| 16 | evidence | `{source, confidence, tripId, ...}` for the guess, else null |
+| 17 | tripSource | null = the trip (or absence of one) is as RTD's vehicle feed gave it; `"vehicle-position"` or `"trip-update"` = the row had no trip and the named feed says which running trip this fleet number has. The row's route and trip (columns 1, 2) are then that trip's, and it is **known, not inferred**: no "?" |
+| 18 | atGarage | true when the bus is at a facility (below) |
+| 19 | garageName | `"Platte"` for the Platte yard (the page draws one count), else null |
+| 20 | freeRideTarget | `"union"` or `"civic"` for a FREE vehicle, else null |
+| 21 | delaySec | seconds late (negative: early) for the bus's own trip, else null |
+| 22 | positionUncertain | true when the position carries no real fix time (the row is dated to the snapshot) |
+
+**Known trips (column 17).** For a GraphQL row with no trip, the relay looks its
+fleet number (the GraphQL label) up in VehiclePosition (`vehicle.label`), then in
+TripUpdate (`vehicle.label`). A label of `""` or `"0"` names no bus, and
+`vehicle.id` is never used on its own. The trip is taken only if the schedule
+index says it is running now and no other row already holds it (a trip never goes
+to two buses). Measured 2026-12-21: 1-6 of about 68 no-trip rows have one per
+snapshot. Rows neither feed names keep going through inference (columns 14-16:
+block continuation, then movement matching; `live/src/inference.mjs`).
+
+**Inference is always current.** It runs on every vehicle cycle while any socket
+is open (not only `?all=1` sockets), after that cycle has been sent and the next
+alarm set, so it can never hold a cycle up (4 s cap; a pass that outlives the cap
+keeps running and its answer is kept). Its latest answer lives in the object and
+is in the very first snapshot a new `?all=1` socket gets; the object works it out
+before that snapshot when it has none yet (3 s cap).
+
+**Garages (18, 19).** `live/src/facilities.json` holds RTD's facility footprints
+and the two contract-operator yards (OpenStreetMap, verified against real vehicle
+positions; ported from rtd-departures `RTD_FACILITIES`, which says how each was
+found). They are the one RTD fact here that no feed or GTFS carries, so they are
+data, not code. A bus inside a footprint (20 m edge buffer, 100 m at Platte) is
+flagged. Platte takes every bus inside it (RTD leaves route ids on buses staged
+there). Any other facility takes only a bus that looks out of service: no route,
+or direction `"Unknown"`. A deadheading bus away from a yard is never flagged and
+stays on the map; there is no density rule.
+
+**FreeRide target (20).** From the headsign when it names Union or Civic, else
+from the bus's last six positions (kept in the object, five minutes after it
+leaves): the end it moved at least 25 m closer to, by at least 10 m more than the
+other. Kept while the bus sits.
+
+**Delay (21).** RTD's TripUpdate gives predicted times and no delay figures
+(0 of 421 trips on 2026-12-21), so the delay is the prediction at the first call
+not yet passed minus the schedule for that call, from the same GTFS index
+(trip start plus the call's offset; RTD's stop sequences run 1..N and match the
+index). A delay RTD does give on the call or the trip is used as given. It is for
+the bus's *own* trip (the row's trip, which may be a known one, never a guess),
+and null when the prediction names another bus, the feed is older than five
+minutes, the trip is cancelled, prediction and schedule are more than six hours
+apart, or there is no schedule: never a guess. The TripUpdate feed is read at most
+every 15 s, shared with inference.
+
+**Route table.** One field, `routes`, on the first snapshot of an `?all=1` socket
+and on each full snapshot after (every 30th update, so a change reaches a page
+within minutes; the table itself changes only when the map's data is rebuilt):
+`{ columns, rows }`, columns `id, shortName, longName, routeType, mode, kind, of`.
+It lists every route id a row can carry: the GTFS routes under the id the vehicle
+feeds use (`"C"`, not `"101C"`), with their GTFS short and long names and
+`route_type`; `mode` is `rail` (types 0-2), `bus` (3), `ferry`, `cable`,
+`gondola`, `funicular` or `other`. `kind` is `""`, `"alias"` (GraphQL's upper-case
+short name where it differs from the id, e.g. `BOUND`, with `of` the real id,
+`BOND`) or `"loop-extra"` (the division ids such as `MLX`, long name "MOG Loop
+Extra"; the divisions are RTD's own naming, in `live/src/loop-extra.json`, since
+no feed carries them). It is built by `scripts/lib/trip-inference-index.mjs` from
+the GTFS `npm run build:data` already downloads (`gtfsRoutes` in the bundled
+index), so it follows every rebuild. **No colours**: colour is each page's own
+display choice. Bustang routes (CDOT's separate GTFS, not in RTD's) are not in the
+table.
+
+Cost: the added work on the vehicle cycle itself is the row columns, 0.4 ms per
+700-row cycle (bounding boxes keep the polygon maths to the few buses near a yard).
+Everything else runs after the cycle is sent. The TripUpdate decode (about 20 ms) now
+happens every 15 s while a page is connected, rather than every 30 s while an `?all=1`
+page was.
+
 ### Fault reports: the page reports its own faults (#305)
 
 The continuous map watches itself while it moves and posts at most one

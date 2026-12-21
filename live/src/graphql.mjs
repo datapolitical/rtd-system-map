@@ -183,9 +183,12 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
     list.push(row(p));
   }
   const noTripIds = new Set();
-  const notrip = pickedNoTrip.filter((p) => !seen.has(p.id) && !noTripIds.has(p.id) && noTripIds.add(p.id)).map(row);
+  const keptNoTrip = pickedNoTrip.filter((p) => !seen.has(p.id) && !noTripIds.has(p.id) && noTripIds.add(p.id));
+  const notripUncertain = keptNoTrip.filter((p) => p.ms == null).map((p) => p.id); // kept apart from `uncertain`, which the map's own socket is sent
+  const notrip = keptNoTrip.map(row);
   const out = uncertain.length ? { at, list, uncertain } : { at, list };
   if (notrip.length) out.notrip = notrip;
+  if (notripUncertain.length) out.notripUncertain = notripUncertain;
   return out;
 }
 
