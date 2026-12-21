@@ -1,4 +1,4 @@
-# #952 verification: every list the plan places is drawn
+# #952 verification: every one-row list the plan places is drawn
 
 Refs #952. Follow-up to `2026-12-20-952-route-lists.md`.
 
@@ -20,19 +20,24 @@ falls in their keep-out marks.
 
 ## Chosen
 
-`bus-number` and `bus-stack` (and the picked copies) set
-`text-allow-overlap: true` on every drawing, not only sheet 4 and the
-homeless lists. The build places lists and audits every pair (`check:plan`:
-no overlapping pairs), so the page must draw what the plan placed instead of
-silently dropping it. The keep-off marks stay: a list overlapping an unseen
-mark is drawn, but a mark's own symbol is unchanged.
+`bus-number` and `picked-number` set `text-allow-overlap: true` on every
+drawing, not only sheet 4. The build places one-row lists and audits every
+pair (`check:plan`: no overlapping pairs), so the page must draw what the plan
+placed instead of silently dropping it. The keep-off marks stay: a list
+overlapping an unseen mark is drawn, but a mark's own symbol is unchanged.
+
+Two-row stacks keep the narrower sheet-4 rule. With overlap forced on every
+drawing, the z15 stacks drew over the G disc and the Union Station letters
+and name (Principle 4), and no stack was a regression: every stacked list
+dropped at z15 was already dropped before. They keep off as they did.
 
 ## Principles
 
 - 1. **Nothing a rider acts on is wrong.** A route drawn with no number at
   all is a route a rider cannot act on.
 - 4. **Every label clearly belongs to one thing.** A list the plan placed
-  clear of crossing streets stays with its own street.
+  clear of crossing streets stays with its own street, and a drawn list
+  does not make another label unreadable.
 - 5. **The map is calm, not crowded.** Only lists the plan already placed
   draw; this adds no new list.
 
@@ -48,10 +53,13 @@ a placed list is allowed to draw.
   or still named. Mac jobs 2491 (before, `ba0a5e18f`) and 2492 (after,
   `5abcbf17c`).
 - Probe (Mac job 2513): with allow-overlap on, the five dropped sheet-3.5
-  lists draw, `1, 6, 10, 23, 43` among them; the list's line sits just above
-  the bottom bar.
-- `test/sheets.test.mjs` "every build-placed list always draws": fails on the
-  old scope (sheet-3.5 layers keep off), passes with it.
+  lists draw, `1, 6, 10, 23, 43` among them.
+- Verification (Mac job 2524, branch `ao/route-counts/route-lists-draw`):
+  z15 draws 8 number labels in both themes including `1, 6, 10, 23, 43`;
+  `check:recall` reports nothing worse than `baseline.json`; the full suite
+  is green (Mac job 2523: 2250 pass, 0 fail, 1 skipped).
+- `test/sheets.test.mjs` "every build-placed one-row list always draws":
+  fails on the old scope (sheet-3.5 one-row layers keep off), passes with it.
 
 ## Limits
 
