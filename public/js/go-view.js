@@ -31,7 +31,7 @@ export const SHOW_LIST = false;
 // Smooth in use (DESIGN.md, #469): nothing here runs on a pan or a zoom. Go draws every vehicle of the feed in one source with one
 // setData per feed update, off screen too; which get the main marker depends on the rider and the feed, so it is worked out when
 // either changes, from Live's own refresh (one timer). What changes with zoom is the layers' zoom ranges (live.js GO_FROM).
-export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els, showList = SHOW_LIST }) {
+export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els, showList = SHOW_LIST, isOnline = () => globalThis.navigator?.onLine !== false }) {
   const { line, strip, root, control = null, finder = null } = els;
   let run = 0, on = false, features = null, grid = null, watch = null, asked = false;
   let startedLocate = false; // Go itself turned location on (it was off when Go was entered): leaving Go turns it off again
@@ -73,7 +73,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     const list = bubbles({ vehicles, origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
     if (picked != null && !list.some((b) => b.route === picked)) picked = null; // the picked bus has gone by
     // The feed's own timestamp says whether these last positions may still be read as live (#1019).
-    return { o, now, list, vehicles, order: markerOrder(list, picked), positions: positionsState(live.go.feedAt(), now, now - openedAt) };
+    return { o, now, list, vehicles, order: markerOrder(list, picked), positions: positionsState(live.go.feedAt(), now, now - openedAt, !isOnline()) };
   }
 
   function update() {
@@ -94,12 +94,12 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     live.go.draw(bubbleData(sizeMarkers([...order, ...restVehicles({ vehicles, taken: new Set(order.map((b) => b.id)) })], riderStop(near)), { stale: !current })); // gold ring only at one clear stop (#535)
   }
 
-  const positionsKey = (p) => `${p.state}:${p.state === 'stale' ? Math.floor(p.age / 60) : ''}`;
+  const positionsKey = (p) => `${p.state}:${p.state === 'stale' ? Math.floor(p.age / 60) : p.state === 'offline' && p.age != null ? 'last' : ''}`;
 
   // Called at the end of every Live refresh (every 5 s, and on each feed message): only what really changed is worked out again.
   function tick() {
     if (!on || !features) return;
-    const now = Date.now(), positions = positionsState(live.go.feedAt(), now, now - openedAt);
+    const now = Date.now(), positions = positionsState(live.go.feedAt(), now, now - openedAt, !isOnline());
     if (dirty || live.go.version() !== seen || lastAt == null || distanceM(origin().at, lastAt) > MOVE_M || positionsKey(positions) !== shownKey) update();
     entryStep();
   }

@@ -41,7 +41,7 @@ const rig = (loadStops, vehicles = [], opts = {}) => {
   const starts = [];
   const locate = { active: false, lastCentre: null, denied: opts.grants === false, start: (x) => { calls.push(x.hold ? 'locate' : 'locate-centre'); starts.push(x); if (opts.grants && x.hold) { locate.active = true; locate.lastCentre = here; } }, off: () => { calls.push('locate-off'); locate.active = false; } };
   const liveCode = { watcher: () => { calls.push('watcher'); return { watch() {}, state: () => null }; }, fresh: () => false, liveFor: () => null };
-  const go = initGo({ map, live, locate, loadStops, liveCode, streamUrl: 'wss://x/', els, showList: opts.list ?? false });
+  const go = initGo({ map, live, locate, loadStops, liveCode, streamUrl: 'wss://x/', els, showList: opts.list ?? false, isOnline: () => opts.online !== false });
   const rows = () => els.strip.querySelectorAll('button');
   return { go, calls, els, drawn, rows, rootClasses, pads, vehicles, locate, starts, eases, handlers, refresh: () => { hooks.forEach((f) => f()); }, feed: () => { version++; hooks.forEach((f) => f()); } };
 };
@@ -251,6 +251,17 @@ test('the move waits for the first vehicles, and only so long (#469)', async () 
   r.feed();
   assert.equal(moves(), 1, 'the first update lets it go');
   r.go.exit();
+});
+
+test('offline, Go says so instead of a count (#1019, #1020)', async () => {
+  const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { online: false, grants: false });
+  try {
+    await r.go.enter();
+    assert.match(r.els.line.textContent, /You’re offline/);
+    assert.doesNotMatch(r.els.line.textContent, /heading this way|nothing/);
+    assert.equal(r.els.line.classList.contains('sr'), false, 'said on the screen, not only announced');
+    assert.equal(r.drawn.at(-1).features[0].properties.stale, true, 'its markers are not drawn as live');
+  } finally { r.go.exit(); }
 });
 
 test('a feed that never connects says so, instead of "nothing heading this way" (#1019)', async () => {

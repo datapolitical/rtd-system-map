@@ -275,6 +275,7 @@ export function arrival(b) {
  */
 function notCurrent(live) {
   if (!live || live.state === 'current') return null;
+  if (live.state === 'offline') return live.age == null ? 'You’re offline' : 'You’re offline. Showing the last positions';
   if (live.state === 'stale') return `Live positions last updated ${ageText(live.age)}`;
   if (live.state === 'waiting') return 'Loading live positions…';
   return 'Live positions aren’t loading right now';

@@ -103,6 +103,9 @@ test('positions that are not current replace the count: never a number, a zero, 
   assert.match(counted, /4 min ago/);
   assert.equal(goLine({ from: 'map', heading: 0, alerts: 0, live: { state: 'down', age: null } }), 'From here (map centre) · Live positions aren’t loading right now');
   assert.equal(goLine({ from: 'rider', heading: 0, alerts: 0, live: { state: 'waiting', age: null } }), 'Around you · Loading live positions…');
+  // Offline is named as Live names it (#1020), never a count.
+  assert.equal(goLine({ from: 'rider', heading: 3, alerts: 1, live: { state: 'offline', age: null } }), 'Around you · You’re offline');
+  assert.equal(goLine({ from: 'rider', heading: 3, alerts: 1, live: { state: 'offline', age: 90 } }), 'Around you · You’re offline. Showing the last positions');
 });
 
 test('the list names no arrivals while positions are not current: frozen buses are not rows (#1019)', () => {

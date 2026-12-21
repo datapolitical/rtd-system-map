@@ -32,6 +32,9 @@ test('Go reads positions as current only while the feed’s own timestamp is fre
   assert.deepEqual(positionsState(null, at * 1000, WAIT_MS - 1), { state: 'waiting', age: null });
   assert.deepEqual(positionsState(null, at * 1000, WAIT_MS), { state: 'down', age: null });
   assert.deepEqual(positionsState(at, (at - 10) * 1000, 0), { state: 'current', age: 0 }, 'a feed stamp in the future is not a negative age');
+  // #1020's offline first, with the last snapshot's age kept when there is one.
+  assert.deepEqual(positionsState(null, at * 1000, 0, true), { state: 'offline', age: null });
+  assert.deepEqual(positionsState(at, (at + 120) * 1000, 0, true), { state: 'offline', age: 120 });
 });
 
 test('a failing alerts feed never outranks positions that are late, missing or still preparing, nor shows with nothing to draw', () => {
