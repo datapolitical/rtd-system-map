@@ -187,6 +187,25 @@ test('an extra-feed route drawn with trips there (HOP) is not phantom, a route w
   assert.deepEqual(f.map((x) => x.target), ['route Q9']);
 });
 
+test('the truth window is the build window: service starting after it is not a missing route, service inside it is', () => {
+  const texts = feedTexts();
+  // A bus route whose service starts on the day after the build window ends.
+  const after = datesFrom(TODAY, 8).at(-1);
+  texts['calendar.txt'] += `\nLATE,1,1,1,1,1,1,1,${after},20301231`;
+  texts['routes.txt'] += '\nRL,L1,3';
+  texts['trips.txt'] += '\nRL,LATE,tl,0';
+  texts['stop_times.txt'] += '\ntl,08:00:00,08:00:00,b0,1';
+  const data = mapData();
+  // L1 is drawn nowhere, but its trips are all after the window: not reported.
+  let f = of(run(data, texts), 'truth-bus');
+  assert.ok(!f.some((x) => x.target === 'route L1'), JSON.stringify(f));
+  // B1 runs inside the window and the finest drawing loses it: still reported.
+  data.sheets[2] = data.sheets[2].filter((x) => x.properties.kind !== 'bus');
+  data.sheets[2].push(...Array.from({ length: 5 }, () => bus('Q9')));
+  f = of(run(data, texts), 'truth-bus');
+  assert.ok(f.some((x) => x.target === 'route B1'), JSON.stringify(f));
+});
+
 test('findings have the shared shape', () => {
   const data = mapData();
   data.stations = data.stations.filter((f) => f.properties.id !== 102);

@@ -1118,11 +1118,17 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       // 16.6): instances landed twice as far apart as designed and lists lost placement wholesale
       // to the unseen keep-off marks around crowded hubs. Halve the spacing so instances land at
       // the design spacing at z16, and let the build's lists overlap like the homeless ones
-      // below: the build placed every one clear, so a collision must never silently drop it.
+      // below: the build placed every one clear (check:plan audits every pair), so a collision
+      // must never silently drop it. One-row lists do this on every drawing: the #952
+      // verification found the planned one-row list `1, 6, 10, 23, 43` dropped at one z15 hub
+      // view, leaving routes 6, 10 and 43 with no number (Mac jobs 2491/2492/2513). Two-row
+      // stacks keep the narrower sheet-4 rule: with overlap forced on every drawing, stacks at
+      // z15 drew over station letters and names (Principle 4), and none of them was a
+      // regression - every stacked list dropped at z15 was already dropped before.
       // A list still steps aside when its place falls outside the frame (at 16.6 the frame is
       // 1.52× narrower than at 16.0); pan or zoom out and it returns. That is geography, stated.
       layout: { 'symbol-placement': 'line', 'symbol-spacing': n === 4 ? 160 : sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
-        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
+        'text-allow-overlap': true,
         'text-field': ['case', ['has', 'street'], ['format', ['get', 'street'], { 'text-color': c.busStreetName, 'text-font': ['literal', FONT.regular] }, '\u2003', {}, ['concat', ['get', 'label'], omittedTail], {}], ['concat', ['get', 'label'], omittedTail]],
         'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-angle': 25, 'text-padding': 4,
         // The build says which side has room (`side` -1: below the figures, where a street runs close above).
@@ -1313,19 +1319,41 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     glyphs: new URL('../../vendor/glyphs/{fontstack}/{range}.pbf', import.meta.url).href.replace(/%7B/g, '{').replace(/%7D/g, '}'),
     sources: {
       ground: { type: 'vector', tiles: [tilesUrl('ground')], maxzoom: 14 },
-      ...Object.fromEntries(drawings.flatMap((s, i) => ['sheet', 'routes'].map((set) => [`${set}-${s.id}`, { type: 'vector', tiles: [tilesUrl(`${set}-${s.id}`)], ...(continuous ? drawingTileZooms(s) : tileZooms(i)) }]))),
+      // `promoteId` gives each sheet feature its station placing (`nid`) as its feature id, so
+      // feature-state can hold a name, its letters, its chips and its arrow together (#1076).
+      ...Object.fromEntries(drawings.flatMap((s, i) => ['sheet', 'routes'].map((set) => [`${set}-${s.id}`, { type: 'vector', tiles: [tilesUrl(`${set}-${s.id}`)], ...(set === 'sheet' ? { promoteId: 'nid' } : {}), ...(continuous ? drawingTileZooms(s) : tileZooms(i)) }]))),
     },
     // Every sheet's layers read their tiles' one layer; a list is looked up by its text (listKey).
     // The route lines' layers show, and so load their tiles, only for a pick (routeLines).
     layers: layers.map((l) => {
       if (!/^(sheet|routes)-/.test(l.source ?? '')) return l;
-      const tiled = { ...withLists(l, drawingLists?.[l.source.slice(l.source.indexOf('-') + 1)] ?? lists), 'source-layer': TILE_LAYER };
-      return l.source.startsWith('routes-') ? { ...tiled, layout: { ...tiled.layout, visibility: routeLines ? 'visible' : 'none' } } : tiled;
+      const tiled = { ...heldByChrome(l), 'source-layer': TILE_LAYER };
+      const listed = withLists(tiled, drawingLists?.[l.source.slice(l.source.indexOf('-') + 1)] ?? lists);
+      return l.source.startsWith('routes-') ? { ...listed, layout: { ...listed.layout, visibility: routeLines ? 'visible' : 'none' } } : listed;
     }),
   };
 }
 /** The one layer each sheet tile holds (vt-pbf's name for a cut GeoJSON's). */
 export const TILE_LAYER = '_geojsonTileLayer';
+// Which feature-state key each station-name layer reads to stay off the controls and the
+// screen's edge (#1076). One key per part, set once on the station's `nid`, so a change hides
+// every layer that reads it in one state update - no filter, no tile reload, no placement pass.
+const CHROME_HELD = { name: 'offName', letter: 'offLetter', 'letter-chip': 'offChip', 'letter-square': 'offChip', pointer: 'offPointer' };
+const CHROME_PAINT = ['text-color', 'text-halo-color', 'icon-color', 'icon-halo-color'];
+/** Hide a name layer's ink and halo while its feature-state says it is held off. Colour, not
+ * opacity, so the drawing handoff's crossfade (which owns text- and icon-opacity) is untouched. */
+function heldByChrome(layer) {
+  const base = layer.id.slice(0, layer.id.lastIndexOf('-'));
+  const key = layer.source?.startsWith('sheet-') ? CHROME_HELD[base] : undefined;
+  if (!key || !layer.paint) return layer;
+  const paint = { ...layer.paint };
+  for (const prop of CHROME_PAINT) {
+    if (paint[prop] === undefined) continue;
+    paint[prop] = ['case', ['boolean', ['feature-state', key], false], 'rgba(0,0,0,0)', paint[prop]];
+    paint[`${prop}-transition`] = { duration: 0 };
+  }
+  return { ...layer, paint };
+}
 // ['get', 'offset'] for a list the tiles hold as its text: the list, from the build's table.
 function withLists(x, lists) {
   if (Array.isArray(x)) {

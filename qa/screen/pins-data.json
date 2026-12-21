@@ -162,7 +162,10 @@
    "match": {
     "kind": "truth-station",
     "severity": "fault",
-    "target": "does not give to the line"
+    "target": "does not give to the line",
+    "evidence": {
+     "plant": "truth-dropped-station"
+    }
    },
    "note": "A served station taken off its line (gone from stations.geojson) must be found, and not on the clean data."
   },
@@ -175,7 +178,10 @@
    "match": {
     "kind": "truth-station",
     "severity": "fault",
-    "target": "none of the line's trips serve"
+    "target": "none of the line's trips serve",
+    "evidence": {
+     "plant": "truth-extra-station"
+    }
    },
    "note": "A station no trip serves, given to a line, must be found, and not on the clean data."
   },
@@ -188,7 +194,10 @@
    "match": {
     "kind": "truth-station",
     "severity": "fault",
-    "target": "does not give to the line"
+    "target": "does not give to the line",
+    "evidence": {
+     "plant": "truth-unserved-flip"
+    }
    },
    "note": "A served station flipped to unserved is a dropped station to its line: must be found, and not on the clean data."
   },
@@ -201,7 +210,10 @@
    "match": {
     "kind": "truth-order",
     "severity": "fault",
-    "target": "out of order on the map"
+    "target": "out of order on the map",
+    "evidence": {
+     "plant": "truth-wrong-order"
+    }
    },
    "note": "Two neighbouring stations joined to each other's points put the feed's order backwards along the line: must be found, and not on the clean data."
   },
@@ -214,7 +226,10 @@
    "match": {
     "kind": "truth-order",
     "severity": "fault",
-    "target": "does not give as an end"
+    "target": "does not give as an end",
+    "evidence": {
+     "plant": "truth-wrong-end"
+    }
    },
    "note": "A line ended at a middle station instead of its end: must be found, and not on the clean data."
   },
@@ -227,7 +242,10 @@
    "match": {
     "kind": "truth-line",
     "severity": "fault",
-    "target": "is not on the map"
+    "target": "is not on the map",
+    "evidence": {
+     "plant": "truth-missing-line"
+    }
    },
    "note": "A running rail line taken off the map must be found, and not on the clean data."
   },
@@ -240,7 +258,10 @@
    "match": {
     "kind": "truth-line",
     "severity": "fault",
-    "target": "has no trips in the next"
+    "target": "has no trips in the next",
+    "evidence": {
+     "plant": "truth-phantom-line"
+    }
    },
    "note": "A rail line drawn with no trips in the feed must be found, and not on the clean data."
   },
@@ -253,7 +274,10 @@
    "match": {
     "kind": "truth-feed",
     "severity": "fault",
-    "target": "but RTD publishes"
+    "target": "but RTD publishes",
+    "evidence": {
+     "plant": "truth-stale-feed"
+    }
    },
    "note": "The map built from a different feed than RTD publishes now (stale feed) must be found, and not on the clean data."
   },
@@ -266,7 +290,10 @@
    "match": {
     "kind": "truth-feed",
     "severity": "fault",
-    "target": "does not say which feed"
+    "target": "does not say which feed",
+    "evidence": {
+     "plant": "truth-no-feed-record"
+    }
    },
    "note": "Map data with no record of its feed must be found, and not on the clean data."
   },
@@ -279,7 +306,10 @@
    "match": {
     "kind": "truth-drawn",
     "severity": "fault",
-    "target": "^drawing "
+    "target": "^drawing ",
+    "evidence": {
+     "plant": "truth-drawn-dropped-station"
+    }
    },
    "note": "A station missing from the finest drawing must be found as a fault, and not on the clean data."
   },
@@ -292,7 +322,10 @@
    "match": {
     "kind": "truth-bus",
     "severity": "fault",
-    "target": "is not in the finest drawing"
+    "target": "is not in the finest drawing",
+    "evidence": {
+     "plant": "truth-bus-missing"
+    }
    },
    "note": "Bus routes stripped from the finest drawing must be found, and not on the clean data."
   },
@@ -305,7 +338,10 @@
    "match": {
     "kind": "truth-bus",
     "severity": "fault",
-    "target": "drawn on the map but has no trips"
+    "target": "drawn on the map but has no trips",
+    "evidence": {
+     "plant": "truth-bus-phantom"
+    }
    },
    "note": "A bus route drawn with no trips in the feed must be found, and not on the clean data."
   },

@@ -90,6 +90,35 @@ export function coveredLabels(features, rects, project, scale = 1, of = 'bx') {
   return covered;
 }
 
+/**
+ * What each station's name, letters, chips and arrow keep out of, keyed by `nid` (#1076).
+ * The same boxes `main.js` judged before, gathered once: a name's words (`tx`) for the name
+ * itself (#947), its whole box (`bx`) for its letters, and the controls (`rects`) or the
+ * screen's edges for each. Returns a Map `nid -> { name, letter, chip, pointer }`, each a
+ * boolean: true means that part is held off and must be hidden. The page turns these into
+ * feature-state, so one state change hides every layer that reads it, instead of a filter
+ * (and a tile reload) per layer. A feature with no `nid` or no measured box is left alone.
+ */
+export function nameChromeHeld(features, rects, { width, height } = {}, project, scale = 1) {
+  const covered = new Set(coveredLabels(features, rects, project, scale));
+  const coveredText = new Set(coveredLabels(features, rects, project, scale, 'tx'));
+  const off = new Set(edgeLabels(features, { width, height }, project, scale));
+  const offText = new Set(edgeLabels(features, { width, height }, project, scale, 'tx'));
+  const held = new Map();
+  for (const f of features) {
+    const nid = f.properties?.nid;
+    if (nid == null || f.geometry?.type !== 'Point') continue;
+    // Keys match the feature-state names the name layers read (style.js, CHROME_HELD).
+    held.set(nid, {
+      offName: coveredText.has(nid) || offText.has(nid),
+      offLetter: covered.has(nid) || off.has(nid),
+      offChip: covered.has(nid),
+      offPointer: covered.has(nid) || off.has(nid),
+    });
+  }
+  return held;
+}
+
 /** A feature's measured box on screen (its `bx` from its point, with halo air), or null.
  * `of` names another measured box the feature carries: a station name's `tx` is its words
  * alone, without the row of letters under them (#947). */
@@ -116,13 +145,23 @@ function labelBox(f, project, scale = 1, of = 'bx') {
  * `scale` is the lettering growth since the drawing was built (letteringScale, as
  * in coveredLabels): at a band's top the unscaled box can fit by a few px while
  * the grown glyphs run past the edge (#685).
+ *
+ * Only a box that reaches the screen is judged (#1076): a name wholly outside it is
+ * not seen, so it is neither cut nor in the way, and dropping it only rewrote the
+ * layer's filter (and reloaded its tiles) on every pan for a name no rider could see.
+ * The returned list is therefore the names that both touch the screen and cross one
+ * of its edges, which is small and steady as the camera moves.
  */
 export function edgeLabels(features, { width, height } = {}, project, scale = 1, of = 'bx') {
   if (!(width > 0) || !(height > 0)) return [];
   const off = [];
   for (const f of features) {
     const hit = labelBox(f, project, scale, of);
-    if (hit && (hit.box.left < 0 || hit.box.top < 0 || hit.box.right > width || hit.box.bottom > height)) off.push(hit.nid);
+    if (!hit) continue;
+    const { left, top, right, bottom } = hit.box;
+    // Wholly outside the screen: nothing of it shows, so there is nothing to keep whole.
+    if (right <= 0 || bottom <= 0 || left >= width || top >= height) continue;
+    if (left < 0 || top < 0 || right > width || bottom > height) off.push(hit.nid);
   }
   return off;
 }

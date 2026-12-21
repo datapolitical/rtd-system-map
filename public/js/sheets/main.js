@@ -10,7 +10,7 @@ import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels, letteringScale } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
 import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
@@ -976,24 +976,28 @@ map.on('idle', townsOnScreen);
 // its letters and arrow with it. Nothing a rider acts on is served by half a name
 // (PR709 evidence, residuals 19 and 40: "Eastlake / 124th Ave", "Wheat Ridge / Ward Road"
 // and the AURORA / Peoria / Thornton Crossroads edges). Panning or zooming brings it back.
-const nameBase = new Map();
+// What each drawing's station names are held off, by nid, from the last pass. A state
+// change is sent only where this differs, so a pan that moves nothing under a control
+// sends nothing at all.
+const nameChromeState = new Map();
+// Held-state changes gathered this pass, sent together in one frame (flushNameChrome).
+let pendingNameChrome = [];
 // The station names one drawing's source holds in view, asked once per view (a
 // moveend and the idle after it share the answer).
 const namesOf = (drawing) => sourceFeatures(`sheet-${drawing.id}`, { sourceLayer: TILE_LAYER,
   filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] });
 /** Keep one drawing's station names and their letters off the controls.
- * Every drawing the handoff keeps drawn is filtered, not just the active one: at a band
+ * Every drawing the handoff keeps drawn is judged, not just the active one: at a band
  * edge the neighbouring drawing's names are still drawn (fadesAtEdge), and filtering only
- * the active drawing let the neighbour's copy run under the search bar (#926). */
+ * the active drawing let the neighbour's copy run under the search bar (#926).
+ *
+ * The held set reaches the layers as feature-state (#1076), not as a filter: `nid` is each
+ * feature's id (style.js, promoteId), and the name, letter, chip and arrow layers each read
+ * a key of it. One state update per changed station hides all of them at once, where a
+ * filter per layer reloaded the drawing's tiles and forced a placement pass for each. */
 function namesOffChromeFor(drawing, rects, box) {
   const n = drawing.id;
-  // On the whole-district sheet every chip belongs to a line's far end, and the chip is
-  // what names the line there (sizes.js: a letter at each rail line's end). The name may
-  // be dropped (under the chrome, or past the screen edge), and the chip with it would
-  // leave the line unnamed (#925: N and W at z9). The chip itself is held at its station,
-  // so it stays on the map even when its name is dropped; only the names are filtered.
-  const ids = [`name-${n}`, `letter-${n}`, ...(drawing.whole ? [] : [`letter-chip-${n}`, `letter-square-${n}`]), `pointer-${n}`].filter((id) => map.getLayer(id));
-  if (!ids.length) return;
+  if (!map.getLayer(`name-${n}`)) return;
   const names = namesOf(drawing);
   // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
   // far as the lettering grows across the band (keepout.js, letteringScale), never by the
@@ -1003,37 +1007,27 @@ function namesOffChromeFor(drawing, rects, box) {
   const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
   const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
   const at = (c) => map.project(c);
-  const covered = [...new Set(coveredLabels(names, rects, at, scale))].sort();
-  const off = new Set(edgeLabels(names, { width: box.width, height: box.height }, at, scale));
-  const dropped = [...new Set([...covered, ...off])].sort();
-  // The name itself is judged by its words (`tx`): a row of terminus letters running to
-  // the screen's edge must not take the name with it (#947). Its letters keep the whole
-  // box (`bx`), so a chip that really runs off is still held off.
-  const coveredText = [...new Set(coveredLabels(names, rects, at, scale, 'tx'))].sort();
-  const offText = new Set(edgeLabels(names, { width: box.width, height: box.height }, at, scale, 'tx'));
-  const droppedText = [...new Set([...coveredText, ...offText])].sort();
-  for (const id of ids) {
-    // A name cut by the screen edge is left off whole, but its station's letters are held
-    // at the mark, which is on the screen: they stay, so the bar is not left blank. Under a
-    // control both go, the letters with the name they belong to.
-    const chip = id.startsWith('letter-chip') || id.startsWith('letter-square');
-    const held = id === `name-${n}` ? droppedText : chip ? covered : dropped;
-    const clause = held.length ? ['!', ['in', ['coalesce', ['get', 'nid'], ''], ['literal', held]]] : null;
-    const current = map.getFilter(id);
-    // Our own clause from the last pass is not part of the base: strip it before
-    // remembering, or a pick's filter change is lost when the clause drops away and
-    // a name the clause held off a control comes back under it (#445).
-    const strip = (f) => (Array.isArray(f) && f[0] === 'all' && f.some((x) => Array.isArray(x) && x[0] === '!' && JSON.stringify(x).includes('"nid"'))
-      ? ['all', ...f.slice(1).filter((x) => !(Array.isArray(x) && x[0] === '!' && JSON.stringify(x).includes('"nid"')))] : f);
-    const base = strip(current);
-    nameBase.set(id, base);
-    const filter = clause ? (base ? ['all', base, clause] : clause) : base;
-    if (JSON.stringify(map.getFilter(id)) === JSON.stringify(filter)) continue;
-    // Each setFilter is its own step: MapLibre re-evaluates the layer's buckets in
-    // it (30-56 ms on a phone GPU for a names layer, #979), so two in one task
-    // would make a long task of our own.
-    enqueueSettle(() => map.setFilter(id, filter));
+  const wanted = nameChromeHeld(names, rects, { width: box.width, height: box.height }, at, scale);
+  // On the whole-district sheet a chip names its line's far end, kept at its station even
+  // when the name goes (#925), so it is never held off there.
+  if (drawing.whole) for (const state of wanted.values()) state.offChip = false;
+  const changes = [];
+  for (const [nid, state] of wanted) {
+    const key = `${n}\u0000${nid}`;
+    const prev = nameChromeState.get(key);
+    if (prev && prev.offName === state.offName && prev.offLetter === state.offLetter && prev.offChip === state.offChip && prev.offPointer === state.offPointer) continue;
+    nameChromeState.set(key, state);
+    changes.push([nid, state]);
   }
+  if (changes.length) pendingNameChrome.push([n, changes]);
+}
+/** Send every drawing's changed held states in one frame. The updates are cheap (a state
+ * write, not a tile reload), so batching them costs nothing and lets one placement serve
+ * all the drawings instead of one each. */
+function flushNameChrome() {
+  const all = pendingNameChrome;
+  pendingNameChrome = [];
+  for (const [n, changes] of all) for (const [nid, state] of changes) map.setFeatureState({ source: `sheet-${n}`, sourceLayer: TILE_LAYER, id: nid }, state);
 }
 // --- Settling work, one step a frame (#979) -------------------------------------
 // Work that follows every gesture (names off the controls, the key's corner, rail
@@ -1070,6 +1064,7 @@ let namesPassView = -1;
 function namesOffChrome() {
   if (!map.isStyleLoaded() || map.isMoving() || namesPassView === settleView) return;
   namesPassView = settleView;
+  pendingNameChrome = [];
   const box = map.getContainer().getBoundingClientRect();
   const rects = controlRects(chromeElements(), box);
   // Every drawing the handoff keeps drawn, not every drawing with a name layer: the
@@ -1084,6 +1079,9 @@ function namesOffChrome() {
     enqueueSettle(() => namesOf(drawing));
     enqueueSettle(() => namesOffChromeFor(drawing, rects, box));
   }
+  // After every drawing's pass, one frame applies all their changes (the passes above
+  // only gather them), so one placement serves the whole gesture.
+  enqueueSettle(flushNameChrome);
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
