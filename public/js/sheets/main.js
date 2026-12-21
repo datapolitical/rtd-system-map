@@ -2307,8 +2307,11 @@ function discImage(id) {
   const data = new Uint8ClampedArray(side * side * 4);
   // Rounded square for commuter rail, circle otherwise. The square is set to the
   // circle's area (half-size r*sqrt(pi)/2) so the two shapes read as one size in a
-  // row of chips; at the circle's radius its corners reached a quarter wider.
+  // row of chips; at the circle's radius its corners reached a quarter wider. The
+  // antialias edge is the square's own half, not r, so the smaller square is what
+  // is drawn (the rim follows the same alpha).
   const half = square ? r * Math.sqrt(Math.PI) / 2 : r;
+  const edge = half;
   const corner = half * 0.38;
   for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
     const px = Math.abs(x + 0.5 - side / 2), py = Math.abs(y + 0.5 - side / 2);
@@ -2319,7 +2322,7 @@ function discImage(id) {
       d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) + (half - corner);
     }
     const i = (y * side + x) * 4;
-    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (r - d) * 16))], i);
+    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (edge - d) * 16))], i);
   }
   return { width: side, height: side, data };
 }

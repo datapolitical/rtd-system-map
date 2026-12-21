@@ -2564,14 +2564,10 @@ test('a station\'s own letters never cover its name: the row moves, the name sta
   assert.ok(name, 'the terminus is named');
   const chips = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.small && f.properties.nid === name.properties.nid && !f.properties.railAlt);
   assert.deepEqual(chips.map((f) => f.properties.route).sort(), ['A', 'B', 'C', 'E', 'G', 'N', 'W'], 'every ending line keeps its letter');
-  // The name's own text: its measured box's top slice (the row of letters hangs below it),
-  // as wide as the longest of its rows.
-  const size = name.properties.minor ? SIZES.nameMinor : SIZES.name[opens.id];
+  // The name's own words: its measured box of words alone (tx, #947), which the
+  // letter group must stay clear of wherever the group is set around it.
   const r = SIZES.nameLetter[opens.id];
-  const [bx0, by0] = String(name.properties.bx).split(',').map(Number);
-  const wide = Math.max(...String(name.properties.text).split('\n').map((t) => t.length)) * size * 0.58;
-  const tall = String(name.properties.text).split('\n').length * size * 1.12;
-  const text = [bx0, by0, bx0 + wide + 4, by0 + tall];
+  const text = String(name.properties.tx).split(',').map(Number);
   const base = toPx(name.geometry.coordinates, opens.zoom);
   for (const f of chips) {
     const at = toPx(f.geometry.coordinates, opens.zoom);

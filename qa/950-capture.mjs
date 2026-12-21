@@ -1,9 +1,10 @@
-// Before/after captures for #950: Union Station's line letters at z10, z12 and z16,
-// light and dark, with two other multi-line stations as controls. Every camera comes
-// from the built data: the hub from sheets.json, the controls from the sheet's own
-// station names and their rail lines, so nothing about RTD's network is written here.
-// Each shot is taken only once transit is actually drawn (the screen checks' guard),
-// and the label geometry is written beside the shots for a numeric reading.
+// Before/after captures for #950: the hub station's line letters at z10, z12 and z16,
+// light and dark, with two other multi-line stations as controls. Every camera and
+// name comes from the built data: the hub from sheets.json and the hub's own name
+// features, the controls from the sheet's station names and their rail lines, so
+// nothing about RTD's network is written here. Each shot is taken only once transit
+// is actually drawn (the screen checks' guard), and the label geometry is written
+// beside the shots for a numeric reading.
 //   node qa/950-capture.mjs before|after [url]
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -29,8 +30,10 @@ const hubLonLat = sheets.hub;
 const ZOOMS = [10, 12, 16];
 const SHEET_OF = { 10: 1, 12: 2, 16: 4 };
 const controlData = new Map();
-for (const sid of Object.values(SHEET_OF)) {
+const sheetGeo = new Map();
+for (const sid of new Set(Object.values(SHEET_OF))) {
   const gj = JSON.parse(await readFile(path.join(root, `data/sheet-${sid}.geojson`), 'utf8'));
+  sheetGeo.set(sid, gj);
   for (const f of gj.features) {
     const p = f.properties;
     if (p.kind !== 'station' || p.shape !== 'name' || p.alt || p.railAlt || p.hub) continue;
@@ -45,8 +48,26 @@ const controls = [...controlData.values()]
   .sort((a, b) => b.lines - a.lines || b.sheets.size - a.sheets.size || a.name.localeCompare(b.name))
   .slice(0, 2);
 if (controls.length < 2) throw new Error(`found ${controls.length} multi-line control stations, need 2`);
+// The hub's name is its flagged name feature, never written here. Union Station is
+// two platforms (two marks), each with its own name and letters; at z16 one label's
+// chip group can fall off a phone's edge when centred between them, so also frame
+// each hub name mark that is not at the hub point (the extra shots only at z16).
+const hubNames = (sid) => (sheetGeo.get(sid)?.features ?? []).filter((f) => {
+  const p = f.properties;
+  return p.kind === 'station' && p.shape === 'name' && p.hub && !p.alt && !p.railAlt && p.name;
+});
+const hubName = hubNames(1)[0]?.name;
+if (!hubName) throw new Error('no hub name feature on sheet 1: cannot name the framed hub');
+const hubMarks = [];
+for (const f of hubNames(4)) {
+  if (f.properties.name !== hubName) continue;
+  const [lon, lat] = f.geometry.coordinates;
+  if (!hubMarks.some((m) => Math.hypot(m.lon - lon, m.lat - lat) < 1e-5)) hubMarks.push({ lon, lat });
+}
+const extraHub = hubMarks.filter((m) => Math.hypot(m.lon - hubLonLat[0], m.lat - hubLonLat[1]) > 1e-4);
 const places = [
-  { id: 'union', name: 'Union Station', lat: hubLonLat[1], lon: hubLonLat[0] },
+  { id: 'union', name: hubName, lat: hubLonLat[1], lon: hubLonLat[0] },
+  ...extraHub.map((m, i) => ({ id: `union-${i + 2}`, name: hubName, lat: m.lat, lon: m.lon, zooms: [16], extra: true })),
   ...controls.map((c, i) => ({ id: `control-${i + 1}`, name: c.name, lat: c.lat, lon: c.lon, lines: c.lines })),
 ];
 console.log(`places: ${places.map((p) => `${p.id}=${p.name} (${p.lat.toFixed(5)},${p.lon.toFixed(5)})`).join('; ')}`);
@@ -70,6 +91,7 @@ try {
       const target = Math.min(zoom, zooms.max);
       const band = bandAt(bs, target);
       for (const place of places) {
+        if (place.zooms && !place.zooms.includes(zoom)) continue;
         const actual = await page.evaluate(goTo, { zoom: target, lat: place.lat, lon: place.lon, expectId: band?.id ?? null });
         let n = await page.evaluate(countTransitFeatures);
         for (let tries = 0; n < 1 && tries < 10; tries++) {
@@ -94,10 +116,8 @@ try {
 const geometry = {};
 for (const zoom of ZOOMS) {
   const sid = SHEET_OF[zoom];
-  const gj = JSON.parse(await readFile(path.join(root, `data/sheet-${sid}.geojson`), 'utf8'));
-  for (const place of places) {
-    const name = gj.features.find((f) => f.properties.kind === 'station' && f.properties.shape === 'name' && f.properties.name === place.name && !f.properties.alt && !f.properties.railAlt);
-    if (!name) { geometry[`${place.id}-z${zoom}`] = { named: false }; continue; }
+  const gj = sheetGeo.get(sid);
+  const reading = (name) => {
     const letters = gj.features.filter((f) => f.properties.kind === 'letter' && f.properties.small && f.properties.nid === name.properties.nid && !f.properties.railAlt);
     const chips = letters.map((f) => ({ route: f.properties.route, px: f.properties.px ?? null }));
     const at = chips.filter((c) => c.px).map((c) => c.px);
@@ -107,11 +127,19 @@ for (const zoom of ZOOMS) {
       if (minApart === null || d < minApart) minApart = d;
     }
     const rows = [...new Set(at.map((p) => Math.round(p[1] * 10) / 10))].map((y) => at.filter((p) => Math.round(p[1] * 10) / 10 === y).length).sort((a, b) => b - a);
-    geometry[`${place.id}-z${zoom}`] = {
-      named: true, name: name.properties.name, anchor: name.properties.anchor, text: name.properties.text,
-      bx: name.properties.bx, tx: name.properties.tx, lines: name.properties.lines, hub: !!name.properties.hub,
+    return {
+      nid: name.properties.nid, name: name.properties.name, text: name.properties.text,
+      anchor: name.properties.anchor, bx: name.properties.bx, tx: name.properties.tx,
+      lines: name.properties.lines, hub: !!name.properties.hub,
       letters: chips.map((c) => c.route), chips, minApart: minApart === null ? null : Math.round(minApart * 10) / 10, rows,
     };
+  };
+  for (const place of places) {
+    if (place.extra) continue;
+    const names = gj.features.filter((f) => f.properties.kind === 'station' && f.properties.shape === 'name' && f.properties.name === place.name && !f.properties.alt && !f.properties.railAlt);
+    if (!names.length) { geometry[`${place.id}-z${zoom}`] = { named: false }; continue; }
+    const readings = names.map(reading);
+    geometry[`${place.id}-z${zoom}`] = readings.length === 1 ? readings[0] : { name: place.name, names: readings };
   }
 }
 await writeFile(`${out}/geometry.json`, JSON.stringify(geometry, null, 1));
