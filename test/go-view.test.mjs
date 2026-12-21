@@ -43,7 +43,7 @@ const rig = (loadStops, vehicles = [], opts = {}) => {
   const liveCode = { watcher: () => { calls.push('watcher'); return { watch() {}, state: () => null }; }, fresh: () => false, liveFor: () => null };
   const go = initGo({ map, live, locate, loadStops, liveCode, streamUrl: 'wss://x/', els, showList: opts.list ?? false });
   const rows = () => els.strip.querySelectorAll('button');
-  return { go, calls, els, drawn, rows, rootClasses, pads, vehicles, locate, starts, eases, handlers, feed: () => { version++; hooks.forEach((f) => f()); } };
+  return { go, calls, els, drawn, rows, rootClasses, pads, vehicles, locate, starts, eases, handlers, refresh: () => { hooks.forEach((f) => f()); }, feed: () => { version++; hooks.forEach((f) => f()); } };
 };
 
 test('leaving Go while the stop list loads leaves nothing running', async () => {
@@ -300,6 +300,20 @@ test('a stale feed without the list shows the age line on screen (#1019)', async
     Date.now = () => (started + 300) * 1000;
     r.feed();
     assert.match(r.els.line.textContent, /5 min ago/);
+    assert.equal(r.els.line.classList.contains('sr'), false);
+  } finally { Date.now = realNow; r.go.exit(); }
+});
+
+test('the line ages to stale on Live’s refresh even with no feed update (#1019)', async () => {
+  const started = Math.floor(Date.now() / 1000);
+  const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { feedAt: () => started, grants: false });
+  await r.go.enter();
+  assert.equal(r.els.line.classList.contains('sr'), true);
+  const realNow = Date.now;
+  try {
+    Date.now = () => (started + 130) * 1000;
+    r.refresh(); // Live's 5 s refresh, the feed unchanged
+    assert.match(r.els.line.textContent, /2 min ago/);
     assert.equal(r.els.line.classList.contains('sr'), false);
   } finally { Date.now = realNow; r.go.exit(); }
 });

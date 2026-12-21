@@ -47,6 +47,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
   let centre = null;   // the map's centre as it was when the map last stopped (the origin when location is off)
   let watchKey = '';
   let openedAt = 0;    // when Go was entered: the wait before an empty feed is called unavailable is counted from here
+  let shownKey = '';   // the positions state last drawn, so the line ages from current to stale with no feed update
 
   const origin = () => (locate.active && locate.lastCentre ? { at: locate.lastCentre, from: 'rider' } : { at: centre ?? map.getCenter().toArray(), from: 'map' });
 
@@ -79,7 +80,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     if (!on || !features) return;
     const { o, list, vehicles, order, positions } = compute();
     const current = positions.state === 'current';
-    seen = live.go.version(); dirty = false; lastAt = o.at;
+    seen = live.go.version(); dirty = false; lastAt = o.at; shownKey = positionsKey(positions);
     const alerts = current ? alertsNear(live.go.alerts(), o.at).length : 0;
     if (showList) {
       const why = o.from === 'map' ? (locate.denied ? 'Location denied, so this is from the map centre' : 'Location is off, so this is from the map centre') : '';
@@ -93,10 +94,13 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     live.go.draw(bubbleData(sizeMarkers([...order, ...restVehicles({ vehicles, taken: new Set(order.map((b) => b.id)) })], riderStop(near)), { stale: !current })); // gold ring only at one clear stop (#535)
   }
 
+  const positionsKey = (p) => `${p.state}:${p.state === 'stale' ? Math.floor(p.age / 60) : ''}`;
+
   // Called at the end of every Live refresh (every 5 s, and on each feed message): only what really changed is worked out again.
   function tick() {
     if (!on || !features) return;
-    if (dirty || live.go.version() !== seen || lastAt == null || distanceM(origin().at, lastAt) > MOVE_M) update();
+    const now = Date.now(), positions = positionsState(live.go.feedAt(), now, now - openedAt);
+    if (dirty || live.go.version() !== seen || lastAt == null || distanceM(origin().at, lastAt) > MOVE_M || positionsKey(positions) !== shownKey) update();
     entryStep();
   }
 
@@ -236,7 +240,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     // Entering Go is the rider's own action: location starts (the browser asks once) only if it is
     // not on already and Go has not asked before; denied or off, Go works from the map centre.
     // A link that opens in Go (ask false) keeps its own view and asks nothing.
-    moved = !ask; seen = -1; dirty = true; lastAt = null; nearAt = null; watchKey = ''; centre = map.getCenter().toArray(); openedAt = Date.now();
+    moved = !ask; seen = -1; dirty = true; lastAt = null; nearAt = null; watchKey = ''; shownKey = ''; centre = map.getCenter().toArray(); openedAt = Date.now();
     entry = { since: Date.now(), ask, rider: false };
     if (ask && (locate.active || !asked)) { asked = true; startedLocate = !locate.active; entry.rider = true; locate.start({ hold: true }); } // asks; Go itself moves the camera, once
     try {
@@ -285,7 +289,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     line.hidden = true; line.textContent = ''; line.classList.remove('sr');
     strip.hidden = true; strip.replaceChildren();
     root.style.removeProperty('--go-lift');
-    picked = null; drawn = '';
+    picked = null; drawn = ''; shownKey = '';
   }
 
   return { enter, exit, update, get on() { return on; } };
