@@ -394,9 +394,12 @@ test('groundNameObstacles: reserved transit ink only, and roomOfPlan reserves ex
     { id: 'place-name:elsewhere', kind: 'place-name', partOf: null, stops: [{ zoom: 12, at, angle: 0, room: [80, 20] }] },
     { id: 'station-letter:part', kind: 'station-letter', partOf: 'station-name:owner', stops: [{ zoom: 12, at, angle: 0, room: [10, 10] }] },
     { id: 'line-letter:later', kind: 'line-letter', partOf: null, stops: [{ zoom: 14, at, angle: 0, room: [10, 10] }] },
+    // Drawn only for the picked route (main.js loads route-ends.json on the
+    // first pick), so it is not steady ink a place name must give way to.
+    { id: 'route-end:bus:1:0#1', kind: 'route-end', partOf: null, stops: [{ zoom: 12, at, angle: 0, room: [80, 20] }] },
   ] };
   const obstacles = groundNameObstacles(plan, 12);
-  assert.deepEqual(obstacles.map((o) => o.id), ['route-list:here'], 'place names, compound parts and other drawings are not obstacles');
+  assert.deepEqual(obstacles.map((o) => o.id), ['route-list:here'], 'place names, compound parts, conditional route ends and other drawings are not obstacles');
   assert.equal(obstacles[0].kind, 'route-list');
   assert.equal(obstacles[0].zoom, 12);
   const room = roomOfPlan(plan, 12);
