@@ -29,6 +29,8 @@ export const GO_FROM = 12.5;
 /** Go (#400): the vehicles heading toward the rider are drawn as compact coloured markers: the route number inside and
  * a pointer on the side it is heading. Times and distances are in Go's list, never beside a marker (Chris, 2026-12-11).
  * How a marker looks is all here (goLayers, pillImage, tipImage), so another marker design swaps in at one place. */
+/** A Go marker whose position is no longer current is drawn at Live's stale-dot opacity (#1019), not as live. */
+export const GO_STALE_OPACITY = 0.45;
 export function goLayers(go = false) {
   // The marker and its pointer always draw (allow-overlap), at the vehicle's true place, and sit ABOVE the map's names and badges.
   // Go-only experiment (#496, Chris 2026-12-13): vehicles do not reserve name space. A vehicle can cover its own stop's name;
@@ -36,11 +38,15 @@ export function goLayers(go = false) {
   // markers (not heading the rider's way) are smaller, not fainter, so every marker reads at full colour. The number's size (`size`)
   // and the pointer's (`tip`) come with each point (go.js bubbleData); the capsules shrink a little when the map is zoomed out.
   const draw = { 'icon-allow-overlap': true, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
+  // A last position that is no longer current fades like Live's stale dot (#1019): still drawn, never read as live.
+  const opacity = ['case', ['boolean', ['get', 'stale'], false], GO_STALE_OPACITY, 1];
   return [
     { id: 'live-go-tip', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'bearing'],
-      layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) } },
+      layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) },
+      paint: { 'icon-opacity': opacity } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'pill'],
-      layout: { ...draw, 'icon-ignore-placement': go, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) } }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
+      layout: { ...draw, 'icon-ignore-placement': go, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
+      paint: { 'icon-opacity': opacity } },
   ];
 }
 // The marker's fills: slots in a short palette, taken by rail's own GTFS colour or, for a bus, its service tier's order in the data.
