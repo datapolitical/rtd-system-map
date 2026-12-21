@@ -439,10 +439,18 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible, now = () 
       if (map.isMoving() || resting || !activeCovered) needed.add(DRAWINGS[0]);
       // Inside a drawing edge's fade window (#331) the neighbouring drawing's fading layers
       // show beside the active drawing's, so its tiles must load too, on both sides of the edge.
-      const atEdge = !deep && DRAWINGS.some((d) => Math.abs(camera.zoom - d.zoom) < LETTER_FADE
-        && (needed.has(d) || needed.has(DRAWINGS[DRAWINGS.indexOf(d) - 1])));
+      // Only the edge the active drawing shares with its neighbour fades: its
+      // layers are the ones on screen. A boundary elsewhere on the camera's way
+      // (a band being passed through) must not pull in more archives (#1067).
+      const activeIndex = DRAWINGS.indexOf(active);
+      const edgeDrawings = [];
+      for (const i of [activeIndex - 1, activeIndex + 1]) {
+        const d = DRAWINGS[i];
+        if (d && Math.abs(camera.zoom - DRAWINGS[Math.max(i, activeIndex)].zoom) < LETTER_FADE) edgeDrawings.push(d);
+      }
+      const atEdge = !deep && edgeDrawings.length > 0;
       if (atEdge) {
-        for (const d of DRAWINGS) if (Math.abs(camera.zoom - d.zoom) < LETTER_FADE) {
+        for (const d of edgeDrawings) {
           needed.add(d);
           const prev = DRAWINGS[DRAWINGS.indexOf(d) - 1];
           if (prev) needed.add(prev);
