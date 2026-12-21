@@ -1629,7 +1629,20 @@ function slotSourceEntries() {
   const routes = routeEntries(sourceFeatures(queries.routes.source, queries.routes.opts), project, numberSize, liftFor);
   return { station, place, hall, landmark, routes };
 }
-function slotScores(source = slotSourceEntries(), slots = SLOTS) {
+/** For each corner, the source entries whose box it covers. One pass over the
+ * entries answers all four corners: a pass per corner was most of a corner's
+ * 51 ms step at z16 (#1084). */
+function slotSourceNames(source = slotSourceEntries()) {
+  const names = Object.fromEntries(SLOTS.map((slot) => [slot, new Set()]));
+  if (!keySlotCode) return names;
+  const { boxesIntersect } = keySlotCode;
+  const rects = Object.fromEntries(SLOTS.map((slot) => [slot, slotRect(slot)]));
+  for (const e of [...source.station, ...source.place, ...source.hall, ...source.landmark]) {
+    for (const slot of SLOTS) if (boxesIntersect(e.box, rects[slot])) names[slot].add(e.id);
+  }
+  return names;
+}
+function slotScores(source = slotSourceEntries(), slots = SLOTS, sourceNames = null) {
   if (!keySlotCode) return Object.fromEntries(slots.map((slot) => [slot, { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 0 }]));
   const { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, distinctCount, countLetters, countShields, countRouteLists, nameIdentity, boxesIntersect } = keySlotCode;
   const n = activeDrawing().id;
@@ -1648,7 +1661,8 @@ function slotScores(source = slotSourceEntries(), slots = SLOTS) {
     const box = [[r.left, r.top], [r.right, r.bottom]];
     const names = new Set();
     if (nameIds.length) for (const f of map.queryRenderedFeatures(box, { layers: nameIds })) names.add(nameIdentity(f));
-    for (const e of [...source.station, ...source.place, ...source.hall, ...source.landmark]) if (boxesIntersect(e.box, r)) names.add(e.id);
+    if (sourceNames) for (const id of sourceNames[slot]) names.add(id);
+    else for (const e of [...source.station, ...source.place, ...source.hall, ...source.landmark]) if (boxesIntersect(e.box, r)) names.add(e.id);
     scores[slot] = {
       names: names.size,
       marks: alertIds.length ? distinctCount(map.queryRenderedFeatures(box, { layers: alertIds })) : 0,
@@ -1781,13 +1795,14 @@ function planKey() {
 // GPU), never a settling's whole set.
 function startKeyScore() {
   const queries = slotQueries(activeDrawing().id);
-  const run = { view: settleView, epoch: settleEpoch, source: null, scores: {} };
+  const run = { view: settleView, epoch: settleEpoch, source: null, names: null, scores: {} };
   keyRun = run;
   for (const q of Object.values(queries)) if (q) enqueueSettle(() => sourceFeatures(q.source, q.opts), `keySource:${q.source}`);
   enqueueSettle(() => { run.source = slotSourceEntries(); }, 'keyEntries');
+  enqueueSettle(() => { run.names = slotSourceNames(run.source); }, 'keySourceNames');
   // One corner a step: the four corners' rendered queries were 64 ms in one task
   // at z16 (#1084), and each corner is independent.
-  for (const slot of SLOTS) enqueueSettle(() => { run.scores[slot] = slotScores(run.source, [slot])[slot]; }, `keyScore:${slot}`);
+  for (const slot of SLOTS) enqueueSettle(() => { run.scores[slot] = slotScores(run.source, [slot], run.names)[slot]; }, `keyScore:${slot}`);
   enqueueSettle(() => {
     if (keyRun === run) keyRun = null;
     keyScores = { view: run.view, epoch: run.epoch, scores: run.scores };
