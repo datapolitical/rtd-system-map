@@ -237,6 +237,19 @@ test('a pointing name whose box runs past the screen edge is dropped whole', () 
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 838)), ['5.0']);
 });
 
+// #1076: a name wholly off the screen shows nothing there, so there is no half word to
+// keep whole and no reason to change its layer's filter on every pan. Old code dropped it
+// (its box is "not whole on the screen"), which reloaded the drawing's tiles each gesture.
+test('a name wholly off the screen is not dropped, only one that reaches an edge', () => {
+  // Point at (600, 280): box left 493.6, right 595.5, both past 390, nothing of it on screen.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(600, 280)), []);
+  // Just reaching the screen with a sliver: box left 322.6, right 424.5, so it is cut and dropped.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(429, 280)), ['5.0']);
+  // Fully above or below the screen, too.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, -100)), []);
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 950)), []);
+});
+
 // #947: Union Station at the z14 hub. Its words fit, but its row of seven terminus
 // letters runs 2 px past the right edge, and the name was dropped whole for it.
 const union = { type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { nid: '0.0', bx: '32.6,-10,170,22.8', tx: '32.6,-10,115,22.8' } };

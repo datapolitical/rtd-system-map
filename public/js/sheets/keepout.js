@@ -116,13 +116,23 @@ function labelBox(f, project, scale = 1, of = 'bx') {
  * `scale` is the lettering growth since the drawing was built (letteringScale, as
  * in coveredLabels): at a band's top the unscaled box can fit by a few px while
  * the grown glyphs run past the edge (#685).
+ *
+ * Only a box that reaches the screen is judged (#1076): a name wholly outside it is
+ * not seen, so it is neither cut nor in the way, and dropping it only rewrote the
+ * layer's filter (and reloaded its tiles) on every pan for a name no rider could see.
+ * The returned list is therefore the names that both touch the screen and cross one
+ * of its edges, which is small and steady as the camera moves.
  */
 export function edgeLabels(features, { width, height } = {}, project, scale = 1, of = 'bx') {
   if (!(width > 0) || !(height > 0)) return [];
   const off = [];
   for (const f of features) {
     const hit = labelBox(f, project, scale, of);
-    if (hit && (hit.box.left < 0 || hit.box.top < 0 || hit.box.right > width || hit.box.bottom > height)) off.push(hit.nid);
+    if (!hit) continue;
+    const { left, top, right, bottom } = hit.box;
+    // Wholly outside the screen: nothing of it shows, so there is nothing to keep whole.
+    if (right <= 0 || bottom <= 0 || left >= width || top >= height) continue;
+    if (left < 0 || top < 0 || right > width || bottom > height) off.push(hit.nid);
   }
   return off;
 }
