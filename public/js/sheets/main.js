@@ -1642,18 +1642,28 @@ function slotSourceNames(source = slotSourceEntries()) {
   }
   return names;
 }
-function slotScores(source = slotSourceEntries(), slots = SLOTS, sourceNames = null) {
-  if (!keySlotCode) return Object.fromEntries(slots.map((slot) => [slot, { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 0 }]));
-  const { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, distinctCount, countLetters, countShields, countRouteLists, nameIdentity, boxesIntersect } = keySlotCode;
+/** The layers a scoring asks about, read once: map.getStyle() serializes the
+ * whole style, and asking it from every corner step was most of a corner's
+ * 48 ms at z16 (#1084). */
+function slotScoreContext() {
+  if (!keySlotCode) return null;
+  const { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds } = keySlotCode;
   const n = activeDrawing().id;
   const layers = map.getStyle().layers;
   const present = (ids) => ids.filter((id) => !map.getLayer || map.getLayer(id));
-  const nameIds = present(keyNameLayerIds(layers));
-  const alertIds = present(keyAlertLayerIds(layers));
-  const routeIds = present(keyRouteLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
-  const letterIds = present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
-  const shieldIds = present(keyShieldLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
-  const networkIds = layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
+  return {
+    nameIds: present(keyNameLayerIds(layers)),
+    alertIds: present(keyAlertLayerIds(layers)),
+    routeIds: present(keyRouteLayerIds(layers)).filter((id) => id.endsWith(`-${n}`)),
+    letterIds: present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`)),
+    shieldIds: present(keyShieldLayerIds(layers)).filter((id) => id.endsWith(`-${n}`)),
+    networkIds: layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id),
+  };
+}
+function slotScores(source = slotSourceEntries(), slots = SLOTS, sourceNames = null, ctx = slotScoreContext()) {
+  if (!keySlotCode) return Object.fromEntries(slots.map((slot) => [slot, { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 0 }]));
+  const { distinctCount, countLetters, countShields, countRouteLists, nameIdentity, boxesIntersect } = keySlotCode;
+  const { nameIds, alertIds, routeIds, letterIds, shieldIds, networkIds } = ctx;
   const sourceRoutes = routeIds.length ? source.routes : [];
   const scores = {};
   for (const slot of slots) {
@@ -1795,14 +1805,15 @@ function planKey() {
 // GPU), never a settling's whole set.
 function startKeyScore() {
   const queries = slotQueries(activeDrawing().id);
-  const run = { view: settleView, epoch: settleEpoch, source: null, names: null, scores: {} };
+  const run = { view: settleView, epoch: settleEpoch, source: null, names: null, ctx: null, scores: {} };
   keyRun = run;
   for (const q of Object.values(queries)) if (q) enqueueSettle(() => sourceFeatures(q.source, q.opts), `keySource:${q.source}`);
   enqueueSettle(() => { run.source = slotSourceEntries(); }, 'keyEntries');
   enqueueSettle(() => { run.names = slotSourceNames(run.source); }, 'keySourceNames');
+  enqueueSettle(() => { run.ctx = slotScoreContext(); }, 'keyContext');
   // One corner a step: the four corners' rendered queries were 64 ms in one task
   // at z16 (#1084), and each corner is independent.
-  for (const slot of SLOTS) enqueueSettle(() => { run.scores[slot] = slotScores(run.source, [slot], run.names)[slot]; }, `keyScore:${slot}`);
+  for (const slot of SLOTS) enqueueSettle(() => { run.scores[slot] = slotScores(run.source, [slot], run.names, run.ctx)[slot]; }, `keyScore:${slot}`);
   enqueueSettle(() => {
     if (keyRun === run) keyRun = null;
     keyScores = { view: run.view, epoch: run.epoch, scores: run.scores };
