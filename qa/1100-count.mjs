@@ -14,11 +14,16 @@ import { labelLayers, readFeatures } from './screen/inpage.mjs';
 import { bands, bandAt } from './screen/grid.mjs';
 import { countTransitFeatures } from './lib/transit-guard.mjs';
 
-const label = process.argv[2];
-if (!['before', 'after'].includes(label)) { console.error('usage: node qa/1100-count.mjs before|after'); process.exit(64); }
+const args = process.argv.slice(2);
+const label = args.find((a) => !a.startsWith('--'));
+if (!['before', 'after'].includes(label)) { console.error('usage: node qa/1100-count.mjs before|after [--url URL]'); process.exit(64); }
+// With --url the page is already served (the live site or a preview): read its data too.
+const given = args.includes('--url') ? args[args.indexOf('--url') + 1] : null;
 
 // --- the densest bus places, from the data, not a list -------------------------
-const stopsFile = JSON.parse(await readFile(path.resolve('public/data/route-stops.geojson'), 'utf8'));
+const stopsFile = JSON.parse(given
+  ? await (await fetch(`${given.replace(/\/$/, '')}/data/route-stops.geojson`)).text()
+  : await readFile(path.resolve('public/data/route-stops.geojson'), 'utf8'));
 const stops = (stopsFile.features ?? stopsFile).flatMap((f) => {
   const p = f.properties ?? {};
   if (p.mode && p.mode !== 'bus') return [];
@@ -71,9 +76,12 @@ const boxGap = (a, b) => {
   return Math.hypot(dx, dy);
 };
 
+let server = null;
+let url = given;
 const root = path.resolve('public');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.geojson': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
-const server = http.createServer(async (req, res) => {
+if (!url) {
+server = http.createServer(async (req, res) => {
   try {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
@@ -96,7 +104,8 @@ const server = http.createServer(async (req, res) => {
   } catch { res.writeHead(404); res.end('not found'); }
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}`;
+url = `http://127.0.0.1:${server.address().port}`;
+}
 
 // Text sizes as the style actually sets them, so a box is the page's own size.
 function layerSizes() {
@@ -219,5 +228,5 @@ try {
   console.log('places:', PLACES.map((p) => `${p.name} (${p.routes})`).join(' | '));
 } finally {
   await browser.close();
-  server.close();
+  server?.close();
 }
