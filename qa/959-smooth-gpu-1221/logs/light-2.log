@@ -1,0 +1,30 @@
+interaction check, CPU x4, 583 recorded vehicles, theme: light
+  network z11   frame gap p95 116.6 ms, worst 183.3 ms; long tasks 33 (ours 0, longest 124 ms)
+  network z14.5 frame gap p95 99.9 ms, worst 200.1 ms; long tasks 60 (ours 1, longest 122 ms)
+    dump network z14.5 pan2 +280 ms: task 61 ms; first overlapping frame 28 ms ours, largest 28 ms (/js/sheets/pmtiles.js Response.arrayBuffer.then)
+  network z16   frame gap p95 100.1 ms, worst 200 ms; long tasks 324 (ours 0, longest 122 ms)
+  live    z11   frame gap p95 150 ms, worst 400 ms; long tasks 64 (ours 0, longest 402 ms); off-screen missing 0/266; moved in pan 583/583
+  live    z14.5 frame gap p95 116.7 ms, worst 216.7 ms; long tasks 101 (ours 3, longest 147 ms); off-screen missing 0/48; moved in pan 583/583
+    dump live z14.5 pan2 +3114 ms: task 107 ms; first overlapping frame 97 ms ours, largest 97 ms (/js/live-feed.js EventTargetImpl.onmessage)
+    dump live z14.5 pan2 +6719 ms: task 58 ms; first overlapping frame 28 ms ours, largest 28 ms (/js/live.js TimerHandler:setInterval; /js/sheets/first.js Xu)
+    dump live z14.5 pan2 +6780 ms: task 63 ms; first overlapping frame 28 ms ours, largest 28 ms (/js/live.js TimerHandler:setInterval; /js/sheets/first.js Xu)
+  live    z16   frame gap p95 150 ms, worst 200 ms; long tasks 357 (ours 2, longest 114 ms); off-screen missing 0/24; moved in pan 583/583
+    dump live z16 pan1 +10 ms: task 114 ms; first overlapping frame 39 ms ours, largest 39 ms (/js/sheets/first.js Xu)
+    dump live z16 pan2 +4711 ms: task 61 ms; first overlapping frame 25 ms ours, largest 25 ms (/js/live-feed.js EventTargetImpl.onmessage)
+  go      z11   frame gap p95 166.6 ms, worst 200 ms; long tasks 43 (ours 0, longest 127 ms); off-screen missing 0/272; moved in pan 583/583
+  go      z14.5 frame gap p95 166.6 ms, worst 216.6 ms; long tasks 49 (ours 1, longest 93 ms); off-screen missing 0/46; moved in pan 583/583
+    dump go z14.5 pan1 +58 ms: task 76 ms; first overlapping frame 28 ms ours, largest 28 ms (/js/sheets/first.js Xu)
+  go      z16   frame gap p95 116.7 ms, worst 216.7 ms; long tasks 288 (ours 0, longest 122 ms); off-screen missing 0/23; moved in pan 583/583
+  live refresh (message + timers, 2.5 s after a push): median 22.3 ms, p90 35.8 ms, max 42.8 ms, 4 redraws per update
+  go refresh (message + timers, 2.5 s after a push): median 23.2 ms, p90 27.2 ms, max 32.3 ms, 5.1 redraws per update
+  entering Go, location on: 0 camera move(s)
+  entering Go, location off: 0 camera move(s)
+FAILED (7):
+  - network z14.5: pan2: 1 long task(s) from our scripts, longest 61 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live z14.5: pan2: 3 long task(s) from our scripts, longest 107 ms (js/live-feed.js EventTargetImpl.onmessage; vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live z16: pan1: 1 long task(s) from our scripts, longest 114 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live z16: pan2: 1 long task(s) from our scripts, longest 61 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - go z14.5: pan1: 1 long task(s) from our scripts, longest 76 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live refresh: p90 35.8 ms of main-thread time in handlers and timers (budget 16 ms), median 22.3 ms
+  - go refresh: p90 27.2 ms of main-thread time in handlers and timers (budget 16 ms), median 23.2 ms
+result: /Users/myagent/mac-jobs.noindex/2474/wt/qa/.scratch/1063/light-2.json

@@ -1,0 +1,983 @@
+{
+ "at": "2026-12-21T08:42:55.523Z",
+ "cpu": 4,
+ "theme": "light",
+ "dumpLong": true,
+ "base": "",
+ "budgets": {
+  "longTaskMs": 50,
+  "refreshMs": 16,
+  "cameraMoves": 1
+ },
+ "vehiclesInFeed": 583,
+ "scenarios": [
+  {
+   "mode": "network",
+   "zoom": 11,
+   "gestures": {
+    "pan1": {
+     "frames": 138,
+     "p50": 33.3,
+     "p95": 83.4,
+     "max": 166.6,
+     "over50": 9,
+     "longTasks": 7,
+     "longOurs": 0,
+     "longestMs": 110,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 145,
+     "p50": 33.3,
+     "p95": 83.3,
+     "max": 150,
+     "over50": 11,
+     "longTasks": 3,
+     "longOurs": 0,
+     "longestMs": 115,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 134,
+     "p50": 33.3,
+     "p95": 100,
+     "max": 150,
+     "over50": 16,
+     "longTasks": 9,
+     "longOurs": 0,
+     "longestMs": 108,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 64,
+     "p50": 33.3,
+     "p95": 99.9,
+     "max": 150,
+     "over50": 10,
+     "longTasks": 6,
+     "longOurs": 0,
+     "longestMs": 102,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 57,
+     "p50": 33.4,
+     "p95": 116.6,
+     "max": 183.3,
+     "over50": 14,
+     "longTasks": 8,
+     "longOurs": 0,
+     "longestMs": 124,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   }
+  },
+  {
+   "mode": "network",
+   "zoom": 14.5,
+   "gestures": {
+    "pan1": {
+     "frames": 138,
+     "p50": 33.4,
+     "p95": 66.7,
+     "max": 200.1,
+     "over50": 17,
+     "longTasks": 10,
+     "longOurs": 0,
+     "longestMs": 109,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 135,
+     "p50": 49.9,
+     "p95": 99.9,
+     "max": 166.6,
+     "over50": 27,
+     "longTasks": 20,
+     "longOurs": 1,
+     "longestMs": 80,
+     "longestOursMs": 61,
+     "culprits": [
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ],
+     "longDump": [
+      {
+       "ms": 61,
+       "ours": true,
+       "by": "vendor/maplibre-gl.mjs FrameRequestCallback",
+       "at": 280,
+       "frames": [
+        {
+         "at": 215,
+         "ms": 126,
+         "oursMs": 28,
+         "scripts": [
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "FrameRequestCallback",
+           "ms": 60
+          },
+          {
+           "u": "/js/sheets/pmtiles.js",
+           "f": "Response.arrayBuffer.then",
+           "ms": 22
+          },
+          {
+           "u": "/js/sheets/pmtiles.js",
+           "f": "Response.arrayBuffer.then",
+           "ms": 6
+          }
+         ]
+        }
+       ],
+       "firstOursMs": 28,
+       "maxOursMs": 28,
+       "maxByName": [
+        "/js/sheets/pmtiles.js Response.arrayBuffer.then"
+       ]
+      }
+     ]
+    },
+    "pan3": {
+     "frames": 142,
+     "p50": 33.3,
+     "p95": 50.1,
+     "max": 166.6,
+     "over50": 9,
+     "longTasks": 3,
+     "longOurs": 0,
+     "longestMs": 122,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 51,
+     "p50": 50,
+     "p95": 83.4,
+     "max": 133.4,
+     "over50": 24,
+     "longTasks": 20,
+     "longOurs": 0,
+     "longestMs": 82,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 64,
+     "p50": 50,
+     "p95": 66.7,
+     "max": 150.1,
+     "over50": 13,
+     "longTasks": 7,
+     "longOurs": 0,
+     "longestMs": 80,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   }
+  },
+  {
+   "mode": "network",
+   "zoom": 16,
+   "gestures": {
+    "pan1": {
+     "frames": 144,
+     "p50": 50,
+     "p95": 83.3,
+     "max": 133.4,
+     "over50": 65,
+     "longTasks": 81,
+     "longOurs": 0,
+     "longestMs": 111,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 144,
+     "p50": 66.6,
+     "p95": 83.4,
+     "max": 200,
+     "over50": 93,
+     "longTasks": 123,
+     "longOurs": 0,
+     "longestMs": 122,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 142,
+     "p50": 50.1,
+     "p95": 83.4,
+     "max": 200,
+     "over50": 71,
+     "longTasks": 93,
+     "longOurs": 0,
+     "longestMs": 108,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 53,
+     "p50": 50,
+     "p95": 100.1,
+     "max": 150,
+     "over50": 14,
+     "longTasks": 15,
+     "longOurs": 0,
+     "longestMs": 98,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 58,
+     "p50": 49.9,
+     "p95": 66.8,
+     "max": 166.6,
+     "over50": 11,
+     "longTasks": 12,
+     "longOurs": 0,
+     "longestMs": 83,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   }
+  },
+  {
+   "mode": "live",
+   "zoom": 11,
+   "gestures": {
+    "pan1": {
+     "frames": 137,
+     "p50": 33.4,
+     "p95": 100,
+     "max": 400,
+     "over50": 28,
+     "longTasks": 15,
+     "longOurs": 0,
+     "longestMs": 402,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 146,
+     "p50": 33.3,
+     "p95": 100,
+     "max": 166.6,
+     "over50": 14,
+     "longTasks": 4,
+     "longOurs": 0,
+     "longestMs": 113,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 134,
+     "p50": 33.3,
+     "p95": 83.4,
+     "max": 216.7,
+     "over50": 19,
+     "longTasks": 18,
+     "longOurs": 0,
+     "longestMs": 192,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 56,
+     "p50": 50,
+     "p95": 150,
+     "max": 183.3,
+     "over50": 22,
+     "longTasks": 18,
+     "longOurs": 0,
+     "longestMs": 112,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 55,
+     "p50": 50,
+     "p95": 116.7,
+     "max": 150,
+     "over50": 17,
+     "longTasks": 9,
+     "longOurs": 0,
+     "longestMs": 106,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   },
+   "offscreen": {
+    "ring": 266,
+    "missing": 0
+   },
+   "moved": {
+    "duringPan": 583,
+    "afterPan": 583,
+    "vehicles": 583
+   }
+  },
+  {
+   "mode": "live",
+   "zoom": 14.5,
+   "gestures": {
+    "pan1": {
+     "frames": 138,
+     "p50": 50,
+     "p95": 83.3,
+     "max": 166.6,
+     "over50": 32,
+     "longTasks": 32,
+     "longOurs": 0,
+     "longestMs": 113,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 140,
+     "p50": 50,
+     "p95": 116.7,
+     "max": 199.9,
+     "over50": 34,
+     "longTasks": 30,
+     "longOurs": 3,
+     "longestMs": 107,
+     "longestOursMs": 107,
+     "culprits": [
+      "js/live-feed.js EventTargetImpl.onmessage",
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ],
+     "longDump": [
+      {
+       "ms": 107,
+       "ours": true,
+       "by": "js/live-feed.js EventTargetImpl.onmessage",
+       "at": 3114,
+       "frames": [
+        {
+         "at": 3113,
+         "ms": 156,
+         "oursMs": 97,
+         "scripts": [
+          {
+           "u": "/js/live-feed.js",
+           "f": "EventTargetImpl.onmessage",
+           "ms": 97
+          },
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "FrameRequestCallback",
+           "ms": 45
+          }
+         ]
+        }
+       ],
+       "firstOursMs": 97,
+       "maxOursMs": 97,
+       "maxByName": [
+        "/js/live-feed.js EventTargetImpl.onmessage"
+       ]
+      },
+      {
+       "ms": 58,
+       "ours": true,
+       "by": "vendor/maplibre-gl.mjs FrameRequestCallback",
+       "at": 6719,
+       "frames": [
+        {
+         "at": 6700,
+         "ms": 143,
+         "oursMs": 28,
+         "scripts": [
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "FrameRequestCallback",
+           "ms": 52
+          },
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "Worker.onmessage",
+           "ms": 36
+          },
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "Worker.onmessage",
+           "ms": 22
+          },
+          {
+           "u": "/js/live.js",
+           "f": "TimerHandler:setInterval",
+           "ms": 18
+          },
+          {
+           "u": "/js/sheets/first.js",
+           "f": "Xu",
+           "ms": 10
+          }
+         ]
+        }
+       ],
+       "firstOursMs": 28,
+       "maxOursMs": 28,
+       "maxByName": [
+        "/js/live.js TimerHandler:setInterval",
+        "/js/sheets/first.js Xu"
+       ]
+      },
+      {
+       "ms": 63,
+       "ours": true,
+       "by": "vendor/maplibre-gl.mjs FrameRequestCallback",
+       "at": 6780,
+       "frames": [
+        {
+         "at": 6700,
+         "ms": 143,
+         "oursMs": 28,
+         "scripts": [
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "FrameRequestCallback",
+           "ms": 52
+          },
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "Worker.onmessage",
+           "ms": 36
+          },
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "Worker.onmessage",
+           "ms": 22
+          },
+          {
+           "u": "/js/live.js",
+           "f": "TimerHandler:setInterval",
+           "ms": 18
+          },
+          {
+           "u": "/js/sheets/first.js",
+           "f": "Xu",
+           "ms": 10
+          }
+         ]
+        }
+       ],
+       "firstOursMs": 28,
+       "maxOursMs": 28,
+       "maxByName": [
+        "/js/live.js TimerHandler:setInterval",
+        "/js/sheets/first.js Xu"
+       ]
+      }
+     ]
+    },
+    "pan3": {
+     "frames": 136,
+     "p50": 33.4,
+     "p95": 50.1,
+     "max": 216.7,
+     "over50": 11,
+     "longTasks": 7,
+     "longOurs": 0,
+     "longestMs": 147,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 50,
+     "p50": 50,
+     "p95": 100,
+     "max": 199.9,
+     "over50": 21,
+     "longTasks": 19,
+     "longOurs": 0,
+     "longestMs": 77,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 61,
+     "p50": 50,
+     "p95": 83.3,
+     "max": 216.7,
+     "over50": 9,
+     "longTasks": 13,
+     "longOurs": 0,
+     "longestMs": 88,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   },
+   "offscreen": {
+    "ring": 48,
+    "missing": 0
+   },
+   "moved": {
+    "duringPan": 583,
+    "afterPan": 583,
+    "vehicles": 583
+   }
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "gestures": {
+    "pan1": {
+     "frames": 142,
+     "p50": 50,
+     "p95": 83.4,
+     "max": 116.7,
+     "over50": 70,
+     "longTasks": 78,
+     "longOurs": 1,
+     "longestMs": 114,
+     "longestOursMs": 114,
+     "culprits": [
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ],
+     "longDump": [
+      {
+       "ms": 114,
+       "ours": true,
+       "by": "vendor/maplibre-gl.mjs FrameRequestCallback",
+       "at": 10,
+       "frames": [
+        {
+         "at": -1,
+         "ms": 124,
+         "oursMs": 39,
+         "scripts": [
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "FrameRequestCallback",
+           "ms": 73
+          },
+          {
+           "u": "/js/sheets/first.js",
+           "f": "Xu",
+           "ms": 39
+          }
+         ]
+        }
+       ],
+       "firstOursMs": 39,
+       "maxOursMs": 39,
+       "maxByName": [
+        "/js/sheets/first.js Xu"
+       ]
+      }
+     ]
+    },
+    "pan2": {
+     "frames": 140,
+     "p50": 66.7,
+     "p95": 116.6,
+     "max": 200,
+     "over50": 106,
+     "longTasks": 126,
+     "longOurs": 1,
+     "longestMs": 112,
+     "longestOursMs": 61,
+     "culprits": [
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ],
+     "longDump": [
+      {
+       "ms": 61,
+       "ours": true,
+       "by": "vendor/maplibre-gl.mjs FrameRequestCallback",
+       "at": 4711,
+       "frames": [
+        {
+         "at": 4675,
+         "ms": 97,
+         "oursMs": 25,
+         "scripts": [
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "FrameRequestCallback",
+           "ms": 59
+          },
+          {
+           "u": "/js/live-feed.js",
+           "f": "EventTargetImpl.onmessage",
+           "ms": 25
+          }
+         ]
+        }
+       ],
+       "firstOursMs": 25,
+       "maxOursMs": 25,
+       "maxByName": [
+        "/js/live-feed.js EventTargetImpl.onmessage"
+       ]
+      }
+     ]
+    },
+    "pan3": {
+     "frames": 140,
+     "p50": 66.6,
+     "p95": 116.6,
+     "max": 183.3,
+     "over50": 83,
+     "longTasks": 104,
+     "longOurs": 0,
+     "longestMs": 114,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 47,
+     "p50": 50.1,
+     "p95": 150,
+     "max": 166.7,
+     "over50": 23,
+     "longTasks": 27,
+     "longOurs": 0,
+     "longestMs": 96,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 53,
+     "p50": 50,
+     "p95": 83.4,
+     "max": 200,
+     "over50": 18,
+     "longTasks": 22,
+     "longOurs": 0,
+     "longestMs": 72,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   },
+   "offscreen": {
+    "ring": 24,
+    "missing": 0
+   },
+   "moved": {
+    "duringPan": 583,
+    "afterPan": 583,
+    "vehicles": 583
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 11,
+   "gestures": {
+    "pan1": {
+     "frames": 137,
+     "p50": 33.3,
+     "p95": 83.3,
+     "max": 166.7,
+     "over50": 14,
+     "longTasks": 9,
+     "longOurs": 0,
+     "longestMs": 117,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 152,
+     "p50": 33.3,
+     "p95": 116.7,
+     "max": 199.9,
+     "over50": 15,
+     "longTasks": 9,
+     "longOurs": 0,
+     "longestMs": 109,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 137,
+     "p50": 33.3,
+     "p95": 100,
+     "max": 200,
+     "over50": 18,
+     "longTasks": 8,
+     "longOurs": 0,
+     "longestMs": 114,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 61,
+     "p50": 33.4,
+     "p95": 166.6,
+     "max": 183.3,
+     "over50": 11,
+     "longTasks": 8,
+     "longOurs": 0,
+     "longestMs": 117,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 61,
+     "p50": 33.4,
+     "p95": 133.3,
+     "max": 199.9,
+     "over50": 12,
+     "longTasks": 9,
+     "longOurs": 0,
+     "longestMs": 127,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   },
+   "offscreen": {
+    "ring": 272,
+    "missing": 0
+   },
+   "moved": {
+    "duringPan": 583,
+    "afterPan": 583,
+    "vehicles": 583
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 14.5,
+   "gestures": {
+    "pan1": {
+     "frames": 145,
+     "p50": 33.4,
+     "p95": 66.6,
+     "max": 216.6,
+     "over50": 13,
+     "longTasks": 9,
+     "longOurs": 1,
+     "longestMs": 85,
+     "longestOursMs": 76,
+     "culprits": [
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ],
+     "longDump": [
+      {
+       "ms": 76,
+       "ours": true,
+       "by": "vendor/maplibre-gl.mjs FrameRequestCallback",
+       "at": 58,
+       "frames": [
+        {
+         "at": 56,
+         "ms": 76,
+         "oursMs": 28,
+         "scripts": [
+          {
+           "u": "/vendor/maplibre-gl.mjs",
+           "f": "FrameRequestCallback",
+           "ms": 44
+          },
+          {
+           "u": "/js/sheets/first.js",
+           "f": "Xu",
+           "ms": 28
+          }
+         ]
+        }
+       ],
+       "firstOursMs": 28,
+       "maxOursMs": 28,
+       "maxByName": [
+        "/js/sheets/first.js Xu"
+       ]
+      }
+     ]
+    },
+    "pan2": {
+     "frames": 153,
+     "p50": 33.3,
+     "p95": 83.3,
+     "max": 183.3,
+     "over50": 16,
+     "longTasks": 8,
+     "longOurs": 0,
+     "longestMs": 66,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 148,
+     "p50": 33.3,
+     "p95": 50.1,
+     "max": 183.3,
+     "over50": 9,
+     "longTasks": 8,
+     "longOurs": 0,
+     "longestMs": 78,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 56,
+     "p50": 49.9,
+     "p95": 99.9,
+     "max": 183.3,
+     "over50": 12,
+     "longTasks": 12,
+     "longOurs": 0,
+     "longestMs": 88,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 57,
+     "p50": 49.9,
+     "p95": 166.6,
+     "max": 183.3,
+     "over50": 13,
+     "longTasks": 12,
+     "longOurs": 0,
+     "longestMs": 93,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   },
+   "offscreen": {
+    "ring": 46,
+    "missing": 0
+   },
+   "moved": {
+    "duringPan": 583,
+    "afterPan": 583,
+    "vehicles": 583
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "gestures": {
+    "pan1": {
+     "frames": 142,
+     "p50": 50,
+     "p95": 66.8,
+     "max": 116.6,
+     "over50": 55,
+     "longTasks": 69,
+     "longOurs": 0,
+     "longestMs": 94,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 142,
+     "p50": 50.1,
+     "p95": 83.4,
+     "max": 216.7,
+     "over50": 79,
+     "longTasks": 124,
+     "longOurs": 0,
+     "longestMs": 122,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 141,
+     "p50": 50,
+     "p95": 66.7,
+     "max": 200,
+     "over50": 49,
+     "longTasks": 67,
+     "longOurs": 0,
+     "longestMs": 93,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 57,
+     "p50": 49.9,
+     "p95": 116.7,
+     "max": 199.9,
+     "over50": 13,
+     "longTasks": 13,
+     "longOurs": 0,
+     "longestMs": 89,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 60,
+     "p50": 49.9,
+     "p95": 100,
+     "max": 200,
+     "over50": 13,
+     "longTasks": 15,
+     "longOurs": 0,
+     "longestMs": 95,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   },
+   "offscreen": {
+    "ring": 23,
+    "missing": 0
+   },
+   "moved": {
+    "duringPan": 583,
+    "afterPan": 583,
+    "vehicles": 583
+   }
+  }
+ ],
+ "refresh": [
+  {
+   "mode": "live",
+   "refreshes": 12,
+   "medianMs": 22.3,
+   "p90Ms": 35.8,
+   "maxMs": 42.8,
+   "rendersPerUpdate": 4
+  },
+  {
+   "mode": "go",
+   "refreshes": 12,
+   "medianMs": 23.2,
+   "p90Ms": 27.2,
+   "maxMs": 32.3,
+   "rendersPerUpdate": 5.1
+  }
+ ],
+ "entering": [
+  {
+   "location": "on",
+   "cameraMoves": 0
+  },
+  {
+   "location": "off",
+   "cameraMoves": 0
+  }
+ ],
+ "failures": [
+  "network z14.5: pan2: 1 long task(s) from our scripts, longest 61 ms (vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "live z14.5: pan2: 3 long task(s) from our scripts, longest 107 ms (js/live-feed.js EventTargetImpl.onmessage; vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "live z16: pan1: 1 long task(s) from our scripts, longest 114 ms (vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "live z16: pan2: 1 long task(s) from our scripts, longest 61 ms (vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "go z14.5: pan1: 1 long task(s) from our scripts, longest 76 ms (vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "live refresh: p90 35.8 ms of main-thread time in handlers and timers (budget 16 ms), median 22.3 ms",
+  "go refresh: p90 27.2 ms of main-thread time in handlers and timers (budget 16 ms), median 23.2 ms"
+ ],
+ "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+ "transit": {
+  "gestures": 1791,
+  "refresh": 1791,
+  "entering": [
+   {
+    "location": "on",
+    "transit": 1791
+   },
+   {
+    "location": "off",
+    "transit": 1791
+   }
+  ]
+ }
+}
