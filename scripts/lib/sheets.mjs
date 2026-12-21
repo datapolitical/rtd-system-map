@@ -2103,6 +2103,9 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
       // below the text on a tie, the side DESIGN.md reads first - so a station in the
       // middle of its lines (Union Station at every zoom) does not hang its letters on
       // them, and a name anchored below its mark does not put the row on the mark.
+      // A side that would carry the group past half a phone's width from the station is
+      // used only when no side fits: the group must stay beside the name on the phone,
+      // not run off its edge (Union Station at z12).
       const extent = chipExtent(r), pitch = chipPitch(r);
       const shape = chipRows(row.length);
       const width = shape.length ? Math.max(...shape) * pitch - 2 : 0;
@@ -2122,10 +2125,12 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
         return Array.from({ length: n }, (_, j) => [left + extent / 2 + j * pitch, origin[1] + extent / 2 + i * pitch]);
       });
       const chipBox = ([x, y]) => [x - extent / 2, y - extent / 2, x + extent / 2, y + extent / 2];
-      const at = row.length ? sides.map((s) => {
+      const scored = row.length ? sides.map((s) => {
         const pts = place(s.origin);
-        return { pts, score: pts.reduce((sum, p) => { const box = chipBox(p); return sum + inked(box) + 4 * hardInk(box); }, s.cost) };
-      }).reduce((a, x) => (x.score < a.score ? x : a)).pts : [];
+        return { pts, reach: Math.max(...pts.map(([x]) => Math.abs(x - c[0]))), score: pts.reduce((sum, p) => { const box = chipBox(p); return sum + inked(box) + 4 * hardInk(box); }, s.cost) };
+      }) : [];
+      const fitting = scored.filter((s) => s.reach <= SIZES.nameScreen / 2);
+      const at = (fitting.length ? fitting : scored).reduce((a, x) => (x.score < a.score ? x : a), { pts: [] }).pts;
       const letters = row.map((l, i) => ({ route: l.route, color: l.color, ink: inkOn(l.color), at: at[i] }));
       // The name's room is its text and the chips where they really stand.
       const boxes = [text, ...at.map(chipBox)];

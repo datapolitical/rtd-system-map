@@ -23,10 +23,14 @@ the anchor, which is the mark itself.
 2. **Balanced rows.** A name's letters break into rows of at most four,
    centred on one another (`chipRows`: 7 -> 4 + 3, 5 -> 3 + 2). Seven chips
    read as one block instead of a line as long as the name.
-3. **The side with the least ink.** The block is set below the text on a tie
-   (the design's reading order), else above, right or left, whichever has the
-   least rail, mark and street ink under it (`names`, `finish`). A name anchored
-   below its mark therefore no longer puts the row on the mark and its pack.
+3. **The side with the least ink that a phone can show.** The block is set
+   below the text on a tie (the design's reading order), else above, right or
+   left, whichever has the least rail, mark and street ink under it (`names`,
+   `finish`). A side is used only when its group stays within half a phone's
+   width of the station, unless no side fits: at z12 Union Station's text ends
+   near the screen's edge, and the least-ink side put N and W off it. A name
+   anchored below its mark therefore no longer puts the row on the mark and its
+   pack.
 4. **The end sign stays the whole district's.** On the closer sheets the
    row follows the name's own placement; the line-end sign's re-centring on
    the station applies only where the sign row is built (the whole district),
