@@ -202,6 +202,8 @@ const SPANISH = {
   'bus routes': 'rutas de autobús',
 
   // Live and Go
+  'You’re offline.': 'Estás sin conexión.',
+  'You’re offline. Showing the last positions.': 'Estás sin conexión. Se muestran las últimas posiciones.',
   'Loading live positions…': 'Cargando posiciones en vivo…',
   'Live positions aren’t loading right now. Try Live again.': 'Las posiciones en vivo no se cargan ahora. Prueba En vivo otra vez.',
   'Live positions aren’t loading right now.': 'Las posiciones en vivo no se cargan ahora.',

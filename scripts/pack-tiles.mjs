@@ -8,7 +8,7 @@
 // along tile boundaries at that band's minimum zoom.
 //
 //   node scripts/pack-tiles.mjs
-import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -162,15 +162,21 @@ export function splitBySize(tiles, splitBytes = SPLIT_BYTES, maxBytes = MAX_ARCH
 /**
  * Pack all tile directories in `tilesDir` into PMTiles archives and write `archives.json`.
  * Returns `{ archives, totalTiles }`.
+ *
+ * Publishing is atomic for a server that is already serving this folder:
+ * `wrangler pages dev` (and Cloudflare Pages) answers a missing file with the
+ * front page (200 text/html), so a window with no archives.json or .pmtiles
+ * serves HTML where JSON or PMTiles bytes are expected. Archive names are
+ * content-hashed, so a new build writes new files beside the old ones, swaps
+ * archives.json with a rename, and only then deletes the archives the new
+ * manifest no longer names. Readers therefore always see one complete build.
  */
 export async function packTiles(tilesDir = TILES, options = {}) {
   const entries = await readdir(tilesDir, { withFileTypes: true });
-  for (const e of entries) {
-    if (e.isFile() && (e.name.endsWith('.pmtiles') || e.name === 'archives.json')) {
-      await rm(path.join(tilesDir, e.name), { force: true });
-    }
-  }
   const dirs = entries.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name).sort();
+  // A packed build has no loose tile directories left (--remove-loose): never
+  // let a stray pack call wipe its manifest and archives into an empty build.
+  if (!dirs.length) throw new Error(`packTiles: no tile directories in ${tilesDir} to pack`);
   const byFamily = new Map();
   for (const dir of dirs) {
     const family = familyOf(dir);
@@ -191,7 +197,15 @@ export async function packTiles(tilesDir = TILES, options = {}) {
         const buf = buildPMTiles(area.tiles);
         // Content-hashed name: a service-worker cache keyed by URL can never serve a stale archive.
         const file = `${family}-${band.name}${area.suffix}-${createHash('sha256').update(buf).digest('hex').slice(0, 12)}.pmtiles`;
-        await writeFile(path.join(tilesDir, file), buf);
+        const target = path.join(tilesDir, file);
+        // Same content is the same file; otherwise write beside it and rename,
+        // so a range read never sees a half-written archive.
+        const existing = await readFile(target).catch(() => null);
+        if (!existing || !existing.equals(buf)) {
+          const tmp = `${target}.${process.pid}.tmp`;
+          await writeFile(tmp, buf);
+          await rename(tmp, target);
+        }
         const minZoom = Math.min(...area.tiles.map((t) => t.z));
         const maxZoom = Math.max(...area.tiles.map((t) => t.z));
         archives.push({
@@ -213,7 +227,18 @@ export async function packTiles(tilesDir = TILES, options = {}) {
     version: 1,
     archives: archives.map(({ tiles: _t, bytes: _b, ...entry }) => entry),
   };
-  await writeFile(path.join(tilesDir, 'archives.json'), `${JSON.stringify(manifest)}\n`);
+  // Atomic swap: a reader sees either the whole old manifest or the whole new one.
+  const manifestPath = path.join(tilesDir, 'archives.json');
+  const manifestTmp = `${manifestPath}.${process.pid}.tmp`;
+  await writeFile(manifestTmp, `${JSON.stringify(manifest)}\n`);
+  await rename(manifestTmp, manifestPath);
+  // Only after the new manifest is live, drop archives it no longer names.
+  const keep = new Set(archives.map((a) => a.file));
+  for (const e of await readdir(tilesDir, { withFileTypes: true })) {
+    if (e.isFile() && e.name.endsWith('.pmtiles') && !keep.has(e.name)) {
+      await rm(path.join(tilesDir, e.name), { force: true });
+    }
+  }
   if (options.removeLoose) {
     for (const dir of dirs) await rm(path.join(tilesDir, dir), { recursive: true, force: true });
   }

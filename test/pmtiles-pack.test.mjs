@@ -121,6 +121,62 @@ test('packTiles groups by family, zoom band, and size-balanced area and roundtri
   assert.equal(result.totalTiles, fixtures.length);
 });
 
+test('packTiles never wipes a packed build: no loose dirs throws and leaves manifest and archives alone', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pmtiles-packed-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  await fs.mkdir(path.join(dir, 'ground', '10', '213'), { recursive: true });
+  await fs.writeFile(path.join(dir, 'ground', '10', '213', '389.pbf'), 'ground');
+  const first = await packTiles(dir, { removeLoose: true });
+  const manifestBefore = await fs.readFile(path.join(dir, 'archives.json'), 'utf8');
+  const file = first.archives[0].file;
+  const archiveBefore = await fs.readFile(path.join(dir, file));
+  await assert.rejects(packTiles(dir), /no tile directories/);
+  assert.equal(await fs.readFile(path.join(dir, 'archives.json'), 'utf8'), manifestBefore);
+  assert.deepEqual(await fs.readFile(path.join(dir, file)), archiveBefore);
+});
+
+test('packTiles swaps archives.json atomically and removes only archives the new manifest drops', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pmtiles-atomic-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const writeTile = async (payload) => {
+    await fs.mkdir(path.join(dir, 'ground', '10', '213'), { recursive: true });
+    await fs.writeFile(path.join(dir, 'ground', '10', '213', '389.pbf'), payload);
+  };
+  await writeTile('version-one');
+  const first = await packTiles(dir);
+  const oldFile = first.archives[0].file;
+
+  await writeTile('version-two');
+  // Poll in the same event loop while packTiles awaits its file operations: every
+  // observation must see a complete parseable manifest whose archives all exist
+  // and start with the PMTiles magic. The old code deleted archives.json up front.
+  let polling = true;
+  const bad = [];
+  const poll = (async () => {
+    while (polling) {
+      try {
+        const raw = await fs.readFile(path.join(dir, 'archives.json'), 'utf8');
+        const doc = JSON.parse(raw);
+        for (const a of doc.archives) {
+          const buf = await fs.readFile(path.join(dir, a.file));
+          assert.equal(buf.subarray(0, 7).toString(), 'PMTiles', `${a.file} magic`);
+        }
+      } catch (err) { bad.push(String(err)); }
+      await new Promise((r) => setImmediate(r));
+    }
+  })();
+  const second = await packTiles(dir);
+  polling = false;
+  await poll;
+  assert.deepEqual(bad, [], 'no reader saw a missing/invalid manifest or archive');
+
+  const manifest = JSON.parse(await fs.readFile(path.join(dir, 'archives.json'), 'utf8'));
+  assert.notEqual(second.archives[0].file, oldFile, 'new content gets a new hashed name');
+  assert.deepEqual(manifest.archives.map((a) => a.file), [second.archives[0].file]);
+  const left = (await fs.readdir(dir)).filter((n) => n.endsWith('.pmtiles') || n.endsWith('.tmp'));
+  assert.deepEqual(left, [second.archives[0].file]);
+});
+
 test('splitBySize produces disjoint, exhaustive regions covering z14 and z15 tiles', () => {
   const tiles = [];
   for (let x = 0; x < 4; x++) {

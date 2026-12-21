@@ -109,3 +109,16 @@ style; getting under 50 ms would need a change inside MapLibre's per-frame
 recalculation, outside this issue. The first-party handler is under the 200 ms
 INP "good" threshold at 4x CPU. Which number Chris means by "tap budget" is
 the open question this evidence is for.
+
+## Re-measured on the Mac's real GPU (#1038)
+
+The numbers above came from software GL, with no transit drawn, and one run per
+direction, so the median frame (66.7/100 ms before, 133.3 ms after) was not a
+fair comparison. `qa/1038-theme-gpu/REPORT.md` repeats the measurement on the
+Mac's real GPU (ANGLE Metal, Apple M2 Pro), 390x844 at 4x CPU, with transit
+features asserted drawn, before (#978's parent) and after (main), two runs per
+direction: the median frame is 116.7 ms after against 166.6/166.7 ms before
+(main 116.7 ms), the worst frame 300-350 ms against 1000-1300 ms, and the most
+first-party script in one frame 23-159 ms against 580-875 ms. The median did
+not regress. The captures there also show no flash, no mixed theme, and a
+switched-to dark state pixel-identical to a freshly loaded dark page.

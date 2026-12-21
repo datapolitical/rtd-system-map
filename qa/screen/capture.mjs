@@ -8,6 +8,7 @@ import { stubAnalytics } from '../lib/analytics.mjs';
 import { VIEWPORTS, bands, bandAt } from './grid.mjs';
 import { applyPlant } from './plant.mjs';
 import { assertTransitRendered } from '../lib/transit-guard.mjs';
+import { trackPageErrors } from '../lib/page-errors.mjs';
 import { findControls, glRenderer, goTo, labelLayers, railRoutes, readData, readFeatures, repaint, setPass, settleHere } from './inpage.mjs';
 
 // Directions on the colour cube far enough apart to tell by hue (see pixels.colourMask).
@@ -32,6 +33,7 @@ export async function openPage(browser, { url, theme, viewport, hash = '', trans
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  const errorLog = await trackPageErrors(page, { pageErrors: false });
   await stubAnalytics(page);
   await page.goto(`${url.replace(/\/$/, '')}/?theme=${theme}${hash}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady && Boolean(window.sheetsMap), null, { timeout: 120_000 });
@@ -51,7 +53,7 @@ export async function openPage(browser, { url, theme, viewport, hash = '', trans
   const zooms = await page.evaluate(() => ({ ...window.sheetsZooms, max: window.sheetsMap.getMaxZoom(), min: window.sheetsMap.getMinZoom() }));
   const home = await page.evaluate(() => { const m = window.sheetsMap, c = m.getCenter(); return { zoom: m.getZoom(), lat: c.lat, lon: c.lng }; });
   const renderer = await page.evaluate(glRenderer);
-  return { context, page, errors, zooms, home, renderer, theme, viewport, engine: browser.browserType().name(), version: browser.version() };
+  return { context, page, errors, errorLog, zooms, home, renderer, theme, viewport, engine: browser.browserType().name(), version: browser.version() };
 }
 
 async function stage(page, mode, shotPath, extra) {
@@ -116,6 +118,7 @@ export async function captureView(session, view, dir) {
   await page.screenshot({ path: `${dir}/rider.png` });
   const controls = await page.evaluate(findControls, { hide: false });
   const found = await page.evaluate(readFeatures, { classOf });
+  // The id of the sheet drawing on screen (0 is the regional overview sheet), not a feature count.
   const drawing = await page.evaluate((ids) => ids.find((id) => window.sheetsMap.getLayer(`name-${id}`)?.minzoom < 24) ?? null, zooms.ids);
   // Controls hidden, nothing else changed.
   const hidden = (await page.evaluate(findControls, { hide: true })).length;
@@ -146,7 +149,7 @@ export async function captureView(session, view, dir) {
   const cap = {
     version: 1, id: view.id, set: view.set, why: view.why, theme: view.theme, viewport: view.viewport,
     size: { ...VIEWPORTS[view.viewport] },
-    camera: { requested: view.camera, actual }, drawing: band?.id ?? null, ...(picked ? { picked } : {}), ...(view.selectedRoute ? { selectedRoute: view.selectedRoute } : {}), ...(plant ? { plant } : {}), drawingOnScreen: drawing,
+    camera: { requested: view.camera, actual }, drawing: band?.id ?? null, ...(picked ? { picked } : {}), ...(view.selectedRoute ? { selectedRoute: view.selectedRoute } : {}), ...(plant ? { plant } : {}), drawingSheet: drawing,
     env: { engine: session.engine, version: session.version, renderer: session.renderer, dpr: VIEWPORTS[view.viewport].dpr },
     classes, controls, hiddenTopLevel: hidden, ...found, routeColours, ...data, arrive: view.arrive ?? 'move', seconds: (Date.now() - t0) / 1000,
   };

@@ -27,6 +27,15 @@ function percentile(arr, p) {
 function round1(v) { return Math.round(v * 10) / 10; }
 function round2(v) { return Math.round(v * 100) / 100; }
 
+// Section 9's lines: every label the plan records as lost between drawings,
+// with where it stood, which drawings it left, and why. Exported so the test
+// can feed it a planted loss and check the section follows the plan.
+export function streetNameLossLines(plan) {
+  const lostLabels = plan.labels.filter(l => l.loss);
+  if (!lostLabels.length) return ['(none)'];
+  return lostLabels.map(l => '- **' + l.stops.at(-1).text + '** at ' + l.stops.at(-1).at.map(v => v.toFixed(5)).join(', ') + ', zoom ' + l.to + ' -> ' + l.loss.zoom + ': ' + l.loss.reason);
+}
+
 async function main() {
   const plan = JSON.parse(await readFile(path.join(DATA, 'lettering-plan.json'), 'utf8'));
   const meta = JSON.parse(await readFile(path.join(DATA, 'meta.json'), 'utf8'));
@@ -381,12 +390,8 @@ async function main() {
 
   // 9. Street Names Lost
   report += '## 9. Street Names Lost Between Drawings\n\n';
-  const lostLabels = plan.labels.filter(l => l.loss);
-  for (const l of lostLabels) {
-    report += '- **' + l.stops.at(-1).text + '** at ' + l.stops.at(-1).at.map(v => v.toFixed(5)).join(', ') + ', zoom ' + l.to + ' -> ' + l.loss.zoom + ': ' + l.loss.reason + '\n';
-  }
-  if (!lostLabels.length) {
-    report += '(none)\n';
+  for (const line of streetNameLossLines(plan)) {
+    report += line + '\n';
   }
   report += '\n---\n\n';
 
@@ -404,7 +409,9 @@ async function main() {
   console.log('Report written to ' + outPath);
 }
 
-main().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}
