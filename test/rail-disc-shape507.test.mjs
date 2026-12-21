@@ -43,12 +43,12 @@ test('every rail stretch has a category-bearing disc within disc-spacing of it',
       }
       return best;
     }).sort((a,b)=>a-b);
-    // Within a view of both ends, and never two copies in one view (#951).
+    // Within a view of both ends, and never three copies in one view (#951).
     assert.ok(along[0] <= w, `${ln.route}: first disc ${along[0].toFixed(0)}px from end > ${w}`);
     assert.ok(total - along.at(-1) <= w, `${ln.route}: last disc ${(total-along.at(-1)).toFixed(0)}px from end > ${w}`);
-    for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
-      const [dx, dy] = [Math.abs(mine[i].at[0] - mine[j].at[0]), Math.abs(mine[i].at[1] - mine[j].at[1])];
-      assert.ok(dx > w || dy > h, `${ln.route}: two discs ${dx.toFixed(0)}x${dy.toFixed(0)} apart fit one view`);
+    for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) for (let k = j + 1; k < mine.length; k++) {
+      const xs = [mine[i].at[0], mine[j].at[0], mine[k].at[0]], ys = [mine[i].at[1], mine[j].at[1], mine[k].at[1]];
+      assert.ok(Math.max(...xs) - Math.min(...xs) > w || Math.max(...ys) - Math.min(...ys) > h, `${ln.route}: three discs fit one view`);
     }
   }
 });

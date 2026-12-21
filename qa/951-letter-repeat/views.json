@@ -1,5 +1,5 @@
 {
-  "note": "The ten light/dark pairs the 2026-12-19 design-review scorecard named for repeated line letters (#951), at its own cameras. Cameras from qa/scorecard-1219/captures.json on origin/mini/scorecard-1219.",
+  "note": "The ten light/dark pairs the 2026-12-19 design-review scorecard named for repeated line letters (#951), at its own cameras, plus the hub view at every zoom z10-z14 in both themes. Cameras from qa/scorecard-1219/captures.json on origin/mini/scorecard-1219.",
   "phone": { "width": 390, "height": 844 },
   "views": [
     { "id": "v03-dark-hub", "theme": "dark", "zoom": 10, "lat": 39.754289, "lon": -105.001789, "drawing": 1 },
@@ -21,6 +21,16 @@
     { "id": "v29-dark-sample", "theme": "dark", "zoom": 14, "lat": 39.719931, "lon": -105.12896, "drawing": 3 },
     { "id": "v30-light-sample", "theme": "light", "zoom": 14, "lat": 39.719931, "lon": -105.12896, "drawing": 3 },
     { "id": "v37-dark-sample", "theme": "dark", "zoom": 14, "lat": 39.545363, "lon": -104.869547, "drawing": 3 },
-    { "id": "v38-light-sample", "theme": "light", "zoom": 14, "lat": 39.545363, "lon": -104.869547, "drawing": 3 }
+    { "id": "v38-light-sample", "theme": "light", "zoom": 14, "lat": 39.545363, "lon": -104.869547, "drawing": 3 },
+    { "id": "hub-z10-dark", "theme": "dark", "zoom": 10, "lat": 39.754289, "lon": -105.001789, "drawing": 1 },
+    { "id": "hub-z10-light", "theme": "light", "zoom": 10, "lat": 39.754289, "lon": -105.001789, "drawing": 1 },
+    { "id": "hub-z11-dark", "theme": "dark", "zoom": 11, "lat": 39.754289, "lon": -105.001789, "drawing": 1.5 },
+    { "id": "hub-z11-light", "theme": "light", "zoom": 11, "lat": 39.754289, "lon": -105.001789, "drawing": 1.5 },
+    { "id": "hub-z12-dark", "theme": "dark", "zoom": 12, "lat": 39.754289, "lon": -105.001789, "drawing": 2 },
+    { "id": "hub-z12-light", "theme": "light", "zoom": 12, "lat": 39.754289, "lon": -105.001789, "drawing": 2 },
+    { "id": "hub-z13-dark", "theme": "dark", "zoom": 13, "lat": 39.754289, "lon": -105.001789, "drawing": 2.5 },
+    { "id": "hub-z13-light", "theme": "light", "zoom": 13, "lat": 39.754289, "lon": -105.001789, "drawing": 2.5 },
+    { "id": "hub-z14-dark", "theme": "dark", "zoom": 14, "lat": 39.754289, "lon": -105.001789, "drawing": 3 },
+    { "id": "hub-z14-light", "theme": "light", "zoom": 14, "lat": 39.754289, "lon": -105.001789, "drawing": 3 }
   ]
 }

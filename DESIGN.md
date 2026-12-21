@@ -1532,17 +1532,19 @@ letter three or four times, and set town names where they read as stations:
   so until 11 its name alone may sit further out, in the first clear space
   around the knot of lines. Every station is named from 11, the busiest
   first. Every station can be tapped at any zoom.
-- **A line's letter appears at most once in a phone view, and a screen of the
-  line still carries one.** Two copies of one line's letter are never nearer
-  than 930 px at the drawing's own zoom: the diagonal of the 390 x 844 phone
-  view, so no one view can hold the same letter twice (#951). The line repeats
-  its letter every 930 px of drawn length (where station marks and other
-  letters leave room), so a rider looking at a screen of it finds one. Until
-  2026-11-06 a line alone was lettered every 200 px, which put three C's on
-  one phone screen; to 2026-11-07 every 700 px, which was 990 px at the far
-  end of each zoom and left the W and T crossing a phone with no letter; then
-  190 to 420 px by drawing, which repeated the same letter up to five times
-  in a view. The build places them (see "Rail bullets").
+- **A line's letter is in every phone view of it, and never three times in one.**
+  A phone view is 390 x 844. Two copies of one line's letter are kept out of a
+  box just under half that each way (380 x 422 px at the drawing's own zoom),
+  so a gap between copies is under the view's span: wherever a rider looks at a
+  line, a letter is in the view. Two such gaps cannot both fit a view, so a
+  view holds at most two copies; a third is refused outright, because a bend
+  can let three pass the pair rule. Two copies is the calm cost accepted:
+  Principle 1 (a rider can name the line) is above Principle 5 (no repeat)
+  (#951). Until 2026-11-06 a line alone was lettered every 200 px, which put
+  three C's on one phone screen; to 2026-11-07 every 700 px, which was 990 px
+  at the far end of each zoom and left the W and T crossing a phone with no
+  letter; then 190 to 420 px by drawing, which repeated the same letter up to
+  five times in a view. The build places them (see "Rail bullets").
 - **Places are named by cities until zoom 11.** Towns and villages start
   there, in the same small capitals as cities, so a place name is never
   taken for a station.
