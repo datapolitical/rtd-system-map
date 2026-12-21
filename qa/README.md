@@ -96,8 +96,9 @@ nothing refused them.
   from an older build, while `public/tiles` can be the current build, so the
   page asked for archives that were not on disk (PMTiles "wrong magic") and
   only controls drew. `qa/perf/serve.mjs`, `qa/perf/serve-range.mjs`, the
-  poster build server, `scripts/dev.mjs` and `scripts/job-prepare.sh` strip a
-  mismatched stamp (the page then reads this build's `archives.json`);
+  poster build server and `scripts/lib/serve-page.mjs` (the dev server's
+  serving copy) strip a mismatched stamp (the page then reads this build's
+  `archives.json`) without editing tracked `public/index.html` (#1070);
   `prepareStamp(..., { mode: 'fail' })` throws instead, for a build that must
   not ship a stale stamp.
 - `node qa/capture-guard-proof.mjs` proves both: the transit gate passes at
@@ -117,7 +118,7 @@ directly.
 ```sh
 set -euo pipefail
 [ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
-bash scripts/job-prepare.sh          # public/data + public/tiles when missing; strips a stale stamp
+bash scripts/job-prepare.sh          # public/data + public/tiles when missing
 NODE_OPTIONS=--max-old-space-size=4096 node scripts/dev.mjs > /tmp/dev.log 2>&1 &   # wrangler pages dev on 8788
 DEV_PID=$!
 trap 'kill -TERM $DEV_PID 2>/dev/null || true; wait $DEV_PID 2>/dev/null || true' EXIT
@@ -137,6 +138,11 @@ for it to exit cleanly. Wait for
 `/tiles/archives.json` to parse with archives, not just `/`: Pages answers a
 missing file with the front page and HTTP 200, so an HTML manifest passes a
 plain `curl -sf /`.
+
+`scripts/dev.mjs` serves a copy of `public/` from `.wrangler/serve`: every
+entry is linked, and `index.html` is a copy with a stale `#poster` stamp
+stripped. The preamble therefore never edits tracked `public/index.html`, so a
+later `npm test` in the same job sees the committed page (#1070).
 
 Run `npm run build:sheets` first only when the job changes drawing code; it
 redraws the sheets and rewrites the stamp to match the new build. Do not run

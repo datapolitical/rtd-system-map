@@ -19,10 +19,10 @@ export function checkURL(env = process.env, fallback = 'http://127.0.0.1:8788') 
   return (env.CHECK_URL || (env.PORT ? `http://127.0.0.1:${port('PORT', 8788, env)}` : fallback)).replace(/\/$/, '');
 }
 
-export function devCommand(live, env = process.env, root = process.cwd()) {
+export function devCommand(live, env = process.env, root = process.cwd(), siteDir = 'public') {
   const p = ports(env);
   return {
-    args: [...(live ? ['dev', '--config', 'live/wrangler.toml'] : ['pages', 'dev', 'public']),
+    args: [...(live ? ['dev', '--config', 'live/wrangler.toml'] : ['pages', 'dev', siteDir]),
       '--port', String(live ? p.live : p.site), '--inspector-port', '0'],
     env: {
       ...env,

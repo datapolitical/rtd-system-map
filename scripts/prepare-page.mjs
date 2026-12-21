@@ -11,8 +11,9 @@
 // Default: strip a mismatched stamp (the page falls back to archives.json) and
 // warn. --fail: throw instead, for a build that must never ship a stale stamp.
 // A matching stamp, or no archives.json yet, is left alone. Run by
-// scripts/dev.mjs and scripts/job-prepare.sh, so every served map is either
-// stamped correctly or unstamped, never stamped wrong.
+// scripts/lib/serve-page.mjs on the dev server's serving copy, so every served
+// map is either stamped correctly or unstamped, never stamped wrong, and the
+// tracked page is never edited (#1070).
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { prepareStamp } from './lib/page-stamp.mjs';
