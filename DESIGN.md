@@ -3054,7 +3054,8 @@ How it is built:
   from street to street. A stop whose
   ring would sit half under a rail line is not ringed. The two halves of a divided road are one straight line down the
   middle. A short break in a bus street between two ends that share a route
-  is bridged. A line weight holds for a few blocks: a short stretch takes the
+  is bridged, where the guide of a route they share runs between them: a
+  loop's far side is not bridged across the block it goes round. A line weight holds for a few blocks: a short stretch takes the
   weight of the longer stretch of the same routes it runs into, so one
   service is never dashes of different weights. Where the list of routes
   changes the service does, and a short stretch is never drawn heavier than

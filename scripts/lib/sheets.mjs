@@ -3299,6 +3299,14 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   for (const e of edges) for (const end of [e.path[0], e.path.at(-1)]) met.set(key(end), (met.get(key(end)) ?? 0) + 1);
   const loose = edges.flatMap((e) => [0, 1].map((end) => ({ e, end, p: end ? e.path.at(-1) : e.path[0] }))).filter((x) => met.get(key(x.p)) === 1);
   const reach = Math.max(SIZES.busSpeck, SIZES.busBridgeMetres * perMetre);
+  // A bridge is drawn only where the route really runs between the two ends: if
+  // the guide of a route they share does not pass along it, the bus goes round,
+  // not across, and joining would cut a loop short (#955).
+  const onGuide = (from, to, routes) => {
+    const paths = routes.flatMap((r) => guidePaths.get(r) ?? []);
+    if (!paths.length) return true;
+    return resample([from, to], 1.5).every((p) => paths.some((g) => nearest(g, p).d <= 2.5));
+  };
   const pairs = [];
   for (let i = 0; i < loose.length; i++) for (let j = i + 1; j < loose.length; j++) {
     const [a, b] = [loose[i], loose[j]];
@@ -3306,7 +3314,8 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     const d = dist(a.p, b.p);
     if (d > reach) continue;
     const mine = new Set(a.e.routes.split(' '));
-    if (b.e.routes.split(' ').some((r) => mine.has(r))) pairs.push({ a, b, d });
+    const shared = b.e.routes.split(' ').filter((r) => mine.has(r));
+    if (shared.length && onGuide(a.p, b.p, shared)) pairs.push({ a, b, d });
   }
   const joined = new Set();
   for (const { a, b } of pairs.sort((x, y) => x.d - y.d)) {
@@ -3333,7 +3342,10 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
         if (o === x.e || !o.routes.split(' ').some((r) => mine.has(r))) continue;
         if ([o.path[0], o.path.at(-1)].some((q) => ends.some((p) => dist(p, q) < 1))) continue;
         const hit = nearest(o.path, x.p);
-        if (hit.d <= walkTo && (!best || hit.d < best.d)) best = hit;
+        if (hit.d > walkTo) continue;
+        const shared = [...mine].filter((r) => o.routes.split(' ').includes(r));
+        if (!onGuide(x.p, hit.at, shared)) continue;
+        if (!best || hit.d < best.d) best = hit;
       }
       if (!best) continue;
       // A street that already passes the point it would be led to is there
