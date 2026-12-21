@@ -118,6 +118,29 @@ function layerSizes() {
   return out;
 }
 
+// Drawn bus routes and their screen pixels, straight from the rendered line
+// features' kind (a bus line's `cls` is its colour class, not its kind).
+function drawnRoutePixels() {
+  const map = window.sheetsMap;
+  const project = (c) => map.project(c);
+  const pts = (g) => {
+    const lines = g.type === 'Point' ? [[g.coordinates]] : g.type === 'MultiPoint' ? [g.coordinates] : g.type === 'LineString' ? [g.coordinates]
+      : g.type === 'MultiLineString' ? g.coordinates : g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? [g.coordinates[0][0]] : [];
+    return lines.map((line) => line.map((c) => { const p = project(c); return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]; }));
+  };
+  const routes = {};
+  for (const l of map.getStyle().layers) {
+    if (l.type !== 'line' || !String(l.source).startsWith('sheet-') || map.getLayer(l.id).minzoom >= 24) continue;
+    for (const f of map.queryRenderedFeatures({ layers: [l.id] })) {
+      const p = f.properties || {};
+      if (!['bus', 'bus-pair', 'route-line'].includes(p.kind)) continue;
+      const px = pts(f.geometry).flat();
+      for (const r of String(p.routes ?? p.route ?? '').split(/[ ,]+/).filter(Boolean)) (routes[r] ??= []).push(...px);
+    }
+  }
+  return routes;
+}
+
 const out = `qa/1100-dense-numbers/${label}`;
 await mkdir(out, { recursive: true });
 const browser = await launch('chromium', { software: true });
@@ -154,12 +177,7 @@ try {
         }
         if (n < 1) throw new Error(`${id} ${theme}: no transit drew at ${JSON.stringify(at)}`);
         const found = await session.page.evaluate(readFeatures, { classOf });
-        // Drawn bus routes and their screen extent.
-        const routePts = {};
-        for (const l of found.lines) {
-          if (!['bus', 'bus-pair', 'route-line'].includes(l.cls)) continue;
-          for (const r of String(l.route ?? '').split(/[ ,]+/).filter(Boolean)) (routePts[r] ??= []).push(...l.px);
-        }
+        const routePts = await session.page.evaluate(drawnRoutePixels);
         const drawn = Object.keys(routePts).sort();
         const extent = Object.fromEntries(Object.entries(routePts).map(([r, pts]) => {
           const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
