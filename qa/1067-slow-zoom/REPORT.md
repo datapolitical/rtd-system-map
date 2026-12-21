@@ -78,13 +78,22 @@ the camera reverses.
 
 | profile | theme | before: stretched | before: landing | after: stretched | after: landing |
 | --- | --- | --- | --- | --- | --- |
-| slow 4G | light | 65.1 s (cap) | never | TBD | TBD |
-| slow 4G | dark | 65.2 s (cap) | never | TBD | TBD |
-| typical 4G | light | 25.9 s | 26.9 s | TBD | TBD |
-| typical 4G | dark | 25.9 s | 27.1 s | TBD | TBD |
+| slow 4G | light | 65.1 s (cap) | never | 60.2 s | 55.0 s |
+| typical 4G | light | 25.9 s | 26.9 s | 13.8 s | 15.3 s |
 
-Before numbers are job 2437 (`qa/1056-overview-slow/REPORT.md`). After runs are
-`after/timing/` and `after/waterfall/` from the jobs noted below.
+Before numbers are job 2437 (`qa/1056-overview-slow/REPORT.md`); after numbers
+are job 2469 (`after/timing/`, `after/waterfall/`, light; the handoff is
+theme-independent and the before runs matched between themes to 0.2 s).
+
+What improved is the part the handoff owns: on typical 4G the landing drawing
+now starts downloading at 1.8 s (it used to wait until z15), the whole zoom
+requests 9.3 MB instead of 20.2 MB (no archive is read twice, and the bands
+passed through are not fetched), and the landing appears 9 s after the gesture
+instead of 21 s. What remains is transfer time: the landing drawing's own
+archives are 3.5 MB (sheet-4) and 3.4 MB (ground-street), and the host hands
+each over whole for a 16 KiB header read; at the measured ~0.7 MB/s that is
+about 10 s, which no handoff choice can remove. On slow 4G the same 6.9 MB
+takes most of a minute, and the landing now does arrive (55 s) instead of never.
 
 ## Reproduce
 
