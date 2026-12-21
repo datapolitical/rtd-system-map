@@ -11,11 +11,32 @@ const entries = (dir) => readdir(dir, { withFileTypes: true, recursive: true }).
   throw err;
 });
 
+async function packedArchives(tileRoot) {
+  try {
+    const doc = JSON.parse(await readFile(path.join(tileRoot, 'archives.json'), 'utf8'));
+    return Array.isArray(doc?.archives) ? doc.archives : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Problems with `<tileRoot>/{ground,sheet-N,routes-N}`: each sheet and route folder must hold exactly the zooms drawingTileZooms names. */
 export async function tileZoomProblems(tileRoot, drawings = DRAWINGS) {
   const problems = [];
   const rebuild = 'run `node scripts/tiles.mjs`, then `npm run deploy`';
-  if (!(await entries(path.join(tileRoot, 'ground'))).some((entry) => entry.isFile() && entry.name.endsWith('.pbf'))) {
+  const archives = await packedArchives(tileRoot);
+  const packedZooms = (family) => {
+    const zooms = new Set();
+    for (const a of archives) {
+      if (a?.family !== family || !Number.isInteger(a.minZoom) || !Number.isInteger(a.maxZoom)) continue;
+      for (let z = a.minZoom; z <= a.maxZoom; z++) zooms.add(String(z));
+    }
+    return zooms;
+  };
+  // A packed build (build:sheets runs pack-tiles --remove-loose) has no loose
+  // tile folders; its archives.json is the record of which zooms exist.
+  if (!(await entries(path.join(tileRoot, 'ground'))).some((entry) => entry.isFile() && entry.name.endsWith('.pbf'))
+      && !archives.some((a) => a?.family === 'ground')) {
     problems.push(`public/tiles/ground is missing or empty: ${rebuild}`);
   }
   for (const drawing of drawings) {
@@ -26,12 +47,15 @@ export async function tileZoomProblems(tileRoot, drawings = DRAWINGS) {
       const dir = path.join(tileRoot, name);
       const files = await entries(dir);
       const folders = new Set(files.filter((entry) => entry.isDirectory() && entry.parentPath === dir).map((entry) => entry.name));
-      const zooms = new Set(files.flatMap((entry) => {
+      const looseZooms = files.flatMap((entry) => {
         if (!entry.isFile() || !/^\d+\.pbf$/.test(entry.name)) return [];
         const [z, x, ...rest] = path.relative(dir, entry.parentPath).split(path.sep);
         return /^\d+$/.test(z) && /^\d+$/.test(x ?? '') && !rest.length ? [z] : [];
-      }));
-      if (folders.size !== expected.length || zooms.size !== expected.length || expected.some((z) => !zooms.has(z) || !folders.has(z))) {
+      });
+      const zooms = new Set([...looseZooms, ...packedZooms(name)]);
+      const loosePresent = files.some((entry) => entry.isFile() && entry.name.endsWith('.pbf'));
+      const folderMismatch = loosePresent && folders.size !== expected.length;
+      if (folderMismatch || expected.some((z) => !zooms.has(z)) || [...zooms].some((z) => !expected.includes(z))) {
         problems.push(`public/tiles/${name} needs tile zooms [${expected.join(', ')}], found [${[...zooms].sort((a, b) => a - b).join(', ')}] in folders [${[...folders].sort((a, b) => a - b).join(', ')}]: ${rebuild}`);
       }
     }

@@ -24,14 +24,23 @@ const opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? 
 export async function preparePage({ page = 'public/index.html', tiles = 'public/tiles', mode = 'strip', label = 'prepare-page' } = {}) {
   let html;
   try { html = await readFile(page, 'utf8'); } catch { return { stale: false, reason: null }; }
-  let archives;
+  let raw;
   try {
-    const doc = JSON.parse(await readFile(`${tiles}/archives.json`, 'utf8'));
-    archives = Array.isArray(doc) ? doc : doc.archives ?? [];
-  } catch {
+    raw = await readFile(`${tiles}/archives.json`, 'utf8');
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
     console.warn(`${label}: no ${tiles}/archives.json; leaving #poster's stamp alone`);
     return { stale: false, reason: null };
   }
+  let doc;
+  try {
+    doc = JSON.parse(raw);
+  } catch (err) {
+    // A truncated or HTML manifest is a failed/racing build, never "no build yet":
+    // fail loudly instead of leaving a stamp that names other archives.
+    throw new Error(`${label}: ${tiles}/archives.json is not valid JSON (${err.message}); a build may still be running or failed`);
+  }
+  const archives = Array.isArray(doc) ? doc : doc.archives ?? [];
   const out = prepareStamp(html, archives, { mode, label });
   if (out.stale) await writeFile(page, out.html);
   return { stale: out.stale, reason: out.reason };

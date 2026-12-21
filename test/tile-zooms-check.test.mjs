@@ -2,7 +2,7 @@
 // drawingTileZooms names (#304, item 6).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, readdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { DRAWINGS, drawingTileZooms } from '../public/js/sheets/style.js';
@@ -42,6 +42,42 @@ test('publish-check rejects a missing sheet zoom, an extra route zoom, an empty 
     assert.ok(problems.some((p) => p.includes(`public/tiles/${name} `)), `${name} reported: ${problems.join(' | ')}`);
   }
   assert.equal(problems.length, 4);
+});
+
+test('publish-check accepts a packed build whose archives cover each family\'s expected zooms', async (t) => {
+  const root = await build();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const families = new Map();
+  const span = (name, zooms) => {
+    const zs = zooms.map(Number).sort((a, b) => a - b);
+    families.set(name, { file: `${name}-all.pmtiles`, family: name, band: 'all', minZoom: zs[0], maxZoom: zs[zs.length - 1] });
+  };
+  span('ground', ['5']);
+  for (const drawing of DRAWINGS) for (const set of ['sheet', 'routes']) span(`${set}-${drawing.id}`, zoomsOf(drawing).map(String));
+  for (const e of await readdir(root)) if (e !== 'archives.json') await rm(path.join(root, e), { recursive: true, force: true });
+  await writeFile(path.join(root, 'archives.json'), JSON.stringify({ version: 1, archives: [...families.values()] }));
+  assert.deepEqual(await tileZoomProblems(root), []);
+
+  // A packed archive claiming a zoom the style never asks for is still a publish problem.
+  const extra = DRAWINGS[1];
+  await writeFile(path.join(root, 'archives.json'), JSON.stringify({ version: 1, archives: [...families.values(), { file: 'x.pmtiles', family: `routes-${extra.id}`, band: 'extra', minZoom: 0, maxZoom: 0 }] }));
+  const problems = await tileZoomProblems(root);
+  assert.ok(problems.some((p) => p.includes(`public/tiles/routes-${extra.id} `)), problems.join(' | '));
+});
+
+test('publish-check rejects a packed build with no archives.json ground family', async (t) => {
+  const root = await build();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const e of await readdir(root)) if (e !== 'archives.json') await rm(path.join(root, e), { recursive: true, force: true });
+  const archives = [];
+  for (const drawing of DRAWINGS) for (const set of ['sheet', 'routes']) {
+    const zs = zoomsOf(drawing);
+    archives.push({ file: `${set}-${drawing.id}.pmtiles`, family: `${set}-${drawing.id}`, band: 'all', minZoom: zs[0], maxZoom: zs[zs.length - 1] });
+  }
+  await writeFile(path.join(root, 'archives.json'), JSON.stringify({ version: 1, archives }));
+  const problems = await tileZoomProblems(root);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /public\/tiles\/ground /);
 });
 
 test('wide drawings are cut a level finer so no wide band overzooms two levels (#523)', () => {

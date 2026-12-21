@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { devCommand } from './lib/ports.mjs';
-import { staleTiles } from './lib/tile-zooms.mjs';
+import { pmtilesProblems, staleTiles } from './lib/tile-zooms.mjs';
 import { preparePage } from './prepare-page.mjs';
 
 const live = process.argv[2] === 'live';
@@ -44,6 +44,14 @@ if (!live) {
   // the map draws no transit, so strip it before serving: the page then reads
   // this build's archives.json. A matching stamp is kept.
   await preparePage({ mode: 'strip', label: 'dev' });
+  // The host answers any missing file with the front page (200 text/html), so a
+  // missing archives.json or archive does not 404: the page gets HTML where JSON
+  // or PMTiles bytes belong and draws nothing. Refuse to serve that state.
+  const problems = await pmtilesProblems(path.join(root, 'public/tiles'));
+  if (problems.length) {
+    console.error(`dev: cannot serve the map until its tile archives are built:\n  ${problems.join('\n  ')}`);
+    process.exit(1);
+  }
 }
 
 const { args, env } = devCommand(live);

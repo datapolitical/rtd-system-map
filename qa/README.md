@@ -110,19 +110,31 @@ nothing refused them.
 
 Copy this into a command job that runs checks or captures. It builds the
 gitignored data and tiles when they are missing, keeps the served `#poster`
-stamp in step with them, and serves through `npm run dev` (which also recuts
-tiles cut by older code) instead of calling `npx wrangler pages dev` directly.
+stamp in step with them, and serves through `node scripts/dev.mjs` (which also
+recuts tiles cut by older code) instead of calling `npx wrangler pages dev`
+directly.
 
 ```sh
 set -euo pipefail
 [ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
 bash scripts/job-prepare.sh          # public/data + public/tiles when missing; strips a stale stamp
-npm run dev > /tmp/dev.log 2>&1 &     # wrangler pages dev on 8788
+node scripts/dev.mjs > /tmp/dev.log 2>&1 &   # wrangler pages dev on 8788
 DEV_PID=$!
-trap 'kill $DEV_PID 2>/dev/null || true' EXIT
-for i in $(seq 1 90); do curl -sf http://127.0.0.1:8788/ >/dev/null && break; sleep 1; done
-curl -sf http://127.0.0.1:8788/ >/dev/null || { tail -30 /tmp/dev.log; exit 1; }
+trap 'kill -TERM $DEV_PID 2>/dev/null || true; wait $DEV_PID 2>/dev/null || true' EXIT
+ready() {
+  curl -sf http://127.0.0.1:8788/ >/dev/null &&
+  curl -sf http://127.0.0.1:8788/tiles/archives.json | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{const m=JSON.parse(s);if(!m.archives?.length)process.exit(1)})'
+}
+for i in $(seq 1 90); do ready && break; sleep 1; done
+ready || { tail -30 /tmp/dev.log; curl -sS -D - http://127.0.0.1:8788/tiles/archives.json | head -c 300; exit 1; }
 ```
+
+Start `node scripts/dev.mjs` directly, not `npm run dev`: killing the `npm`
+PID leaves `wrangler` holding port 8788, so the next attempt's `curl /` gets
+the old server's answer while its own recut rewrites the tiles. Wait for
+`/tiles/archives.json` to parse with archives, not just `/`: Pages answers a
+missing file with the front page and HTTP 200, so an HTML manifest passes a
+plain `curl -sf /`.
 
 Run `npm run build:sheets` first only when the job changes drawing code; it
 redraws the sheets and rewrites the stamp to match the new build. Do not run

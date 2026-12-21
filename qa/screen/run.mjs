@@ -109,6 +109,8 @@ export async function run(args) {
         }
       }
       summary.pageErrors = session.errors;
+      const consoleErrors = await session.errorLog.full();
+      if (consoleErrors.length) { summary.consoleErrors = [...(summary.consoleErrors ?? []), ...consoleErrors]; console.error(`console errors:\n${consoleErrors.join('\n')}`); }
       await closeSession(session);
     }
   } finally { await browser.close(); }
