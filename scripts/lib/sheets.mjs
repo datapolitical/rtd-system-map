@@ -4576,12 +4576,9 @@ const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[
  * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
  * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, expand = null, clear = () => true, repeats = null, prior = null, apart = 0 } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, expand = null, clear = () => true, repeats = null, prior = null } = {}) {
   const out = [];
   const named = [];
-  // Every list set so far, as the stretch of street its figures take: a repeat of a list
-  // keeps `apart` clear of a different list, so two streets' numbers never read as one run.
-  const taken = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
   for (const { chain, paths } of through(streets)) {
     // Runs of one list, each with where it starts along the street.
@@ -4640,14 +4637,6 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           const near = (xs) => xs.sort((x, y) => Math.abs(x - want) - Math.abs(y - want));
           tries.push(...near(blocks.flatMap((q) => along(q.from + span / 2, q.from + q.len - span / 2))), ...near(along(span / 2, run.len - span / 2)));
         }
-        // A repeat that would read as part of a different list tries a little along its
-        // run first; it is never dropped, so every number a run had is still drawn.
-        if (apart && c > 0 && !slide) {
-          for (let k = 1; k <= 3; k++) for (const s of [-1, 1]) {
-            const m = first + s * k * span;
-            if (m >= span / 2 && m <= run.len - span / 2) tries.push(m);
-          }
-        }
         for (const mid of tries) {
           const at = run.at + mid;
           if (coverage) {
@@ -4661,9 +4650,6 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
             });
             if (String(covered ?? run.list).split(' ').some((r) => !seen.has(r))) continue;
           } else if (set.some((o) => Math.abs(o - at) < every)) continue;
-          // Only a repeat steps aside: a run's first copy is kept, so every route a run
-          // names still gets a number even where the streets are crowded (Principle 1).
-          if (apart && c > 0 && mid !== tries.at(-1) && taken.some((o) => o.list !== run.list && o.hi + apart > at - span / 2 && o.lo - apart < at + span / 2)) continue;
           let path = partOf(run.path, mid - span / 2, mid + span / 2);
           if (path.length < 2) continue;
           // Read left to right; a stretch straight up the sheet, bottom to top.
@@ -4684,7 +4670,6 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
             named.push({ at: here, tokens });
           }
           set.push(at);
-          taken.push({ lo: at - span / 2, hi: at + span / 2, list: run.list });
           glyphs.push([at - span / 2, at + span / 2]);
           out.push({ path, rows, routes: run.list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
           break;
@@ -6081,7 +6066,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   // The wider drawing's anchors for route lists and street names (#331), so a shared copy
   // keeps its place across the band edge. Null on the widest drawing, which has none.
   const listPrior = wider ? listPriors(wider, sheet.zoom) : null;
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows, own) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path) && !crossesStreet(path, rows, own), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior, apart: SIZES.busLabelSize[sheet.id] * SIZES.busRowHeight })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows, own) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path) && !crossesStreet(path, rows, own), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);
