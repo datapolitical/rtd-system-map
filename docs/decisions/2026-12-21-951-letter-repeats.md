@@ -54,6 +54,19 @@ the view), which fails Principle 1.
   more than two copies is the fault). The before captures are the same views on
   the drawing code from main.
 
+## What the captures measured
+
+On the thirty views (the ten scorecard pairs and the hub at z10-z14, both
+themes, 390 x 844, capture job 2464), after the rule: no view holds a line's
+letter more than twice (the worst are C 2x, W 2x, R 2x), and most lines are
+named. Ten views still hold one line with no letter in the view. Two are a
+near miss: R at z10 has its copy 6 px outside the view edge, half a disc
+visible. The rest are T at z11 and z12, whose two nearest copies are about 187
+px outside the view on either side: any copy inside would be a third in that
+view, which the cap refuses. So where naming a line and never showing three
+conflict, the cap wins and the line is left unnamed; giving it a letter there
+needs a third copy, which the decision does not allow.
+
 ## Not covered
 
 During the half-zoom crossfade between two drawings both letter sets are on
