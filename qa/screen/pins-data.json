@@ -353,6 +353,21 @@
     }
    },
    "note": "Two lines run closer than one pitch apart, ink touching, must be found, and not on the clean data."
+  },
+  {
+   "id": "d25-planted-wrong-street-direction",
+   "found": "2026-12-20",
+   "from": "A planted fault (qa/screen/lib/data-families.mjs, plantRun): one bus route's real street directions turned 25 degrees on drawing 1, on the real sheets",
+   "family": "plants",
+   "plant": "wrong-street-direction",
+   "match": {
+    "kind": "shape-direction",
+    "severity": "fault",
+    "evidence": {
+     "plant": "wrong-street-direction"
+    }
+   },
+   "note": "A drawn line judged against a street running the wrong way must be found, and not on the clean data. Keeps shape-direction proven to fire now that the downtown pins are controls."
   }
  ]
 }

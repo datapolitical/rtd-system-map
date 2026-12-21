@@ -120,7 +120,10 @@ them. The check was shown red and green on real runs: scored against the
 2026-12-17 shape findings (before #1001's drawing) d01 had 1 and d02 had 2
 findings (raised); against the 2026-12-20 run they are clean. The detector's
 planted direction case (`test/screen-shape.test.mjs`, a street grid with lines
-drawn across it) still passes.
+drawn across it) still passes, and d25 is a new planted pin that turns one
+route's real street directions 25 degrees on drawing 1 and requires the
+finding (matched by `evidence.plant`, so it proves the detector fires without
+resting on a real place).
 
 ## 3. Per drawing (all windows over the district, top of each band)
 

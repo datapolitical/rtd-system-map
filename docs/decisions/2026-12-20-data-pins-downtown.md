@@ -25,9 +25,11 @@ drawing, severity, and the 1.5 km box at downtown), like d03 already is for
 drawings 2 and finer. They fail if a direction fault at downtown comes back.
 
 The check is not loosened. The pins keep the same place and severity, so a
-regression raises them. The detector's sensitivity is still covered by the
-planted direction case in `test/screen-shape.test.mjs` and by the planted
-fault pins (d08 to d24). Red and green were shown on real runs: scored
+regression raises them. Because a control proves only quiet, d25 is added: a
+planted `shape-direction` fault (one bus route's real street directions turned
+25 degrees on drawing 1, on the real sheets, marked `evidence.plant`). It keeps
+the rule proven to fire; the pin's match uses that mark, so a real fault of the
+same kind cannot satisfy it. Red and green were shown on real runs: scored
 against the 2026-12-17 shape findings (before the fix's drawing), d01 had 1
 and d02 had 2 matching faults; against the 2026-12-20 run both are clean.
 
