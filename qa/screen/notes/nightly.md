@@ -140,6 +140,9 @@ Stage 4e, trusting the free weekly model (the model stays the free one; `look/mo
 - **OpenCode rules.** The child runs with `PWD` set to its scratch folder (OpenCode finds `opencode.json` through `$PWD`), and `opencodeCommand`
   refuses any model whose name does not end in `-free`. `look/judge.mjs` obeys the rules of `model.mjs`: a premium name runs only when
   `look.premium` lists it, and naming a model on its command line allows nothing.
+- **Optional model step.** A command job has no `opencode`, so the model step can fail with `spawn opencode ENOENT`. It is optional:
+  `runWeeklyOptional` writes `model-report.json` with `skipped` and no faults instead of failing, the run still writes its report, and
+  `weekly-groups.mjs` carries the reason into `weekly.json` (`summary.model.skipped`). The brief says to go on with the later steps.
 - **Drift check.** When `look.model` is free, the weekly job also runs the frozen 40-item answer key on it (`node qa/screen/look/drift.mjs run`,
   4 model calls) and commits `drift.json`, the scores and the answers in `weekly-results/`. When `look.model` is premium it skips and says so.
   `weekly-after.sh` appends one line per run to `$HOME/rtd-screen/judge-history.jsonl` (date, model, right, wrong, cannot tell, caught, rejected)
