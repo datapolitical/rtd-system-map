@@ -104,7 +104,7 @@ async function open({ location, timing = false }) {
   });
   const push = async () => { step++; const m = feedMessage(step); for (const ws of sockets) ws.send(m); };
   await page.addInitScript((timing) => {
-    const q = window.__q = { long: [], loaf: [], raf: [], moves: [], renders: 0, renderTs: [], setData: [], idles: 0 };
+    const q = window.__q = { long: [], loaf: [], raf: [], moves: [], renders: 0, renderTs: [], setData: [], idles: 0, idleTs: [] };
     new PerformanceObserver((l) => l.getEntries().forEach((e) => q.long.push({ s: e.startTime, d: e.duration }))).observe({ type: 'longtask', buffered: true });
     try {
       new PerformanceObserver((l) => l.getEntries().forEach((e) => q.loaf.push({ s: e.startTime, d: e.duration, scripts: (e.scripts || []).map((x) => ({ u: x.sourceURL, d: x.duration, f: x.sourceFunctionName, i: x.invoker })) }))).observe({ type: 'long-animation-frame', buffered: true });
@@ -132,7 +132,7 @@ async function open({ location, timing = false }) {
     m.jumpTo({ center: [lon, lat], zoom: 12 });
     m.on('movestart', () => window.__q.moves.push({ t: performance.now(), z: Math.round(m.getZoom() * 100) / 100 }));
     m.on('render', () => { window.__q.renders++; window.__q.renderTs.push(performance.now()); });
-    m.on('idle', () => { window.__q.idles = (window.__q.idles ?? 0) + 1; });
+    m.on('idle', () => { window.__q.idles++; window.__q.idleTs.push(performance.now()); });
   }, DOWNTOWN);
   await page.waitForFunction(() => window.sheetsMap.loaded(), null, { timeout: 60000 });
   const cdp = await context.newCDPSession(page);
@@ -152,7 +152,7 @@ async function setMode(h, mode) {
   }
   await quiet(h.page, 2500);
   if (TRACE) await h.page.evaluate(() => {
-    for (const id of ['live-vehicles', 'live-alerts', 'live-go']) {
+    for (const id of ['live-vehicles', 'live-alerts', 'live-go', 'keep-off-controls']) {
       const s = window.sheetsMap.getSource(id);
       if (!s || s.__traced) continue;
       s.__traced = true;
@@ -316,7 +316,7 @@ try {
             const a = marks[i].t, b = i + 1 < marks.length ? marks[i + 1].t : Infinity;
             out.push(`${marks[i].id}@${Math.round(a - t0)}+${rends.filter((x) => x >= a && x < b).length}`);
           }
-          return { renders: rends.length, marks: out };
+          return { renders: rends.length, marks: out, idle: q.idleTs.filter((x) => x >= t0 && x < t0 + 2500).length };
         }, t0);
         result.renderTrace ??= [];
         result.renderTrace.push({ mode, ...trace });
@@ -365,7 +365,7 @@ for (const s of result.scenarios) {
     line(`    dump ${s.mode} z${s.zoom} ${name} +${l.at} ms: task ${l.ms} ms; first overlapping frame ${l.firstOursMs} ms ours, largest ${l.maxOursMs} ms (${l.maxByName.join('; ') || 'no first-party script'})`);
 }
 for (const r of result.refresh) line(`  ${r.mode} refresh (message + timers, 2.5 s after a push): median ${r.medianMs} ms, p90 ${r.p90Ms} ms, max ${r.maxMs} ms, ${r.rendersPerUpdate} redraws per update`);
-if (TRACE) for (const x of result.renderTrace ?? []) line(`  ${x.mode} trace: ${x.renders} renders; ${x.marks.join(' ')}`);
+if (TRACE) for (const x of result.renderTrace ?? []) line(`  ${x.mode} trace: ${x.renders} renders, ${x.idle} idle; ${x.marks.join(' ')}`);
 for (const e of result.entering) line(`  entering Go, location ${e.location}: ${e.cameraMoves} camera move(s)`);
 if (result.failures.length) { line(`FAILED (${result.failures.length}):`); result.failures.forEach((f) => line(`  - ${f}`)); } else line('PASSED: every budget holds');
 line(`result: ${OUT}`);
