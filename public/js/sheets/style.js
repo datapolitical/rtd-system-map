@@ -1118,11 +1118,17 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       // 16.6): instances landed twice as far apart as designed and lists lost placement wholesale
       // to the unseen keep-off marks around crowded hubs. Halve the spacing so instances land at
       // the design spacing at z16, and let the build's lists overlap like the homeless ones
-      // below: the build placed every one clear, so a collision must never silently drop it.
+      // below: the build placed every one clear (check:plan audits every pair), so a collision
+      // must never silently drop it. One-row lists do this on every drawing: the #952
+      // verification found the planned one-row list `1, 6, 10, 23, 43` dropped at one z15 hub
+      // view, leaving routes 6, 10 and 43 with no number (Mac jobs 2491/2492/2513). Two-row
+      // stacks keep the narrower sheet-4 rule: with overlap forced on every drawing, stacks at
+      // z15 drew over station letters and names (Principle 4), and none of them was a
+      // regression - every stacked list dropped at z15 was already dropped before.
       // A list still steps aside when its place falls outside the frame (at 16.6 the frame is
       // 1.52× narrower than at 16.0); pan or zoom out and it returns. That is geography, stated.
       layout: { 'symbol-placement': 'line', 'symbol-spacing': n === 4 ? 160 : sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
-        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
+        'text-allow-overlap': true,
         'text-field': ['case', ['has', 'street'], ['format', ['get', 'street'], { 'text-color': c.busStreetName, 'text-font': ['literal', FONT.regular] }, '\u2003', {}, ['concat', ['get', 'label'], omittedTail], {}], ['concat', ['get', 'label'], omittedTail]],
         'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-angle': 25, 'text-padding': 4,
         // The build says which side has room (`side` -1: below the figures, where a street runs close above).
