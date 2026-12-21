@@ -1,0 +1,903 @@
+{
+ "ranAt": "2026-12-20T23:08:02.689Z",
+ "results": [
+  {
+   "situation": "slow3g",
+   "theme": "light",
+   "steps": [
+    {
+     "t": 2382,
+     "readyState": "complete",
+     "sheetsReady": false,
+     "theme": "light",
+     "hash": "",
+     "poster": {
+      "className": "",
+      "shown": true,
+      "opacity": "1"
+     },
+     "loading": {
+      "text": "Loading…",
+      "shown": true
+     },
+     "mapCanvas": {
+      "count": 0,
+      "shown": 0
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": false,
+      "pulsing": false,
+      "busy": null,
+      "status": "",
+      "statusShown": false
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": null,
+     "feedAt": null,
+     "at": 2,
+     "elapsed": 2,
+     "shot": "shots/slow3g-light-2s.png",
+     "net": {
+      "started": 8,
+      "finished": 4,
+      "failed": 0,
+      "bytes": 41047
+     },
+     "pageErrors": []
+    },
+    {
+     "t": 5086,
+     "readyState": "complete",
+     "sheetsReady": false,
+     "theme": "light",
+     "hash": "",
+     "poster": {
+      "className": "",
+      "shown": true,
+      "opacity": "1"
+     },
+     "loading": {
+      "text": "Loading…",
+      "shown": true
+     },
+     "mapCanvas": {
+      "count": 0,
+      "shown": 0
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": false,
+      "pulsing": false,
+      "busy": null,
+      "status": "",
+      "statusShown": false
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": null,
+     "feedAt": null,
+     "at": 5,
+     "elapsed": 5,
+     "shot": "shots/slow3g-light-5s.png",
+     "net": {
+      "started": 8,
+      "finished": 6,
+      "failed": 0,
+      "bytes": 93598
+     },
+     "pageErrors": []
+    },
+    {
+     "t": 11389,
+     "readyState": "complete",
+     "sheetsReady": false,
+     "theme": "light",
+     "hash": "",
+     "poster": {
+      "className": "settled",
+      "shown": true,
+      "opacity": "1"
+     },
+     "loading": {
+      "text": "Loading…",
+      "shown": true
+     },
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": false,
+      "pulsing": false,
+      "busy": null,
+      "status": "",
+      "statusShown": false
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": null,
+     "feedAt": null,
+     "at": 10,
+     "elapsed": 10,
+     "shot": "shots/slow3g-light-10s.png",
+     "net": {
+      "started": 35,
+      "finished": 20,
+      "failed": 0,
+      "bytes": 494412
+     },
+     "pageErrors": []
+    },
+    {
+     "t": 20121,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "light",
+     "hash": "",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": false,
+      "pulsing": false,
+      "busy": null,
+      "status": "",
+      "statusShown": false
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": null,
+     "feedAt": null,
+     "at": 20,
+     "elapsed": 20,
+     "shot": "shots/slow3g-light-20s.png",
+     "net": {
+      "started": 57,
+      "finished": 46,
+      "failed": 0,
+      "bytes": 832922
+     },
+     "pageErrors": []
+    }
+   ]
+  },
+  {
+   "situation": "slow3g",
+   "theme": "dark",
+   "steps": [
+    {
+     "t": 2386,
+     "readyState": "complete",
+     "sheetsReady": false,
+     "theme": "dark",
+     "hash": "",
+     "poster": {
+      "className": "",
+      "shown": true,
+      "opacity": "1"
+     },
+     "loading": {
+      "text": "Loading…",
+      "shown": true
+     },
+     "mapCanvas": {
+      "count": 0,
+      "shown": 0
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": false,
+      "pulsing": false,
+      "busy": null,
+      "status": "",
+      "statusShown": false
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": null,
+     "feedAt": null,
+     "at": 2,
+     "elapsed": 2,
+     "shot": "shots/slow3g-dark-2s.png",
+     "net": {
+      "started": 8,
+      "finished": 4,
+      "failed": 0,
+      "bytes": 41050
+     },
+     "pageErrors": []
+    },
+    {
+     "t": 5089,
+     "readyState": "complete",
+     "sheetsReady": false,
+     "theme": "dark",
+     "hash": "",
+     "poster": {
+      "className": "",
+      "shown": true,
+      "opacity": "1"
+     },
+     "loading": {
+      "text": "Loading…",
+      "shown": true
+     },
+     "mapCanvas": {
+      "count": 0,
+      "shown": 0
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": false,
+      "pulsing": false,
+      "busy": null,
+      "status": "",
+      "statusShown": false
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": null,
+     "feedAt": null,
+     "at": 5,
+     "elapsed": 5,
+     "shot": "shots/slow3g-dark-5s.png",
+     "net": {
+      "started": 8,
+      "finished": 6,
+      "failed": 0,
+      "bytes": 93552
+     },
+     "pageErrors": []
+    },
+    {
+     "t": 11377,
+     "readyState": "complete",
+     "sheetsReady": false,
+     "theme": "dark",
+     "hash": "",
+     "poster": {
+      "className": "settled",
+      "shown": true,
+      "opacity": "1"
+     },
+     "loading": {
+      "text": "Loading…",
+      "shown": true
+     },
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": false,
+      "pulsing": false,
+      "busy": null,
+      "status": "",
+      "statusShown": false
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": null,
+     "feedAt": null,
+     "at": 10,
+     "elapsed": 10,
+     "shot": "shots/slow3g-dark-10s.png",
+     "net": {
+      "started": 35,
+      "finished": 20,
+      "failed": 0,
+      "bytes": 494442
+     },
+     "pageErrors": []
+    },
+    {
+     "t": 20107,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "dark",
+     "hash": "",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": false,
+      "pulsing": false,
+      "busy": null,
+      "status": "",
+      "statusShown": false
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": null,
+     "feedAt": null,
+     "at": 20,
+     "elapsed": 20,
+     "shot": "shots/slow3g-dark-20s.png",
+     "net": {
+      "started": 57,
+      "finished": 46,
+      "failed": 0,
+      "bytes": 832926
+     },
+     "pageErrors": []
+    }
+   ]
+  },
+  {
+   "situation": "offline",
+   "theme": "light",
+   "before": {
+    "t": 19901,
+    "readyState": "complete",
+    "sheetsReady": true,
+    "theme": "light",
+    "hash": "set",
+    "poster": null,
+    "loading": null,
+    "mapCanvas": {
+     "count": 1,
+     "shown": 1
+    },
+    "live": {
+     "text": "Live, just now",
+     "pressed": "true",
+     "stale": false,
+     "pulsing": true,
+     "busy": "false",
+     "status": "",
+     "statusShown": false
+    },
+    "go": {
+     "line": "",
+     "lineHidden": true,
+     "stripHidden": true,
+     "rows": 0
+    },
+    "vehicles": 316,
+    "feedAt": 1797807902,
+    "shot": "shots/offline-light-0-online-live.png",
+    "caches": {
+     "sheets-state": {
+      "n": 1,
+      "hasRoot": false
+     },
+     "sheets-p-mxwgegwjmlka": {
+      "n": 9,
+      "hasRoot": true
+     },
+     "sheets-pmtiles-ranges-v1": {
+      "n": 10,
+      "hasRoot": false
+     }
+    },
+    "pageErrors": []
+   },
+   "steps": [
+    {
+     "t": 5088,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "light",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "true",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions can’t be drawn right now. Try Live again.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 0,
+     "feedAt": null,
+     "at": 5,
+     "shot": "shots/offline-light-5s.png",
+     "pageErrors": []
+    },
+    {
+     "t": 15120,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "light",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "true",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions can’t be drawn right now. Try Live again.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 0,
+     "feedAt": null,
+     "at": 15,
+     "shot": "shots/offline-light-15s.png",
+     "pageErrors": []
+    }
+   ]
+  },
+  {
+   "situation": "offline",
+   "theme": "dark",
+   "before": {
+    "t": 20069,
+    "readyState": "complete",
+    "sheetsReady": true,
+    "theme": "dark",
+    "hash": "set",
+    "poster": null,
+    "loading": null,
+    "mapCanvas": {
+     "count": 1,
+     "shown": 1
+    },
+    "live": {
+     "text": "Live, just now",
+     "pressed": "true",
+     "stale": false,
+     "pulsing": true,
+     "busy": "false",
+     "status": "",
+     "statusShown": false
+    },
+    "go": {
+     "line": "",
+     "lineHidden": true,
+     "stripHidden": true,
+     "rows": 0
+    },
+    "vehicles": 317,
+    "feedAt": 1797807945,
+    "shot": "shots/offline-dark-0-online-live.png",
+    "caches": {
+     "sheets-state": {
+      "n": 1,
+      "hasRoot": false
+     },
+     "sheets-p-mxwgf8264mi7": {
+      "n": 8,
+      "hasRoot": true
+     },
+     "sheets-pmtiles-ranges-v1": {
+      "n": 8,
+      "hasRoot": false
+     }
+    },
+    "pageErrors": []
+   },
+   "steps": [
+    {
+     "t": 5152,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "dark",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "true",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions can’t be drawn right now. Try Live again.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 0,
+     "feedAt": null,
+     "at": 5,
+     "shot": "shots/offline-dark-5s.png",
+     "pageErrors": []
+    },
+    {
+     "t": 15096,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "dark",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "true",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions can’t be drawn right now. Try Live again.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 0,
+     "feedAt": null,
+     "at": 15,
+     "shot": "shots/offline-dark-15s.png",
+     "pageErrors": []
+    }
+   ]
+  },
+  {
+   "situation": "relay",
+   "theme": "light",
+   "steps": [
+    {
+     "t": 13484,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "light",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "true",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions aren’t loading right now.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 0,
+     "feedAt": null,
+     "mode": "live",
+     "shot": "shots/relay-light-live.png",
+     "pageErrors": []
+    },
+    {
+     "t": 25664,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "light",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions aren’t loading right now.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "Around you · nothing heading this way",
+      "lineHidden": false,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 0,
+     "feedAt": null,
+     "mode": "go",
+     "shot": "shots/relay-light-go.png",
+     "pageErrors": []
+    }
+   ]
+  },
+  {
+   "situation": "relay",
+   "theme": "dark",
+   "steps": [
+    {
+     "t": 13127,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "dark",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "true",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions aren’t loading right now.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 0,
+     "feedAt": null,
+     "mode": "live",
+     "shot": "shots/relay-dark-live.png",
+     "pageErrors": []
+    },
+    {
+     "t": 25401,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "dark",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live",
+      "pressed": "false",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions aren’t loading right now.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "Around you · nothing heading this way",
+      "lineHidden": false,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 0,
+     "feedAt": null,
+     "mode": "go",
+     "shot": "shots/relay-dark-go.png",
+     "pageErrors": []
+    }
+   ]
+  },
+  {
+   "situation": "relaydrop",
+   "theme": "light",
+   "steps": [
+    {
+     "t": 19246,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "light",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live, 2 min ago",
+      "pressed": "true",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions aren’t loading. Showing the last positions.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 317,
+     "feedAt": 1797807945,
+     "mode": "live",
+     "shot": "shots/relaydrop-light-live.png",
+     "pageErrors": []
+    },
+    {
+     "t": 29480,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "light",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live, 2 min ago",
+      "pressed": "false",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions aren’t loading. Showing the last positions.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "Around you · 20 heading this way · 8 alerts nearby",
+      "lineHidden": false,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 317,
+     "feedAt": 1797807945,
+     "mode": "go",
+     "shot": "shots/relaydrop-light-go.png",
+     "pageErrors": []
+    }
+   ]
+  },
+  {
+   "situation": "relaydrop",
+   "theme": "dark",
+   "steps": [
+    {
+     "t": 19359,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "dark",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live, just now",
+      "pressed": "true",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions aren’t loading. Showing the last positions.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "",
+      "lineHidden": true,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 316,
+     "feedAt": 1797808046,
+     "mode": "live",
+     "shot": "shots/relaydrop-dark-live.png",
+     "pageErrors": []
+    },
+    {
+     "t": 29540,
+     "readyState": "complete",
+     "sheetsReady": true,
+     "theme": "dark",
+     "hash": "set",
+     "poster": null,
+     "loading": null,
+     "mapCanvas": {
+      "count": 1,
+      "shown": 1
+     },
+     "live": {
+      "text": "Live, 1 min ago",
+      "pressed": "false",
+      "stale": true,
+      "pulsing": false,
+      "busy": "false",
+      "status": "Live positions aren’t loading. Showing the last positions.",
+      "statusShown": true
+     },
+     "go": {
+      "line": "Around you · 21 heading this way · 8 alerts nearby",
+      "lineHidden": false,
+      "stripHidden": true,
+      "rows": 0
+     },
+     "vehicles": 316,
+     "feedAt": 1797808046,
+     "mode": "go",
+     "shot": "shots/relaydrop-dark-go.png",
+     "pageErrors": []
+    }
+   ]
+  }
+ ]
+}

@@ -95,6 +95,38 @@ test('the top line says where it is working from', () => {
   assert.match(goLine({ from: 'rider', heading: 2, alerts: 1 }), /^Around you · 2 heading this way · 1 alert nearby$/);
 });
 
+test('positions that are not current replace the count: never a number, a zero, or "nothing heading this way" (#1019)', () => {
+  const stale = { state: 'stale', age: 240 };
+  assert.equal(goLine({ from: 'rider', heading: 0, alerts: 0, live: stale }), 'Around you · Live positions last updated 4 min ago');
+  const counted = goLine({ from: 'rider', heading: 20, alerts: 8, live: stale });
+  assert.doesNotMatch(counted, /heading this way|alerts nearby|nothing/);
+  assert.match(counted, /4 min ago/);
+  assert.equal(goLine({ from: 'map', heading: 0, alerts: 0, live: { state: 'down', age: null } }), 'From here (map centre) · Live positions aren’t loading right now');
+  assert.equal(goLine({ from: 'rider', heading: 0, alerts: 0, live: { state: 'waiting', age: null } }), 'Around you · Loading live positions…');
+  // Offline is named as Live names it (#1020), never a count.
+  assert.equal(goLine({ from: 'rider', heading: 3, alerts: 1, live: { state: 'offline', age: null } }), 'Around you · You’re offline');
+  assert.equal(goLine({ from: 'rider', heading: 3, alerts: 1, live: { state: 'offline', age: 90 } }), 'Around you · You’re offline. Showing the last positions');
+});
+
+test('the list names no arrivals while positions are not current: frozen buses are not rows (#1019)', () => {
+  const order = [bubbles({ vehicles: [veh('v1', '10', north(300), 180)], origin: here, predictions: null, nowS: 5 })[0]];
+  const fresh = goList({ order, from: 'rider' });
+  assert.equal(fresh.rows.length, 1);
+  for (const live of [{ state: 'stale', age: 240 }, { state: 'down', age: null }, { state: 'waiting', age: null }]) {
+    const view = goList({ order, from: 'rider', live });
+    assert.deepEqual(view.rows, [], `${live.state}: no row from a frozen vehicle`);
+    assert.doesNotMatch(view.title, /Nothing is heading this way/, `${live.state}: no positive claim about an empty street`);
+  }
+  assert.match(goList({ order, from: 'rider', live: { state: 'stale', age: 240 } }).title, /4 min ago/);
+});
+
+test('markers carry the not-current flag the map fades them by (#1019)', () => {
+  const [b] = bubbles({ vehicles: [veh('v1', '15L', north(600), 180)], origin: here, predictions: null, nowS: 5 });
+  assert.equal(bubbleData([b]).features[0].properties.stale, false);
+  assert.equal(bubbleData([b], { stale: true }).features[0].properties.stale, true);
+  assert.deepEqual(bubbleData([b], { stale: true }).features[0].geometry.coordinates, b.at, 'faded, never moved');
+});
+
 test('the share link carries the mode and nothing of the rider', () => {
   const v = { zoom: 14.5, center: [-104.99, 39.74] };
   assert.equal(writeView(v), '#14.5/39.74000/-104.99000');

@@ -1,0 +1,92 @@
+{
+ "version": 1,
+ "made": "2026-12-21T05:37:01.971Z",
+ "url": "http://127.0.0.1:8788",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "dpr": 2,
+ "results": [
+  {
+   "view": "light/never",
+   "pass": true,
+   "fail": [],
+   "line": "From here (map centre) · Live positions aren’t loading right now",
+   "ink": {
+    "share": 0.0911077806918946,
+    "sum": 1436826,
+    "px": 5836,
+    "ground": [
+     255,
+     255,
+     255
+    ]
+   },
+   "markers": 0,
+   "transit": 441
+  },
+  {
+   "view": "light/cut",
+   "pass": true,
+   "fail": [],
+   "before": "From here (map centre) · nothing heading this way · 3 alerts nearby",
+   "after": "From here (map centre) · Live positions last updated 5 min ago",
+   "markers": 8,
+   "transit": 438,
+   "fade": {
+    "id": "20261214_A_A_1",
+    "at": [
+     194,
+     457
+    ],
+    "px": 1329,
+    "median": 0.45,
+    "p10": 0.45,
+    "p90": 0.46
+   },
+   "feedAt": 1797831385,
+   "now": 1797831703.042
+  },
+  {
+   "view": "dark/never",
+   "pass": true,
+   "fail": [],
+   "line": "From here (map centre) · Live positions aren’t loading right now",
+   "ink": {
+    "share": 0.07919632821281379,
+    "sum": 1345724,
+    "px": 5073,
+    "ground": [
+     26,
+     34,
+     46
+    ]
+   },
+   "markers": 0,
+   "transit": 419
+  },
+  {
+   "view": "dark/cut",
+   "pass": true,
+   "fail": [],
+   "before": "From here (map centre) · nothing heading this way · 3 alerts nearby",
+   "after": "From here (map centre) · Live positions last updated 6 min ago",
+   "markers": 8,
+   "transit": 416,
+   "fade": {
+    "id": "20261214_A_A_1",
+    "at": [
+     194,
+     457
+    ],
+    "px": 1394,
+    "median": 0.45,
+    "p10": 0.45,
+    "p90": 0.46
+   },
+   "feedAt": 1797831385,
+   "now": 1797831721.366
+  }
+ ]
+}
