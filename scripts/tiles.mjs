@@ -9,7 +9,7 @@
 // the drawing made from them, are the same.
 //
 //   node scripts/tiles.mjs
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { GeoJSONVT } from '@maplibre/geojson-vt';
 import { fromGeojsonVt } from '@maplibre/vt-pbf';
@@ -163,7 +163,13 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
     console.log('tiles: the smooth zoom drawings are not built here (run `npm run build:sheets`); nothing cut');
     process.exit(0);
   }
-  await rm(OUT, { recursive: true, force: true });
+  // Clear only the loose tile folders, keeping the previous build's archives.json
+  // and .pmtiles on disk until packTiles swaps in the new manifest: a dev server
+  // already serving this directory keeps answering with the old complete build
+  // instead of the host's HTML fallback for missing files.
+  for (const entry of await readdir(OUT, { withFileTypes: true }).catch(() => [])) {
+    if (entry.isDirectory() && !entry.name.startsWith('.')) await rm(path.join(OUT, entry.name), { recursive: true, force: true });
+  }
   let sheets = 0;
   const liveGroups = {};
   for (const s of DRAWINGS) {

@@ -1,0 +1,18 @@
+{
+  "url": "http://127.0.0.1:8788",
+  "theme": "light",
+  "requested": {
+    "zoom": 14,
+    "lat": 39.658,
+    "lon": -104.8448
+  },
+  "zoom": 14,
+  "lat": 39.658,
+  "lon": -104.8448,
+  "width": 402,
+  "height": 874,
+  "left": 0,
+  "top": 0,
+  "bearing": 0,
+  "pitch": 0
+}

@@ -1,0 +1,18 @@
+PROGRESS 1/1 pan-downtown light #1: 22685 ms, frames 36, gap med 566.7 p95 1166.6 max 1266.6 >50 35 (idle med 966.7); long 59 (ours 0); ms ours 100 vendor 7807; zoomΔ 0 moved 0.01459 glide 0
+
+wrote qa/977-faults/raw-before.json
+{"pan-downtown":{"runs":1,"median":566.7,"p95":1166.6,"longestFrame":1266.6,"framesOver50":35,"frames":36,"idleMedian":966.7,"longTasks":49,"longTasksOurs":0,"longestLongMs":1257,"settleLongTasks":10,"settleLongTasksOurs":0,"duringOursMs":[100],"duringVendorMs":[7807],"maxOursInOneFrameMs":13}}
+
+worst long tasks:
+  1257 ms (during pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 762
+  1146 ms (during pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 764
+  990 ms (during pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 555
+  966 ms (settling pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 597
+  685 ms (during pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 93
+  683 ms (during pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 306 | /vendor/maplibre-gl.mjs Worker.onmessage 30 | /vendor/maplibre-gl.mjs Worker.onmessage 29 | /vendor/maplibre-gl.mjs Worker.onmessage 28 | /vendor/maplibre-gl.mjs Worker.onmessage 26
+  672 ms (settling pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 129
+  610 ms (during pan-downtown light #1, oursMs 10 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 242 | /vendor/maplibre-gl.mjs Worker.onmessage 29 | /vendor/maplibre-gl.mjs Worker.onmessage 29 | /vendor/maplibre-gl.mjs Worker.onmessage 27 | /vendor/maplibre-gl.mjs Worker.onmessage 24 | /js/sheets/first.js s 10
+  601 ms (during pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 98
+  597 ms (during pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 155
+  594 ms (during pan-downtown light #1, oursMs 0 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 206 | /vendor/maplibre-gl.mjs Worker.onmessage 36 | /vendor/maplibre-gl.mjs Worker.onmessage 31 | /vendor/maplibre-gl.mjs Worker.onmessage 27 | /vendor/maplibre-gl.mjs Worker.onmessage 25
+  579 ms (during pan-downtown light #1, oursMs 12 -> false): /vendor/maplibre-gl.mjs FrameRequestCallback 194 | /js/sheets/first.js s 12

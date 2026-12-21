@@ -1,0 +1,299 @@
+{
+  "label": "after",
+  "results": [
+    {
+      "name": "denver-z8.75-light.png",
+      "place": "denver",
+      "zoom": 8.75,
+      "theme": "light",
+      "places": [
+        "AURORA",
+        "BROOMFIELD",
+        "DENVER",
+        "LAKEWOOD",
+        "LONGMONT",
+        "PARKER",
+        "THORNTON"
+      ],
+      "transit": 2647,
+      "placeLayers": 16,
+      "rendered": 4092,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "denver-z10-light.png",
+      "place": "denver",
+      "zoom": 10,
+      "theme": "light",
+      "places": [
+        "ARVADA",
+        "BROOMFIELD",
+        "COMMERCE CITY",
+        "DENVER",
+        "EDGEWATER",
+        "FEDERAL HEIGHTS",
+        "GREENWOOD VILLAGE",
+        "HIGHLANDS RANCH",
+        "LAKEWOOD",
+        "LITTLETON",
+        "NORTHGLENN",
+        "THORNTON",
+        "WHEAT RIDGE"
+      ],
+      "transit": 2623,
+      "placeLayers": 16,
+      "rendered": 4250,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "aurora-z8.75-light.png",
+      "place": "aurora",
+      "zoom": 8.75,
+      "theme": "light",
+      "places": [
+        "AURORA",
+        "DENVER",
+        "LAKEWOOD",
+        "PARKER",
+        "THORNTON"
+      ],
+      "transit": 2355,
+      "placeLayers": 16,
+      "rendered": 3741,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "aurora-z10-light.png",
+      "place": "aurora",
+      "zoom": 10,
+      "theme": "light",
+      "places": [
+        "AURORA",
+        "CENTENNIAL",
+        "COMMERCE CITY",
+        "PARKER"
+      ],
+      "transit": 1370,
+      "placeLayers": 16,
+      "rendered": 2838,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "boulder-z8.75-light.png",
+      "place": "boulder",
+      "zoom": 8.75,
+      "theme": "light",
+      "places": [
+        "BOULDER",
+        "BROOMFIELD",
+        "LAKEWOOD",
+        "LONGMONT",
+        "NEDERLAND",
+        "THORNTON"
+      ],
+      "transit": 1782,
+      "placeLayers": 16,
+      "rendered": 3206,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "boulder-z10-light.png",
+      "place": "boulder",
+      "zoom": 10,
+      "theme": "light",
+      "places": [
+        "BOULDER",
+        "GUNBARREL",
+        "NIWOT",
+        "SUPERIOR"
+      ],
+      "transit": 398,
+      "placeLayers": 16,
+      "rendered": 1721,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "denver-z8.75-dark.png",
+      "place": "denver",
+      "zoom": 8.75,
+      "theme": "dark",
+      "places": [
+        "AURORA",
+        "BROOMFIELD",
+        "DENVER",
+        "LAKEWOOD",
+        "LONGMONT",
+        "PARKER",
+        "THORNTON"
+      ],
+      "transit": 2509,
+      "placeLayers": 16,
+      "rendered": 3954,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "denver-z10-dark.png",
+      "place": "denver",
+      "zoom": 10,
+      "theme": "dark",
+      "places": [
+        "ARVADA",
+        "BROOMFIELD",
+        "COMMERCE CITY",
+        "DENVER",
+        "EDGEWATER",
+        "FEDERAL HEIGHTS",
+        "GREENWOOD VILLAGE",
+        "HIGHLANDS RANCH",
+        "LAKEWOOD",
+        "LITTLETON",
+        "NORTHGLENN",
+        "THORNTON",
+        "WHEAT RIDGE"
+      ],
+      "transit": 2443,
+      "placeLayers": 16,
+      "rendered": 4070,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "aurora-z8.75-dark.png",
+      "place": "aurora",
+      "zoom": 8.75,
+      "theme": "dark",
+      "places": [
+        "AURORA",
+        "DENVER",
+        "LAKEWOOD",
+        "PARKER",
+        "THORNTON"
+      ],
+      "transit": 2217,
+      "placeLayers": 16,
+      "rendered": 3603,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "aurora-z10-dark.png",
+      "place": "aurora",
+      "zoom": 10,
+      "theme": "dark",
+      "places": [
+        "AURORA",
+        "CENTENNIAL",
+        "COMMERCE CITY",
+        "PARKER"
+      ],
+      "transit": 1336,
+      "placeLayers": 16,
+      "rendered": 2804,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "boulder-z8.75-dark.png",
+      "place": "boulder",
+      "zoom": 8.75,
+      "theme": "dark",
+      "places": [
+        "BOULDER",
+        "BROOMFIELD",
+        "LAKEWOOD",
+        "LONGMONT",
+        "NEDERLAND",
+        "THORNTON"
+      ],
+      "transit": 1664,
+      "placeLayers": 16,
+      "rendered": 3088,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "boulder-z10-dark.png",
+      "place": "boulder",
+      "zoom": 10,
+      "theme": "dark",
+      "places": [
+        "BOULDER",
+        "GUNBARREL",
+        "NIWOT",
+        "SUPERIOR"
+      ],
+      "transit": 398,
+      "placeLayers": 16,
+      "rendered": 1721,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    }
+  ],
+  "themeErrors": {
+    "light": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "dark": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+}

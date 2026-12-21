@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DRAWINGS, LETTER_FADE, SHEETS, drawingAt, sheetStyle, PALETTES } from '../public/js/sheets/style.js';
-import { drawingHandoff, installDrawingLayers, SETTLE_MS } from '../public/js/sheets/drawing-handoff.js';
+import { drawingHandoff, installDrawingLayers, installDrawingLayersSoon, SETTLE_MS } from '../public/js/sheets/drawing-handoff.js';
 import { withLandmarks } from '../public/js/sheets/zoomin.js';
 
 const [first, second, third, fourth] = DRAWINGS;
@@ -113,8 +113,35 @@ test('repairing an inverted pair moves the old anchor below an interleaved outsi
   assert.equal(map.getLayer(overlay.id), overlay);
 });
 
+test('the other drawings install in short slices, not one long task (#970)', async () => {
+  // A tap queued during the install waits for the whole task, so adding hundreds of layers
+  // at once made a tap just after load answer late. A clock that advances with each layer
+  // shows the slice budget is kept; the one-shot install would spend all 100 in one turn.
+  let clock = 0;
+  const { map } = layerRegistry({ layers: [], sources: {} });
+  const add = map.style.addLayer;
+  map.style.addLayer = (spec, before) => { clock += 1; add(spec, before); };
+  const specs = Array.from({ length: 100 }, (_, i) => ({ id: `layer-${i}`, type: 'background' }));
+  const queue = [];
+  let attached = 0;
+  const done = installDrawingLayersSoon(map, specs, {
+    budget: 5, now: () => clock, schedule: (fn) => queue.push(fn), afterSlice: () => attached++,
+  });
+  const slices = [];
+  while (queue.length) {
+    const start = clock;
+    queue.shift()();
+    slices.push(clock - start);
+  }
+  await done;
+  assert.ok(slices.length > 15, `the install yields between slices (${slices.length})`);
+  assert.ok(Math.max(...slices) <= 6, `each slice stays within the budget: ${slices.join(',')}`);
+  assert.equal(attached, slices.length, 'what each slice added is attached before the next');
+  assert.deepEqual(map.getLayersOrder(), specs.map((s) => s.id), 'and every layer ends up in order');
+});
+
 // A MapLibre stand-in with just what drawingHandoff reaches into.
-function fakeMap(zoom, initial, { moving = true, covered = null, from = null } = {}) {
+function fakeMap(zoom, initial, { moving = true, covered = null, from = null, now = null } = {}) {
   const sets = ['ground', 'sheet', 'routes'];
   const isCovered = (id) => covered === null || covered.includes(id);
   const managers = Object.fromEntries(DRAWINGS.flatMap(({ id }) => sets.map((set) => [`${set}-${id}`, {
@@ -148,10 +175,11 @@ function fakeMap(zoom, initial, { moving = true, covered = null, from = null } =
       else { layer.paint[prop] = value; paintWrites.push([id, prop, value]); }
     },
     getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => state.moving,
+    easeTo: (options) => { state.eased = options; },
   };
-  const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
+  const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false, ...(now ? { now } : {}) });
   handlers['style.load']();
-  return { map, managers, style, handoff, queried, layers, paintWrites, setMoving: (v) => { state.moving = v; }, fire: (type) => handlers[type]?.(),
+  return { map, managers, style, handoff, queried, layers, paintWrites, setMoving: (v) => { state.moving = v; }, fire: (type) => { handlers[type]?.(); return type === 'render' ? Promise.resolve() : undefined; },
     update: (z) => style._updateSources({ zoom: z }, []) };
 }
 
@@ -184,6 +212,61 @@ test('on a fast zoom the band and the next drawing are requested before the boun
   assert.ok(!used.includes(fourth), 'no speculative drawing further ahead');
 });
 
+test('a slow band makes a programmatic zoom fetch the landing, not every band it passes (#1067)', () => {
+  // On a phone network each band's archives compete with the landing drawing's.
+  // easeTo announces its end zoom; when the band under the camera has not
+  // arrived after a moment, the handoff requests the landing instead and
+  // leaves the bands between alone. The overview stays as cover.
+  const end = DRAWINGS.at(-1);
+  let clock = 0;
+  const { managers, update, map } = fakeMap(second.zoom, second, { moving: true, covered: [second.id], now: () => clock });
+  map.easeTo({ zoom: end.zoom });
+  update(11.2); // the 11 drawing is now wanted, and only the overview can draw
+  assert.ok(!sheetUsed(managers).includes(end), 'nothing is committed on the first frame');
+  clock = 700;
+  update(11.3);
+  const used = sheetUsed(managers);
+  assert.ok(used.includes(second), 'the drawing on screen stays requested as cover');
+  assert.ok(used.includes(end), 'the announced landing is requested once the band is late');
+  assert.ok(!used.includes(DRAWINGS[3]), 'the band passed through is not downloaded');
+});
+
+test('a fast band keeps the band-by-band handoff (#1067)', () => {
+  // With every band covered at once (a fast link) the landing is never fetched
+  // instead of the band: nothing changes for a fast network.
+  const end = DRAWINGS.at(-1);
+  let clock = 0;
+  const { managers, update, map } = fakeMap(second.zoom, second, { moving: true, now: () => clock });
+  map.easeTo({ zoom: end.zoom });
+  update(11.2);
+  clock = 700;
+  update(11.3);
+  assert.ok(!sheetUsed(managers).includes(end), 'no landing-only switch when the band arrives');
+});
+
+test('a zoom that reverses stops fetching its old landing (#1067)', () => {
+  const end = DRAWINGS.at(-1);
+  const { managers, update, map } = fakeMap(first.zoom, first, { moving: true });
+  map.easeTo({ zoom: end.zoom });
+  update(12.5);
+  update(11.5); // more than 0.75 back from the furthest point
+  assert.ok(!sheetUsed(managers).includes(end), 'the abandoned landing is dropped');
+});
+
+test('the landing is forgotten at moveend, so a short zoom loads its own band (#1067)', () => {
+  const end = DRAWINGS.at(-1);
+  const { managers, update, map, setMoving, fire } = fakeMap(first.zoom, first, { moving: true });
+  map.easeTo({ zoom: end.zoom });
+  update(11.4);
+  assert.ok(sheetUsed(managers).includes(end), 'fetching the announced landing mid-move');
+  setMoving(false);
+  fire('moveend');
+  update(11.4);
+  const used = sheetUsed(managers);
+  assert.ok(!used.includes(end), 'the landing is not kept once the camera stopped short');
+  assert.ok(used.includes(DRAWINGS.find((d) => d.zoom === 11)), 'the band under the camera is requested');
+});
+
 test('during a move the whole-district drawing keeps its first local drawing', () => {
   const zoom = DRAWINGS[last].zoom - 0.1;
   const { managers, update } = fakeMap(zoom, first, { moving: true });
@@ -192,6 +275,57 @@ test('during a move the whole-district drawing keeps its first local drawing', (
   assert.ok(used.includes(first), 'the whole-district drawing');
   assert.ok(used.includes(second), 'its first local lettering fallback');
   assert.ok(!used.includes(DRAWINGS[2]), 'no further speculative drawing');
+});
+
+test('a one-band pinch keeps the whole-district drawing as fallback cover', () => {
+  // A cold pinch can land on a drawing whose tiles are still loading; the
+  // already-loaded wide drawing must stay requested so no frame is left with
+  // no drawing at all (the dark cold-pinch blanks). It used to be kept only
+  // for a jump of two or more bands.
+  const zoom = third.zoom + 0.25;
+  const { managers, update } = fakeMap(zoom, drawingAt(zoom), { moving: true });
+  update(zoom);
+  const used = sheetUsed(managers);
+  assert.ok(used.includes(first), 'the whole-district drawing stays as cover');
+  assert.ok(used.includes(drawingAt(zoom)), 'and the band itself is still requested');
+});
+
+test('an uncovered active drawing falls back to the whole-district cover', () => {
+  // The active drawing can lose its tiles (a manager dropped them on a fast
+  // move); the fallback is already loaded, so the map must switch to it
+  // rather than paint nothing.
+  const zoom = DRAWINGS.find((d) => d.id === 3).zoom + 0.25;
+  const active = DRAWINGS.find((d) => d.id === 2.5);
+  const { handoff, update } = fakeMap(zoom, active, { covered: [first.id] });
+  update(zoom);
+  assert.equal(handoff.debug().activeAfter, first.id, 'the loaded cover takes over');
+});
+
+test('#893: the wide cover stays requested from moveend until idle', () => {
+  // The pinch's last frames are after touchend: the landing drawing's tiles are
+  // still arriving and the camera has stopped, so warm() no longer runs. The
+  // cover must stay requested until MapLibre is idle, or those frames paint
+  // nothing.
+  const zoom = DRAWINGS.find((d) => d.id === 3).zoom + 0.25;
+  const { managers, update, setMoving, fire } = fakeMap(zoom, DRAWINGS.find((d) => d.id === 2.5), { moving: true });
+  update(zoom);
+  setMoving(false);
+  fire('moveend');
+  update(zoom);
+  assert.ok(sheetUsed(managers).includes(first), 'cover stays while the landing drawing loads');
+  fire('idle');
+  update(zoom);
+  assert.ok(!sheetUsed(managers).includes(first), 'and is released at idle');
+});
+
+test('#893: an uncovered active drawing keeps the cover even without a move', () => {
+  // A tile that errors never finishes loading, so MapLibre can be idle with the
+  // active drawing still unable to paint. The fallback is kept while it is.
+  const zoom = DRAWINGS.find((d) => d.id === 3).zoom + 0.25;
+  const { handoff, update } = fakeMap(zoom, DRAWINGS.find((d) => d.id === 2.5), { moving: false, covered: [first.id] });
+  update(zoom); // nothing covered in the needed set: the active drawing cannot draw
+  update(zoom); // the wide cover is now kept and can take over
+  assert.equal(handoff.debug().activeAfter, first.id, 'the loaded cover takes over');
 });
 
 test('a camera that skips ahead still requests the next step above the visible drawing', () => {
@@ -210,18 +344,19 @@ test('a query naming a layer not in the style (rail-0 race) reaches MapLibre wit
   assert.deepEqual(queried.layers, [`rail-${first.id}`]);
 });
 
-test('a layer that joins its drawing later keeps its own first zoom inside the band (#578)', () => {
+test('a layer that joins its drawing later keeps its own first zoom inside the band (#578)', async () => {
   // The handoff shows one drawing at a time by rewriting minzoom (0 for the active drawing's
   // layers, 24 for the rest). A layer whose metadata says it starts at 13 within the zoom-12
   // drawing's band (a bus hall's name) must not be shown from 12.5 just because its drawing is.
   const zoom12 = DRAWINGS.find((d) => d.id === 2);
   const zoom13 = DRAWINGS.find((d) => d.id === 2.5);
-  const { map, update } = fakeMap(12.75, zoom12, { moving: false, from: 13 });
+  const { map, update, fire } = fakeMap(12.75, zoom12, { moving: false, from: 13 });
   assert.equal(map.getLayer(`rail-${zoom12.id}`).minzoom, 13, 'the hall name waits for 13');
   assert.equal(map.getLayer(`rail-${zoom13.id}`).minzoom, 24, 'another drawing stays hidden');
   // 12.75 is inside the edge crossfade window (#331), so the neighbour's hall-label layer would
   // normally fade in from 12.5; its first zoom holds it back to 13 (#578).
   update(12.75);
+  await fire('render');
   assert.equal(map.getLayer(`name-${zoom13.id}`).minzoom, 13, 'the fading neighbour is held to 13 too');
   // At 13 the zoom-13 drawing is the active one; the drawing below leaves.
   const at13 = fakeMap(13, zoom13, { moving: false });
@@ -229,12 +364,13 @@ test('a layer that joins its drawing later keeps its own first zoom inside the b
   assert.equal(at13.map.getLayer(`rail-${zoom13.id}`).minzoom, 0, 'and the next drawing shows');
 });
 
-test('#331: inside the fade window the neighbouring drawing\'s fading layers show, others stay gated', () => {
+test('#331: inside the fade window the neighbouring drawing\'s fading layers show, others stay gated', async () => {
   // fakeMap managers report no tiles, so covered() is false and show() runs through the
   // best-drawing path; the gates it leaves are what MapLibre then renders by.
   const zoom = third.zoom - LETTER_FADE / 2;
-  const { layers, update } = fakeMap(zoom, drawingAt(zoom));
+  const { layers, update, fire } = fakeMap(zoom, drawingAt(zoom));
   update(zoom);
+  await fire('render');
   const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
   const incoming = byId[`name-${third.id}`];
   assert.equal(incoming.minzoom, third.zoom - LETTER_FADE, 'incoming station names keep their fade-in gate');
@@ -245,11 +381,13 @@ test('#331: inside the fade window the neighbouring drawing\'s fading layers sho
   // Below the window the incoming names are gated off again.
   const far = drawingAt(zoom).zoom + 0.1;
   update(far);
+  await fire('render');
   assert.equal(byId[`name-${third.id}`].minzoom, 24, 'outside the window the fade layers hide');
   // Past the edge, starting from the drawing below: the next drawing is active and the
   // outgoing names keep their fade-out gate.
   const past = fakeMap(third.zoom + LETTER_FADE / 2, DRAWINGS.find((d) => d.id === 1), { moving: false });
   past.update(third.zoom + LETTER_FADE / 2);
+  await past.fire('render');
   const pastById = Object.fromEntries(past.layers.map((l) => [l.id, l]));
   assert.equal(pastById[`name-${third.id}`].minzoom, 0, 'the next drawing is active past its edge');
   assert.equal(pastById['name-1'].minzoom, third.zoom - LETTER_FADE, 'outgoing names keep their fade-out gate');
@@ -272,13 +410,14 @@ test('#891: the incoming drawing takes over once its tiles are in', () => {
   assert.equal(handoff.debug().activeAfter, third.id, 'the covered band drawing becomes active');
 });
 
-test('#331: inside the fade window the needed neighbour resolves as best when the target is not covered', () => {
+test('#331: inside the fade window the needed neighbour resolves as best when the target is not covered', async () => {
   // z10.75: active and target are drawing 1, the shared edge with 1.5 is at z11.
   // Drawing 1's tiles are missing while 1.5's are ready: best must consider the
   // needed set, not only the target, or nothing is shown (job 1583: best null).
   const zoom = second.zoom + 0.75;
-  const { managers, layers, handoff, update } = fakeMap(zoom, second, { covered: [third.id], moving: false });
+  const { managers, layers, handoff, update, fire } = fakeMap(zoom, second, { covered: [third.id], moving: false });
   update(zoom);
+  await fire('render');
   const debug = handoff.debug();
   assert.equal(debug.atEdge, true);
   assert.deepEqual(debug.needed, [second.id, third.id]);
@@ -289,13 +428,13 @@ test('#331: inside the fade window the needed neighbour resolves as best when th
   assert.equal(byId[`name-${second.id}`].minzoom, third.zoom - LETTER_FADE, 'the outgoing names keep their fade-out gate');
 });
 
-test('show() writes a layer gate only when it changes, so a move does not keep the style dirty', () => {
+test('show() writes a layer gate only when it changes, so a move does not keep the style dirty', async () => {
   // _updateSources runs show() every frame of a move. Assigning an unchanged
   // minzoom/maxzoom still marks the style changed, keeps isStyleLoaded() false and
   // forces symbol re-placement; the gates are constant inside a fade window, so a
   // repeated show() must write nothing.
   const zoom = third.zoom - LETTER_FADE / 2;
-  const { layers, update } = fakeMap(zoom, drawingAt(zoom));
+  const { layers, update, fire } = fakeMap(zoom, drawingAt(zoom));
   let writes = 0;
   for (const layer of layers) {
     for (const key of ['minzoom', 'maxzoom']) {
@@ -304,17 +443,38 @@ test('show() writes a layer gate only when it changes, so a move does not keep t
     }
   }
   update(zoom);
+  await fire('render');
   const first = writes;
   assert.ok(first > 0, 'the first update establishes the gates');
   update(zoom);
+  await fire('render');
   update(zoom);
+  await fire('render');
   assert.equal(writes, first, 'showing the same drawing at the same zoom writes no gate again');
+});
+
+test('#992: a layer gate change waits for the frame boundary, never applied mid-frame', async () => {
+  // A symbol layer that becomes visible inside style._updateSources is drawn
+  // after MapLibre has already placed and uploaded the frame, with a bucket
+  // that was empty at upload (the updateData crash). show() must only record
+  // the gate; it is written once the frame has been drawn.
+  const zoom = third.zoom - LETTER_FADE / 2; // inside the edge window: the neighbour's names turn on
+  const { layers, update, fire } = fakeMap(zoom, DRAWINGS[1], { moving: false });
+  const incoming = layers.find((l) => l.id === `name-${third.id}`);
+  assert.equal(incoming.minzoom, 24, 'the neighbour starts hidden');
+  update(zoom);
+  assert.equal(incoming.minzoom, 24, 'no gate is written while the frame is being drawn');
+  assert.equal(incoming.maxzoom, 24);
+  await fire('render');
+  assert.equal(incoming.minzoom, third.zoom - LETTER_FADE, 'the gate is written between frames');
+  assert.equal(incoming.maxzoom, third.zoom + LETTER_FADE);
 });
 
 test('#922/#923: at rest inside a fade band the labels settle on the active drawing with a short transition', async () => {
   const zoom = third.zoom; // a drawing boundary: both drawings' copies are at half opacity in the crossfade
-  const { layers, update, handoff } = fakeMap(zoom, third, { moving: false });
+  const { layers, update, fire, handoff } = fakeMap(zoom, third, { moving: false });
   update(zoom);
+  await fire('render');
   const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
   const activeName = byId[`name-${third.id}`];
   const neighbourName = byId[`name-${DRAWINGS[1].id}`];
@@ -354,8 +514,9 @@ test('#922/#923: the crossfade returns only while the camera zooms, and a pan ke
 
 test('#922/#923: a drawing that becomes ready at rest crossfades to the new active drawing, no instant hide', async () => {
   const ready = DRAWINGS[1]; // the drawing below the boundary, active while the incoming one is not covered
-  const { layers, update } = fakeMap(third.zoom, ready, { moving: false, covered: [ready.id, third.id] });
+  const { layers, update, fire } = fakeMap(third.zoom, ready, { moving: false, covered: [ready.id, third.id] });
   update(third.zoom);
+  await fire('render');
   const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
   assert.equal(byId[`name-${third.id}`].paint['text-opacity'], 1, 'the newly covered drawing becomes the rest drawing');
   assert.equal(byId[`name-${ready.id}`].paint['text-opacity'], 0, 'the old drawing fades out');

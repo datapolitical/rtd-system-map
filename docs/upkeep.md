@@ -20,7 +20,8 @@ September) and edits its map or republishes its feed now and then between.
    period that starts after the build. It rebuilds nothing.
    `node refresh/watch.mjs --dry-run` shows what it would say.
 2. In a worktree from main, run `npm run build:data`. It downloads RTD's
-   layers and GTFS, draws the five sheets and takes the loading pictures.
+   layers and GTFS, draws the five sheets, plans the ground's place names and
+   takes the loading pictures.
 3. Look at the result before deploying: `npm test`, the route check
    (`npm run check:accuracy`) against the last build's, and the sheets at
    phone size in both themes where the change is (new routes, moved stops, a
@@ -169,5 +170,10 @@ code. `node scripts/publish-check.mjs` run locally gives the same answer
 - An icon cropped from the map looked the same at two zooms: the map draws in
   steps, so a fractional zoom shows the same sheet. `scripts/icons.mjs` takes
   a wider square at the same zoom and shrinks it instead.
+- Planned place names never reached the live map (#1025): `build:data` and
+  `build:sheets` cut the ground tiles without running `build:basenames`
+  first, so `scripts/tiles.mjs` found no plan to bake and every place drew at
+  its centre. Both now plan before the tiles, and the publish check refuses a
+  deploy whose `basenames.json` is missing or planned on another ground.
 
 Add each new failure here with how it was found and fixed.

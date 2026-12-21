@@ -33,7 +33,7 @@ export function summarise(findings, families) {
   };
 }
 
-/** Does a finding fit a pin's `match`? kind, drawing (one or a list), near { lat, lon, km } of the finding's view, theme, severity, a target regex, and a measure condition: { path, lt|gt }. */
+/** Does a finding fit a pin's `match`? kind, drawing (one or a list), near { lat, lon, km } of the finding's view, theme, severity, a target regex, a measure condition { path, lt|gt }, and evidence { field: value } (a plant's own mark). */
 export function fits(match, f) {
   if (match.kind && f.kind !== match.kind) return false;
   if (match.drawing != null && ![match.drawing].flat().map(String).includes(String(f.drawing))) return false;
@@ -47,6 +47,8 @@ export function fits(match, f) {
   if (match.severity && f.severity !== match.severity) return false;
   if (match.target) { const re = new RegExp(match.target, 'i'); if (!re.test(String(f.target)) && !re.test(String(f.text ?? ''))) return false; }
   if (match.sub && f.sub !== match.sub) return false;
+  // A plant names itself in the finding's evidence, so its pin matches that one fault and not a real one of the same kind.
+  if (match.evidence) for (const [k, v] of Object.entries(match.evidence)) if (f.evidence?.[k] !== v) return false;
   if (match.measure) {
     const v = match.measure.path.split('.').reduce((o, k) => o?.[k], f.measure);
     if (typeof v !== 'number') return false;

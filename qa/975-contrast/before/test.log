@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: light: pressed mode ring stands 3:1 against the card
+not ok 1 - light: pressed mode ring stands 3:1 against the card
+  ---
+  duration_ms: 2.322997
+  type: 'test'
+  location: '/home/runner/work/rtd-system-map/rtd-system-map/test/light-indicators-contrast.test.mjs:97:3'
+  failureType: 'testCodeFailure'
+  error: 'light: ring {"r":22,"g":28,"b":40,"a":0.38} over the card is 2.36:1, under 3:1'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/rtd-system-map/rtd-system-map/test/light-indicators-contrast.test.mjs:100:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: light: the pressed Live dot and the card's live-departure dots stand 3:1
+not ok 2 - light: the pressed Live dot and the card's live-departure dots stand 3:1
+  ---
+  duration_ms: 1.502298
+  type: 'test'
+  location: '/home/runner/work/rtd-system-map/rtd-system-map/test/light-indicators-contrast.test.mjs:104:3'
+  failureType: 'testCodeFailure'
+  error: 'light: Live dot {"r":232,"g":154,"b":0,"a":1} on the pressed button is 1.74:1, under 3:1'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/rtd-system-map/rtd-system-map/test/light-indicators-contrast.test.mjs:109:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: light: the credit text meets 4.5:1 over its painted background
+not ok 3 - light: the credit text meets 4.5:1 over its painted background
+  ---
+  duration_ms: 0.967331
+  type: 'test'
+  location: '/home/runner/work/rtd-system-map/rtd-system-map/test/light-indicators-contrast.test.mjs:119:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    the light credit ground is opaque, so map features cannot show through under the text
+    
+    0.82 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0.82
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/rtd-system-map/rtd-system-map/test/light-indicators-contrast.test.mjs:124:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: dark: pressed mode ring stands 3:1 against the card
+ok 4 - dark: pressed mode ring stands 3:1 against the card
+  ---
+  duration_ms: 0.56915
+  type: 'test'
+  ...
+# Subtest: dark: the pressed Live dot and the card's live-departure dots stand 3:1
+ok 5 - dark: the pressed Live dot and the card's live-departure dots stand 3:1
+  ---
+  duration_ms: 1.168246
+  type: 'test'
+  ...
+# Subtest: dark: the credit text meets 4.5:1 over its painted background
+ok 6 - dark: the credit text meets 4.5:1 over its painted background
+  ---
+  duration_ms: 0.740199
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 3
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69.64081

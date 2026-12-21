@@ -84,7 +84,16 @@ export function openingRangeRequests(archives, tiles, baseUrl) {
 // it is exactly this range's length.
 export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed) {
   const source = new FetchSource(url);
+  // A host that answers a range request with the whole file (Cloudflare Pages
+  // does, and a dev server may) hands us the archive on every read. Keep the
+  // first answer and slice later ranges out of it: without this, one archive is
+  // downloaded again for its header, each directory and each tile. On a phone
+  // network that is the difference between a drawing arriving and never
+  // arriving (#1067: the landing drawing's 3.5 MB archive queued behind three
+  // full copies of another).
+  let whole = null;
   source.getBytes = async (offset, length, signal) => {
+    if (whole) return { data: whole.slice(offset, offset + length) };
     const range = `bytes=${offset}-${offset + length - 1}`;
     if (warmed && typeof warmed.get === 'function') {
       // The head script warms with page-relative URLs; the loader asks with absolute ones.
@@ -100,6 +109,7 @@ export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed) {
     const buf = await res.arrayBuffer();
     // A whole file sliced from a start past its end is the 416 a byte-serving host sends.
     if (res.status === 200 && length > 0 && offset >= buf.byteLength) throw new Error('Bad response code: 416');
+    if (res.status === 200) whole = buf;
     const data = res.status === 206 ? buf.slice(0, length) : buf.slice(offset, offset + length);
     const etag = res.headers.get('etag');
     return { data, etag: etag && !etag.startsWith('W/') ? etag : undefined };

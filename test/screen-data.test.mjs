@@ -63,6 +63,17 @@ test('pins: a plant counts only if found in the planted run and not in the clean
   assert.match(run({ x: { planted: [hit], clean: [hit] } }), /^missed/);
 });
 
+test('pins: a plant can name itself in the finding evidence, so it does not match a real fault of the same kind', () => {
+  const pin = { id: 'p', family: 'plants', plant: 'x', match: { kind: 'shape-direction', severity: 'fault', evidence: { plant: 'x' } } };
+  const marked = f('shape-direction', '1', null, 'fault', { evidence: { plant: 'x' } });
+  const real = f('shape-direction', '1', null, 'fault');
+  const run = (plants) => scoreDataPins({ pins: [pin], findings: [], plants, ran: new Set(['plants']) }).rows[0].result;
+  assert.equal(run({ x: { planted: [marked], clean: [real] } }), 'found');
+  assert.equal(run({ x: { planted: [real], clean: [real] } }), 'missed');
+  assert.ok(fits({ evidence: { plant: 'x' } }, marked));
+  assert.ok(!fits({ evidence: { plant: 'x' } }, real));
+});
+
 test('fits: kind, drawing, theme, severity, a target pattern and a measure condition', () => {
   const x = f('colour-ground', '0', 'A~river', 'fault', { theme: 'light', measure: { ratio: 1.54 } });
   assert.ok(fits({ kind: 'colour-ground', theme: 'light', severity: 'fault', target: '^A~', measure: { path: 'ratio', lt: 3 } }, x));

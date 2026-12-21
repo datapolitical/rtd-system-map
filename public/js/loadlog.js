@@ -198,6 +198,7 @@ function sheet() {
     #load-details h2 { margin: 0 0 4px; font: 600 17px system-ui, sans-serif; }
     #load-details p { margin: 0 0 10px; font: 13px/1.4 system-ui, sans-serif; color: var(--note, #656a74); }
     #load-details pre { margin: 0 0 12px; padding: 10px; max-height: 42vh; overflow: auto; font: 11px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-all; border-radius: 8px; background: color-mix(in srgb, var(--ground, #f5f3ef) 70%, var(--card, #fff)); }
+    #load-details pre:focus-visible { outline: 3px solid var(--ink, #161c28); outline-offset: -3px; border-radius: 8px; }
     #load-details .row { display: flex; gap: 8px; flex-wrap: wrap; }
     #load-details button { font: 600 14px system-ui, sans-serif; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--rim, #8b8f98); background: var(--card, #fff); color: var(--ink, #161c28); }
     #load-details button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
@@ -210,6 +211,16 @@ function sheet() {
   document.body.append(dlg);
   const said = dlg.querySelector('.said');
   const text = () => formatAll(read());
+  // Keep Tab inside the modal (#974): without this, Tab past Close leaves the dialog and lands
+  // on the page body, which has no focus ring. The stops are the log, then Share, Copy and Close.
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const stops = [...dlg.querySelectorAll('pre[tabindex], button')];
+    const i = stops.indexOf(document.activeElement);
+    const next = wrapTabIndex(i, stops.length, e.shiftKey);
+    e.preventDefault();
+    if (next >= 0) stops[next].focus();
+  });
   dlg.addEventListener('click', async (e) => {
     if (e.target === dlg) return dlg.close();
     const what = e.target.closest?.('button')?.dataset.do;
@@ -223,6 +234,14 @@ function sheet() {
     }
   });
   return dlg;
+}
+
+// The next stop in a list of `n` when Tab (or Shift+Tab) is pressed at index `i`; -1 when empty.
+// The modal dialog uses it to wrap from the last stop to the first and back.
+export function wrapTabIndex(i, n, backwards = false) {
+  if (n <= 0) return -1;
+  if (i < 0) return backwards ? n - 1 : 0;
+  return backwards ? (i - 1 + n) % n : (i + 1) % n;
 }
 
 export function openDetails(from) {
@@ -267,15 +286,9 @@ export function longPress(el, onLong, { ms = HOLD_MS, slop = SLOP, setTimer = se
 function wire() {
   const credit = document.getElementById('credit');
   if (!credit) return;
-  // Keyboard: the credit line takes focus, and Enter or Space on it (not on its links) opens the sheet.
-  credit.tabIndex = 0;
-  credit.setAttribute('aria-keyshortcuts', 'Enter');
-  credit.setAttribute('aria-description', 'Press Enter for load details');
-  credit.addEventListener('keydown', (e) => {
-    if (e.target === credit && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetails(credit); }
-  });
   // A plain tap: a "Details" button at the end of the line. A long press on a 10 px line is hard to
   // land and a phone may select the text instead (Chris, 2026-11-28), so the sheet has a visible way in.
+  // The button is the footer's one keyboard control (#974); the line itself is text, not a Tab stop.
   const sep = document.createElement('span');
   sep.className = 'sep';
   sep.setAttribute('aria-hidden', 'true');
@@ -284,7 +297,6 @@ function wire() {
   btn.type = 'button';
   btn.id = 'credit-details';
   btn.textContent = 'Details';
-  btn.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:6px 4px;margin:-6px 0;text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent';
   btn.addEventListener('click', () => openDetails(btn));
   credit.append(sep, btn);
   // A link that opens it: any address with ?details.
@@ -292,10 +304,10 @@ function wire() {
     const open = () => openDetails(btn);
     if (window.sheetsReady) setTimeout(open, 1500); else window.addEventListener('sheetsready', () => setTimeout(open, 1500), { once: true });
   }
-  // Touch and mouse: a long press anywhere on the line but a link.
-  longPress(credit, () => openDetails(credit));
+  // Touch and mouse: a long press anywhere on the line but a link or the button.
+  longPress(credit, () => openDetails(btn));
   // The browser's own menu on a long press (desktop right-click, some phones): open the sheet instead.
-  credit.addEventListener('contextmenu', (e) => { if (e.target.closest?.('a, button')) return; e.preventDefault(); openDetails(credit); });
+  credit.addEventListener('contextmenu', (e) => { if (e.target.closest?.('a, button')) return; e.preventDefault(); openDetails(btn); });
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {

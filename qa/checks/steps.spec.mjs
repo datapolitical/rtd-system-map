@@ -131,24 +131,62 @@ test('a map double tap zooms one level about the tapped point', async ({ sheetPa
 test('a continuous zoom sweep keeps a transit drawing visible through the handoffs', async ({ sheetPage }) => {
   const { page } = sheetPage;
   await open(sheetPage, DRAWINGS[0].zoom);
-  const frames = await page.evaluate(async () => {
+  // Hide everything a rider reads except the transit lines, so every
+  // non-background pixel below is transit ink and a blank handoff frame
+  // cannot hide behind the basemap. Nothing here changes what riders get.
+  await page.evaluate(() => {
     const map = window.sheetsMap;
-    const { zooms, ids } = window.sheetsZooms;
+    for (const { id, type, source } of map.getStyle().layers) {
+      const transit = type === 'line' && /^(rail|bus)-/.test(id) && source && !/^ground/.test(String(source));
+      if (type !== 'background' && !transit) map.setLayoutProperty(id, 'visibility', 'none');
+    }
+    map.triggerRepaint();
+  });
+  await sheetPage.settled();
+  const { frames, background } = await page.evaluate(async () => {
+    const map = window.sheetsMap;
+    const canvas = map.getCanvas();
+    // Read the canvas inside the render callback: that is the one moment the
+    // WebGL drawing buffer holds the frame. gl.readPixels comes back all zero
+    // under headless SwiftShader, so the read goes through a 2D copy instead.
+    const copy = document.createElement('canvas');
+    copy.width = 96;
+    copy.height = Math.max(1, Math.round(96 * canvas.clientHeight / canvas.clientWidth));
+    const ctx = copy.getContext('2d', { willReadFrequently: true });
+    const hex = map.getPaintProperty('ground', 'background-color');
+    const background = /^#[0-9a-f]{6}$/i.test(String(hex)) ? hex : null;
+    const ink = () => {
+      ctx.drawImage(canvas, 0, 0, copy.width, copy.height);
+      const { data } = ctx.getImageData(0, 0, copy.width, copy.height);
+      if (!background) {
+        const counts = new Map();
+        for (let i = 0; i < data.length; i += 4) {
+          const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
+        return data.length / 4 - Math.max(...counts.values());
+      }
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(background.slice(i, i + 2), 16));
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (Math.abs(data[i] - r) + Math.abs(data[i + 1] - g) + Math.abs(data[i + 2] - b) > 6) n++;
+      }
+      return n;
+    };
     const frames = [];
     const measure = () => {
       if (!map.isZooming()) return;
-      const at = map.getZoom();
-      const id = ids[Math.max(0, zooms.findLastIndex((z) => z <= at))];
-      const ink = map.queryRenderedFeatures({ layers: [`rail-${id}`, `bus-${id}`] }).length;
-      frames.push({ zoom: at, ink });
+      frames.push({ zoom: +map.getZoom().toFixed(3), ink: ink() });
     };
     map.on('render', measure);
     const ended = map.once('moveend');
     map.easeTo({ zoom: 16.5, duration: 7000, easing: (t) => t });
     await ended;
     map.off('render', measure);
-    return frames;
+    return { frames, background };
   });
+  const blank = frames.filter(({ ink }) => !ink);
+  console.log(`zoom sweep: ${frames.length} frames, background ${background}, ${blank.length} with no transit`);
   expect(frames.length).toBeGreaterThan(DRAWINGS.length);
-  expect(frames.filter(({ ink }) => !ink)).toEqual([]);
+  expect(blank.map(({ zoom }) => zoom), 'frames with no transit pixels').toEqual([]);
 });

@@ -13,6 +13,7 @@ GTFS feed (schedule, frequency) ─┼──> scripts/build-data.mjs
 basemap/ (committed OpenFreeMap) ┘         │
                                            ├──> scripts/lib/sheets.mjs draws the five sheets
                                            ├──> scripts/sheets.mjs writes public/data/sheet-*.geojson
+                                           ├──> scripts/basenames.mjs plans the ground's place names
                                            ├──> scripts/tiles.mjs cuts sheets and ground into public/tiles/
                                            ├──> scripts/live-tiles.mjs writes the relay's tile grid
                                            ├──> scripts/pack-tiles.mjs packs the tiles into PMTiles
@@ -40,9 +41,13 @@ public/js/sheets/ (plain ES modules)  <─────────────�
    `scripts/sheets.mjs` writes one GeoJSON sheet per scale plus the route
    lines used for selection. `npm run build:sheets` reruns this stage from the
    data already on disk.
-4. **Cut the tiles.** `scripts/tiles.mjs` turns the sheets, routes and the
-   committed basemap into `public/tiles/`; `scripts/pack-tiles.mjs` groups
-   them into a few PMTiles archives so a phone downloads small pieces.
+4. **Plan the place names, then cut the tiles.** `scripts/basenames.mjs`
+   places the ground's city, town, district and neighbourhood names against
+   every drawing, at one centre and side each, and writes
+   `public/data/basenames.json`; `scripts/tiles.mjs` turns the sheets, routes
+   and the committed basemap into `public/tiles/`, baking that plan into the
+   ground's place features on the way. `scripts/pack-tiles.mjs` groups them
+   into a few PMTiles archives so a phone downloads small pieces.
 5. **Record the opening view.** `scripts/poster-build.mjs` records the just
    built site so the first paint follows the drawing it goes with.
 6. **Publish.** `npm run build` runs the publish check against what is on
