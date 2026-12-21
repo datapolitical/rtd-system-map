@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { deltaMessage, withVehicles } from '../public/js/realtime.js';
 import { prepareInferenceIndex, serviceDayMidnightMs } from '../live/src/inference.mjs';
 import { makeInferenceService, withInference } from '../live/src/infer-run.mjs';
+import { makeGarageFlagger } from '../live/src/derived.mjs';
 import { buildTripInferenceIndex, feedRouteId } from '../scripts/lib/trip-inference-index.mjs';
 
 // A straight 10 km east-west shape, scheduled at 10 m/s, on the same local plane the matcher uses.
@@ -146,4 +147,13 @@ test('a bus at a garage is never given an inferred route; one the relay does not
   assert.equal(out.get('6323')?.[0], 'E', 'bus leaving the yard on a route can still be inferred');
   const none = await drive(rows, { trips, flagGarage: () => [false, null] });
   assert.equal(none.out.get('6322')?.[0], 'E', 'control: unflagged, the same bus is inferred');
+});
+
+test('the real garage flagger: a no-route bus inside a yard gets no inference; a routed, in-direction one there is not flagged', async () => {
+  const at = (id, route, dir, t) => { const r = row(id, route, route ? '116052861' : null, t, 90, { direction: dir }); r[5] = 40.0168; r[4] = -105.2485; return r; };
+  const trips = { E1: tripAgo('E', 600, 'Union Station') };
+  const { out } = await drive((t) => [at('7001', '', 'Unknown', t)], { trips, ticks: 3 });
+  assert.equal(out.has('7001'), false);
+  assert.equal(makeGarageFlagger()(at('7001', '', 'Unknown', NOW))[0], true);
+  assert.equal(makeGarageFlagger()(at('7002', 'MLX', 'South', NOW))[0], false);
 });

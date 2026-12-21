@@ -147,7 +147,10 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehicle
       // The relay's own garage flag (derived.mjs, the rule rtd-departures uses): a parked bus is never given a route.
       // A deadheading bus away from a yard, or one with a route on it, is not flagged, so it can still be inferred.
       if (garageOf(row)[0]) base.atGarage = true;
-      if (isCandidate(row)) {
+      if (base.atGarage) {
+        // Parked: no history, no candidate slot; the matcher still sees it (and drops it) so it clears its state.
+        vehicles.push({ ...base, tripId: null, routeId: '' });
+      } else if (isCandidate(row)) {
         if (candidates >= CANDIDATE_CAP) continue;
         candidates += 1;
         const h = history.get(id) ?? history.set(id, []).get(id);
