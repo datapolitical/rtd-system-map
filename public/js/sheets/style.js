@@ -1118,11 +1118,13 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
       // 16.6): instances landed twice as far apart as designed and lists lost placement wholesale
       // to the unseen keep-off marks around crowded hubs. Halve the spacing so instances land at
       // the design spacing at z16, and let the build's lists overlap like the homeless ones
-      // below: the build placed every one clear, so a collision must never silently drop it.
+      // below: the build placed every one clear (check:plan audits every pair), so a collision
+      // must never silently drop it. This holds on every drawing, not just sheet 4: the #952
+      // verification found five planned lists dropped at one z15 hub view (Mac job 2513).
       // A list still steps aside when its place falls outside the frame (at 16.6 the frame is
       // 1.52× narrower than at 16.0); pan or zoom out and it returns. That is geography, stated.
       layout: { 'symbol-placement': 'line', 'symbol-spacing': n === 4 ? 160 : sample({ 0: 0, 1: 0, 2: 200, 3: 260, 4: 320 }, sizing),
-        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
+        'text-allow-overlap': true,
         'text-field': ['case', ['has', 'street'], ['format', ['get', 'street'], { 'text-color': c.busStreetName, 'text-font': ['literal', FONT.regular] }, '\u2003', {}, ['concat', ['get', 'label'], omittedTail], {}], ['concat', ['get', 'label'], omittedTail]],
         'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-angle': 25, 'text-padding': 4,
         // The build says which side has room (`side` -1: below the figures, where a street runs close above).
@@ -1135,7 +1137,7 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     // farther off the street than a single row's, so the nearer row is where a single row would be.
     const busStack = (filter) => ({ filter,
       layout: { 'text-field': ['concat', ['get', 'label'], omittedTail], 'text-font': FONT.semibold, 'text-size': numberSize, 'text-max-width': 100, 'text-line-height': ROW_HEIGHT, 'text-justify': 'center', 'text-padding': 2,
-        ...(n === 4 ? { 'text-allow-overlap': true } : {}),
+        'text-allow-overlap': true,
         'text-rotate': ['get', 'angle'], 'text-rotation-alignment': 'map', 'text-letter-spacing': 0.02, 'symbol-sort-key': ['-', 0, ['get', 'n']],
         'text-offset': liftBeside(ROW_HEIGHT / 2) },
       paint: { 'text-color': textInk(c.number, onBus('label')), 'text-halo-color': c.ground, 'text-halo-width': 1.8 } });
