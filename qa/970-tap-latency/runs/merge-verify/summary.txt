@@ -1,0 +1,61 @@
+measure base light exit 0 (measure-base-light.log)
+  "88 ms /vendor/maplibre-gl.mjs parse",
+  "84.3 ms /vendor/maplibre-gl.mjs vl",
+  "71.5 ms /vendor/maplibre-gl.mjs Pt",
+  "62.3 ms /vendor/maplibre-gl.mjs updateBucketOpacities",
+  "49.5 ms /vendor/maplibre-gl.mjs commit",
+  "49.3 ms /vendor/maplibre-gl.mjs _markDuplicates",
+  "48 ms  (idle)",
+  "47 ms /vendor/maplibre-gl.mjs serialize",
+  "45 ms /vendor/maplibre-gl.mjs zu",
+  "39 ms /vendor/maplibre-gl.mjs yl"
+ ]
+}
+measure base dark exit 0 (measure-base-dark.log)
+  "88.5 ms /vendor/maplibre-gl.mjs e",
+  "84.3 ms /vendor/maplibre-gl.mjs vl",
+  "67.5 ms /vendor/maplibre-gl.mjs Pt",
+  "59.8 ms /vendor/maplibre-gl.mjs updateBucketOpacities",
+  "57 ms /vendor/maplibre-gl.mjs zu",
+  "52.3 ms /vendor/maplibre-gl.mjs commit",
+  "50.8 ms /vendor/maplibre-gl.mjs serialize",
+  "44.3 ms  (idle)",
+  "43.5 ms /vendor/maplibre-gl.mjs _markDuplicates",
+  "41.3 ms /vendor/maplibre-gl.mjs yl"
+ ]
+}
+measure final light exit 0 (measure-final-light.log)
+  "78 ms /vendor/maplibre-gl.mjs parse",
+  "76.5 ms /vendor/maplibre-gl.mjs vl",
+  "71.8 ms /vendor/maplibre-gl.mjs updateBucketOpacities",
+  "60 ms /vendor/maplibre-gl.mjs Pt",
+  "57.5 ms /vendor/maplibre-gl.mjs zu",
+  "52 ms /vendor/maplibre-gl.mjs _markDuplicates",
+  "51.3 ms  (idle)",
+  "49.5 ms /vendor/maplibre-gl.mjs serialize",
+  "48.8 ms /vendor/maplibre-gl.mjs commit",
+  "44 ms /vendor/maplibre-gl.mjs updateLayerOpacities"
+ ]
+}
+measure final dark exit 0 (measure-final-dark.log)
+  "79 ms /vendor/maplibre-gl.mjs parse",
+  "76 ms /vendor/maplibre-gl.mjs vl",
+  "68.8 ms /vendor/maplibre-gl.mjs updateBucketOpacities",
+  "67 ms /vendor/maplibre-gl.mjs Pt",
+  "58.5 ms /vendor/maplibre-gl.mjs zu",
+  "54.3 ms /vendor/maplibre-gl.mjs commit",
+  "53.3 ms /vendor/maplibre-gl.mjs serialize",
+  "49.8 ms /vendor/maplibre-gl.mjs _markDuplicates",
+  "47.3 ms  (idle)",
+  "40.8 ms /vendor/maplibre-gl.mjs placeLayerBucketPart"
+ ]
+}
+same.mjs exit 0
+light opening {"changedPx":0,"of":2330640,"maxChannelDiff":0}
+light z12 {"changedPx":0,"of":2330640,"maxChannelDiff":0}
+light z14 {"changedPx":0,"of":2330640,"maxChannelDiff":0}
+light z16 {"changedPx":0,"of":2330640,"maxChannelDiff":0}
+dark opening {"changedPx":0,"of":2330640,"maxChannelDiff":0}
+dark z12 {"changedPx":0,"of":2330640,"maxChannelDiff":0}
+dark z14 {"changedPx":0,"of":2330640,"maxChannelDiff":0}
+dark z16 {"changedPx":0,"of":2330640,"maxChannelDiff":0}

@@ -49,9 +49,17 @@ Files:
 
 ## Link-preview card
 
-`docs/social-preview.png` is the 1280 x 640 card for a link preview. It carries
-the map name, the address, "Unofficial" and "built from RTD's public data",
-and no personal name.
+The link preview the site serves is `public/og.png` (1200 x 630): central Denver
+on sheet 2 in the dark theme, with the interface hidden. The build takes it from
+the site it just built (`scripts/og-image.mjs`, run by `scripts/poster-build.mjs`)
+and gives the `og:image` link its hash as `?v=`, so an app that keeps a preview by
+address fetches the new one. `node scripts/og-image.mjs` makes it again by hand
+from the live site.
+
+`docs/social-preview.png` is a separate designed card, 1280 x 640 (GitHub's
+repository preview size). It carries the map name, the address, "Unofficial"
+and "built from RTD's public data", and no personal name. It is for the
+repository page and posts, not the link preview.
 
 ## Notes for whoever posts it
 

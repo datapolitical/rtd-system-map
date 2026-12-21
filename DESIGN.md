@@ -1220,15 +1220,20 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   `{"type":"trip","tripId":"<id>","stops":[{"stopId","stopName","stopSequence","status","predictedArrival","predictedDeparture","scheduledArrival","scheduledDeparture","lat","lng"}],"at":<ms>}`,
   or `{"type":"trip","tripId","error":"<short reason>"}` (`unavailable`,
   `timeout`, `too many requests`). Stops come from RTD's GraphQL `tripTimes`
-  (same key, header, 10-second timeout and key back-off as the vehicles; the key
-  never reaches a log or a message). `status` is RTD's `tripStopStatus`; times are
-  epoch milliseconds as RTD sends them, or null; an unknown trip is `stops: []`.
+  (same key, header and 10-second timeout as the vehicles; the key never reaches
+  a log or a message). `status` is RTD's `tripStopStatus`; times are epoch
+  milliseconds as RTD sends them, or null; an unknown trip is `stops: []`.
   If RTD's schema refuses the departure fields the query is retried without them
-  (departures null). One shared cache per trip for 15 seconds (`at` is when RTD
-  was asked), at most 200 trips, and one in-flight call per trip however many
-  sockets ask. Each socket may ask for a trip once every 2 seconds. A
-  GraphQL vehicle row also carries its headsign as element 12 (after
-  `VEHICLE_COLUMNS`; the page ignores it).
+  (departures null). A failure that is neither the key's (401/403) nor a timeout
+  is retried once, 250 ms later, inside the same request (decided 2026-12-20,
+  #1047); a 401/403, or a bad reply that survives the retry, starts the
+  vehicles' key back-off (5 minutes, doubling to 30). Every refusal is logged
+  with its reason (`no-key`, `backoff wait=Ns`, or the failure detail), so an
+  `unavailable` reply is never silent. One shared cache per trip for 15 seconds
+  (`at` is when RTD was asked), at most 200 trips, and one in-flight call per
+  trip however many sockets ask, retry included. Each socket may ask for a trip
+  once every 2 seconds. A GraphQL vehicle row also carries its headsign as
+  element 12 (after `VEHICLE_COLUMNS`; the page ignores it).
 - **Vehicle row fields (live/src/graphql.mjs).** Elements 0-11 are
   `VEHICLE_COLUMNS` (id, route, trip, direction, lon, lat, bearing, at,
   occupancy, stop, status, stop_sequence); 12 is the headsign or null; 13 is
@@ -2472,7 +2477,9 @@ both that file's and `scripts/lib/sheets.mjs`'s `SHEETS`): beside each bus
 street, on the side the build chose for that stretch, sits the list of
 every route that street carries, in one row, or in two stacked rows where
 one row is too long for its stretch, set clear of the line itself so no
-figure is cut by it. A stack's side is judged over the whole band its rows
+figure is cut by it, and never laid across another street's line, so its
+figures cannot read as that street's (#952). A stack's side is judged over
+the whole band its rows
 take, not the middle row alone, so a parallel street under either row
 counts as crowding it; where neither side is clear, the list is set in its
 shorter form in one row if that fits, else the street is not labelled on
@@ -3007,7 +3014,10 @@ How it is built:
   with a thin divider down its middle, so the sets read as one station's two
   platforms and not as lines running through. Where two or more lines end
   together at a bar, no letter can sit on a line near it, so the station's
-  name carries their letters in a small row beneath it: each side's lines
+  name carries their letters in a small group beside it (a row beneath it
+  where that is clear, else the clearest side that a phone can show), in
+  balanced rows of at most four, each chip spaced by its disc as drawn, rim
+  included: each side's lines
   together, by letter, the side with the first letter leading (a list, read
   as one, not the order the lines lie across the bar); a bar far from the station's first is named again with
   its own lines, and a near one puts its letters on the first name. A hall
