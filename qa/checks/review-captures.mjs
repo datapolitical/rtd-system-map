@@ -1,5 +1,5 @@
 import { checkURL } from '../../scripts/lib/ports.mjs';
-// The design review's fixed views (DESIGN.md, "Design review rubric"), both
+// Captures of the current sheet map's fixed views (DESIGN.md, "Design review rubric"), both
 // themes, on one contact sheet, so a builder or reviewer reads GitHub's
 // captures instead of taking their own.
 //
@@ -15,7 +15,8 @@ import path from 'node:path';
 import { chromium, devices } from '@playwright/test';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { stubAnalytics } from '../lib/analytics.mjs';
-import { mapPath } from '../lib/where.mjs';
+import { sheetPath } from '../lib/where.mjs';
+import { assertTransitRendered } from '../lib/transit-guard.mjs';
 
 const BASE = checkURL();
 const outIndex = process.argv.indexOf('--out');
@@ -47,16 +48,13 @@ try {
     const context = await browser.newContext({ ...phone, colorScheme: theme });
     const page = await context.newPage();
     await stubAnalytics(page);
-    await page.route('**/js/main.js', async (route) => {
-      const res = await route.fetch();
-      const body = (await res.text()).replace('loadWhenNeeded(map);', 'window.__map=map;loadWhenNeeded(map);');
-      await route.fulfill({ response: res, body });
-    });
     await page.addInitScript(() => { try { localStorage.setItem('live', 'off'); } catch {} });
     for (const v of views) {
-      await page.goto(`${BASE}${await mapPath(BASE)}#${v.zoom}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => window.__map && window.__map.loaded(), null, { timeout: 90_000 });
+      await page.goto(`${BASE}${await sheetPath(BASE)}#${v.zoom}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.sheetsReady && window.sheetsMap && window.sheetsMap.loaded(), null, { timeout: 90_000 });
       await page.waitForTimeout(2500);
+      // A review picture with no transit is not evidence (qa/lib/transit-guard.mjs).
+      await assertTransitRendered(page, { label: `review ${theme} ${v.name}` });
       const buf = await page.screenshot();
       const file = `${theme}-${v.name}.png`;
       fs.writeFileSync(path.join(OUT, file), buf);

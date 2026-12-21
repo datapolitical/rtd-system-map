@@ -1,0 +1,243 @@
+{
+  "label": "before",
+  "results": [
+    {
+      "name": "denver-z8.75-light.png",
+      "place": "denver",
+      "zoom": 8.75,
+      "theme": "light",
+      "places": [
+        "LAKEWOOD",
+        "PARKER"
+      ],
+      "transit": 2647,
+      "placeLayers": 16,
+      "rendered": 4087,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "denver-z10-light.png",
+      "place": "denver",
+      "zoom": 10,
+      "theme": "light",
+      "places": [
+        "LAKEWOOD",
+        "THORNTON",
+        "WHEAT RIDGE"
+      ],
+      "transit": 2623,
+      "placeLayers": 16,
+      "rendered": 4240,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "aurora-z8.75-light.png",
+      "place": "aurora",
+      "zoom": 8.75,
+      "theme": "light",
+      "places": [
+        "PARKER"
+      ],
+      "transit": 2355,
+      "placeLayers": 16,
+      "rendered": 3737,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "aurora-z10-light.png",
+      "place": "aurora",
+      "zoom": 10,
+      "theme": "light",
+      "places": [],
+      "transit": 1370,
+      "placeLayers": 16,
+      "rendered": 2834,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "boulder-z8.75-light.png",
+      "place": "boulder",
+      "zoom": 8.75,
+      "theme": "light",
+      "places": [
+        "BOULDER",
+        "LAKEWOOD",
+        "LONGMONT",
+        "NEDERLAND"
+      ],
+      "transit": 1782,
+      "placeLayers": 16,
+      "rendered": 3204,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "boulder-z10-light.png",
+      "place": "boulder",
+      "zoom": 10,
+      "theme": "light",
+      "places": [
+        "GUNBARREL",
+        "NIWOT"
+      ],
+      "transit": 398,
+      "placeLayers": 16,
+      "rendered": 1719,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "denver-z8.75-dark.png",
+      "place": "denver",
+      "zoom": 8.75,
+      "theme": "dark",
+      "places": [
+        "LAKEWOOD",
+        "PARKER"
+      ],
+      "transit": 2509,
+      "placeLayers": 16,
+      "rendered": 3949,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "denver-z10-dark.png",
+      "place": "denver",
+      "zoom": 10,
+      "theme": "dark",
+      "places": [
+        "LAKEWOOD",
+        "THORNTON",
+        "WHEAT RIDGE"
+      ],
+      "transit": 2443,
+      "placeLayers": 16,
+      "rendered": 4060,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "aurora-z8.75-dark.png",
+      "place": "aurora",
+      "zoom": 8.75,
+      "theme": "dark",
+      "places": [
+        "PARKER"
+      ],
+      "transit": 2217,
+      "placeLayers": 16,
+      "rendered": 3599,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "aurora-z10-dark.png",
+      "place": "aurora",
+      "zoom": 10,
+      "theme": "dark",
+      "places": [],
+      "transit": 1336,
+      "placeLayers": 16,
+      "rendered": 2800,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    },
+    {
+      "name": "boulder-z8.75-dark.png",
+      "place": "boulder",
+      "zoom": 8.75,
+      "theme": "dark",
+      "places": [
+        "BOULDER",
+        "LAKEWOOD",
+        "LONGMONT",
+        "NEDERLAND"
+      ],
+      "transit": 1664,
+      "placeLayers": 16,
+      "rendered": 3086,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "boulder-z10-dark.png",
+      "place": "boulder",
+      "zoom": 10,
+      "theme": "dark",
+      "places": [
+        "GUNBARREL",
+        "NIWOT"
+      ],
+      "transit": 398,
+      "placeLayers": 16,
+      "rendered": 1719,
+      "sources": [
+        "ground",
+        "ground-1",
+        "keep-off-controls",
+        "sheet-1"
+      ]
+    }
+  ],
+  "themeErrors": {
+    "light": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "dark": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+}

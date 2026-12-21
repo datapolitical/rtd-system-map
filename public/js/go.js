@@ -6,6 +6,7 @@
 // else. It is never returned inside anything that is stored, put in an address or sent.
 
 import { translateString } from './lang.js';
+import { ageText } from './age.js';
 
 /** Straight-line walking/vehicle distances are rough; these say how far Go looks, in metres. */
 export const VEHICLE_RADIUS_M = 1800;   // a vehicle further than this is not "around you" unless RTD predicts it at a near stop
@@ -229,11 +230,12 @@ export function bubbleWords(b) {
 /**
  * GeoJSON for the vehicles heading toward the rider: a point each, with its route number, the size of that number
  * and where its pointer sits (live.js adds the colour). The pointer's offset is in the pointer image's own units.
+ * `stale` marks a last position that is no longer current, so the map can fade it without moving it (#1019).
  */
-export function bubbleData(list) {
+export function bubbleData(list, { stale = false } = {}) {
   return { type: 'FeatureCollection', features: list.map((b, i) => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: b.at },
-    properties: { id: b.id, route: b.route, text: String(b.route), label: translateString(bubbleWords(b)), est: b.est, gold: !!b.gold, first: i === 0 && !b.rest, rest: !!b.rest, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
+    properties: { id: b.id, route: b.route, text: String(b.route), label: translateString(bubbleWords(b)), est: b.est, gold: !!b.gold, first: i === 0 && !b.rest, rest: !!b.rest, stale: !!stale, size: b.size ?? MARKER_TEXT.mine, tip: tipScale(b.size ?? MARKER_TEXT.mine),
       ...(b.bearing == null ? {} : { bearing: b.bearing, ...tipFor(b.route, b.bearing, b.size ?? MARKER_TEXT.mine) }) },
   })) };
 }
@@ -267,10 +269,26 @@ export function arrival(b) {
 }
 
 /**
+ * What a count may not be said from (#1019): the words for positions that are not current
+ * (`positionsState` in live-state.js), or null while they are. A stale snapshot gives its age;
+ * nothing yet gives loading, then unavailable. Never a number and never a zero.
+ */
+function notCurrent(live) {
+  if (!live || live.state === 'current') return null;
+  if (live.state === 'offline') return live.age == null ? 'You’re offline' : 'You’re offline. Showing the last positions';
+  if (live.state === 'stale') return `Live positions last updated ${ageText(live.age)}`;
+  if (live.state === 'waiting') return 'Loading live positions…';
+  return 'Live positions aren’t loading right now';
+}
+
+/**
  * Go's list: `rows` (one a route, soonest first, the picked route on top), and the `foot` under them: how many more
  * vehicles are coming than the rows show (else the nearest stop), the alerts nearby, and why this is from the map centre when it is.
+ * `live` is positionsState(): while positions are not current it names no arrivals and makes no claim about an empty street.
  */
-export function goList({ order, from, alerts = 0, why = '', stop = null, rows = LIST_ROWS }) {
+export function goList({ order, from, alerts = 0, why = '', stop = null, rows = LIST_ROWS, live = null }) {
+  const offline = notCurrent(live);
+  if (offline) return { title: offline, rows: [], foot: why, from };
   const each = soonestEach(order).slice(0, rows), more = order.length - each.length;
   const title = !order.length ? 'Nothing is heading this way right now' : from === 'rider' ? 'Coming toward you' : 'Coming toward the map centre';
   const foot = [more > 0 ? `+${more} more heading this way` : stop ? `Nearest stop: ${stop.name} · ${distanceText(stop.dist)}` : '',
@@ -278,9 +296,11 @@ export function goList({ order, from, alerts = 0, why = '', stop = null, rows = 
   return { title, rows: each.map(arrival), foot, from };
 }
 
-/** The words for Go's top line. `from` is 'rider' (location on) or 'map' (From here). */
-export function goLine({ from, heading, alerts }) {
+/** The words for Go's top line. `from` is 'rider' (location on) or 'map' (From here); `live` as for goList(). */
+export function goLine({ from, heading, alerts, live = null }) {
   const where = from === 'rider' ? 'Around you' : 'From here (map centre)';
+  const offline = notCurrent(live);
+  if (offline) return `${where} · ${offline}`;
   const buses = heading === 0 ? 'nothing heading this way' : `${heading} heading this way`;
   const warn = alerts ? ` · ${alerts} alert${alerts === 1 ? '' : 's'} nearby` : '';
   return `${where} · ${buses}${warn}`;

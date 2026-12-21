@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { readPack } from './lib/basemap.mjs';
 import { gunzipSync } from 'node:zlib';
 import { readdir } from 'node:fs/promises';
+import { openingTilePaths } from './lib/opening-tiles.mjs';
 
 const site = process.argv[2] ?? 'https://rtd-system-map.pages.dev/';
 const PAGE = fileURLToPath(new URL('../public/index.html', import.meta.url));
@@ -235,17 +236,7 @@ const ground = (await readPack())?.planet ?? '';
 // archives and this recorded view at the sizes the poster is recorded at; everything else
 // still resolves through the loader.
 async function openingRanges(view, earlyJson, archiveList) {
-  const [z, lat, lon] = view.split('/').map(Number);
-  const early = JSON.parse(earlyJson);
-  const paths = new Set();
-  for (const { width, height } of SIZES) for (const [name, tz] of Object.entries(early)) {
-    const n = 2 ** tz, size = (512 * 2 ** z) / n;
-    const cx = ((lon + 180) / 360) * n;
-    const cy = ((1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2) * n;
-    for (let x = Math.floor(cx - width / 2 / size); x <= Math.floor(cx + width / 2 / size); x++)
-      for (let y = Math.floor(cy - height / 2 / size); y <= Math.floor(cy + height / 2 / size); y++)
-        paths.add(`/tiles/${name}/${tz}/${x}/${y}.pbf`);
-  }
+  const paths = openingTilePaths({ view, early: JSON.parse(earlyJson), sizes: SIZES });
   const find = (family, tz, tx, ty) => archiveList.find((e) => e.family === family && tz >= e.minZoom && tz <= e.maxZoom && (!e.bounds || (() => {
     const sh = tz - e.refZoom, rx = sh >= 0 ? Math.floor(tx / 2 ** sh) : tx * 2 ** (-sh), ry = sh >= 0 ? Math.floor(ty / 2 ** sh) : ty * 2 ** (-sh);
     const [a, b, c, d] = e.bounds; return rx >= a && rx < c && ry >= b && ry < d;

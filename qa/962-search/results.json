@@ -1,0 +1,2354 @@
+{
+  "issue": 962,
+  "measuredAt": "2026-12-20T22:48:00.824Z",
+  "base": "http://127.0.0.1:8788",
+  "deployManifest": null,
+  "dataCounts": {
+    "routes": 119,
+    "stations": 77,
+    "facilities": 104,
+    "landmarks": 245,
+    "stops": 7579
+  },
+  "method": {
+    "device": "Chromium, iPhone 14 profile 390x844, light theme, touch",
+    "rightFirst": "expected result is the first row shown",
+    "rightTop3": "expected result is row 2 or 3 (in the first 3, not first)",
+    "missing": "expected result is absent or below row 3",
+    "mapMove": "right result if in top 3, else first row; map reset to opening view before each search; camera after selection"
+  },
+  "opening": {
+    "zoom": 10.25,
+    "center": [
+      -105.001777,
+      39.74593199061688
+    ]
+  },
+  "errors": [
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503",
+    "WebSocket connection to 'ws://127.0.0.1:8788/live/stream?for=card' failed: Error during WebSocket handshake: Unexpected response code: 503"
+  ],
+  "darkErrors": [],
+  "summary": {
+    "stations": {
+      "total": 15,
+      "first": 15,
+      "top3": 0,
+      "missing": 0
+    },
+    "routes": {
+      "total": 10,
+      "first": 10,
+      "top3": 0,
+      "missing": 0
+    },
+    "places": {
+      "total": 10,
+      "first": 10,
+      "top3": 0,
+      "missing": 0
+    },
+    "intersections": {
+      "total": 5,
+      "first": 5,
+      "top3": 0,
+      "missing": 0
+    },
+    "all": {
+      "total": 40,
+      "first": 40,
+      "top3": 0,
+      "missing": 0
+    }
+  },
+  "results": [
+    {
+      "id": "station-full-1",
+      "group": "stations",
+      "subtype": "full name",
+      "query": "Union Station",
+      "rule": "served rail station chosen by structure (hub, airport, university, field/arena, two-word name)",
+      "expect": {
+        "kind": "station",
+        "id": 89,
+        "name": "Union Station"
+      },
+      "top3": [
+        {
+          "label": "Union Station, Rail station, A, B, C, E, G, N, W",
+          "main": "Union Station",
+          "sub": "Rail station · A, B, C, E, G, N, W",
+          "kind": "station"
+        },
+        {
+          "label": "C Line, Union Station to Mineral, Every 15 min",
+          "main": "C Line",
+          "sub": "Union Station to Mineral · Every 15 min",
+          "kind": "route"
+        },
+        {
+          "label": "A Line, Union Station to Denver Airport, Every 15 min",
+          "main": "A Line",
+          "sub": "Union Station to Denver Airport · Every 15 min",
+          "kind": "route"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Union Station, Rail station, A, B, C, E, G, N, W",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -105.00067000000001,
+          39.753600000000006
+        ]
+      },
+      "movedMetres": 858,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Union Station",
+      "diagnostic": null
+    },
+    {
+      "id": "station-full-2",
+      "group": "stations",
+      "subtype": "full name",
+      "query": "Denver Airport",
+      "rule": "served rail station chosen by structure (hub, airport, university, field/arena, two-word name)",
+      "expect": {
+        "kind": "station",
+        "id": 221,
+        "name": "Denver Airport"
+      },
+      "top3": [
+        {
+          "label": "Denver Airport, Rail station, A",
+          "main": "Denver Airport",
+          "sub": "Rail station · A",
+          "kind": "station"
+        },
+        {
+          "label": "Denver International Airport, Landmark, 8500 Pena Blvd",
+          "main": "Denver International Airport",
+          "sub": "Landmark · 8500 Pena Blvd",
+          "kind": "place"
+        },
+        {
+          "label": "Route AL, Longmont / Denver Airport, Every 60 min",
+          "main": "Longmont / Denver Airport",
+          "sub": "Every 60 min",
+          "kind": "route"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Denver Airport, Rail station, A",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.67386099999999,
+          39.84717600000002
+        ]
+      },
+      "movedMetres": 30192,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Denver Airport",
+      "diagnostic": null
+    },
+    {
+      "id": "station-full-3",
+      "group": "stations",
+      "subtype": "full name",
+      "query": "University of Denver",
+      "rule": "served rail station chosen by structure (hub, airport, university, field/arena, two-word name)",
+      "expect": {
+        "kind": "station",
+        "id": 129,
+        "name": "University of Denver"
+      },
+      "top3": [
+        {
+          "label": "University of Denver, Rail station, E, T",
+          "main": "University of Denver",
+          "sub": "Rail station · E, T",
+          "kind": "station"
+        },
+        {
+          "label": "University of Denver Station Gate C, Stop 26299, Northbound",
+          "main": "University of Denver Station Gate C",
+          "sub": "Stop 26299 · Northbound",
+          "kind": "stop"
+        },
+        {
+          "label": "University of Denver Station Gate D, Stop 26307, Northbound",
+          "main": "University of Denver Station Gate D",
+          "sub": "Stop 26307 · Northbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 3,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "University of Denver, Rail station, E, T",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.96470099999999,
+          39.685238999999996
+        ]
+      },
+      "movedMetres": 7457,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "University of Denver",
+      "diagnostic": null
+    },
+    {
+      "id": "station-full-4",
+      "group": "stations",
+      "subtype": "full name",
+      "query": "Ball Arena / Elitch Gardens",
+      "rule": "served rail station chosen by structure (hub, airport, university, field/arena, two-word name)",
+      "expect": {
+        "kind": "station",
+        "id": 87,
+        "name": "Ball Arena / Elitch Gardens"
+      },
+      "top3": [
+        {
+          "label": "Ball Arena / Elitch Gardens, Rail station, C, E, W",
+          "main": "Ball Arena / Elitch Gardens",
+          "sub": "Rail station · C, E, W",
+          "kind": "station"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Ball Arena / Elitch Gardens, Rail station, C, E, W",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -105.00973499999998,
+          39.748603
+        ]
+      },
+      "movedMetres": 742,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Ball Arena / Elitch Gardens",
+      "diagnostic": null
+    },
+    {
+      "id": "station-full-5",
+      "group": "stations",
+      "subtype": "full name",
+      "query": "Arvada Ridge",
+      "rule": "served rail station chosen by structure (hub, airport, university, field/arena, two-word name)",
+      "expect": {
+        "kind": "station",
+        "id": 223,
+        "name": "Arvada Ridge"
+      },
+      "top3": [
+        {
+          "label": "Arvada Ridge, Rail station, G",
+          "main": "Arvada Ridge",
+          "sub": "Rail station · G",
+          "kind": "station"
+        },
+        {
+          "label": "Arvada Ridge Station Gate C, Stop 34523, Westbound",
+          "main": "Arvada Ridge Station Gate C",
+          "sub": "Stop 34523 · Westbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Arvada Ridge Station Gate D, Stop 34524, Westbound",
+          "main": "Arvada Ridge Station Gate D",
+          "sub": "Stop 34524 · Westbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 4,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Arvada Ridge, Rail station, G",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -105.111265,
+          39.792607000000004
+        ]
+      },
+      "movedMetres": 10701,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Arvada Ridge",
+      "diagnostic": null
+    },
+    {
+      "id": "station-partial-1",
+      "group": "stations",
+      "subtype": "first word only",
+      "query": "Arapahoe",
+      "rule": "first word of served station \"Arapahoe at Village Center\"",
+      "expect": {
+        "kind": "station",
+        "id": 2,
+        "name": "Arapahoe at Village Center"
+      },
+      "top3": [
+        {
+          "label": "Arapahoe at Village Center, Rail station, E, R, T",
+          "main": "Arapahoe at Village Center",
+          "sub": "Rail station · E, R, T",
+          "kind": "station"
+        },
+        {
+          "label": "Arapahoe Community College, Landmark, 2500 W College Dr",
+          "main": "Arapahoe Community College",
+          "sub": "Landmark · 2500 W College Dr",
+          "kind": "place"
+        },
+        {
+          "label": "Arapahoe High School, Landmark, 2201 E Dry Creek Rd",
+          "main": "Arapahoe High School",
+          "sub": "Landmark · 2201 E Dry Creek Rd",
+          "kind": "place"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Arapahoe at Village Center, Rail station, E, R, T",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.88853499999999,
+          39.600322000000006
+        ]
+      },
+      "movedMetres": 18870,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Arapahoe at Village Center",
+      "diagnostic": null
+    },
+    {
+      "id": "station-partial-2",
+      "group": "stations",
+      "subtype": "first word only",
+      "query": "Aurora",
+      "rule": "first word of served station \"Aurora Metro Center\"",
+      "expect": {
+        "kind": "station",
+        "id": 234,
+        "name": "Aurora Metro Center"
+      },
+      "top3": [
+        {
+          "label": "Aurora Metro Center, Rail station, R",
+          "main": "Aurora Metro Center",
+          "sub": "Rail station · R",
+          "kind": "station"
+        },
+        {
+          "label": "Aurora Municipal Center, Landmark, 15151 E Alameda Pkwy",
+          "main": "Aurora Municipal Center",
+          "sub": "Landmark · 15151 E Alameda Pkwy",
+          "kind": "place"
+        },
+        {
+          "label": "Aurora Central High School, Landmark, 11700 E 11Th Ave",
+          "main": "Aurora Central High School",
+          "sub": "Landmark · 11700 E 11Th Ave",
+          "kind": "place"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Aurora Metro Center, Rail station, R",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.81911300000002,
+          39.708740000000034
+        ]
+      },
+      "movedMetres": 16159,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Aurora Metro Center",
+      "diagnostic": null
+    },
+    {
+      "id": "station-partial-3",
+      "group": "stations",
+      "subtype": "first word only",
+      "query": "Empower",
+      "rule": "first word of served station \"Empower Field at Mile High\"",
+      "expect": {
+        "kind": "station",
+        "id": 86,
+        "name": "Empower Field at Mile High"
+      },
+      "top3": [
+        {
+          "label": "Empower Field at Mile High, Rail station, C, E, W",
+          "main": "Empower Field at Mile High",
+          "sub": "Rail station · C, E, W",
+          "kind": "station"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Empower Field at Mile High, Rail station, C, E, W",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -105.01327600000002,
+          39.74346800000001
+        ]
+      },
+      "movedMetres": 1021,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Empower Field at Mile High",
+      "diagnostic": null
+    },
+    {
+      "id": "station-partial-4",
+      "group": "stations",
+      "subtype": "first word only",
+      "query": "Nine",
+      "rule": "first word of served station \"Nine Mile\"",
+      "expect": {
+        "kind": "station",
+        "id": 32,
+        "name": "Nine Mile"
+      },
+      "top3": [
+        {
+          "label": "Nine Mile, Rail station, R",
+          "main": "Nine Mile",
+          "sub": "Rail station · R",
+          "kind": "station"
+        },
+        {
+          "label": "County Line, Rail station, E, R, T",
+          "main": "County Line",
+          "sub": "Rail station · E, R, T",
+          "kind": "station"
+        },
+        {
+          "label": "Nine Mile Station Gate A, Stop 18672, Northeast-bound",
+          "main": "Nine Mile Station Gate A",
+          "sub": "Stop 18672 · Northeast-bound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Nine Mile, Rail station, R",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.845125,
+          39.657589
+        ]
+      },
+      "movedMetres": 16616,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Nine Mile",
+      "diagnostic": null
+    },
+    {
+      "id": "station-partial-5",
+      "group": "stations",
+      "subtype": "first word only",
+      "query": "Pecos",
+      "rule": "first word of served station \"Pecos Junction\"",
+      "expect": {
+        "kind": "station",
+        "id": 226,
+        "name": "Pecos Junction"
+      },
+      "top3": [
+        {
+          "label": "Pecos Junction, Rail station, B, G",
+          "main": "Pecos Junction",
+          "sub": "Rail station · B, G",
+          "kind": "station"
+        },
+        {
+          "label": "Route 19, North Pecos , Every 30 min",
+          "main": "North Pecos ",
+          "sub": "Every 30 min",
+          "kind": "route"
+        },
+        {
+          "label": "Pecos St & Cherrywood Dr, Stop 33335, Northbound",
+          "main": "Pecos St & Cherrywood Dr",
+          "sub": "Stop 33335 · Northbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Pecos Junction, Rail station, B, G",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -105.00503700000002,
+          39.80513600000003
+        ]
+      },
+      "movedMetres": 6589,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Pecos Junction",
+      "diagnostic": null
+    },
+    {
+      "id": "station-typo-1",
+      "group": "stations",
+      "subtype": "misspelling",
+      "query": "Bellview",
+      "rule": "one vowel deleted from the longest word of served station \"Belleview\"",
+      "expect": {
+        "kind": "station",
+        "id": 125,
+        "name": "Belleview"
+      },
+      "top3": [
+        {
+          "label": "Belleview, Rail station, E, R, T",
+          "main": "Belleview",
+          "sub": "Rail station · E, R, T",
+          "kind": "station"
+        },
+        {
+          "label": "Route 73, Quebec Street, Every 15 min",
+          "main": "Quebec Street",
+          "sub": "Every 15 min",
+          "kind": "route"
+        },
+        {
+          "label": "Belleview Station Gate A, Stop 26293, Northbound",
+          "main": "Belleview Station Gate A",
+          "sub": "Stop 26293 · Northbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Belleview, Rail station, E, R, T",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.90451100000001,
+          39.627710000000064
+        ]
+      },
+      "movedMetres": 15559,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Belleview",
+      "diagnostic": null
+    },
+    {
+      "id": "station-typo-2",
+      "group": "stations",
+      "subtype": "misspelling",
+      "query": "Dry Crek",
+      "rule": "one vowel deleted from the longest word of served station \"Dry Creek\"",
+      "expect": {
+        "kind": "station",
+        "id": 122,
+        "name": "Dry Creek"
+      },
+      "top3": [
+        {
+          "label": "Dry Creek, Rail station, E, R, T",
+          "main": "Dry Creek",
+          "sub": "Rail station · E, R, T",
+          "kind": "station"
+        },
+        {
+          "label": "Dry Creek Dr & Nelson Rd, Stop 24834, Northbound",
+          "main": "Dry Creek Dr & Nelson Rd",
+          "sub": "Stop 24834 · Northbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Dry Creek Station Gate C, Stop 26346, Westbound",
+          "main": "Dry Creek Station Gate C",
+          "sub": "Stop 26346 · Westbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Dry Creek, Rail station, E, R, T",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.876779,
+          39.579065000000014
+        ]
+      },
+      "movedMetres": 21419,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Dry Creek",
+      "diagnostic": null
+    },
+    {
+      "id": "station-typo-3",
+      "group": "stations",
+      "subtype": "misspelling",
+      "query": "Garrson",
+      "rule": "one vowel deleted from the longest word of served station \"Garrison\"",
+      "expect": {
+        "kind": "station",
+        "id": 180,
+        "name": "Garrison"
+      },
+      "top3": [
+        {
+          "label": "Garrison, Rail station, W",
+          "main": "Garrison",
+          "sub": "Rail station · W",
+          "kind": "station"
+        },
+        {
+          "label": "Garrison St & Brooks Dr, Stop 14036, Northbound",
+          "main": "Garrison St & Brooks Dr",
+          "sub": "Stop 14036 · Northbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Garrison St & Brooks Dr, Stop 14037, Southbound",
+          "main": "Garrison St & Brooks Dr",
+          "sub": "Stop 14037 · Southbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Garrison, Rail station, W",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -105.09947999999997,
+          39.73653900000002
+        ]
+      },
+      "movedMetres": 8419,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Garrison",
+      "diagnostic": null
+    },
+    {
+      "id": "station-typo-4",
+      "group": "stations",
+      "subtype": "misspelling",
+      "query": "Orchrd",
+      "rule": "one vowel deleted from the longest word of served station \"Orchard\"",
+      "expect": {
+        "kind": "station",
+        "id": 124,
+        "name": "Orchard"
+      },
+      "top3": [
+        {
+          "label": "Orchard, Rail station, E, R, T",
+          "main": "Orchard",
+          "sub": "Rail station · E, R, T",
+          "kind": "station"
+        },
+        {
+          "label": "The Orchard Town Center, Landmark, 14584 Orchard Pkwy",
+          "main": "The Orchard Town Center",
+          "sub": "Landmark · 14584 Orchard Pkwy",
+          "kind": "place"
+        },
+        {
+          "label": "Walmart 136th and Orchard, Landmark, 200 W 136th Ave",
+          "main": "Walmart 136th and Orchard",
+          "sub": "Landmark · 200 W 136th Ave",
+          "kind": "place"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Orchard, Rail station, E, R, T",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.89610900000002,
+          39.61337
+        ]
+      },
+      "movedMetres": 17293,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Orchard",
+      "diagnostic": null
+    },
+    {
+      "id": "station-typo-5",
+      "group": "stations",
+      "subtype": "misspelling",
+      "query": "Sky Rige",
+      "rule": "one vowel deleted from the longest word of served station \"Sky Ridge\"",
+      "expect": {
+        "kind": "station",
+        "id": 248,
+        "name": "Sky Ridge"
+      },
+      "top3": [
+        {
+          "label": "Sky Ridge, Rail station, E, R",
+          "main": "Sky Ridge",
+          "sub": "Rail station · E, R",
+          "kind": "station"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Sky Ridge, Rail station, E, R",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.87027899999998,
+          39.53237200000001
+        ]
+      },
+      "movedMetres": 26281,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Sky Ridge",
+      "diagnostic": null
+    },
+    {
+      "id": "route-1",
+      "group": "routes",
+      "subtype": "numeric",
+      "query": "11",
+      "rule": "numeric chosen evenly from the live directory's 110 routes",
+      "expect": {
+        "kind": "route",
+        "route": "11",
+        "mode": "bus",
+        "name": "Mississippi Avenue"
+      },
+      "top3": [
+        {
+          "label": "Route 11, Mississippi Avenue, Every 30 min",
+          "main": "Mississippi Avenue",
+          "sub": "Every 30 min",
+          "kind": "route"
+        },
+        {
+          "label": "Route 112, West 112th Avenue, Every 60 min",
+          "main": "West 112th Avenue",
+          "sub": "Every 60 min",
+          "kind": "route"
+        },
+        {
+          "label": "Route 116X, South Simms Express, Rush hours only",
+          "main": "South Simms Express",
+          "sub": "Rush hours only",
+          "kind": "route"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Route 11, Mississippi Avenue, Every 30 min",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 8.498135999192588,
+        "center": [
+          -104.952,
+          39.585700066899705
+        ]
+      },
+      "movedMetres": 18319,
+      "zoomFrom": 10.25,
+      "zoomTo": 8.498,
+      "pick": {
+        "mode": "bus",
+        "route": "11"
+      },
+      "card": "Mississippi Avenue",
+      "diagnostic": null
+    },
+    {
+      "id": "route-2",
+      "group": "routes",
+      "subtype": "numeric",
+      "query": "37",
+      "rule": "numeric chosen evenly from the live directory's 110 routes",
+      "expect": {
+        "kind": "route",
+        "route": "37",
+        "mode": "bus",
+        "name": "Smith Road Industrial"
+      },
+      "top3": [
+        {
+          "label": "Route 37, Smith Road Industrial, Every 51 min",
+          "main": "Smith Road Industrial",
+          "sub": "Every 51 min",
+          "kind": "route"
+        },
+        {
+          "label": "Baseline Rd & 37th St, Stop 12346, Eastbound",
+          "main": "Baseline Rd & 37th St",
+          "sub": "Stop 12346 · Eastbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Havana St & 37th Ave, Stop 23425, Northbound",
+          "main": "Havana St & 37th Ave",
+          "sub": "Stop 23425 · Northbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 4,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Route 37, Smith Road Industrial, Every 51 min",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 9.24351257563899,
+        "center": [
+          -104.86358,
+          39.70591281236028
+        ]
+      },
+      "movedMetres": 12629,
+      "zoomFrom": 10.25,
+      "zoomTo": 9.244,
+      "pick": {
+        "mode": "bus",
+        "route": "37"
+      },
+      "card": "Smith Road Industrial",
+      "diagnostic": null
+    },
+    {
+      "id": "route-3",
+      "group": "routes",
+      "subtype": "numeric",
+      "query": "80",
+      "rule": "numeric chosen evenly from the live directory's 110 routes",
+      "expect": {
+        "kind": "route",
+        "route": "80",
+        "mode": "bus",
+        "name": "80th Avenue"
+      },
+      "top3": [
+        {
+          "label": "Route 80, 80th Avenue, Every 60 min",
+          "main": "80th Avenue",
+          "sub": "Every 60 min",
+          "kind": "route"
+        },
+        {
+          "label": "80th Ave & Hollywood St, Stop 22956, Eastbound",
+          "main": "80th Ave & Hollywood St",
+          "sub": "Stop 22956 · Eastbound",
+          "kind": "stop"
+        },
+        {
+          "label": "80th Ave & Hollywood St, Stop 22981, Westbound",
+          "main": "80th Ave & Hollywood St",
+          "sub": "Stop 22981 · Westbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Route 80, 80th Avenue, Every 60 min",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 9.51674888465143,
+        "center": [
+          -105.01572999999999,
+          39.77092764000392
+        ]
+      },
+      "movedMetres": 3024,
+      "zoomFrom": 10.25,
+      "zoomTo": 9.517,
+      "pick": {
+        "mode": "bus",
+        "route": "80"
+      },
+      "card": "80th Avenue",
+      "diagnostic": null
+    },
+    {
+      "id": "route-4",
+      "group": "routes",
+      "subtype": "numeric",
+      "query": "208",
+      "rule": "numeric chosen evenly from the live directory's 110 routes",
+      "expect": {
+        "kind": "route",
+        "route": "208",
+        "mode": "bus",
+        "name": "Iris / Valmont"
+      },
+      "top3": [
+        {
+          "label": "Route 208, Iris / Valmont, Every 60 min",
+          "main": "Iris / Valmont",
+          "sub": "Every 60 min",
+          "kind": "route"
+        },
+        {
+          "label": "42nd Ave & Lisbon St, Stop 20855, Eastbound",
+          "main": "42nd Ave & Lisbon St",
+          "sub": "Stop 20855 · Eastbound",
+          "kind": "stop"
+        },
+        {
+          "label": "45th Ave & Andes Ct, Stop 20846, Eastbound",
+          "main": "45th Ave & Andes Ct",
+          "sub": "Stop 20846 · Eastbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Route 208, Iris / Valmont, Every 60 min",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 10.822855758862007,
+        "center": [
+          -105.253375,
+          40.00240528334683
+        ]
+      },
+      "movedMetres": 35697,
+      "zoomFrom": 10.25,
+      "zoomTo": 10.823,
+      "pick": {
+        "mode": "bus",
+        "route": "208"
+      },
+      "card": "Iris / Valmont",
+      "diagnostic": null
+    },
+    {
+      "id": "route-5",
+      "group": "routes",
+      "subtype": "number with letters",
+      "query": "3L",
+      "rule": "number with letters chosen evenly from the live directory's 110 routes",
+      "expect": {
+        "kind": "route",
+        "route": "3L",
+        "mode": "bus",
+        "name": "East Alameda Limited"
+      },
+      "top3": [
+        {
+          "label": "Route 3L, East Alameda Limited, Rush hours only",
+          "main": "East Alameda Limited",
+          "sub": "Rush hours only",
+          "kind": "route"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Route 3L, East Alameda Limited, Rush hours only",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 9.133619937381635,
+        "center": [
+          -104.904195,
+          39.65006118798908
+        ]
+      },
+      "movedMetres": 13540,
+      "zoomFrom": 10.25,
+      "zoomTo": 9.134,
+      "pick": {
+        "mode": "bus",
+        "route": "3L"
+      },
+      "card": "East Alameda Limited",
+      "diagnostic": null
+    },
+    {
+      "id": "route-6",
+      "group": "routes",
+      "subtype": "number with letters",
+      "query": "93L",
+      "rule": "number with letters chosen evenly from the live directory's 110 routes",
+      "expect": {
+        "kind": "route",
+        "route": "93L",
+        "mode": "bus",
+        "name": "N Colorado Blvd Limited"
+      },
+      "top3": [
+        {
+          "label": "Route 93L, N Colorado Blvd Limited, Every 60 min",
+          "main": "N Colorado Blvd Limited",
+          "sub": "Every 60 min",
+          "kind": "route"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Route 93L, N Colorado Blvd Limited, Every 60 min",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 10.554710926034355,
+        "center": [
+          -104.954095,
+          39.87268354325053
+        ]
+      },
+      "movedMetres": 14671,
+      "zoomFrom": 10.25,
+      "zoomTo": 10.555,
+      "pick": {
+        "mode": "bus",
+        "route": "93L"
+      },
+      "card": "N Colorado Blvd Limited",
+      "diagnostic": null
+    },
+    {
+      "id": "route-7",
+      "group": "routes",
+      "subtype": "number with letters",
+      "query": "145X",
+      "rule": "number with letters chosen evenly from the live directory's 110 routes",
+      "expect": {
+        "kind": "route",
+        "route": "145X",
+        "mode": "bus",
+        "name": "Brighton / Denver Airport "
+      },
+      "top3": [
+        {
+          "label": "Route 145X, Brighton / Denver Airport , Rush hours only",
+          "main": "Brighton / Denver Airport ",
+          "sub": "Rush hours only",
+          "kind": "route"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Route 145X, Brighton / Denver Airport , Rush hours only",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 9.304160982109003,
+        "center": [
+          -104.746255,
+          39.84276402472764
+        ]
+      },
+      "movedMetres": 24342,
+      "zoomFrom": 10.25,
+      "zoomTo": 9.304,
+      "pick": {
+        "mode": "bus",
+        "route": "145X"
+      },
+      "card": "Brighton / Denver Airport ",
+      "diagnostic": null
+    },
+    {
+      "id": "route-8",
+      "group": "routes",
+      "subtype": "rail letter",
+      "query": "C",
+      "rule": "rail letter chosen evenly from the live directory's 9 routes",
+      "expect": {
+        "kind": "route",
+        "route": "C",
+        "mode": "rail",
+        "name": "Union Station to Mineral Station"
+      },
+      "top3": [
+        {
+          "label": "C Line, Union Station to Mineral, Every 15 min",
+          "main": "C Line",
+          "sub": "Union Station to Mineral · Every 15 min",
+          "kind": "route"
+        },
+        {
+          "label": "Route CV, Pine Junction / Conifer / Denver, Rush hours only",
+          "main": "Pine Junction / Conifer / Denver",
+          "sub": "Rush hours only",
+          "kind": "route"
+        },
+        {
+          "label": "Route 40, Colorado Boulevard, Every 15 min",
+          "main": "Colorado Boulevard",
+          "sub": "Every 15 min",
+          "kind": "route"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "C Line, Union Station to Mineral, Every 15 min",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 10.198963088289982,
+        "center": [
+          -105.007131,
+          39.63573724158675
+        ]
+      },
+      "movedMetres": 12262,
+      "zoomFrom": 10.25,
+      "zoomTo": 10.199,
+      "pick": {
+        "mode": "rail",
+        "route": "C"
+      },
+      "card": "C Line",
+      "diagnostic": null
+    },
+    {
+      "id": "route-9",
+      "group": "routes",
+      "subtype": "rail letter",
+      "query": "R",
+      "rule": "rail letter chosen evenly from the live directory's 9 routes",
+      "expect": {
+        "kind": "route",
+        "route": "R",
+        "mode": "rail",
+        "name": "RidgeGate Parkway Station to Peoria Station"
+      },
+      "top3": [
+        {
+          "label": "R Line, Peoria to RidgeGate, Every 15 min",
+          "main": "R Line",
+          "sub": "Peoria to RidgeGate · Every 15 min",
+          "kind": "route"
+        },
+        {
+          "label": "Route RX, Brighton / Denver Express, Rush hours only",
+          "main": "Brighton / Denver Express",
+          "sub": "Rush hours only",
+          "kind": "route"
+        },
+        {
+          "label": "C Line, Union Station to Mineral, Every 15 min",
+          "main": "C Line",
+          "sub": "Union Station to Mineral · Every 15 min",
+          "kind": "route"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "R Line, Peoria to RidgeGate, Every 15 min",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 9.705211829018173,
+        "center": [
+          -104.8630835,
+          39.598892804024416
+        ]
+      },
+      "movedMetres": 20205,
+      "zoomFrom": 10.25,
+      "zoomTo": 9.705,
+      "pick": {
+        "mode": "rail",
+        "route": "R"
+      },
+      "card": "R Line",
+      "diagnostic": null
+    },
+    {
+      "id": "route-10",
+      "group": "routes",
+      "subtype": "named route",
+      "query": "FreeRide",
+      "rule": "named route chosen evenly from the live directory's 110 routes",
+      "expect": {
+        "kind": "route",
+        "route": "FreeRide",
+        "mode": "bus",
+        "name": "16th Street FreeRide"
+      },
+      "top3": [
+        {
+          "label": "Route FreeRide, 16th Street FreeRide, Every 3 min",
+          "main": "16th Street FreeRide",
+          "sub": "Every 3 min",
+          "kind": "route"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Route FreeRide, 16th Street FreeRide, Every 3 min",
+        "kind": "route",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 12.940212663733456,
+        "center": [
+          -104.99526,
+          39.74324080199176
+        ]
+      },
+      "movedMetres": 632,
+      "zoomFrom": 10.25,
+      "zoomTo": 12.94,
+      "pick": {
+        "mode": "bus",
+        "route": "FreeRide"
+      },
+      "card": "16th Street FreeRide",
+      "diagnostic": null
+    },
+    {
+      "id": "place-1",
+      "group": "places",
+      "subtype": "stadium",
+      "query": "Coors Field",
+      "rule": "highest-ranked \"stadium\" landmark in the live landmarks file",
+      "expect": {
+        "kind": "place",
+        "name": "Coors Field",
+        "exactOrPrefix": true,
+        "downtown": false
+      },
+      "top3": [
+        {
+          "label": "Coors Field, Landmark, Blake St @ 20th St",
+          "main": "Coors Field",
+          "sub": "Landmark · Blake St @ 20th St",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Coors Field, Landmark, Blake St @ 20th St",
+        "kind": "place",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.99430000000001,
+          39.75434000000001
+        ]
+      },
+      "movedMetres": 1133,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Coors Field",
+      "diagnostic": null
+    },
+    {
+      "id": "place-2",
+      "group": "places",
+      "subtype": "stadium",
+      "query": "Empower Field at Mile High",
+      "rule": "current name of the highest-ranked \"stadium\" landmark \"Sports Authority Field\" from the served station at the same venue in the live directory",
+      "expect": {
+        "kind": "place",
+        "name": "Empower Field at Mile High",
+        "exactOrPrefix": true,
+        "downtown": false
+      },
+      "top3": [
+        {
+          "label": "Empower Field at Mile High, Rail station, C, E, W",
+          "main": "Empower Field at Mile High",
+          "sub": "Rail station · C, E, W",
+          "kind": "station"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Empower Field at Mile High, Rail station, C, E, W",
+        "kind": "station",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -105.01327600000002,
+          39.74346800000001
+        ]
+      },
+      "movedMetres": 1021,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Empower Field at Mile High",
+      "diagnostic": null
+    },
+    {
+      "id": "place-3",
+      "group": "places",
+      "subtype": "campus",
+      "query": "Emily Griffith Technical College",
+      "rule": "highest-ranked \"campus\" landmark in the live landmarks file",
+      "expect": {
+        "kind": "place",
+        "name": "Emily Griffith Technical College",
+        "exactOrPrefix": true,
+        "downtown": false
+      },
+      "top3": [
+        {
+          "label": "Emily Griffith Technical College, Landmark, 1860 Lincoln St",
+          "main": "Emily Griffith Technical College",
+          "sub": "Landmark · 1860 Lincoln St",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Emily Griffith Technical College, Landmark, 1860 Lincoln St",
+        "kind": "place",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.98608999999999,
+          39.74570000000003
+        ]
+      },
+      "movedMetres": 1341,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Emily Griffith Technical College",
+      "diagnostic": null
+    },
+    {
+      "id": "place-4",
+      "group": "places",
+      "subtype": "university",
+      "query": "Regis University",
+      "rule": "highest-ranked \"university\" landmark in the live landmarks file",
+      "expect": {
+        "kind": "place",
+        "name": "Regis University",
+        "exactOrPrefix": true,
+        "downtown": false
+      },
+      "top3": [
+        {
+          "label": "Regis University, Landmark, 3333  Regis Blvd",
+          "main": "Regis University",
+          "sub": "Landmark · 3333  Regis Blvd",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Regis University, Landmark, 3333  Regis Blvd",
+        "kind": "place",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -105.03233999999998,
+          39.78762000000003
+        ]
+      },
+      "movedMetres": 5321,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Regis University",
+      "diagnostic": null
+    },
+    {
+      "id": "place-5",
+      "group": "places",
+      "subtype": "airport",
+      "query": "Denver International Airport",
+      "rule": "highest-ranked \"airport\" landmark in the live landmarks file",
+      "expect": {
+        "kind": "place",
+        "name": "Denver International Airport",
+        "exactOrPrefix": true,
+        "downtown": false
+      },
+      "top3": [
+        {
+          "label": "Denver International Airport, Landmark, 8500 Pena Blvd",
+          "main": "Denver International Airport",
+          "sub": "Landmark · 8500 Pena Blvd",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Denver International Airport, Landmark, 8500 Pena Blvd",
+        "kind": "place",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.67487,
+          39.84952000000001
+        ]
+      },
+      "movedMetres": 30210,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Denver International Airport",
+      "diagnostic": null
+    },
+    {
+      "id": "place-6",
+      "group": "places",
+      "subtype": "museum",
+      "query": "Denver Art Museum",
+      "rule": "highest-ranked \"museum\" landmark in the live landmarks file",
+      "expect": {
+        "kind": "place",
+        "name": "Denver Art Museum",
+        "exactOrPrefix": true,
+        "downtown": false
+      },
+      "top3": [
+        {
+          "label": "Denver Art Museum, Landmark, 100 W 14Th Ave",
+          "main": "Denver Art Museum",
+          "sub": "Landmark · 100 W 14Th Ave",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Denver Art Museum, Landmark, 100 W 14Th Ave",
+        "kind": "place",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.98951999999997,
+          39.73737
+        ]
+      },
+      "movedMetres": 1416,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Denver Art Museum",
+      "diagnostic": null
+    },
+    {
+      "id": "place-7",
+      "group": "places",
+      "subtype": "zoo",
+      "query": "Denver Zoo",
+      "rule": "highest-ranked \"zoo\" landmark in the live landmarks file",
+      "expect": {
+        "kind": "place",
+        "name": "Denver Zoo",
+        "exactOrPrefix": true,
+        "downtown": false
+      },
+      "top3": [
+        {
+          "label": "Denver Zoo, Landmark, 2300 Steele St",
+          "main": "Denver Zoo",
+          "sub": "Landmark · 2300 Steele St",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Denver Zoo, Landmark, 2300 Steele St",
+        "kind": "place",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.94844999999998,
+          39.75116000000003
+        ]
+      },
+      "movedMetres": 4596,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Denver Zoo",
+      "diagnostic": null
+    },
+    {
+      "id": "place-8",
+      "group": "places",
+      "subtype": "garden",
+      "query": "Denver Botanic Gardens",
+      "rule": "highest-ranked \"garden\" landmark in the live landmarks file",
+      "expect": {
+        "kind": "place",
+        "name": "Denver Botanic Gardens",
+        "exactOrPrefix": true,
+        "downtown": false
+      },
+      "top3": [
+        {
+          "label": "Denver Botanic Gardens, Landmark, York St @ E 9Th Ave",
+          "main": "Denver Botanic Gardens",
+          "sub": "Landmark · York St @ E 9Th Ave",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Denver Botanic Gardens, Landmark, York St @ E 9Th Ave",
+        "kind": "place",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.96019000000001,
+          39.73049999999995
+        ]
+      },
+      "movedMetres": 3948,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Denver Botanic Gardens",
+      "diagnostic": null
+    },
+    {
+      "id": "place-9",
+      "group": "places",
+      "subtype": "mall",
+      "query": "Cherry Creek Mall",
+      "rule": "highest-ranked \"mall\" landmark in the live landmarks file",
+      "expect": {
+        "kind": "place",
+        "name": "Cherry Creek Mall",
+        "exactOrPrefix": true,
+        "downtown": false
+      },
+      "top3": [
+        {
+          "label": "Cherry Creek Mall, Landmark, 2350 E 1St Ave",
+          "main": "Cherry Creek Mall",
+          "sub": "Landmark · 2350 E 1St Ave",
+          "kind": "place"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Cherry Creek Mall, Landmark, 2350 E 1St Ave",
+        "kind": "place",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.95368000000002,
+          39.71799999999999
+        ]
+      },
+      "movedMetres": 5154,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Cherry Creek Mall",
+      "diagnostic": null
+    },
+    {
+      "id": "place-10",
+      "group": "places",
+      "subtype": "downtown",
+      "query": "Downtown",
+      "rule": "the word \"Downtown\" from the live landmark \"Downtown Aquarium\"; right result is Denver's downtown area (the basemap's Upper/Lower Downtown)",
+      "expect": {
+        "kind": "place",
+        "name": "Downtown Denver",
+        "exactOrPrefix": false,
+        "downtown": true
+      },
+      "top3": [
+        {
+          "label": "Downtown Denver, Area, Denver",
+          "main": "Downtown Denver",
+          "sub": "Area · Denver",
+          "kind": "place"
+        },
+        {
+          "label": "Downtown Aquarium, Landmark, 700 Water St",
+          "main": "Downtown Aquarium",
+          "sub": "Landmark · 700 Water St",
+          "kind": "place"
+        },
+        {
+          "label": "Littleton / Downtown, Rail station, C",
+          "main": "Littleton / Downtown",
+          "sub": "Rail station · C",
+          "kind": "station"
+        }
+      ],
+      "allCount": 8,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Downtown Denver, Area, Denver",
+        "kind": "place",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 13,
+        "center": [
+          -104.99601000000001,
+          39.749000000000024
+        ]
+      },
+      "movedMetres": 600,
+      "zoomFrom": 10.25,
+      "zoomTo": 13,
+      "pick": null,
+      "card": "Downtown Denver",
+      "diagnostic": null
+    },
+    {
+      "id": "intersection-1",
+      "group": "intersections",
+      "subtype": "street intersection",
+      "query": "17th and Broadway",
+      "rule": "pair of streets on live stops, ranked by routes on both streets, within 8 km of the hub; typed with \"and\"",
+      "expect": {
+        "kind": "intersection",
+        "a": "17th",
+        "b": "Broadway"
+      },
+      "top3": [
+        {
+          "label": "17th Ave & Broadway, Stop 10277, Eastbound",
+          "main": "17th Ave & Broadway",
+          "sub": "Stop 10277 · Eastbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 1,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "17th Ave & Broadway, Stop 10277, Eastbound",
+        "kind": "stop",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 16.5,
+        "center": [
+          -104.98727000000002,
+          39.74322999999998
+        ]
+      },
+      "movedMetres": 1276,
+      "zoomFrom": 10.25,
+      "zoomTo": 16.5,
+      "pick": null,
+      "card": "17th Ave & Broadway",
+      "diagnostic": null
+    },
+    {
+      "id": "intersection-2",
+      "group": "intersections",
+      "subtype": "street intersection",
+      "query": "Colorado and 17th",
+      "rule": "pair of streets on live stops, ranked by routes on both streets, within 8 km of the hub; typed with \"and\"",
+      "expect": {
+        "kind": "intersection",
+        "a": "Colorado",
+        "b": "17th"
+      },
+      "top3": [
+        {
+          "label": "Colorado Blvd & 17th Ave, Stop 13053, Northbound",
+          "main": "Colorado Blvd & 17th Ave",
+          "sub": "Stop 13053 · Northbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Colorado Blvd & 17th Ave, Stop 13054, Southbound",
+          "main": "Colorado Blvd & 17th Ave",
+          "sub": "Stop 13054 · Southbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 2,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Colorado Blvd & 17th Ave, Stop 13053, Northbound",
+        "kind": "stop",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 16.5,
+        "center": [
+          -104.94058000000001,
+          39.74431000000001
+        ]
+      },
+      "movedMetres": 5235,
+      "zoomFrom": 10.25,
+      "zoomTo": 16.5,
+      "pick": null,
+      "card": "Colorado Blvd & 17th Ave",
+      "diagnostic": null
+    },
+    {
+      "id": "intersection-3",
+      "group": "intersections",
+      "subtype": "street intersection",
+      "query": "13th and Broadway",
+      "rule": "pair of streets on live stops, ranked by routes on both streets, within 8 km of the hub; typed with \"and\"",
+      "expect": {
+        "kind": "intersection",
+        "a": "13th",
+        "b": "Broadway"
+      },
+      "top3": [
+        {
+          "label": "Broadway & W 13th Ave, Stop 12427, Southbound",
+          "main": "Broadway & W 13th Ave",
+          "sub": "Stop 12427 · Southbound",
+          "kind": "stop"
+        },
+        {
+          "label": "W 13th Ave & Broadway, Stop 10201, Westbound",
+          "main": "W 13th Ave & Broadway",
+          "sub": "Stop 10201 · Westbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 2,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Broadway & W 13th Ave, Stop 12427, Southbound",
+        "kind": "stop",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 16.5,
+        "center": [
+          -104.98753999999997,
+          39.73637000000002
+        ]
+      },
+      "movedMetres": 1616,
+      "zoomFrom": 10.25,
+      "zoomTo": 16.5,
+      "pick": null,
+      "card": "Broadway & W 13th Ave",
+      "diagnostic": null
+    },
+    {
+      "id": "intersection-4",
+      "group": "intersections",
+      "subtype": "street intersection",
+      "query": "Broadway and Alameda",
+      "rule": "pair of streets on live stops, ranked by routes on both streets, within 8 km of the hub; typed with \"and\"",
+      "expect": {
+        "kind": "intersection",
+        "a": "Broadway",
+        "b": "Alameda"
+      },
+      "top3": [
+        {
+          "label": "S Broadway & W Alameda Ave, Stop 12464, Southbound",
+          "main": "S Broadway & W Alameda Ave",
+          "sub": "Stop 12464 · Southbound",
+          "kind": "stop"
+        },
+        {
+          "label": "W Alameda Ave & S Broadway, Stop 11957, Westbound",
+          "main": "W Alameda Ave & S Broadway",
+          "sub": "Stop 11957 · Westbound",
+          "kind": "stop"
+        },
+        {
+          "label": "W Alameda Ave & S Broadway, Stop 11958, Eastbound",
+          "main": "W Alameda Ave & S Broadway",
+          "sub": "Stop 11958 · Eastbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 3,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "S Broadway & W Alameda Ave, Stop 12464, Southbound",
+        "kind": "stop",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 16.5,
+        "center": [
+          -104.98771999999997,
+          39.71066999999999
+        ]
+      },
+      "movedMetres": 4101,
+      "zoomFrom": 10.25,
+      "zoomTo": 16.5,
+      "pick": null,
+      "card": "S Broadway & W Alameda Ave",
+      "diagnostic": null
+    },
+    {
+      "id": "intersection-5",
+      "group": "intersections",
+      "subtype": "street intersection",
+      "query": "Colfax and Broadway",
+      "rule": "pair of streets on live stops, ranked by routes on both streets, within 8 km of the hub; typed with \"and\"",
+      "expect": {
+        "kind": "intersection",
+        "a": "Colfax",
+        "b": "Broadway"
+      },
+      "top3": [
+        {
+          "label": "Broadway & W Colfax Ave, Stop 17731, Southbound",
+          "main": "Broadway & W Colfax Ave",
+          "sub": "Stop 17731 · Southbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Colfax & Broadway Civic Center Station, Stop 12849, Eastbound",
+          "main": "Colfax & Broadway Civic Center Station",
+          "sub": "Stop 12849 · Eastbound",
+          "kind": "stop"
+        },
+        {
+          "label": "Colfax & Broadway Civic Center Station, Stop 12850, Westbound",
+          "main": "Colfax & Broadway Civic Center Station",
+          "sub": "Stop 12850 · Westbound",
+          "kind": "stop"
+        }
+      ],
+      "allCount": 3,
+      "rightIndex": 0,
+      "status": "first",
+      "chosen": {
+        "index": 0,
+        "label": "Broadway & W Colfax Ave, Stop 17731, Southbound",
+        "kind": "stop",
+        "right": true
+      },
+      "before": {
+        "zoom": 10.25,
+        "center": [
+          -105.001777,
+          39.74593199061688
+        ]
+      },
+      "after": {
+        "zoom": 16.5,
+        "center": [
+          -104.98753000000005,
+          39.740320000000054
+        ]
+      },
+      "movedMetres": 1369,
+      "zoomFrom": 10.25,
+      "zoomTo": 16.5,
+      "pick": null,
+      "card": "Broadway & W Colfax Ave",
+      "diagnostic": null
+    }
+  ]
+}

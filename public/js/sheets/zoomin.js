@@ -39,7 +39,7 @@ export function directionLayer(c, theme, layer, kind) {
 // so a tier gated above it would never show at all, #160). Their layers come before every
 // other symbol layer, and the map places symbols last layer first, so a landmark's name is placed
 // after every station, stop, street and line name and is the one that gives way.
-const LANDMARK_INK = { dark: '#cdb88c', light: '#7a5a1c' };
+export const LANDMARK_INK = { dark: '#cdb88c', light: '#6f5218' };
 export function landmarkSource() {
   return { type: 'geojson', data: new URL('../../data/landmarks.geojson', import.meta.url).href };
 }

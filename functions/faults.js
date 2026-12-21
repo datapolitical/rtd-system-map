@@ -8,11 +8,47 @@ const memory = initialFaultState();
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
-const roomOf = (env) => env.LIVE_ROOM?.get(env.LIVE_ROOM.idFromName('rtd')) ?? null;
+const roomOf = (env) => {
+  try {
+    return env.LIVE_ROOM?.get(env.LIVE_ROOM.idFromName('rtd')) ?? null;
+  } catch {
+    // Binding exists but worker not running (local dev without live relay)
+    return null;
+  }
+};
+
+// `npm run dev` serves only the site: the Live relay is a separate Worker
+// (wrangler.toml), so a locally bound room can accept a request and never
+// answer (measured: POST /faults hung for 15 s in the checks). workerd keeps
+// the response open while that subrequest is pending, so a timeout race does
+// not help: do not call the relay for a local request at all. The in-memory
+// copy is the relay in local dev, as it is when no relay is bound.
+const localRequest = (request) => {
+  try {
+    const { hostname } = new URL(request.url);
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '[::1]';
+  } catch {
+    return false;
+  }
+};
 
 export async function onRequest({ request, env }) {
-  const room = roomOf(env);
-  if (room) return room.fetch(new Request('https://live-room.internal/faults', request));
+  const room = localRequest(request) ? null : roomOf(env);
+  if (room) {
+    try {
+      // Await inside the try: a relay that is bound but not running rejects
+      // the fetch (rather than throwing), and the in-memory copy below must
+      // still answer both GET and POST. Clone so a failed attempt leaves the
+      // request readable.
+      const response = await room.fetch(new Request('https://live-room.internal/faults', request.clone()));
+      // A relay that is up but not serving (a 5xx) is as good as down; the
+      // memory copy below re-validates and answers the same routes. A 429
+      // (rate limited) is the relay's real answer and is kept.
+      if (response.ok || response.status === 429) return response;
+    } catch {
+      // Live relay unreachable: fall back to in-memory.
+    }
+  }
   if (request.method === 'GET') return json({ reports: memory.reports });
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const text = await request.text();

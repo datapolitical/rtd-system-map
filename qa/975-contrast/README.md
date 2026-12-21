@@ -40,10 +40,11 @@ in the #961 audit) and appear equally before and after.
 
 ## Change
 
-`public/index.html` defines theme tokens `--press-ring`, `--live-dot` and
-`--credit-bg`: light gets a 55% ink pressed ring, a darker same-family amber
-`#b26a00` for the live marks, and an opaque `--ground` credit ground. Dark
-keeps the existing 38% ring, `#e89a00` live amber and 82% translucent credit
-ground. `test/light-indicators-contrast.test.mjs` checks the CSS tokens against
-the card, pressed fills and painted credit ground in both themes (6 tests; 3
+`public/index.html` defines theme tokens `--press-ring` and `--live-dot`:
+light gets a 55% ink pressed ring and a darker same-family amber `#b26a00`
+for the live marks; dark keeps the existing 38% ring and `#e89a00` live amber.
+The credit sits on the single opaque `--ground` background in both themes
+(#974/#971), so map features cannot show through under its text.
+`test/light-indicators-contrast.test.mjs` checks the CSS tokens against the
+card, pressed fills and painted credit ground in both themes (6 tests; 3
 failed before the fix, all 6 pass after).
