@@ -84,14 +84,33 @@ test('failures answer with a short error and the key is never in it', async () =
 });
 
 test('no key, and a key problem backs off without calling RTD again', async () => {
-  const none = makeTripService({ getKey: () => undefined, fetchImpl: counter(() => ok([])) });
+  const noneLogs = [];
+  const none = makeTripService({ getKey: () => undefined, fetchImpl: counter(() => ok([])), log: (m) => noneLogs.push(m) });
   assert.equal((await none.trip('t')).error, 'unavailable');
+  assert.match(noneLogs.join('\n'), /no-key/, 'the log says the key was missing');
   const f = counter(() => ({ ok: false, status: 401, json: async () => ({}) }));
-  const s = service(f);
+  const logs = [];
+  const s = service(f, { log: (m) => logs.push(m) });
   await s.trip('a');
   const r = await s.trip('b');
   assert.equal(f.calls.length, 1);
   assert.equal(r.error, 'unavailable');
+  assert.match(logs.join('\n'), /backoff/, 'the skipped request says it was the back-off');
+});
+
+test('one transient bad reply is retried inside the request, not turned into a lockout', async () => {
+  // The full query and the base-field fallback both fail once (a bad reply), then RTD answers.
+  let n = 0;
+  const f = counter(() => (++n <= 2 ? { ok: true, status: 200, json: async () => ({ errors: [{ message: 'upstream hiccup' }] }) } : ok([row(1)])));
+  const logs = [];
+  const s = service(f, { log: (m) => logs.push(m), retryDelayMs: 0 });
+  const r = await s.trip('t1');
+  assert.equal(f.calls.length, 3, 'the first request waited for the retry');
+  assert.equal(r.stops.length, 1);
+  assert.ok(!logs.join('\n').includes('unavailable'));
+  // The retry did not poison the shared back-off: the next trip still asks RTD.
+  assert.equal((await s.trip('t2')).stops.length, 1);
+  assert.equal(f.calls.length, 4);
 });
 
 test('a schema that refuses the departure fields falls back to the known fields, once', async () => {
