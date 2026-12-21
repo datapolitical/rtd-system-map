@@ -372,8 +372,10 @@ export function groundNameCandidates(basenames, { priority = GROUND_NAME_PRIORIT
 
 /**
  * The ink a common planner has reserved at `zoom`, as obstacle records: every
- * non-place, non-`partOf` label's stop becomes its rotated box, as the upright
- * box around the turned text (the bus-stack precedent in roomOfSheet). The
+ * non-place, non-`partOf`, steadily drawn label's stop becomes its rotated
+ * box, as the upright box around the turned text (the bus-stack precedent in
+ * roomOfSheet). Route ends are left out: they are drawn only while a route is
+ * picked, so they are not ink a place name has to give up its spot to. The
  * plan owns the exact ink a carried placement takes; a drawn drawing only
  * approximates it from geometry.
  */
@@ -381,6 +383,14 @@ export function groundNameObstacles(plan, zoom) {
   const out = [];
   for (const label of plan?.labels ?? []) {
     if (label.kind === 'place-name' || label.partOf) continue;
+    // A route end is drawn only for the one route a rider has picked (the page
+    // loads route-ends.json on the first pick and swaps it per route): with
+    // nothing picked there is no ink there. Reserving all of them at once took
+    // every spot the central city names had, so DENVER, AURORA, BROOMFIELD,
+    // LAKEWOOD, THORNTON, EDGEWATER, GREENWOOD VILLAGE and WHEAT RIDGE were
+    // dropped from the plan (#1025). A place may stand where a picked route's
+    // end would show; that is one conditional label, not the map's steady ink.
+    if (label.kind === 'route-end') continue;
     const s = (label.stops ?? []).find((x) => x.zoom === zoom);
     if (!s?.at || !s.room) continue;
     const [x, y] = toPx(s.at, zoom);

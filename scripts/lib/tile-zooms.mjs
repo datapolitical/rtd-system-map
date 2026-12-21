@@ -11,11 +11,54 @@ const entries = (dir) => readdir(dir, { withFileTypes: true, recursive: true }).
   throw err;
 });
 
+async function packedManifest(tileRoot) {
+  let raw;
+  try {
+    raw = await readFile(path.join(tileRoot, 'archives.json'), 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return { present: false, archives: [], error: null };
+    return { present: true, archives: [], error: err.code ?? err.message };
+  }
+  let doc;
+  try {
+    doc = JSON.parse(raw);
+  } catch (err) {
+    return { present: true, archives: [], error: `not valid JSON: ${err.message}` };
+  }
+  if (!Array.isArray(doc?.archives)) return { present: true, archives: [], error: 'has no archives array' };
+  return { present: true, archives: doc.archives, error: null };
+}
+
 /** Problems with `<tileRoot>/{ground,sheet-N,routes-N}`: each sheet and route folder must hold exactly the zooms drawingTileZooms names. */
 export async function tileZoomProblems(tileRoot, drawings = DRAWINGS) {
   const problems = [];
   const rebuild = 'run `node scripts/tiles.mjs`, then `npm run deploy`';
-  if (!(await entries(path.join(tileRoot, 'ground'))).some((entry) => entry.isFile() && entry.name.endsWith('.pbf'))) {
+  const manifest = await packedManifest(tileRoot);
+  // A packed build (build:sheets runs pack-tiles --remove-loose) has no loose
+  // tile folders; its archives.json is the record of which zooms exist. When a
+  // manifest is present it is what the page serves, so judge it alone rather
+  // than letting leftover loose folders mask a stale manifest.
+  if (manifest.present) {
+    if (manifest.error) {
+      return [`public/tiles/archives.json ${manifest.error} (${rebuild})`];
+    }
+    if (!manifest.archives.length) {
+      return [`public/tiles/archives.json has no archives: ${rebuild}`];
+    }
+  }
+  const packed = manifest.present;
+  const archives = manifest.archives;
+  const packedZooms = (family) => {
+    const zooms = new Set();
+    for (const a of archives) {
+      if (a?.family !== family || !Number.isInteger(a.minZoom) || !Number.isInteger(a.maxZoom)) continue;
+      for (let z = a.minZoom; z <= a.maxZoom; z++) zooms.add(String(z));
+    }
+    return zooms;
+  };
+  if (packed) {
+    if (!archives.some((a) => a?.family === 'ground')) problems.push(`public/tiles/ground is missing or empty: ${rebuild}`);
+  } else if (!(await entries(path.join(tileRoot, 'ground'))).some((entry) => entry.isFile() && entry.name.endsWith('.pbf'))) {
     problems.push(`public/tiles/ground is missing or empty: ${rebuild}`);
   }
   for (const drawing of drawings) {
@@ -24,14 +67,16 @@ export async function tileZoomProblems(tileRoot, drawings = DRAWINGS) {
     for (const set of ['sheet', 'routes']) {
       const name = `${set}-${drawing.id}`;
       const dir = path.join(tileRoot, name);
-      const files = await entries(dir);
+      const files = packed ? [] : await entries(dir);
       const folders = new Set(files.filter((entry) => entry.isDirectory() && entry.parentPath === dir).map((entry) => entry.name));
-      const zooms = new Set(files.flatMap((entry) => {
+      const zooms = packed ? packedZooms(name) : new Set(files.flatMap((entry) => {
         if (!entry.isFile() || !/^\d+\.pbf$/.test(entry.name)) return [];
         const [z, x, ...rest] = path.relative(dir, entry.parentPath).split(path.sep);
         return /^\d+$/.test(z) && /^\d+$/.test(x ?? '') && !rest.length ? [z] : [];
       }));
-      if (folders.size !== expected.length || zooms.size !== expected.length || expected.some((z) => !zooms.has(z) || !folders.has(z))) {
+      const bad = expected.some((z) => !zooms.has(z)) || [...zooms].some((z) => !expected.includes(z));
+      const folderMismatch = !packed && (folders.size !== expected.length || expected.some((z) => !folders.has(z)));
+      if (folderMismatch || bad) {
         problems.push(`public/tiles/${name} needs tile zooms [${expected.join(', ')}], found [${[...zooms].sort((a, b) => a - b).join(', ')}] in folders [${[...folders].sort((a, b) => a - b).join(', ')}]: ${rebuild}`);
       }
     }

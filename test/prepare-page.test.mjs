@@ -41,6 +41,14 @@ test('fail mode throws instead of serving a stale stamp', async () => {
   assert.match(await readFile(join(dir, 'public/index.html'), 'utf8'), /data-archives/);
 });
 
+test('a corrupt archives.json (for example an HTML fallback) fails loudly and leaves the page alone', async () => {
+  const dir = await checkout(tag(stamp(['sheet-1-overview-bbb.pmtiles'])));
+  await writeFile(join(dir, 'public/tiles/archives.json'), '<!doctype html><html><body>front page</body></html>');
+  const html = await readFile(join(dir, 'public/index.html'), 'utf8');
+  await assert.rejects(preparePage({ page: join(dir, 'public/index.html'), tiles: join(dir, 'public/tiles') }), /not valid JSON/);
+  assert.equal(await readFile(join(dir, 'public/index.html'), 'utf8'), html);
+});
+
 test('no tiles built yet: nothing to compare, the page is untouched', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'prepare-page-'));
   const html = tag(stamp(['anything.pmtiles']));

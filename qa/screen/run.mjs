@@ -109,6 +109,10 @@ export async function run(args) {
         }
       }
       summary.pageErrors = session.errors;
+      const consoleEvents = await session.errorLog.list();
+      const consoleArgs = await session.errorLog.full();
+      const consoleErrors = [...consoleEvents, ...consoleArgs.map((text) => `console args: ${text}`)];
+      if (consoleErrors.length) { summary.consoleErrors = [...(summary.consoleErrors ?? []), ...consoleErrors]; console.error(`console errors:\n${consoleErrors.join('\n')}`); }
       await closeSession(session);
     }
   } finally { await browser.close(); }

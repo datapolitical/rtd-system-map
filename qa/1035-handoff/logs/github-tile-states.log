@@ -1,0 +1,86 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [phone-light] › qa/checks/zz-1035-handoff.spec.mjs:18:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame
+[phone-light] › qa/checks/zz-1035-handoff.spec.mjs:18:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame
+1035 [light] SWEEP7 frames=6
+
+1035 [light] SWEEP7_FRAME {"zoom":8.775,"active":0,"target":0,"needed":[0,1],"best":null,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD"},"features":2768,"sources":["sheet-0"],"ink":457}
+
+1035 [light] SWEEP7_FRAME {"zoom":14.171,"active":0,"target":3,"needed":[0,3,2.5,1,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","3":"gU0/4 sU0/1","2.5":"gU0/6 sU0/2","3.5":"gU0/2 sU0/2"},"areTilesLoaded":false,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","ground-2.5":"loading,loading,loading,loading,loading,loading","sheet-2.5":"loading,loading","ground-3":"loading,loading,loading,loading","sheet-3":"loading","ground-3.5":"loading,loading","sheet-3.5":"loading,loading"},"features":205,"sources":["sheet-1"],"ink":112}
+
+1035 [light] SWEEP7_FRAME {"zoom":14.642,"active":1,"target":3,"needed":[1,3,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","3":"gU0/4 sU0/1","3.5":"gU0/2 sU0/2"},"ink":150}
+
+1035 [light] SWEEP7_FRAME {"zoom":15.007,"active":1,"target":3.5,"needed":[1,3.5,0,3,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","3":"gU0/4 sU0/1","4":"gU0/1 sU0/1","3.5":"gU0/2 sU0/2"},"areTilesLoaded":false,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","ground-3":"loading,loading,loading,loading","sheet-3":"loading","ground-3.5":"loading,loading","sheet-3.5":"loading,loading","ground-4":"loading","sheet-4":"loading"},"features":132,"sources":["sheet-1"],"ink":123}
+
+1035 [light] SWEEP7_FRAME {"zoom":15.484,"active":1,"target":3.5,"needed":[1,3.5,0,3,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","3":"gU0/4 sU0/1","4":"gU0/1 sU0/1","3.5":"gU0/2 sU0/2"},"ink":119}
+
+1035 [light] SWEEP7_FRAME {"zoom":15.957,"active":1,"target":3.5,"needed":[1,3.5,0,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","4":"gU0/1 sU0/1","3.5":"gU0/2 sU0/2"},"ink":107}
+
+1035 [light] SWEEP30 frames=0
+
+1035 [light] SETTLED_Z16 {"zoom":16,"active":4,"target":4,"needed":[4,0,3.5],"best":null,"atEdge":true,"rest":4,"settling":null,"tiles":{"0":"gU4/4 sU4/4","4":"gU1/1 sU1/1","3.5":"gU2/2 sU2/2"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-3.5":"loadedD,loadedD","sheet-3.5":"loadedD,loadedD","ground-4":"loadedD","sheet-4":"loadedD"},"features":121,"sources":["sheet-4"],"label":"settled-z16"}
+
+1035 [light] STEP {"zoom":10,"active":1,"target":1,"needed":[1,0],"best":null,"atEdge":true,"rest":1,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD"},"features":2697,"sources":["sheet-1"],"label":"step-z10","expected":1}
+
+1035 [light] STEP {"zoom":11,"active":1.5,"target":1.5,"needed":[1.5,1],"best":null,"atEdge":true,"rest":1.5,"settling":null,"tiles":{"1":"gU6/6 sU6/6","1.5":"gU4/4 sU4/4"},"areTilesLoaded":true,"detail":{"ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","ground-1.5":"loadedD,loadedD,loadedD,loadedD","sheet-1.5":"loadedD,loadedD,loadedD,loadedD"},"features":2116,"sources":["sheet-1.5"],"label":"step-z11","expected":1.5}
+
+1035 [light] STEP {"zoom":12,"active":2,"target":2,"needed":[2,1.5],"best":null,"atEdge":true,"rest":2,"settling":null,"tiles":{"2":"gU4/4 sU4/4","1.5":"gU4/4 sU4/4"},"areTilesLoaded":true,"detail":{"ground-1.5":"loadedD,loadedD,loadedD,loadedD","sheet-1.5":"loadedD,loadedD,loadedD,loadedD","ground-2":"loadedD,loadedD,loadedD,loadedD","sheet-2":"loadedD,loadedD,loadedD,loadedD"},"features":1698,"sources":["sheet-2"],"label":"step-z12","expected":2}
+
+1035 [light] STEP {"zoom":13,"active":2.5,"target":2.5,"needed":[2.5,0,2],"best":null,"atEdge":true,"rest":2.5,"settling":null,"tiles":{"0":"gU4/4 sU4/4","2":"gU4/4 sU4/4","2.5":"gU6/6 sU2/2"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-2":"loadedD,loadedD,loadedD,loadedD","sheet-2":"loadedD,loadedD,loadedD,loadedD","ground-2.5":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-2.5":"loadedD,loadedD"},"features":1287,"sources":["sheet-2.5"],"label":"step-z13","expected":2.5}
+
+1035 [light] STEP {"zoom":14,"active":3,"target":3,"needed":[3,0,2.5],"best":null,"atEdge":true,"rest":3,"settling":null,"tiles":{"0":"gU4/4 sU4/4","3":"gU4/4 sU1/1","2.5":"gU6/6 sU2/2"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-2.5":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-2.5":"loadedD,loadedD","ground-3":"loadedD,loadedD,loadedD,loadedD","sheet-3":"loadedD"},"features":579,"sources":["sheet-3"],"label":"step-z14","expected":3}
+
+1035 [light] STEP {"zoom":15,"active":3.5,"target":3.5,"needed":[3.5,0,3],"best":null,"atEdge":true,"rest":3.5,"settling":null,"tiles":{"0":"gU4/4 sU4/4","3":"gU4/4 sU1/1","3.5":"gU2/2 sU2/2"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-3":"loadedD,loadedD,loadedD,loadedD","sheet-3":"loadedD","ground-3.5":"loadedD,loadedD","sheet-3.5":"loadedD,loadedD"},"features":293,"sources":["sheet-3.5"],"label":"step-z15","expected":3.5}
+
+1035 [light] STEP {"zoom":16,"active":4,"target":4,"needed":[4,0,3.5],"best":null,"atEdge":true,"rest":4,"settling":null,"tiles":{"0":"gU4/4 sU4/4","4":"gU1/1 sU1/1","3.5":"gU2/2 sU2/2"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-3.5":"loadedD,loadedD","sheet-3.5":"loadedD,loadedD","ground-4":"loadedD","sheet-4":"loadedD"},"features":121,"sources":["sheet-4"],"label":"step-z16","expected":4}
+
+1035 [light] SUMMARY fast=6 slow=0 noInk=0 checkpoints=3 noFeatures=0 fastActive=0,1 slowActive=
+
+[2/2] [phone-dark] › qa/checks/zz-1035-handoff.spec.mjs:18:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame
+[phone-dark] › qa/checks/zz-1035-handoff.spec.mjs:18:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame
+1035 [dark] SWEEP7 frames=11
+
+1035 [dark] SWEEP7_FRAME {"zoom":8.971,"active":0,"target":0,"needed":[0,1],"best":null,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD"},"features":2563,"sources":["sheet-0"],"ink":446}
+
+1035 [dark] SWEEP7_FRAME {"zoom":12.729,"active":0,"target":2,"needed":[0,2,2.5,1],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","2":"gU0/4 sU0/4","2.5":"gU0/6 sU0/2"},"areTilesLoaded":false,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","ground-2":"loading,loading,loading,loading","sheet-2":"loading,loading,loading,loading","ground-2.5":"loading,loading,loading,loading,loading,loading","sheet-2.5":"loading,loading"},"features":550,"sources":["sheet-1"],"ink":159}
+
+1035 [dark] SWEEP7_FRAME {"zoom":13.099,"active":1,"target":2.5,"needed":[1,2.5,0,2,3],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","2":"gU0/4 sU0/4","3":"gU0/4 sU0/1","2.5":"gU0/6 sU0/2"},"areTilesLoaded":false,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","ground-2":"loading,loading,loading,loading","sheet-2":"loading,loading,loading,loading","ground-2.5":"loading,loading,loading,loading,loading,loading","sheet-2.5":"loading,loading","ground-3":"loading,loading,loading,loading","sheet-3":"loading"},"features":481,"sources":["sheet-1"],"ink":198}
+
+1035 [dark] SWEEP7_FRAME {"zoom":13.47,"active":1,"target":2.5,"needed":[1,2.5,0,2,3],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","2":"gU0/4 sU0/4","3":"gU0/4 sU0/1","2.5":"gU0/6 sU0/2"},"ink":223}
+
+1035 [dark] SWEEP7_FRAME {"zoom":13.836,"active":1,"target":2.5,"needed":[1,2.5,0,3],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","3":"gU0/4 sU0/1","2.5":"gU0/6 sU0/2"},"ink":185}
+
+1035 [dark] SWEEP7_FRAME {"zoom":14.271,"active":1,"target":3,"needed":[1,3,0,2.5,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","3":"gU0/4 sU0/1","2.5":"gU0/6 sU0/2","3.5":"gU0/2 sU0/2"},"areTilesLoaded":false,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","ground-2.5":"loading,loading,loading,loading,loading,loading","sheet-2.5":"loading,loading","ground-3":"loading,loading,loading,loading","sheet-3":"loading","ground-3.5":"loading,loading","sheet-3.5":"loading,loading"},"features":184,"sources":["sheet-1"],"ink":169}
+
+1035 [dark] SWEEP7_FRAME {"zoom":14.689,"active":1,"target":3,"needed":[1,3,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","3":"gU0/4 sU0/1","3.5":"gU0/2 sU0/2"},"ink":130}
+
+1035 [dark] SWEEP7_FRAME {"zoom":15.014,"active":1,"target":3.5,"needed":[1,3.5,0,3,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","3":"gU0/4 sU0/1","4":"gU0/1 sU0/1","3.5":"gU0/2 sU0/2"},"areTilesLoaded":false,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","ground-3":"loading,loading,loading,loading","sheet-3":"loading","ground-3.5":"loading,loading","sheet-3.5":"loading,loading","ground-4":"loading","sheet-4":"loading"},"features":116,"sources":["sheet-1"],"ink":114}
+
+1035 [dark] SWEEP7_FRAME {"zoom":15.533,"active":1,"target":3.5,"needed":[1,3.5,0,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","4":"gU0/1 sU0/1","3.5":"gU0/2 sU0/2"},"ink":101}
+
+1035 [dark] SWEEP7_FRAME {"zoom":16.089,"active":1,"target":4,"needed":[1,4,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","4":"gU0/1 sU0/1","3.5":"gU0/2 sU0/2"},"areTilesLoaded":false,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","ground-3.5":"loading,loading","sheet-3.5":"loading,loading","ground-4":"loading","sheet-4":"loading"},"features":61,"sources":["sheet-1"],"ink":104}
+
+1035 [dark] SWEEP7_FRAME {"zoom":16.433,"active":1,"target":4,"needed":[1,4,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6","4":"gU0/1 sU0/1","3.5":"gU0/2 sU0/2"},"ink":97}
+
+1035 [dark] SWEEP30 frames=0
+
+1035 [dark] SETTLED_Z16 {"zoom":16,"active":4,"target":4,"needed":[4,0,3.5],"best":null,"atEdge":true,"rest":4,"settling":null,"tiles":{"0":"gU4/4 sU4/4","4":"gU1/1 sU1/1","3.5":"gU2/2 sU2/2"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-3.5":"loadedD,loadedD","sheet-3.5":"loadedD,loadedD","ground-4":"loadedD","sheet-4":"loadedD"},"features":118,"sources":["sheet-4"],"label":"settled-z16"}
+
+1035 [dark] STEP {"zoom":10,"active":1,"target":1,"needed":[1,0],"best":null,"atEdge":true,"rest":1,"settling":null,"tiles":{"0":"gU4/4 sU4/4","1":"gU6/6 sU6/6"},"areTilesLoaded":false,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-1":"reloadingD,reloadingD,reloadingD,reloadingD,reloadingD,reloadingD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD"},"features":2517,"sources":["sheet-1"],"label":"step-z10","expected":1}
+
+1035 [dark] STEP {"zoom":11,"active":1.5,"target":1.5,"needed":[1.5,1],"best":null,"atEdge":true,"rest":1.5,"settling":null,"tiles":{"1":"gU6/6 sU6/6","1.5":"gU4/4 sU4/4"},"areTilesLoaded":true,"detail":{"ground-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-1":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","ground-1.5":"loadedD,loadedD,loadedD,loadedD","sheet-1.5":"loadedD,loadedD,loadedD,loadedD"},"features":1957,"sources":["sheet-1.5"],"label":"step-z11","expected":1.5}
+
+1035 [dark] STEP {"zoom":12,"active":2,"target":2,"needed":[2,1.5],"best":null,"atEdge":true,"rest":2,"settling":null,"tiles":{"2":"gU4/4 sU4/4","1.5":"gU4/4 sU4/4"},"areTilesLoaded":true,"detail":{"ground-1.5":"loadedD,loadedD,loadedD,loadedD","sheet-1.5":"loadedD,loadedD,loadedD,loadedD","ground-2":"loadedD,loadedD,loadedD,loadedD","sheet-2":"loadedD,loadedD,loadedD,loadedD"},"features":1592,"sources":["sheet-2"],"label":"step-z12","expected":2}
+
+1035 [dark] STEP {"zoom":13,"active":2.5,"target":2.5,"needed":[2.5,0,2],"best":null,"atEdge":true,"rest":2.5,"settling":null,"tiles":{"0":"gU4/4 sU4/4","2":"gU4/4 sU4/4","2.5":"gU6/6 sU2/2"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-2":"loadedD,loadedD,loadedD,loadedD","sheet-2":"loadedD,loadedD,loadedD,loadedD","ground-2.5":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-2.5":"loadedD,loadedD"},"features":1197,"sources":["sheet-2.5"],"label":"step-z13","expected":2.5}
+
+1035 [dark] STEP {"zoom":14,"active":3,"target":3,"needed":[3,2.5],"best":null,"atEdge":true,"rest":3,"settling":null,"tiles":{"3":"gU4/4 sU1/1","2.5":"gU6/6 sU2/2"},"areTilesLoaded":false,"detail":{"ground-2.5":"loadedD,loadedD,loadedD,loadedD,loadedD,loadedD","sheet-2.5":"loadedD,loadedD","ground-3":"reloadingD,reloadingD,reloadingD,reloadingD","sheet-3":"loadedD"},"features":556,"sources":["sheet-3"],"label":"step-z14","expected":3}
+
+1035 [dark] STEP {"zoom":15,"active":3.5,"target":3.5,"needed":[3.5,0,3],"best":null,"atEdge":true,"rest":3.5,"settling":null,"tiles":{"0":"gU4/4 sU4/4","3":"gU4/4 sU1/1","3.5":"gU2/2 sU2/2"},"areTilesLoaded":true,"detail":{"ground-0":"loadedD,loadedD,loadedD,loadedD","sheet-0":"loadedD,loadedD,loadedD,loadedD","ground-3":"loadedD,loadedD,loadedD,loadedD","sheet-3":"loadedD","ground-3.5":"loadedD,loadedD","sheet-3.5":"loadedD,loadedD"},"features":288,"sources":["sheet-3.5"],"label":"step-z15","expected":3.5}
+
+1035 [dark] STEP {"zoom":16,"active":4,"target":4,"needed":[4,3.5],"best":null,"atEdge":true,"rest":4,"settling":null,"tiles":{"4":"gU1/1 sU1/1","3.5":"gU2/2 sU2/2"},"areTilesLoaded":false,"detail":{"ground-3.5":"loadedD,loadedD","sheet-3.5":"loadedD,loadedD","ground-4":"reloadingD","sheet-4":"loadedD"},"features":118,"sources":["sheet-4"],"label":"step-z16","expected":4}
+
+1035 [dark] SUMMARY fast=11 slow=0 noInk=0 checkpoints=6 noFeatures=0 fastActive=0,1 slowActive=
+
+  2 passed (2.3m)
