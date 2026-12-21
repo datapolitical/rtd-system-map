@@ -27,7 +27,6 @@ const BUDGET = { longTaskMs: 50, refreshMs: 16, cameraMoves: 1 };
 const RECORDING = path.join(ROOT, 'qa/fade-review/recorded/VehiclePosition-2026-10-13T1650-MDT.pb');
 const THEME = arg('theme', 'light'); // 'light' or 'dark'
 const DUMP_LONG = process.argv.includes('--dump-long'); // record the script breakdown of each long task flagged ours (#901): a diagnostic only, budgets and counting unchanged
-const TRACE = process.argv.includes('--trace-renders'); // attribute each render to the source update before it: a diagnostic only
 
 // ---- the recorded feed: rows in the relay's column order, moved a little on every push
 const recorded = vehiclesFrom(decodeFeed(new Uint8Array(fs.readFileSync(RECORDING))));
@@ -104,7 +103,7 @@ async function open({ location, timing = false }) {
   });
   const push = async () => { step++; const m = feedMessage(step); for (const ws of sockets) ws.send(m); };
   await page.addInitScript((timing) => {
-    const q = window.__q = { long: [], loaf: [], raf: [], moves: [], renders: 0, renderTs: [], setData: [], idles: 0, idleTs: [] };
+    const q = window.__q = { long: [], loaf: [], raf: [], moves: [], renders: 0 };
     new PerformanceObserver((l) => l.getEntries().forEach((e) => q.long.push({ s: e.startTime, d: e.duration }))).observe({ type: 'longtask', buffered: true });
     try {
       new PerformanceObserver((l) => l.getEntries().forEach((e) => q.loaf.push({ s: e.startTime, d: e.duration, scripts: (e.scripts || []).map((x) => ({ u: x.sourceURL, d: x.duration, f: x.sourceFunctionName, i: x.invoker })) }))).observe({ type: 'long-animation-frame', buffered: true });
@@ -131,10 +130,7 @@ async function open({ location, timing = false }) {
     const m = window.sheetsMap;
     m.jumpTo({ center: [lon, lat], zoom: 12 });
     m.on('movestart', () => window.__q.moves.push({ t: performance.now(), z: Math.round(m.getZoom() * 100) / 100 }));
-    m.on('render', () => { window.__q.renders++; window.__q.renderTs.push(performance.now()); });
-    m.on('idle', () => { window.__q.idles++; window.__q.idleTs.push(performance.now()); });
-    const SEL = ['#finder .bar', '#steps', '#theme-toggle', '#locate-toggle', '#mode-control', '#locate-status', '#live-status', '#live-button', '#go-line', '.go-panel', '#key', '#key-toggle', '#key-panel', '#credit'];
-    window.__rects = () => Object.fromEntries(SEL.map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return [s, r ? [Math.round(r.width), Math.round(r.height), Math.round(r.left), Math.round(r.top)].join(',') : null]; }).filter(([, v]) => v));
+    m.on('render', () => { window.__q.renders++; });
   }, DOWNTOWN);
   await page.waitForFunction(() => window.sheetsMap.loaded(), null, { timeout: 60000 });
   const cdp = await context.newCDPSession(page);
@@ -153,15 +149,6 @@ async function setMode(h, mode) {
     await h.page.waitForFunction((src) => (window.sheetsMap.getSource(src)?.serialize?.().data?.features?.length ?? 0) > 0, sourceOf(mode), { timeout: 90000 });
   }
   await quiet(h.page, 2500);
-  if (TRACE) await h.page.evaluate(() => {
-    for (const id of ['live-vehicles', 'live-alerts', 'live-go', 'keep-off-controls']) {
-      const s = window.sheetsMap.getSource(id);
-      if (!s || s.__traced) continue;
-      s.__traced = true;
-      const orig = s.setData.bind(s);
-      s.setData = (d) => { window.__q.setData.push({ id, t: performance.now() }); return orig(d); };
-    }
-  });
 }
 /** Waits until the map has not started a move for `ms` and is not moving. */
 async function quiet(page, ms) {
@@ -304,28 +291,10 @@ try {
     if (cdp) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
     for (let i = 0; i < REFRESHES; i++) {
       const r0 = await t.page.evaluate(() => window.__q.renders), t0 = await now(t.page);
-      const rects0 = TRACE ? await t.page.evaluate(() => window.__rects?.() ?? null) : null;
       await t.push(); await wait(2500);
       const w = await t.page.evaluate((t0) => window.__q.work.filter((x) => x.t >= t0 && x.t < t0 + 2500), t0);
       costs.push(w.reduce((a, x) => a + x.ms, 0)); renders.push((await t.page.evaluate(() => window.__q.renders)) - r0);
       where.push(w.sort((a, b) => b.ms - a.ms)[0]?.kind ?? '');
-      if (TRACE) {
-        const trace = await t.page.evaluate(({ t0, rects0 }) => {
-          const q = window.__q;
-          const marks = q.setData.filter((x) => x.t >= t0 && x.t < t0 + 2500);
-          const rends = q.renderTs.filter((x) => x >= t0 && x < t0 + 2500);
-          const rects1 = window.__rects?.() ?? {};
-          const moved = Object.keys(rects1).filter((k) => rects0?.[k] !== rects1[k]).map((k) => `${k} ${rects0?.[k] ?? '-'} -> ${rects1[k]}`);
-          const out = [];
-          for (let i = 0; i < marks.length; i++) {
-            const a = marks[i].t, b = i + 1 < marks.length ? marks[i + 1].t : Infinity;
-            out.push(`${marks[i].id}@${Math.round(a - t0)}+${rends.filter((x) => x >= a && x < b).length}`);
-          }
-          return { renders: rends.length, marks: out, idle: q.idleTs.filter((x) => x >= t0 && x < t0 + 2500).length, at: rends.map((x) => Math.round(x - t0)), moved };
-        }, { t0, rects0 });
-        result.renderTrace ??= [];
-        result.renderTrace.push({ mode, ...trace });
-      }
       await wait(2500);
     }
     const row = { mode, refreshes: costs.length, medianMs: r1(median(costs)), p90Ms: r1(pct(costs, 0.9)), maxMs: r1(Math.max(...costs)), rendersPerUpdate: r1(renders.reduce((s, x) => s + x, 0) / renders.length) };
@@ -370,7 +339,6 @@ for (const s of result.scenarios) {
     line(`    dump ${s.mode} z${s.zoom} ${name} +${l.at} ms: task ${l.ms} ms; first overlapping frame ${l.firstOursMs} ms ours, largest ${l.maxOursMs} ms (${l.maxByName.join('; ') || 'no first-party script'})`);
 }
 for (const r of result.refresh) line(`  ${r.mode} refresh (message + timers, 2.5 s after a push): median ${r.medianMs} ms, p90 ${r.p90Ms} ms, max ${r.maxMs} ms, ${r.rendersPerUpdate} redraws per update`);
-if (TRACE) for (const x of result.renderTrace ?? []) line(`  ${x.mode} trace: ${x.renders} renders at [${x.at.join(",")}], ${x.idle} idle; ${x.marks.join(" ")}; moved: ${x.moved.join(" | ")}`);
 for (const e of result.entering) line(`  entering Go, location ${e.location}: ${e.cameraMoves} camera move(s)`);
 if (result.failures.length) { line(`FAILED (${result.failures.length}):`); result.failures.forEach((f) => line(`  - ${f}`)); } else line('PASSED: every budget holds');
 line(`result: ${OUT}`);
