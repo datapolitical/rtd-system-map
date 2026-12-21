@@ -12,6 +12,11 @@ export const TRIP_ID_MAX = 128;
 export const TRIP_MESSAGE_MAX = 512;
 export const TRIP_SOCKET_GAP_MS = 2_000;
 export const TRIP_SOCKET_TRIPS_MAX = 50;
+// One retry inside the request for a failure that is not the key's fault, so a single
+// transient reply neither fails the tap nor starts the key back-off. A timeout is not
+// retried (the first attempt already waited the fetch timeout).
+export const TRIP_RETRIES = 1;
+export const TRIP_RETRY_DELAY_MS = 250;
 
 // Departure fields are asked for first; if RTD's schema refuses them the same query is
 // retried with the fields Next Ride already uses, and the departures come back null.
@@ -100,14 +105,19 @@ export async function fetchTripStops({ key, tripId, fetchImpl = fetch, now = Dat
 
 /**
  * The relay's trip-stops service: a shared cache per trip (15 s, size-capped), one
- * in-flight call per trip however many sockets ask, and the same key back-off as the
- * vehicles. `trip(tripId)` resolves to the reply message (stops or error), never rejects.
+ * in-flight call per trip however many sockets ask, one bounded retry for a transient
+ * failure, and the vehicles' key back-off for 401/403 or a bad reply that survives the
+ * retry. `trip(tripId)` resolves to the reply message (stops or error), never rejects.
  */
-export function makeTripService({ getKey, fetchImpl = fetch, now = Date.now, url = GRAPHQL_URL, ttl = TRIP_TTL_MS, max = TRIP_CACHE_MAX, backoff = makeBackoff(now), log = () => {} }) {
+export function makeTripService({ getKey, fetchImpl = fetch, now = Date.now, url = GRAPHQL_URL, ttl = TRIP_TTL_MS, max = TRIP_CACHE_MAX, backoff = makeBackoff(now), log = () => {}, retries = TRIP_RETRIES, retryDelayMs = TRIP_RETRY_DELAY_MS }) {
   const cache = new Map(); // tripId -> { at, stops }, oldest first
   const inflight = new Map(); // tripId -> Promise<stops>
   const state = { base: false };
   const fail = (tripId, error) => ({ type: 'trip', tripId, error });
+  // Worth trying once more inside the request: not the key (401/403) and not a timeout
+  // already waited out.
+  const transient = (e) => e instanceof SourceError && e.reason !== 'timeout' && e.status !== 401 && e.status !== 403;
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   return {
     cacheSize: () => cache.size,
     async trip(tripId) {
@@ -115,11 +125,27 @@ export function makeTripService({ getKey, fetchImpl = fetch, now = Date.now, url
       const hit = cache.get(tripId);
       if (hit && t - hit.at < ttl) return { type: 'trip', tripId, stops: hit.stops, at: hit.at };
       const key = getKey();
-      if (!key) return fail(tripId, 'unavailable');
-      if (backoff.blocked()) return fail(tripId, 'unavailable');
+      if (!key) {
+        log('live trip: unavailable reason=no-key');
+        return fail(tripId, 'unavailable');
+      }
+      if (backoff.blocked()) {
+        log(`live trip: unavailable reason=backoff wait=${Math.ceil(backoff.remainingMs() / 1000)}s`);
+        return fail(tripId, 'unavailable');
+      }
       let call = inflight.get(tripId);
       if (!call) {
-        call = fetchTripStops({ key, tripId, fetchImpl, now: t, url, state }).finally(() => inflight.delete(tripId));
+        call = (async () => {
+          for (let attempt = 0; ; attempt++) {
+            try {
+              return await fetchTripStops({ key, tripId, fetchImpl, now: t, url, state });
+            } catch (e) {
+              if (attempt >= retries || !transient(e)) throw e;
+              log(`live trip: retry detail=${e.message}`);
+              await sleep(retryDelayMs);
+            }
+          }
+        })().finally(() => inflight.delete(tripId));
         inflight.set(tripId, call);
       }
       try {
@@ -134,8 +160,8 @@ export function makeTripService({ getKey, fetchImpl = fetch, now = Date.now, url
         return { type: 'trip', tripId, stops: got?.stops ?? stops, at: got?.at ?? now() };
       } catch (e) {
         const reason = e instanceof SourceError ? e.message : 'unexpected error';
-        if (isKeyProblem(e)) backoff.fail(reason);
-        log(`live trip: failed detail=${reason}`);
+        const wait = isKeyProblem(e) ? backoff.fail(reason) : 0;
+        log(`live trip: failed detail=${reason}${wait ? ` backoff=${wait / 60_000}min` : ''}`);
         return fail(tripId, e instanceof SourceError && e.reason === 'timeout' ? 'timeout' : 'unavailable');
       }
     },

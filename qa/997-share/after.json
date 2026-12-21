@@ -1,0 +1,41 @@
+{
+  "label": "after",
+  "site": "http://127.0.0.1:8790/",
+  "captured": "2026-12-21T05:57:20.347Z",
+  "themes": [
+    {
+      "scheme": "light",
+      "theme": "light",
+      "manual": "false",
+      "ground": "#f5f3ef",
+      "tags": [
+        {
+          "content": "#f5f3ef",
+          "media": null
+        }
+      ]
+    },
+    {
+      "scheme": "dark",
+      "theme": "dark",
+      "manual": "false",
+      "ground": "#0e141d",
+      "tags": [
+        {
+          "content": "#0e141d",
+          "media": null
+        }
+      ]
+    }
+  ],
+  "bot": {
+    "userAgent": "facebookexternalhit/1.1",
+    "themeColor": [
+      "<meta name=\"theme-color\" content=\"#f5f3ef\" media=\"(prefers-color-scheme: light)\">",
+      "<meta name=\"theme-color\" content=\"#0e141d\" media=\"(prefers-color-scheme: dark)\">"
+    ],
+    "ogImage": [
+      "<meta property=\"og:image\" content=\"https://map.chrisfnicholson.com/og.png?v=575f4ca899\">"
+    ]
+  }
+}

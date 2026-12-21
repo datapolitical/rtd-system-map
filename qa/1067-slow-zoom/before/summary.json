@@ -1,0 +1,319 @@
+{
+ "measured": "2026-12-21T06:59:58.859Z",
+ "url": "http://127.0.0.1:8788",
+ "duration": 6000,
+ "cpu": 4,
+ "results": {
+  "slow4g-light": {
+   "frames": 27,
+   "moveEndS": 6.49,
+   "windowS": 51.55,
+   "stopReason": "cap",
+   "activeTakeovers": {
+    "1": 0.72
+   },
+   "firstLoaded": {
+    "g-0": 0.72,
+    "s-0": 0.72,
+    "g-1": 0.72,
+    "s-1": 0.72
+   },
+   "usedFrames": {
+    "g-0": 27,
+    "s-0": 27,
+    "g-1": 27,
+    "s-1": 27,
+    "g-1.5": 10,
+    "s-1.5": 10,
+    "g-2": 12,
+    "s-2": 12,
+    "g-2.5": 9,
+    "s-2.5": 9,
+    "g-3": 8,
+    "s-3": 8,
+    "g-3.5": 11,
+    "s-3.5": 11,
+    "g-4": 8,
+    "s-4": 8
+   },
+   "finalActive": 1,
+   "finalTilesLoaded": false,
+   "archives": {
+    "sheet-1.5-overview-adc8db7b386d.pmtiles": {
+     "requests": 5,
+     "bytes": 1110996,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 4476,
+     "last": 18011,
+     "dup": 0
+    },
+    "ground-overview-8675ae169b66.pmtiles": {
+     "requests": 6,
+     "bytes": 0,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 4,
+     "first": 4484,
+     "last": 4871,
+     "dup": 2
+    },
+    "sheet-2-mid-85b51dca442f.pmtiles": {
+     "requests": 5,
+     "bytes": 864973,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 4876,
+     "last": 16751,
+     "dup": 0
+    },
+    "ground-mid-5941ce27898d.pmtiles": {
+     "requests": 1,
+     "bytes": 0,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 4881,
+     "last": 4881,
+     "dup": 0
+    },
+    "0-255.pbf": {
+     "requests": 1,
+     "bytes": 29300,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 5017,
+     "last": 5768,
+     "dup": 0
+    },
+    "sheet-2.5-mid-314a9f3eb7d1.pmtiles": {
+     "requests": 3,
+     "bytes": 1014019,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 3,
+     "first": 6058,
+     "last": 49613,
+     "dup": 0
+    },
+    "deploy-manifest.json": {
+     "requests": 1,
+     "bytes": 26567,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 6668,
+     "last": 7559,
+     "dup": 0
+    },
+    "ground-street-sw-75b043a16601.pmtiles": {
+     "requests": 1,
+     "bytes": 0,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 6966,
+     "last": 6966,
+     "dup": 0
+    },
+    "sheet-3-mid-139a6c72f51b.pmtiles": {
+     "requests": 2,
+     "bytes": 845726,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 2,
+     "first": 6970,
+     "last": 32984,
+     "dup": 0
+    },
+    "sheet-3.5-street-dd3f52b3c4e0.pmtiles": {
+     "requests": 1,
+     "bytes": 0,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 8113,
+     "last": 8113,
+     "dup": 0
+    },
+    "sheet-4-street-497aa8608e86.pmtiles": {
+     "requests": 1,
+     "bytes": 0,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 9092,
+     "last": 9092,
+     "dup": 0
+    }
+   }
+  },
+  "typical4g-light": {
+   "frames": 72,
+   "moveEndS": 6.29,
+   "windowS": 26.95,
+   "stopReason": "caught-up",
+   "activeTakeovers": {
+    "1": 0.3,
+    "4": 26.94
+   },
+   "firstLoaded": {
+    "g-0": 0.3,
+    "s-0": 0.3,
+    "g-1": 0.3,
+    "s-1": 0.3,
+    "g-1.5": 1.44,
+    "s-1.5": 2.36,
+    "s-3.5": 18.14,
+    "g-4": 21.66,
+    "g-3.5": 21.66,
+    "s-4": 26.94
+   },
+   "usedFrames": {
+    "g-0": 72,
+    "s-0": 72,
+    "g-1": 72,
+    "s-1": 72,
+    "g-1.5": 15,
+    "s-1.5": 15,
+    "g-2": 18,
+    "s-2": 18,
+    "g-2.5": 15,
+    "s-2.5": 15,
+    "g-3": 13,
+    "s-3": 13,
+    "g-3.5": 32,
+    "s-3.5": 32,
+    "g-4": 27,
+    "s-4": 27
+   },
+   "finalActive": 4,
+   "finalTilesLoaded": false,
+   "archives": {
+    "sheet-1.5-overview-adc8db7b386d.pmtiles": {
+     "requests": 5,
+     "bytes": 1666295,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 3247,
+     "last": 9416,
+     "dup": 0
+    },
+    "ground-overview-8675ae169b66.pmtiles": {
+     "requests": 8,
+     "bytes": 5155078,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 4,
+     "first": 3257,
+     "last": 13297,
+     "dup": 4
+    },
+    "0-255.pbf": {
+     "requests": 3,
+     "bytes": 81492,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 3577,
+     "last": 20617,
+     "dup": 2
+    },
+    "sheet-2-mid-85b51dca442f.pmtiles": {
+     "requests": 5,
+     "bytes": 1729981,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 4037,
+     "last": 17662,
+     "dup": 0
+    },
+    "ground-mid-5941ce27898d.pmtiles": {
+     "requests": 1,
+     "bytes": 0,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 4039,
+     "last": 4039,
+     "dup": 0
+    },
+    "sheet-2.5-mid-314a9f3eb7d1.pmtiles": {
+     "requests": 3,
+     "bytes": 1014010,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 3,
+     "first": 5159,
+     "last": 16579,
+     "dup": 0
+    },
+    "ground-street-sw-75b043a16601.pmtiles": {
+     "requests": 5,
+     "bytes": 3358776,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 5917,
+     "last": 24285,
+     "dup": 0
+    },
+    "sheet-3-mid-139a6c72f51b.pmtiles": {
+     "requests": 2,
+     "bytes": 845739,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 2,
+     "first": 6045,
+     "last": 14765,
+     "dup": 0
+    },
+    "deploy-manifest.json": {
+     "requests": 1,
+     "bytes": 26567,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 6608,
+     "last": 13775,
+     "dup": 0
+    },
+    "sheet-3.5-street-dd3f52b3c4e0.pmtiles": {
+     "requests": 3,
+     "bytes": 2795339,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 3,
+     "first": 10178,
+     "last": 25725,
+     "dup": 0
+    },
+    "sheet-4-street-497aa8608e86.pmtiles": {
+     "requests": 2,
+     "bytes": 3514257,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 2,
+     "first": 11325,
+     "last": 29542,
+     "dup": 0
+    },
+    "8192-8447.pbf": {
+     "requests": 1,
+     "bytes": 3033,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 20311,
+     "last": 20806,
+     "dup": 0
+    }
+   }
+  }
+ }
+}
