@@ -930,8 +930,8 @@ const townClause = new Map();
 function townsOnScreen() {
   const n = activeDrawing().id;
   // The planned place layer (#331) carries the same names at their baked side; the
-  // off-screen clause applies to it too, measured at the point as the variable
-  // anchors above have always been.
+  // off-screen clause applies to it too, measured where its text stands (the baked
+  // side and the radial offset), not around the point.
   const ids = [`place-${n}`, `place-${n}-planned`].filter((id) => map.getLayer(id));
   if (n >= 2.5 || !ids.length) return;
   const { clientWidth: wide, clientHeight: high } = map.getContainer();
@@ -943,7 +943,15 @@ function townsOnScreen() {
     const size = sample(PLACE_SIZE, n) + (major ? 2 : 0);
     const half = (name.length * size * (0.68 + (major ? 0.26 : 0.22))) / 2 + 2;
     const p = map.project(t.geometry.coordinates);
-    if (p.x - half < 0 || p.x + half > wide || p.y - size < 0 || p.y + size > high) off.add(name);
+    // A planned name stands on its baked side (style.js, place-<n>-planned), its
+    // text set away from the point by the radial offset; the box is measured
+    // there, not around the point, so a name whose text is whole on the screen
+    // is kept. A name with no side is centred, as the variable anchors were.
+    const side = String(t.properties.side ?? 'center');
+    const gap = side === 'center' ? 0 : size * 0.9;
+    const x = p.x + (side.includes('right') ? -(half + gap) : side.includes('left') ? half + gap : 0);
+    const y = p.y + (side.includes('bottom') ? -(size + gap) : side.includes('top') ? size + gap : 0);
+    if (x - half < 0 || x + half > wide || y - size < 0 || y + size > high) off.add(name);
   }
   const clause = ['!', ['in', ['get', 'name'], ['literal', [...off].sort()]]];
   for (const id of ids) {
@@ -1044,7 +1052,11 @@ const enqueueSettle = (run, label) => settleQueue.enqueue(run, label);
 const settleNewView = () => { settleView++; settleQueue.clear(); };
 // The keepout source is redrawn by the map's own moveend handler; it is not a
 // name, mark or line any of this scores, so it does not count as new data.
-map.on('sourcedata', (e) => { if (e.sourceId !== KEEPOUT_SOURCE) settleEpoch++; });
+// Vehicle and Go marker updates cannot change what the key scores (key-slot.js asks only
+// about names, alert marks, route lists, rail letters and shields), so a feed refresh does
+// not throw its scores away and start a rescore (#1086).
+const steersKey = (id) => id !== 'live-vehicles' && id !== 'live-go';
+map.on('sourcedata', (e) => { if (e.sourceId !== KEEPOUT_SOURCE && steersKey(e.sourceId)) settleEpoch++; });
 map.on('movestart', settleNewView);
 map.on('resize', settleNewView);
 map.on('style.load', settleNewView);

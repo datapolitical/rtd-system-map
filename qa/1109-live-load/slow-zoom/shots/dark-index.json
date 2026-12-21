@@ -1,0 +1,87 @@
+{
+ "11.5": {
+  "file": "dark-z11.5.png",
+  "zoom": 11.522,
+  "active": 1,
+  "target": 1.5,
+  "best": 1,
+  "activeTiles": {
+   "used": true,
+   "loaded": 6,
+   "total": 6
+  },
+  "targetTiles": {
+   "used": false,
+   "loaded": 0,
+   "total": 0
+  }
+ },
+ "12.5": {
+  "file": "dark-z12.5.png",
+  "zoom": 12.503,
+  "active": 1,
+  "target": 2,
+  "best": 1,
+  "activeTiles": {
+   "used": true,
+   "loaded": 6,
+   "total": 6
+  },
+  "targetTiles": {
+   "used": false,
+   "loaded": 0,
+   "total": 0
+  }
+ },
+ "13.5": {
+  "file": "dark-z13.5.png",
+  "zoom": 13.511,
+  "active": 1,
+  "target": 2.5,
+  "best": 1,
+  "activeTiles": {
+   "used": true,
+   "loaded": 6,
+   "total": 6
+  },
+  "targetTiles": {
+   "used": false,
+   "loaded": 0,
+   "total": 0
+  }
+ },
+ "14.5": {
+  "file": "dark-z14.5.png",
+  "zoom": 14.52,
+  "active": 1,
+  "target": 3,
+  "best": 1,
+  "activeTiles": {
+   "used": true,
+   "loaded": 6,
+   "total": 6
+  },
+  "targetTiles": {
+   "used": false,
+   "loaded": 0,
+   "total": 0
+  }
+ },
+ "15.5": {
+  "file": "dark-z15.5.png",
+  "zoom": 15.528,
+  "active": 4,
+  "target": 3.5,
+  "best": 4,
+  "activeTiles": {
+   "used": true,
+   "loaded": 1,
+   "total": 1
+  },
+  "targetTiles": {
+   "used": true,
+   "loaded": 0,
+   "total": 2
+  }
+ }
+}
