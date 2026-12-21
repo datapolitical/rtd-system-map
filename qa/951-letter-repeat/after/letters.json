@@ -1,0 +1,470 @@
+{
+ "v03-dark-hub": {
+  "zoom": 10,
+  "theme": "dark",
+  "railRoutes": [
+   "N",
+   "W",
+   "G",
+   "T",
+   "R",
+   "E",
+   "C",
+   "B",
+   "A"
+  ],
+  "unnamed": [
+   "R"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "v04-light-hub": {
+  "zoom": 10,
+  "theme": "light",
+  "railRoutes": [
+   "N",
+   "W",
+   "G",
+   "T",
+   "R",
+   "E",
+   "C",
+   "B",
+   "A"
+  ],
+  "unnamed": [
+   "R"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "v05-dark-hub": {
+  "zoom": 12,
+  "theme": "dark",
+  "railRoutes": [
+   "G",
+   "N",
+   "B",
+   "A",
+   "W",
+   "T",
+   "E",
+   "C"
+  ],
+  "unnamed": [
+   "T"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "v06-light-hub": {
+  "zoom": 12,
+  "theme": "light",
+  "railRoutes": [
+   "G",
+   "N",
+   "B",
+   "A",
+   "W",
+   "T",
+   "E",
+   "C"
+  ],
+  "unnamed": [
+   "T"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "v11-dark-shared": {
+  "zoom": 14,
+  "theme": "dark",
+  "railRoutes": [
+   "T",
+   "E",
+   "C"
+  ],
+  "unnamed": [],
+  "repeats": {
+   "C": {
+    "copies": 2,
+    "nearestPx": 756
+   }
+  },
+  "letters": 9
+ },
+ "v12-light-shared": {
+  "zoom": 14,
+  "theme": "light",
+  "railRoutes": [
+   "T",
+   "E",
+   "C"
+  ],
+  "unnamed": [],
+  "repeats": {
+   "C": {
+    "copies": 2,
+    "nearestPx": 756
+   }
+  },
+  "letters": 9
+ },
+ "v15-dark-sample": {
+  "zoom": 14,
+  "theme": "dark",
+  "railRoutes": [
+   "W",
+   "E",
+   "C"
+  ],
+  "unnamed": [],
+  "repeats": {
+   "W": {
+    "copies": 2,
+    "nearestPx": 456
+   }
+  },
+  "letters": 15
+ },
+ "v16-light-sample": {
+  "zoom": 14,
+  "theme": "light",
+  "railRoutes": [
+   "W",
+   "E",
+   "C"
+  ],
+  "unnamed": [],
+  "repeats": {
+   "W": {
+    "copies": 2,
+    "nearestPx": 456
+   }
+  },
+  "letters": 15
+ },
+ "v17-dark-sample": {
+  "zoom": 14,
+  "theme": "dark",
+  "railRoutes": [
+   "T",
+   "E"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 4
+ },
+ "v18-light-sample": {
+  "zoom": 14,
+  "theme": "light",
+  "railRoutes": [
+   "T",
+   "E"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 4
+ },
+ "v21-dark-sample": {
+  "zoom": 14,
+  "theme": "dark",
+  "railRoutes": [
+   "T",
+   "E"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 3
+ },
+ "v22-light-sample": {
+  "zoom": 14,
+  "theme": "light",
+  "railRoutes": [
+   "T",
+   "E"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 3
+ },
+ "v25-dark-sample": {
+  "zoom": 14,
+  "theme": "dark",
+  "railRoutes": [
+   "T",
+   "E",
+   "R"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 6
+ },
+ "v26-light-sample": {
+  "zoom": 14,
+  "theme": "light",
+  "railRoutes": [
+   "T",
+   "E",
+   "R"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 6
+ },
+ "v27-dark-sample": {
+  "zoom": 14,
+  "theme": "dark",
+  "railRoutes": [
+   "R"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 1
+ },
+ "v28-light-sample": {
+  "zoom": 14,
+  "theme": "light",
+  "railRoutes": [
+   "R"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 1
+ },
+ "v29-dark-sample": {
+  "zoom": 14,
+  "theme": "dark",
+  "railRoutes": [
+   "W"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 1
+ },
+ "v30-light-sample": {
+  "zoom": 14,
+  "theme": "light",
+  "railRoutes": [
+   "W"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 1
+ },
+ "v37-dark-sample": {
+  "zoom": 14,
+  "theme": "dark",
+  "railRoutes": [
+   "T",
+   "R",
+   "E"
+  ],
+  "unnamed": [],
+  "repeats": {
+   "R": {
+    "copies": 2,
+    "nearestPx": 750
+   }
+  },
+  "letters": 7
+ },
+ "v38-light-sample": {
+  "zoom": 14,
+  "theme": "light",
+  "railRoutes": [
+   "T",
+   "R",
+   "E"
+  ],
+  "unnamed": [],
+  "repeats": {
+   "R": {
+    "copies": 2,
+    "nearestPx": 750
+   }
+  },
+  "letters": 7
+ },
+ "hub-z10-dark": {
+  "zoom": 10,
+  "theme": "dark",
+  "railRoutes": [
+   "N",
+   "W",
+   "G",
+   "T",
+   "R",
+   "E",
+   "C",
+   "B",
+   "A"
+  ],
+  "unnamed": [
+   "R"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "hub-z10-light": {
+  "zoom": 10,
+  "theme": "light",
+  "railRoutes": [
+   "N",
+   "W",
+   "G",
+   "T",
+   "R",
+   "E",
+   "C",
+   "B",
+   "A"
+  ],
+  "unnamed": [
+   "R"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "hub-z11-dark": {
+  "zoom": 11,
+  "theme": "dark",
+  "railRoutes": [
+   "N",
+   "G",
+   "B",
+   "A",
+   "W",
+   "T",
+   "E",
+   "C"
+  ],
+  "unnamed": [
+   "T"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "hub-z11-light": {
+  "zoom": 11,
+  "theme": "light",
+  "railRoutes": [
+   "N",
+   "G",
+   "B",
+   "A",
+   "W",
+   "T",
+   "E",
+   "C"
+  ],
+  "unnamed": [
+   "T"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "hub-z12-dark": {
+  "zoom": 12,
+  "theme": "dark",
+  "railRoutes": [
+   "G",
+   "N",
+   "B",
+   "A",
+   "W",
+   "T",
+   "E",
+   "C"
+  ],
+  "unnamed": [
+   "T"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "hub-z12-light": {
+  "zoom": 12,
+  "theme": "light",
+  "railRoutes": [
+   "G",
+   "N",
+   "B",
+   "A",
+   "W",
+   "T",
+   "E",
+   "C"
+  ],
+  "unnamed": [
+   "T"
+  ],
+  "repeats": {},
+  "letters": 13
+ },
+ "hub-z13-dark": {
+  "zoom": 13,
+  "theme": "dark",
+  "railRoutes": [
+   "N",
+   "G",
+   "B",
+   "W",
+   "E",
+   "C",
+   "A"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 14
+ },
+ "hub-z13-light": {
+  "zoom": 13,
+  "theme": "light",
+  "railRoutes": [
+   "N",
+   "G",
+   "B",
+   "W",
+   "E",
+   "C",
+   "A"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 14
+ },
+ "hub-z14-dark": {
+  "zoom": 14,
+  "theme": "dark",
+  "railRoutes": [
+   "W",
+   "N",
+   "G",
+   "E",
+   "C",
+   "B",
+   "A"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 10
+ },
+ "hub-z14-light": {
+  "zoom": 14,
+  "theme": "light",
+  "railRoutes": [
+   "W",
+   "N",
+   "G",
+   "E",
+   "C",
+   "B",
+   "A"
+  ],
+  "unnamed": [],
+  "repeats": {},
+  "letters": 10
+ }
+}
