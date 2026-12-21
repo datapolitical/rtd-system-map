@@ -14,13 +14,14 @@ const stamp = (files) => `data-archives="${JSON.stringify(files.map((file) => ({
 const ranges = (file) => `data-ranges="${JSON.stringify({ '/tiles/sheet-1/10/1/1.pbf': [file, 1, 2, 0] }).replaceAll('"', '&quot;')}"`;
 const archives = [{ file: 'ground-overview-now.pmtiles' }, { file: 'sheet-1-overview-now.pmtiles' }];
 
-async function fixture({ html, manifest }) {
+async function fixture({ html, manifest, routes }) {
   const root = await mkdtemp(path.join(tmpdir(), 'serve-page-'));
   const publicDir = path.join(root, 'public');
   await mkdir(path.join(publicDir, 'tiles'), { recursive: true });
   await mkdir(path.join(publicDir, 'data'), { recursive: true });
   await writeFile(path.join(publicDir, 'index.html'), html);
   await writeFile(path.join(publicDir, '_headers'), '/*\n  Cache-Control: max-age=0\n');
+  if (routes) await writeFile(path.join(publicDir, '_routes.json'), routes);
   await writeFile(path.join(publicDir, 'data', 'meta.json'), '{"ok":true}');
   if (manifest !== undefined) await writeFile(path.join(publicDir, 'tiles', 'archives.json'), manifest);
   return { root, publicDir, serveDir: path.join(root, '.wrangler/serve') };
@@ -51,6 +52,18 @@ test('a matching stamp is served as it is, and the tracked page is unchanged', a
     assert.equal(out.stale, false);
     assert.equal(await readFile(path.join(f.publicDir, 'index.html'), 'utf8'), html);
     assert.equal(await readFile(path.join(f.serveDir, 'index.html'), 'utf8'), html);
+  } finally { await rm(f.root, { recursive: true, force: true }); }
+});
+
+test('the dev _routes.json lets archive ranges reach the Function, and the tracked one is unchanged', async () => {
+  const routes = JSON.stringify({ version: 1, include: ['/*'], exclude: ['/tiles/*', '/data/*', '/vendor/glyphs/*'] });
+  const f = await fixture({ html: tag('data-early="{}"'), routes });
+  try {
+    await prepareServeDir({ publicDir: f.publicDir, serveDir: f.serveDir });
+    assert.equal(await readFile(path.join(f.publicDir, '_routes.json'), 'utf8'), routes, 'public/_routes.json keeps its bytes');
+    const served = JSON.parse(await readFile(path.join(f.serveDir, '_routes.json'), 'utf8'));
+    assert.deepEqual(served.include, ['/*']);
+    assert.deepEqual(served.exclude, ['/tiles/archives.json', '/tiles/*/*/*/*', '/data/*', '/vendor/glyphs/*']);
   } finally { await rm(f.root, { recursive: true, force: true }); }
 });
 
