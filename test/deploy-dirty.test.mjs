@@ -124,7 +124,8 @@ test('importing scripts/bundle-first.mjs does not rewrite public/js/sheets/first
     const run = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(url)});`], { cwd: ROOT, encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
     const after = await stat(FIRST);
-    assert.equal(after.mtimeMs, old.getTime(), 'importing scripts/bundle-first.mjs rewrote first.js');
+    // utimes keeps whole seconds and the filesystem may report the time a hair low (…191.999 for …192), so allow under 2 ms.
+    assert.ok(Math.abs(after.mtimeMs - old.getTime()) < 2, `importing scripts/bundle-first.mjs rewrote first.js (mtime ${after.mtimeMs} vs ${old.getTime()})`);
   } finally {
     await utimes(FIRST, before.atime, before.mtime);
   }
