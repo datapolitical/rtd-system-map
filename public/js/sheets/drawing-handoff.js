@@ -64,6 +64,12 @@ export function installDrawingLayersSoon(map, specs, { budget = 10, afterSlice =
   return new Promise((resolve) => {
     let i = 0;
     const slice = () => {
+      // Never add layers while the camera moves: MapLibre is placing symbols in
+      // those frames, and a style changed under a render can throw inside its
+      // symbol draw (seen as `updateData`/`length` TypeErrors in the pinch check).
+      // The cover drawing is in first (style order), so a pinch has something to
+      // draw while the rest waits for moveend.
+      if (map.isMoving?.()) { map.once('moveend', () => schedule(slice)); return; }
       const start = now();
       while (i < specs.length) {
         installBelow(map, specs, i);
