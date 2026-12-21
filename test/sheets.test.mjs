@@ -2067,26 +2067,32 @@ test('a homeless list is set on its own page layer, allowed over padding alone (
     assert.ok(JSON.stringify(homeless.filter).includes('homeless'));
     const plain = layers.find((l) => l.id === 'bus-number-2');
     assert.ok(JSON.stringify(plain.filter).includes('homeless'), 'the plain layer leaves tagged lists to their own');
-    assert.notEqual(plain.layout['text-allow-overlap'], true, 'every other list still keeps off');
+    assert.equal(plain.layout['text-allow-overlap'], true, 'a build-placed list is never silently dropped by placement');
   }
 });
 
-test('sheet-4 lists always draw: overlap allowed, design spacing at the tile cut (#582/#583)', async () => {
+test('every build-placed one-row list always draws; stacks keep the sheet-4 rule (#952, #582/#583)', async () => {
   const { sheetStyle } = await import('../public/js/sheets/style.js');
+  // #952 verification (Mac jobs 2491/2492): at z15 the page dropped the planned
+  // one-row list `1, 6, 10, 23, 43`, leaving routes 6, 10 and 43 with no number in
+  // the hub view. The plan audits every pair (check:plan: no overlaps), so the page
+  // must draw its one-row placements. Two-row stacks stay collision-managed except
+  // on sheet 4: forcing them everywhere drew them over station letters at z15.
+  const dropping = [];
   for (const theme of ['light', 'dark']) {
     const layers = sheetStyle(theme).layers;
-    for (const id of ['bus-number-4', 'bus-stack-4', 'picked-number-4', 'picked-stack-4']) {
-      const layer = layers.find((l) => l.id === id);
-      assert.ok(layer, `${id} exists`);
-      assert.equal(layer.layout['text-allow-overlap'], true, `${id}: a build-placed list is never silently dropped by placement`);
+    for (const layer of layers.filter((l) => /^(bus-number|picked-number)-/.test(l.id))) {
+      if (layer.layout['text-allow-overlap'] !== true) dropping.push(`${theme} ${layer.id}`);
+    }
+    for (const layer of layers.filter((l) => /^(bus-stack|picked-stack)-/.test(l.id) && !/-homeless-|-4$/.test(l.id))) {
+      if (layer.layout['text-allow-overlap'] === true) dropping.push(`${theme} ${layer.id} (stack forced)`);
     }
     // Tiles are cut one zoom under the drawing, so spacing baked at the tile
     // zoom doubles on screen at z16: 160 tile px lands the design 320 px.
     assert.equal(layers.find((l) => l.id === 'bus-number-4').layout['symbol-spacing'], 160);
-    // The rule is scoped to the deepest drawing: shallower lists keep off.
-    assert.notEqual(layers.find((l) => l.id === 'bus-number-3').layout['text-allow-overlap'], true);
     assert.equal(layers.find((l) => l.id === 'bus-number-3').layout['symbol-spacing'], 260);
   }
+  assert.deepEqual(dropping, [], 'no one-row list may silently drop, and no shallow stack may be forced');
 });
 
 test('a line does not end at a station while another of its stations lies beyond, however near the end of the track', () => {
