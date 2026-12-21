@@ -32,12 +32,13 @@ const row = (id, route, trip, t, step, { headsign = '', direction = 'Unknown' } 
   return [id, route, trip, null, Math.round(lng * 1e5) / 1e5, Math.round(lat * 1e5) / 1e5, step, t / 1000, 1, '22022', null, null, headsign, direction];
 };
 
-async function drive(rows, { trips, ticks = 9 } = {}) {
+async function drive(rows, { trips, ticks = 9, flagGarage } = {}) {
   const clock = { t: NOW - 240_000 };
   const service = makeInferenceService({
     loadIndex: async () => raw(trips),
     fetchTripUpdates: async () => ({ entities: [] }),
     now: () => clock.t,
+    ...(flagGarage ? { flagGarage } : {}),
   });
   let out = new Map();
   for (let i = 0; i < ticks; i += 1) {
@@ -133,4 +134,16 @@ test('index builder: realtime route ids, headsigns, blocks and the published-rou
   assert.equal(feedRouteId('113B', 'B'), 'B');
   assert.equal(feedRouteId('15', '15'), '15');
   assert.throws(() => buildTripInferenceIndex({ ...text, 'stop_times.txt': 'trip_id,arrival_time,departure_time,stop_id,stop_sequence,shape_dist_traveled' }), /empty/);
+});
+
+test('a bus at a garage is never given an inferred route; one the relay does not flag still is', async () => {
+  const rows = (t) => [row('6322', 'MLX', '116052861', t, 90), row('6323', 'MLX', '116052862', t, 90)];
+  const trips = { E1: tripAgo('E', 600, 'Union Station') };
+  // The relay's flag says 6322 is parked in a yard; 6323 is leaving it (not flagged: it carries a route, as the garage rule says).
+  const flagGarage = (r) => [String(r[0]) === '6322', null];
+  const { out } = await drive(rows, { trips, flagGarage });
+  assert.equal(out.has('6322'), false, 'parked bus: no inference');
+  assert.equal(out.get('6323')?.[0], 'E', 'bus leaving the yard on a route can still be inferred');
+  const none = await drive(rows, { trips, flagGarage: () => [false, null] });
+  assert.equal(none.out.get('6322')?.[0], 'E', 'control: unflagged, the same bus is inferred');
 });

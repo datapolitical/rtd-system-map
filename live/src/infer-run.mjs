@@ -65,7 +65,7 @@ function evidenceOf(info) {
 // (id -> the trip RTD's feeds name) on it.
 const emptyResult = () => Object.assign(new Map(), { known: new Map() });
 
-export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehiclePositions = null, now = Date.now, budgetMs = 2500, log = () => {} }) {
+export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehiclePositions = null, now = Date.now, budgetMs = 2500, log = () => {}, flagGarage: garageOf = makeGarageFlagger() }) {
   const history = new Map(); // fleet number -> [{ t, lat, lng }]
   const lastTrip = new Map(); // fleet number -> { tripId, at }
   const state = new Map(); // matcher hysteresis
@@ -144,6 +144,9 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehicle
     for (const row of rows) {
       const id = String(row[0]);
       const base = { id, label: id, lat: row[5], lng: row[4], timestamp: row[7] * 1000, positionUncertain: noFix.has(id) };
+      // The relay's own garage flag (derived.mjs, the rule rtd-departures uses): a parked bus is never given a route.
+      // A deadheading bus away from a yard, or one with a route on it, is not flagged, so it can still be inferred.
+      if (garageOf(row)[0]) base.atGarage = true;
       if (isCandidate(row)) {
         if (candidates >= CANDIDATE_CAP) continue;
         candidates += 1;
