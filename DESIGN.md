@@ -1220,15 +1220,20 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   `{"type":"trip","tripId":"<id>","stops":[{"stopId","stopName","stopSequence","status","predictedArrival","predictedDeparture","scheduledArrival","scheduledDeparture","lat","lng"}],"at":<ms>}`,
   or `{"type":"trip","tripId","error":"<short reason>"}` (`unavailable`,
   `timeout`, `too many requests`). Stops come from RTD's GraphQL `tripTimes`
-  (same key, header, 10-second timeout and key back-off as the vehicles; the key
-  never reaches a log or a message). `status` is RTD's `tripStopStatus`; times are
-  epoch milliseconds as RTD sends them, or null; an unknown trip is `stops: []`.
+  (same key, header and 10-second timeout as the vehicles; the key never reaches
+  a log or a message). `status` is RTD's `tripStopStatus`; times are epoch
+  milliseconds as RTD sends them, or null; an unknown trip is `stops: []`.
   If RTD's schema refuses the departure fields the query is retried without them
-  (departures null). One shared cache per trip for 15 seconds (`at` is when RTD
-  was asked), at most 200 trips, and one in-flight call per trip however many
-  sockets ask. Each socket may ask for a trip once every 2 seconds. A
-  GraphQL vehicle row also carries its headsign as element 12 (after
-  `VEHICLE_COLUMNS`; the page ignores it).
+  (departures null). A failure that is neither the key's (401/403) nor a timeout
+  is retried once, 250 ms later, inside the same request (decided 2026-12-20,
+  #1047); a 401/403, or a bad reply that survives the retry, starts the
+  vehicles' key back-off (5 minutes, doubling to 30). Every refusal is logged
+  with its reason (`no-key`, `backoff wait=Ns`, or the failure detail), so an
+  `unavailable` reply is never silent. One shared cache per trip for 15 seconds
+  (`at` is when RTD was asked), at most 200 trips, and one in-flight call per
+  trip however many sockets ask, retry included. Each socket may ask for a trip
+  once every 2 seconds. A GraphQL vehicle row also carries its headsign as
+  element 12 (after `VEHICLE_COLUMNS`; the page ignores it).
 - **Vehicle row fields (live/src/graphql.mjs).** Elements 0-11 are
   `VEHICLE_COLUMNS` (id, route, trip, direction, lon, lat, bearing, at,
   occupancy, stop, status, stop_sequence); 12 is the headsign or null; 13 is
