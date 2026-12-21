@@ -1000,7 +1000,7 @@ function namesOffChromeFor(drawing, rects, box) {
   for (const [nid, state] of wanted) {
     const key = `${n}\u0000${nid}`;
     const prev = nameChromeState.get(key);
-    if (prev && prev.name === state.name && prev.letter === state.letter && prev.chip === state.chip && prev.pointer === state.pointer) continue;
+    if (prev && prev.offName === state.offName && prev.offLetter === state.offLetter && prev.offChip === state.offChip && prev.offPointer === state.offPointer) continue;
     nameChromeState.set(key, state);
     changes.push([nid, state]);
   }

@@ -292,7 +292,7 @@ test('the held set judges any name whole at the screen edge, arrow and letters w
   assert.match(keepout, /offText = new Set\(edgeLabels\(features,[^)]*'tx'\)\)/, 'a name is judged by its words');
   assert.match(keepout, /off = new Set\(edgeLabels\(features,/, 'letters keep the whole box');
   // The arrow shares its name's nid, so the same state holds it.
-  assert.match(keepout, /pointer: covered\.has\(nid\) \|\| off\.has\(nid\)/);
+  assert.match(keepout, /offPointer: covered\.has\(nid\) \|\| off\.has\(nid\)/);
 });
 
 // #1076: one state per station, read by every part of its name, instead of one filter per
@@ -302,6 +302,6 @@ test('the held set is one state per station, shared by its name, letters, chips 
   const under = { type: 'Feature', geometry: { type: 'Point', coordinates: [100, 30] }, properties: { nid: '7.0', bx: '-20,-20,20,20', tx: '-20,-20,20,20' } };
   const clear = { type: 'Feature', geometry: { type: 'Point', coordinates: [100, 500] }, properties: { nid: '8.0', bx: '-20,-20,20,20', tx: '-20,-20,20,20' } };
   const held = nameChromeHeld([under, clear], [search], PHONE, ([x, y]) => ({ x, y }));
-  assert.deepEqual(held.get('7.0'), { name: true, letter: true, chip: true, pointer: true });
-  assert.deepEqual(held.get('8.0'), { name: false, letter: false, chip: false, pointer: false });
+  assert.deepEqual(held.get('7.0'), { offName: true, offLetter: true, offChip: true, offPointer: true });
+  assert.deepEqual(held.get('8.0'), { offName: false, offLetter: false, offChip: false, offPointer: false });
 });

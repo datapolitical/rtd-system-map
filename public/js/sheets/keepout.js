@@ -108,11 +108,12 @@ export function nameChromeHeld(features, rects, { width, height } = {}, project,
   for (const f of features) {
     const nid = f.properties?.nid;
     if (nid == null || f.geometry?.type !== 'Point') continue;
+    // Keys match the feature-state names the name layers read (style.js, CHROME_HELD).
     held.set(nid, {
-      name: coveredText.has(nid) || offText.has(nid),
-      letter: covered.has(nid) || off.has(nid),
-      chip: covered.has(nid),
-      pointer: covered.has(nid) || off.has(nid),
+      offName: coveredText.has(nid) || offText.has(nid),
+      offLetter: covered.has(nid) || off.has(nid),
+      offChip: covered.has(nid),
+      offPointer: covered.has(nid) || off.has(nid),
     });
   }
   return held;
