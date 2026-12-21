@@ -111,7 +111,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>RTD system map</title>
-<meta name="theme-color" content="#f5f3ef">
+<!-- The browser's own bar, per device theme, before any script runs (a preview bot runs none). The
+     values are the CSS ground tokens below; the script after the stylesheet re-derives them. -->
+<meta name="theme-color" content="#f5f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e141d" media="(prefers-color-scheme: dark)">
 <meta name="description" content="An easy-to-read map of RTD bus and rail service in the Denver region, showing how often each route runs.">
 <!-- The icons and the manifest are cropped from the map by scripts/icons.mjs (DESIGN.md, "Added to the Home Screen"). -->
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -142,7 +145,6 @@
   const chosenTheme = addressTheme ?? savedTheme;
   document.documentElement.dataset.theme = chosenTheme ?? (scheme.matches ? 'dark' : 'light');
   document.documentElement.dataset.themeManual = String(Boolean(chosenTheme));
-  document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === 'dark' ? '#0e141d' : '#f5f3ef';
 </script>
 <!-- maplibre-gl.css starts disabled and is enabled when maplibre has downloaded (the head
      script above, #587): not needed before the map is drawn, so it never holds up first
@@ -562,6 +564,20 @@
     background: var(--card); color: var(--ink); border-radius: 16px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center; }
   @media (prefers-reduced-motion: reduce) { #poster, #key { transition: none; } #sketch path:not(.base) { animation: none; } }
 </style>
+<script>
+  // The browser bar takes the shown theme's own ground, read from its CSS token rather than
+  // typed again. The no-JS media pair above covers the device's theme; once this runs, one
+  // tag carries the shown theme, which a saved or linked choice can set apart from it.
+  (() => {
+    const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+    if (!metas.length) return;
+    const ground = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+    if (!ground) return;
+    for (const meta of metas.slice(1)) meta.remove();
+    metas[0].removeAttribute('media');
+    metas[0].content = ground;
+  })();
+</script>
 </head>
 <body>
 <main>

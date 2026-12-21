@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // style.js gives some paint values per feature with the same value either way (SAME), so MapLibre
 // shares GL programs; this reads the value inside.
 const plain = (v) => (Array.isArray(v) && v[0] === 'case' && JSON.stringify(v[1]) === '["==",["geometry-type"],"Nothing"]' && JSON.stringify(v[2]) === JSON.stringify(v[3]) ? v[2] : v);
-import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, labelFeasibleSides, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, listPriors, railKeepout, sheetAt, signChips } from '../scripts/lib/sheets.mjs';
+import { SHEETS, SIZES, toPx, toLonLat, length, resample, rounded, chained, railLines, stationMarks, letters, names, strayed, strayBy, nearer, busStreets, halls,  nearest, drawSheet, inkOn, shortened, noded, pruned, unlooped, squared, unjogged, evened, straightened, labelSide, labelFeasibleSides, filleted, arced, labelRuns, stopRings, freeRoutes, inOrder, termini, busWide, unslivered, expressRoutes, isExpress, airportRoutes, districtShape, sheetExtent, wholeFrame, crossingX, namePriors, listPriors, railKeepout, sheetAt, signChips, chipExtent } from '../scripts/lib/sheets.mjs';
 import { LOWEST } from '../public/js/sheets/style.js';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -2574,14 +2574,10 @@ test('a station\'s own letters never cover its name: the row moves, the name sta
   assert.ok(name, 'the terminus is named');
   const chips = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.small && f.properties.nid === name.properties.nid && !f.properties.railAlt);
   assert.deepEqual(chips.map((f) => f.properties.route).sort(), ['A', 'B', 'C', 'E', 'G', 'N', 'W'], 'every ending line keeps its letter');
-  // The name's own text: its measured box's top slice (the row of letters hangs below it),
-  // as wide as the longest of its rows.
-  const size = name.properties.minor ? SIZES.nameMinor : SIZES.name[opens.id];
+  // The name's own words: its measured box of words alone (tx, #947), which the
+  // letter group must stay clear of wherever the group is set around it.
   const r = SIZES.nameLetter[opens.id];
-  const [bx0, by0] = String(name.properties.bx).split(',').map(Number);
-  const wide = Math.max(...String(name.properties.text).split('\n').map((t) => t.length)) * size * 0.58;
-  const tall = String(name.properties.text).split('\n').length * size * 1.12;
-  const text = [bx0, by0, bx0 + wide + 4, by0 + tall];
+  const text = String(name.properties.tx).split(',').map(Number);
   const base = toPx(name.geometry.coordinates, opens.zoom);
   for (const f of chips) {
     const at = toPx(f.geometry.coordinates, opens.zoom);
@@ -2589,6 +2585,41 @@ test('a station\'s own letters never cover its name: the row moves, the name sta
     const over = centre[0] + r > text[0] && centre[0] - r < text[2] && centre[1] + r > text[1] && centre[1] - r < text[3];
     assert.ok(!over, `letter ${f.properties.route} at ${centre.map((v) => v.toFixed(1))} covers the name's text ${text.map((v) => v.toFixed(1))}`);
   }
+});
+
+test('a hub\'s row of line letters is one compact group: spaced by the drawn disc, in balanced rows (#950)', () => {
+  // Seven lines ending under one name at the opening view: they were one long row
+  // whose chip pitch (2r + 2) ignored the casing rim, so discs overlapped and the
+  // row stretched across the hub. The row is now balanced rows of at most four,
+  // each chip spaced by the disc as the eye draws it.
+  const opens = SHEETS.find((s) => s.opens);
+  const o = toPx([-105, 39.75], opens.zoom);
+  const ll = (x, y) => toLonLat([o[0] + x, o[1] + y], opens.zoom);
+  const routes = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const routesAll = routes.map((route, i) =>
+    line({ mode: 'rail', route, color: '#57C1E9', slot: i - 3 }, [ll(0, 0), ll(-160 + i * 50, 220)]));
+  const drawn = drawSheet({
+    routes: all(routesAll),
+    stations: all([point({ id: 1, name: 'Big Hub', served: true, hub: true, end: true, lines: routes.join(' ') }, ll(0, 0))]),
+    streets: all([]), terminals: null, stops: all([]),
+  }, opens, { continuous: true }).features;
+  const name = drawn.find((f) => f.properties.shape === 'name' && f.properties.id === 1 && !f.properties.alt && !f.properties.railAlt);
+  assert.ok(name, 'the hub is named');
+  const chips = drawn.filter((f) => f.properties.kind === 'letter' && f.properties.small && f.properties.nid === name.properties.nid && !f.properties.railAlt);
+  assert.deepEqual(chips.map((f) => f.properties.route).sort(), routes, 'every line ending at the hub keeps its letter');
+  const r = SIZES.nameLetter[opens.id];
+  const extent = chipExtent(r);
+  const mark = toPx(name.geometry.coordinates, opens.zoom);
+  const at = chips.map((f) => [mark[0] + f.properties.px[0], mark[1] + f.properties.px[1]]);
+  for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
+    const apart = Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]);
+    assert.ok(apart >= extent, `${chips[i].properties.route} and ${chips[j].properties.route} are ${apart.toFixed(1)}px apart, the drawn disc is ${extent}px: they overlap`);
+  }
+  const rows = new Map();
+  for (const p of at) { const k = Math.round(p[1] * 10) / 10; rows.set(k, [...(rows.get(k) ?? []), p]); }
+  assert.deepEqual([...rows.values()].map((row) => row.length).sort(), [3, 4], 'seven chips read as two balanced rows, not one long line');
+  const centres = [...rows.values()].map((row) => row.reduce((s, p) => s + p[0], 0) / row.length);
+  assert.ok(Math.abs(centres[0] - centres[1]) < 0.1, 'the rows share one centre: the group reads as a block');
 });
 
 test('a district name wraps without losing words when its halo would sweep over unrelated rail', () => {
