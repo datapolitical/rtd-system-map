@@ -883,8 +883,15 @@
   // old; a WebGL failure means it cannot draw the map at all, which a reload will
   // not fix), never a user-agent version. The WebGL probe runs only here, on the
   // failure path, so a good visit draws nothing extra.
-  import('/js/sheets/first.js').catch((error) => {
+  import('/js/sheets/first.js').catch(async (error) => {
     document.getElementById('poster').classList.add('failed');
+    // The language setup lives in the map bundle that just failed, so install it
+    // here as well: the error and the controls around it still read in the
+    // rider's language when the map cannot start (#989).
+    try {
+      const { installLanguage } = await import('/js/lang.js');
+      installLanguage();
+    } catch { /* the failure message below is still shown */ }
     showStartupFailure(document.getElementById('loading'), error, webglSupported());
     console.error(error);
   });
