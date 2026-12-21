@@ -476,15 +476,48 @@ function scaledMoves(name, range, moves) {
 const classesOf = (frame) => frame.classes ?? ALL_PLACE_CLASSES;
 const letters = (frame, cls) => classesOf(frame).includes(cls);
 
+// The frame's corners as a screen box [x0, y0, x1, y1] at its drawing's zoom.
+// The frame is [west, south, east, north] on the ground (sheets.json).
+function frameBox(frame) {
+  if (!frame.frame) return null;
+  const [a, b] = [toPx([frame.frame[0], frame.frame[3]], frame.zoom), toPx([frame.frame[2], frame.frame[1]], frame.zoom)];
+  return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+}
+
+// The sides worth trying for a name at a whole-district frame edge: every side
+// whose text box stays inside the frame, the sides pointing inward from the
+// edges the centred box crosses first. A side names the edge of the text
+// nearest the point (sideBox): 'left' sets the text to the right of the point,
+// so it is inward from the frame's west edge; 'top' sets it below, so it is
+// inward from the north edge, and a side across the text ('top' for an east
+// crossing) can keep it whole too. Ties keep SIDE_ORDER's order.
+export function inwardSides(text, at, zoom, size, frame) {
+  const box = nameBox(text, at, zoom, size);
+  const left = box[0] < frame[0], right = box[2] > frame[2], top = box[1] < frame[1], bottom = box[3] > frame[3];
+  if (!left && !right && !top && !bottom) return [];
+  const fits = [];
+  for (const [i, side] of SIDE_ORDER.entries()) {
+    const b = sideBox(text, at, zoom, size, side);
+    if (b[0] < frame[0] || b[2] > frame[2] || b[1] < frame[1] || b[3] > frame[3]) continue;
+    const score = (left && side.includes('left') ? 1 : 0) + (right && side.includes('right') ? 1 : 0)
+      + (top && side.includes('top') ? 1 : 0) + (bottom && side.includes('bottom') ? 1 : 0);
+    fits.push({ side, score, i });
+  }
+  return fits.sort((a, b) => b.score - a.score || a.i - b.i).map((f) => f.side);
+}
+
 
 /**
- * Places `names` against the room in `frames` (`[{ zoom, size, room, classes }]`), each
+ * Places `names` against the room in `frames` (`[{ zoom, size, room, classes, frame? }]`), each
  * name on the drawings from its `from` zoom inward that letter its class (a city and a
  * neighbourhood are never lettered on the same drawing, style.js `placeClassesAt`), at
  * one ground position for its whole life. A name takes its own point when it can, then
  * the least move in MOVE_BY that clears every drawing; on the wider drawings that
  * reach is scaled with metresPerPixel at the name's closest lettered drawing so it
- * can move enough pixels there (scaledMoves). A name with no room anywhere does not
+ * can move enough pixels there (scaledMoves). A largest city (rank at most
+ * PLACE_MAJOR_RANK) whose centred box crosses a whole sheet's frame (`frame`,
+ * the district's bounds) tries the side that sets its text inward first
+ * (inwardSides). A name with no room anywhere does not
  * show at all: showing at a wider zoom and not at a closer one breaks the rule that
  * zooming in only adds.
  *
@@ -506,7 +539,37 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
     // list is used exactly as given.
     const steps = moves === MOVE_BY ? scaledMoves(name, range, moves) : moves;
     let found = null;
-    for (const metres of steps) {
+    // A whole-district sheet is drawn so the district fills one screen
+    // (main.js, "A city or town name that would run off the screen is left
+    // off"): a name near its frame's edge is near the screen's. A region's
+    // largest place (a city the style already sets larger, rank at most
+    // PLACE_MAJOR_RANK) tries the side that sets its text inward first, so it
+    // stays whole on the screen instead of being left off. The centred box may
+    // be clear and still cross the edge, so this goes before the centre; when
+    // no inward side is clear, the usual order below runs unchanged. Other
+    // names keep their centre: the edge rule already leaves them off whole.
+    const whole = range.find((f) => f.frame);
+    const inward = whole && name.cls === 'city' && name.rank <= PLACE_MAJOR_RANK
+      ? inwardSides(text, name.at, whole.zoom, sizeForName(name, whole.size), frameBox(whole))
+      : [];
+    // The inward side is worth a longer move than the least-move rule: it is
+    // what keeps a largest city's name whole on the whole-district screen, so
+    // it is searched across every move before the ordinary order starts.
+    if (inward.length) {
+      search: for (const metres of steps) {
+        for (const bearing of metres === 0 ? [[0, 0]] : bearings.slice(1)) {
+          const at = metres === 0 ? name.at : movedTo(name.at, bearing, metres);
+          for (const side of inward) {
+            const clear = range.every((f) => !f.room.hits(sideBox(text, at, f.zoom, sizeForName(name, f.size), side)));
+            if (clear) { found = { at, moved: metres, side }; break search; }
+          }
+        }
+      }
+    }
+    // The inward sides lead every later side choice too, so a name that must
+    // move or give up its centre still points into the district if it can.
+    const sideOrder = inward.length ? [...inward, ...SIDE_ORDER.filter((s) => !inward.includes(s))] : SIDE_ORDER;
+    for (const metres of found ? [] : steps) {
       for (const bearing of metres === 0 ? [[0, 0]] : bearings.slice(1)) {
         const at = metres === 0 ? name.at : movedTo(name.at, bearing, metres);
         const clear = range.every((f) => !f.room.hits(nameBox(text, at, f.zoom, sizeForName(name, f.size))));
@@ -523,7 +586,7 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
     // layer reads baked `side` when a tile carries it. Tried only after every
     // centre move, so a place that centred before still centres.
     if (!found) {
-      for (const side of SIDE_ORDER) {
+      for (const side of sideOrder) {
         const clear = range.every((f) => !f.room.hits(sideBox(text, name.at, f.zoom, sizeForName(name, f.size), side)));
         if (clear) { found = { at: name.at, moved: 0, side }; break; }
       }
@@ -535,7 +598,7 @@ export function placeBaseNames(names, frames, { moves = MOVE_BY } = {}) {
       for (const metres of steps.slice(1)) {
         for (const bearing of bearings.slice(1)) {
           const at = movedTo(name.at, bearing, metres);
-          for (const side of SIDE_ORDER) {
+          for (const side of sideOrder) {
             const clear = range.every((f) => !f.room.hits(sideBox(text, at, f.zoom, sizeForName(name, f.size), side)));
             if (clear) { found = { at, moved: metres, side }; break; }
           }
