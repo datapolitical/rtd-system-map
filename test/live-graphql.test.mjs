@@ -262,3 +262,9 @@ test('the stored/sent state for ordinary pages never holds no-trip rows; ?all=1 
   assert.deepEqual(plain.changed.map((e) => e[0]), ['d1']);
   assert.deepEqual(plain.gone, ['t1']);
 });
+
+test('a no-trip row with no fix time is named in notripUncertain, never in the map\'s own uncertain list', () => {
+  const r = vehiclesFromTiles([[gv('a', '15'), gv('p', '15', { tripId: '', timestamp: Date.UTC(2070, 0, 1) })]], NOW);
+  assert.equal(r.uncertain, undefined);
+  assert.deepEqual(r.notripUncertain, ['p']);
+});

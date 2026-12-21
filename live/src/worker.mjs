@@ -69,15 +69,19 @@ export class LiveRoom extends DurableObject {
   _sentBundle = {}; // what the last delta was diffed against
 
   bundle(uncertain) {
-    return { inferred: this._inferred, known: this._inferred.known, delays: this._delays, freeRide: this._freeRide, uncertain };
+    return { inferred: this._inferred, known: this._inferred.known, delays: this._delays, freeRide: this._freeRide, uncertain: [...(uncertain ?? []), ...(this._noTripUncertain ?? [])] };
   }
 
   // TripUpdate, decoded, read at most every 15 s and shared by the delays and route inference.
   async tripUpdateFeed() {
     if (this._tuFeed && Date.now() - this._tuFeed.read < 15_000) return this._tuFeed.feed;
-    const feed = decodeFeed(await this.fetchFeed('TripUpdate.pb'));
-    this._tuFeed = { read: Date.now(), feed };
-    return feed;
+    // The in-flight read is shared too: two callers on a cold cache make one download and one decode.
+    this._tuPending ??= this.fetchFeed('TripUpdate.pb').then((bytes) => {
+      const feed = decodeFeed(bytes);
+      this._tuFeed = { read: Date.now(), feed };
+      return feed;
+    }).finally(() => { this._tuPending = null; });
+    return this._tuPending;
   }
 
   // After a cycle is out: this cycle's delays and route inference. One pass at a time, time-boxed, so none of it
@@ -169,7 +173,7 @@ export class LiveRoom extends DurableObject {
         if (!this._derivedReady) {
           const rows = [...(state.vehicles?.list ?? []), ...noTrip];
           this._freeRide = this.freeRideTracker.update(rows);
-          await this.refreshDerived(rows, state.vehicles?.uncertain, 3_000);
+          await this.refreshDerived(rows, this.bundle(state.vehicles?.uncertain).uncertain, 3_000);
         }
         text = JSON.stringify({ ...message(annotateRows(withVehicles(state, noTrip), this.bundle(state.vehicles?.uncertain)), 'snapshot'), ...this.routesField() });
       } else text = JSON.stringify(message(state, 'snapshot'));
@@ -255,7 +259,10 @@ export class LiveRoom extends DurableObject {
     // The no-trip vehicles ride separately, to the pages that asked (`?all=1`); the stored state never holds them.
     const prevNoTrip = await this.noTrip();
     const nextNoTrip = next.vehicles?.notrip ?? (next.vehicles === state.vehicles ? prevNoTrip : []);
-    if (next.vehicles?.notrip) { next.vehicles = { ...next.vehicles }; delete next.vehicles.notrip; }
+    if (next.vehicles?.notrip || next.vehicles?.notripUncertain) {
+      this._noTripUncertain = next.vehicles.notripUncertain ?? []; // memory only; the stored state never holds them
+      next.vehicles = { ...next.vehicles }; delete next.vehicles.notrip; delete next.vehicles.notripUncertain;
+    }
     if (JSON.stringify(nextNoTrip) !== JSON.stringify(prevNoTrip)) {
       this._noTrip = nextNoTrip;
       await this.ctx.storage.put(NOTRIP_KEY, nextNoTrip);
@@ -303,7 +310,7 @@ export class LiveRoom extends DurableObject {
     // Delays and route inference, after the snapshot is out and the next alarm is set: the answer rides the next
     // cycle's rows. Every cycle while any page is connected (a new `?all=1` page's first snapshot has it).
     if (!current.length) { this._inferred = Object.assign(new Map(), { known: new Map() }); this._delays = new Map(); this._derivedReady = false; }
-    else await this.refreshDerived(allRows, next.vehicles?.uncertain);
+    else await this.refreshDerived(allRows, this.bundle(next.vehicles?.uncertain).uncertain);
     // After publishing, so a slow or stuck push can never delay this cycle's
     // vehicles (and attemptSend is time-boxed anyway). Persisted because the
     // object hibernates and restarts.
