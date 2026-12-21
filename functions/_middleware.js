@@ -168,7 +168,75 @@ async function precompressed(context) {
   return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers, encodeBody: 'manual' });
 }
 
+// --- Byte ranges on the dev server (#1077) ------------------------------------------------
+//
+// `wrangler pages dev` serves static assets whole whatever Range asks (miniflare's
+// asset server has no byte-range support), while the live site answers a PMTiles
+// read with 206 and just the slice. A slow-network measurement on the dev server
+// therefore counted whole archives (9.3 MB where the live site sent 0.6 MB) and
+// landed late for it. In dev, scripts/lib/serve-page.mjs hands this Function a
+// _routes.json that lets /tiles/*.pmtiles through (production's tracked
+// _routes.json still excludes all of /tiles) and scripts/dev.mjs sets
+// DEV_BYTE_RANGES; this answers the range from the asset the way a byte-serving
+// host does. Only a single range: the PMTiles loader never asks for more than
+// one, and for anything else the whole file (200) is a valid answer.
+const BYTE_RANGE = /^\s*bytes\s*=\s*(\d*)\s*-\s*(\d*)\s*$/i;
+
+// The one range a header asks for, or null to answer with the whole file.
+// 'unsatisfiable' is the 416 case (RFC 9110: a valid range that starts at or
+// past the end); a malformed or reversed spec is ignored, so the file is sent.
+export function rangeOf(header, length) {
+  const match = BYTE_RANGE.exec(header ?? '');
+  if (!match) return null;
+  const [, first, last] = match;
+  if (first === '' && last === '') return null;
+  if (first === '') {
+    const suffix = Number(last);
+    if (suffix === 0) return 'unsatisfiable';
+    return { start: Math.max(0, length - suffix), end: length - 1 };
+  }
+  const start = Number(first);
+  if (start >= length) return 'unsatisfiable';
+  const end = last === '' ? length - 1 : Math.min(Number(last), length - 1);
+  if (end < start) return null;
+  return { start, end };
+}
+
+async function devRange(context) {
+  const { request, env } = context;
+  if (env?.DEV_BYTE_RANGES !== '1') return null;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith('/tiles/') || !url.pathname.endsWith('.pmtiles')) return null;
+  const header = request.headers.get('range');
+  if (!header) return null;
+  // Ask for the whole asset (no Range): the dev asset server ignores it anyway,
+  // and this stays one code path if it ever learns to answer ranges.
+  const asset = await env.ASSETS.fetch(new URL(url.pathname, url.origin));
+  // A missing file comes back as the front page (200 text/html); leave that as it is.
+  if (!asset.ok || (asset.headers.get('content-type') ?? '').includes('text/html')) return asset;
+  const body = await asset.arrayBuffer();
+  const headers = new Headers({ 'accept-ranges': 'bytes', 'content-type': 'application/octet-stream' });
+  const etag = asset.headers.get('etag');
+  if (etag) headers.set('etag', etag);
+  const range = rangeOf(header, body.byteLength);
+  if (range === 'unsatisfiable') {
+    headers.set('content-range', `bytes */${body.byteLength}`);
+    return new Response(null, { status: 416, headers });
+  }
+  if (!range) {
+    headers.set('content-length', String(body.byteLength));
+    return new Response(body, { status: 200, headers });
+  }
+  const slice = body.slice(range.start, range.end + 1);
+  headers.set('content-length', String(slice.byteLength));
+  headers.set('content-range', `bytes ${range.start}-${range.end}/${body.byteLength}`);
+  return new Response(request.method === 'HEAD' ? null : slice, { status: 206, headers });
+}
+
 export async function onRequest(context) {
+  const ranged = await devRange(context);
+  if (ranged) return ranged;
   const url = new URL(context.request.url);
   // A trailing dot is the same host spelled differently; canonicalise it too.
   if (url.hostname.replace(/\.$/, '') !== BARE_PAGES_HOST) {

@@ -38,6 +38,10 @@ test('the site and relay share discovery only within the same worktree', () => {
   assert.equal(site.env.CUSTOM, 'preserved');
   assert.equal(site.args[site.args.indexOf('--inspector-port') + 1], '0');
   assert.equal(live.args[live.args.indexOf('--inspector-port') + 1], '0');
+  // The dev asset server sends whole files for Range reads; the Function that
+  // answers them is switched on for the site server only (#1077).
+  assert.equal(site.args[site.args.indexOf('--binding') + 1], 'DEV_BYTE_RANGES=1');
+  assert.equal(live.args.indexOf('--binding'), -1);
 });
 
 test('Playwright and the shared QA page resolve the same selected server', () => {
