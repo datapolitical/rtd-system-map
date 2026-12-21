@@ -127,7 +127,8 @@ stripped, and the guard confirmed transit drew:
 
 - `openPage` (transit asserted, one painted frame): 4.9 s
 - `captureView`: **62.5 s**, 22 labels, drawing sheet 0 (the regional view's
-  expected drawing; `drawingOnScreen` is the sheet id, not a feature count)
+  expected drawing; recorded as `drawingOnScreen` then, now `drawingSheet`; it
+  is the sheet id, not a feature count)
 - the test passed in 1.2 min
 
 That is the 66 s case again, so the conclusion is unchanged: the cost is
