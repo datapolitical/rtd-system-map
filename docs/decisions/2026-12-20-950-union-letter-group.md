@@ -64,14 +64,13 @@ label geometry in each `geometry.json`.
 - Commuter square guard (`test/commuter-square-guard.test.mjs`): the filled
   square is 0.8-1.18 times the filled disc, with the corner rounded and symmetric.
 
-Checks (job 2433 for tests, 2436 for recall and plan, both on `1015754b6`):
+Checks (job 2459 on `77c548474`, after merging main):
 
-- `npm test`: 2209 tests, 2207 pass, 1 fail, 1 skipped. The failure is the known
-  data-rebuild case in `qa/860-baseline-metrics`: the Table Mesa Dr loss no longer
-  appears in a freshly built report (qa/947-station-names/REPORT.md).
+- `npm test`: exit 0. An earlier run on `1015754b6` had one failure, the known
+  data-rebuild case in `qa/860-baseline-metrics`; main's #1037 fix removed it.
 - `check:recall`: exit 0, nothing worse than `baseline.json`.
 - `check:plan`: exit 1 on one unrecorded gave-way,
-  `street-name:Broadway#17` at z15. The same fault is on merged main: job 2456
-  built the plan at `ba0a5e18f` and reported the identical fault, so it is not
-  from this change. The plan also lists one pre-existing lost street name
+  `street-name:Broadway#17` at z15. The same fault is on main: job 2456 built
+  the plan at `ba0a5e18f` and reported the identical fault, so it is not from
+  this change. The plan also lists one pre-existing lost street name
   (Colfax Ave, z15 -> 16).
