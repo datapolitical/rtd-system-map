@@ -419,7 +419,7 @@ function changeTheme(next) {
   if (next === theme()) return;
   const was = theme();
   root.dataset.theme = next;
-  document.querySelector('meta[name="theme-color"]').content = PALETTES[next].ground;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = PALETTES[next].ground;
   themeButtonState();
   reveal();
   const from = themeStyle.theme === was && layersMatch(themeStyle.style) ? themeStyle.style : mapStyle(was);

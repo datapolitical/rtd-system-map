@@ -1,0 +1,6 @@
+# Live page as a preview bot, before the fix (#997)
+# fetched 2026-12-21T05:57:35Z with user-agent facebookexternalhit/1.1
+<meta name="theme-color" content="#f5f3ef">
+<meta property="og:image" content="https://map.chrisfnicholson.com/og.png?v=bce32dc48b">
+# https://map.chrisfnicholson.com/og.png -> 200 image/png
+# https://map.chrisfnicholson.com/social-preview.png -> 200 text/html; charset=utf-8
