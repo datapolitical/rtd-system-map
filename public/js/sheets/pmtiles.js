@@ -52,6 +52,45 @@ const toArrayBuffer = (data) => (
     : data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)
 );
 
+// Completed byte ranges, so a tile the map drops and asks for again is answered
+// from memory instead of the network (#1090: ~65-85 KB re-read per slow-4G zoom,
+// 10-12% of a sweep's PMTiles bytes). Bounded by bytes, least recently used
+// first: a phone cannot hold every range a session reads. One cache is shared
+// by every archive of a page (createLoaderFromManifest).
+export class RangeCache {
+  constructor(maxBytes = 16 * 1024 * 1024) {
+    this.maxBytes = maxBytes;
+    this.bytes = 0;
+    this.entries = new Map();
+  }
+
+  get(key) {
+    const data = this.entries.get(key);
+    if (!data) return undefined;
+    // A hit is a use: move it to the newest end so eviction follows use, not read order.
+    this.entries.delete(key);
+    this.entries.set(key, data);
+    return data;
+  }
+
+  keep(key, data) {
+    const size = data.byteLength;
+    if (!(size > 0) || size > this.maxBytes) return;
+    const old = this.entries.get(key);
+    if (old) {
+      this.bytes -= old.byteLength;
+      this.entries.delete(key);
+    }
+    this.entries.set(key, data);
+    this.bytes += size;
+    for (const [k, v] of this.entries) {
+      if (this.bytes <= this.maxBytes) break;
+      this.entries.delete(k);
+      this.bytes -= v.byteLength;
+    }
+  }
+}
+
 // The range requests the opening view needs, in the order they can start: the 16 KiB
 // header first (every archive), then one read per opening tile. Directory reads need
 // the header, so they are not listed here; the loader issues them from the warmed
@@ -82,7 +121,7 @@ export function openingRangeRequests(archives, tiles, baseUrl) {
 // Byte Serving"), and a warmed whole file handed on as the slice parsed as garbage.
 // Here a 200 is sliced to the requested range, and a warmed answer is trusted only when
 // it is exactly this range's length.
-export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed) {
+export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed, ranges = new RangeCache()) {
   const source = new FetchSource(url);
   // A host that answers a range request with the whole file (Cloudflare Pages
   // does, and a dev server may) hands us the archive on every read. Keep the
@@ -95,13 +134,22 @@ export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed) {
   source.getBytes = async (offset, length, signal) => {
     if (whole) return { data: whole.slice(offset, offset + length) };
     const range = `bytes=${offset}-${offset + length - 1}`;
+    // A range already read is not read again: the map drops and recreates tiles
+    // through a zoom, and a slow link cannot pay for the same bytes twice. The
+    // archive is part of the key: the cache is shared by every archive.
+    const key = `${url}|${range}`;
+    const kept = ranges.get(key);
+    if (kept) return { data: kept };
     if (warmed && typeof warmed.get === 'function') {
       // The head script warms with page-relative URLs; the loader asks with absolute ones.
       let hit = warmed.get(`${url}|${range}`);
       if (!hit) { try { hit = warmed.get(`${new URL(url).pathname}|${range}`); } catch { /* keep miss */ } }
       if (hit) {
         const bytes = await hit;
-        if (bytes && bytes.byteLength === length) return { data: bytes };
+        if (bytes && bytes.byteLength === length) {
+          ranges.keep(key, bytes);
+          return { data: bytes };
+        }
       }
     }
     const res = await fetch(url, { signal, headers: { range } });
@@ -111,6 +159,7 @@ export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed) {
     if (res.status === 200 && length > 0 && offset >= buf.byteLength) throw new Error('Bad response code: 416');
     if (res.status === 200) whole = buf;
     const data = res.status === 206 ? buf.slice(0, length) : buf.slice(offset, offset + length);
+    ranges.keep(key, data);
     const etag = res.headers.get('etag');
     return { data, etag: etag && !etag.startsWith('W/') ? etag : undefined };
   };
@@ -122,7 +171,9 @@ export function createLoaderFromManifest(manifest, baseUrl, open = null, warmed 
   const cache = new SharedPromiseCache(500);
   const readers = new Map();
   const inflight = new Map();
-  const openDefault = (url) => new PMTiles(warmedFetchSource(url, warmed), cache);
+  // One range cache for every archive of the page: the budget is the page's, not each archive's.
+  const ranges = new RangeCache();
+  const openDefault = (url) => new PMTiles(warmedFetchSource(url, warmed, ranges), cache);
   const openReader = open ?? openDefault;
   const readerFor = (file) => {
     let reader = readers.get(file);
