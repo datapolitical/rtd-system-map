@@ -998,6 +998,9 @@ function namesOffChromeFor(drawing, rects, box) {
   const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
   const at = (c) => map.project(c);
   const wanted = nameChromeHeld(names, rects, { width: box.width, height: box.height }, at, scale);
+  // On the whole-district sheet a chip names its line's far end, kept at its station even
+  // when the name goes (#925), so it is never held off there.
+  if (drawing.whole) for (const state of wanted.values()) state.offChip = false;
   const changes = [];
   for (const [nid, state] of wanted) {
     const key = `${n}\u0000${nid}`;
