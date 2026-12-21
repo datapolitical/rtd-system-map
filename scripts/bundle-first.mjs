@@ -66,16 +66,24 @@ export async function bundleFirst() {
   return result.outputFiles[0].text;
 }
 
-if (process.argv[2] === '--check') {
-  const built = await bundleFirst().catch((e) => { console.error(`first.js: ${e.message}`); process.exit(2); });
-  const committed = await readFile(BUNDLE, 'utf8').catch(() => null);
-  if (committed !== built) {
-    console.error('public/js/sheets/first.js is stale: run `node scripts/bundle-first.mjs` and commit it (#587)');
-    process.exit(1);
+// Run the CLI only when this file is the entry point. Importing it (the #587
+// check in load-speed.test.mjs needs bundleFirst) must have no side effects:
+// the CLI's default branch rewrites first.js, which used to race that test's
+// read of the committed bundle and flake the stale-bundle check (#1093).
+const isEntry = process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isEntry) {
+  if (process.argv[2] === '--check') {
+    const built = await bundleFirst().catch((e) => { console.error(`first.js: ${e.message}`); process.exit(2); });
+    const committed = await readFile(BUNDLE, 'utf8').catch(() => null);
+    if (committed !== built) {
+      console.error('public/js/sheets/first.js is stale: run `node scripts/bundle-first.mjs` and commit it (#587)');
+      process.exit(1);
+    }
+  } else {
+    const { writeFile } = await import('node:fs/promises');
+    const built = await bundleFirst();
+    await writeFile(BUNDLE, built);
+    console.log(`Wrote public/js/sheets/first.js (${built.length} bytes)`);
   }
-} else {
-  const { writeFile } = await import('node:fs/promises');
-  const built = await bundleFirst();
-  await writeFile(BUNDLE, built);
-  console.log(`Wrote public/js/sheets/first.js (${built.length} bytes)`);
 }
