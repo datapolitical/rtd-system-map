@@ -44,3 +44,30 @@ The remaining work after load at 4x CPU is MapLibre's own render (100-600 ms fra
 while tiles stream in) and the idle handlers (50-130 ms), not this install. The
 physical-phone numbers in the issue are not reproducible here; this is the same
 mechanism measured under the repo's 4x-CPU methodology on a real GPU.
+
+## Merge with #996 and the install order (2026-12-20)
+
+#996 (the cold-pinch cover) merged after this branch was cut. On the merge the
+sliced install kept its behavior but walked the style backwards, so the
+whole-district drawing - the fallback cover #996 keeps on screen - was the last
+thing installed. A pinch started right after `sheetsReady` could run while
+neither the landing drawing nor the cover had layers: measured on the same
+GitHub runner, main failed 2 of 10 zoom-handoff tests and the merged branch 8 of
+10. The install now goes in style order, bottom to top (`installBelow` searches
+for the nearest installed layer above each one), so the cover is in from the
+first slices; the final layer order is unchanged (the unit test checks it).
+
+The zoom-handoff spec also read `map.getStyle().layers` once, right after
+`sheetsReady`. With a sliced install that snapshot is stale by design, so at z16
+it queried only the opening drawing's layers and reported "frames without the map
+drawing" while the map drew the cover. It now re-reads the lists when the style
+grows; every assertion is unchanged. With both changes the branch matches main:
+2 failures, the Alameda pinch's "frames without expected labels", which fails the
+same way on main.
+
+## Principles (merge)
+
+- 1, accuracy, and 2, use: a frame with no transit during a pinch shows the
+  rider nothing; the cover must be installable first.
+- The check change keeps every assertion and measures the map as it now loads;
+  it is not a relaxation.
