@@ -4578,6 +4578,9 @@ const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[
  */
 export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, expand = null, clear = () => true, repeats = null, prior = null } = {}) {
   const out = [];
+  // A route list reads at a glance up to this many numbers; a street carrying more is
+  // lettered in pieces along it (place, below) instead of one wall of digits.
+  const MAX_LIST = 6;
   const named = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
   for (const { chain, paths } of through(streets)) {
@@ -4597,15 +4600,23 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     const glyphs = [];
     const place = (run, { coverage = false, covered = null } = {}) => {
       const top = run.of.reduce((a, b) => (CLASS_ORDER.indexOf(b.cls) > CLASS_ORDER.indexOf(a.cls) ? b : a));
-      const label = { ...top, routes: run.list };
-      // In one row where the run holds the list that way; in two, stacked, where it holds only that.
-      const rows = [1, 2].find((r) => run.len >= width(label, r));
-      if (!rows) return;
-      const need = width(label, rows);
-      const count = Math.max(1, Math.floor(run.len / every));
-      // A little slack past the figures, so the page's own measure of them still fits.
-      const span = Math.min(run.len, need * 1.15);
+      // One street's list is split into pieces that each read at a glance (no list over
+      // MAX_LIST numbers); the copies along the run take the pieces in turn, so every
+      // route the street carries is still named, and none is left out of the wall.
+      const whole = run.list.split(' ').filter(Boolean);
+      const pieces = whole.length > MAX_LIST ? Array.from({ length: Math.ceil(whole.length / MAX_LIST) }, (_, i) => whole.slice(i * MAX_LIST, (i + 1) * MAX_LIST)) : [whole];
+      const runKey = {};
+      const count = Math.max(pieces.length, Math.floor(run.len / every));
       for (let c = 0; c < count; c++) {
+        const list = pieces[c % pieces.length].join(' ');
+        const split = pieces.length > 1;
+        const label = { ...top, routes: list };
+        // In one row where the run holds the list that way; in two, stacked, where it holds only that.
+        const rows = [1, 2].find((r) => run.len >= width(label, r));
+        if (!rows) continue;
+        const need = width(label, rows);
+        // A little slack past the figures, so the page's own measure of them still fits.
+        const span = Math.min(run.len, need * 1.15);
         const want = (run.len * (c + 0.5)) / count;
         const blocks = run.pieces.filter((q) => q.len >= span).sort((a, b) => Math.abs(a.from + a.len / 2 - want) - Math.abs(b.from + b.len / 2 - want));
         const [lo, hi] = blocks.length ? [blocks[0].from, blocks[0].from + blocks[0].len] : [0, run.len];
@@ -4618,7 +4629,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
         let snap = null;
         if (prior) {
           let best = null;
-          for (const a of prior.get(priorKey(run.list)) ?? []) {
+          for (const a of prior.get(priorKey(list)) ?? []) {
             const near = nearest(run.path, a);
             if (near.d > 2) continue;
             const d = Math.abs(near.along - first);
@@ -4649,7 +4660,10 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
               if (q.from < mid + span / 2 && q.from + q.len > mid - span / 2) String(run.of[k]?.routes ?? '').split(/[ ,]+/).forEach((r) => seen.add(r));
             });
             if (String(covered ?? run.list).split(' ').some((r) => !seen.has(r))) continue;
-          } else if (set.some((o) => Math.abs(o - at) < every)) continue;
+          } else if (set.some((o) => (o.runKey === runKey
+            // Pieces of one street may sit closer than a repeat: their ink only must not touch.
+            ? Math.abs(o.at - at) < (o.span + span) / 2 + 6
+            : Math.abs(o.at - at) < every))) continue;
           let path = partOf(run.path, mid - span / 2, mid + span / 2);
           if (path.length < 2) continue;
           // Read left to right; a stretch straight up the sheet, bottom to top.
@@ -4663,15 +4677,15 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           // this list names is already named by a label nearby, it is left off (repeats).
           if (repeats) {
             const here = pointAlong(run.path, mid);
-            const tokens = run.list.split(' ').filter(Boolean);
+            const tokens = list.split(' ').filter(Boolean);
             const near = new Set();
             for (const o of named) if (dist(o.at, here) <= repeats.apart) for (const t of o.tokens) near.add(t);
             if (tokens.length && tokens.filter((t) => near.has(t)).length / tokens.length >= (repeats.share ?? 1)) continue;
             named.push({ at: here, tokens });
           }
-          set.push(at);
+          set.push({ at, span, list, runKey });
           glyphs.push([at - span / 2, at + span / 2]);
-          out.push({ path, rows, routes: run.list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
+          out.push({ path, rows, routes: list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), ...(split ? { full: whole.length } : {}), run: { path: run.path, pieces: run.pieces, mid } });
           break;
         }
       }
@@ -4721,7 +4735,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       return false;
     };
     for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
-      if (set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
+      if (set.some((o) => Math.abs(o.at - (seed.at + seed.len / 2)) < every)) continue;
       grownPlace(seed);
     }
     // A run no label sits on, whose place is within `every` of a neighbour's, is
@@ -4730,7 +4744,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     // coverage (place, above), only after every spaced label is placed.
     for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
       if (glyphs.some(([a, b]) => a < seed.at + seed.len && seed.at < b)) continue;
-      if (!set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
+      if (!set.some((o) => Math.abs(o.at - (seed.at + seed.len / 2)) < every)) continue;
       grownPlace(seed, { coverage: true });
     }
   }
@@ -4749,7 +4763,10 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       if (dist(at, middle(o)) > SIZES.busLabelNear) continue;
       for (const r of other) if (!own.has(r)) more.add(r);
     }
-    if (more.size) q.omitted = more.size;
+    // A piece of a split list names only part of its street, so it says how many it
+    // leaves out, like any list beside a fuller one.
+    if (q.full) q.omitted = Math.max(more.size, q.full - own.size);
+    else if (more.size) q.omitted = more.size;
   }
   return out;
 }
