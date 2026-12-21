@@ -65,27 +65,46 @@ cameras, and asserts transit drew in every view (counts in
   loop as drawn, bus geometry only, before and after (each colour is one
   drawn street).
 
-The local captures read loose tiles (`?tiles=loose`): wrangler's dev server
-does not serve HTTP byte ranges, which the default PMTiles archives need.
+The scorecard captures read loose tiles (`?tiles=loose`); the z13-16 pass
+below read the packed archives through `npm run dev`, which served them with
+byte ranges.
+
+### z13-16 pass (2026-12-20)
+
+`capture-zooms.mjs` takes the eight places at z13, z14, z15 and z16 and the
+six #1003 bus-direction cameras, both themes, 76 views a pass, from the same
+seeded live build in a before job (main) and an after job (the fix). Every
+view asserted transit drew (minimum 8 features, no page errors).
+`diff-zooms.mjs` compared the pairs: every view is pixel-identical except
+Union Station (all zooms, the fix), I-25/Broadway and Federal Center (a
+street name or a station chip moves; no bus line changes), and the two #1003
+downtown 1.5 views (a one-pixel rail edge; no bus line lost). The downtown
+drawing 1 view is unchanged. Numbers and the reading: `zooms/REPORT.md`,
+`zooms/diff.json`, pairs in `zooms/pairs/`.
 
 ## Checks
 
 - `node --test test/sheets.test.mjs`: 150 pass, 0 fail.
-- `npm run check:recall`: nothing worse than baseline (`EXIT 0`).
-- `npm test`: 2102 pass, 3 fail before the baseline report was regenerated.
-  After it: the 860 baseline report test passes; the two remaining failures
-  are the basemap-label and BUS CONCOURSE contrast tests (#948), which fail on
-  the unchanged branch too (they read static palette values this change does
-  not touch; proven by running them with the change stashed).
+- `npm run check:recall`: nothing worse than baseline (`EXIT 0`; job 2359).
+- `npm run build:sheets`: `EXIT 0` (job 2359).
+- `npm test` (job 2359): 2178 pass, 1 fail. The failure is the pre-existing,
+  data-dependent `report includes the two known street name losses`
+  (`qa/860-baseline-metrics`): the report is regenerated from the current
+  build in the test before it, and the Table Mesa Dr loss is gone. It fails on
+  main too and is unrelated to this change (also recorded on #1023).
+- The earlier run on the Mac result branch had 2102 pass, 3 fail before its
+  baseline report was regenerated; the two contrast failures it saw (the
+  basemap-label and BUS CONCOURSE tests, #948) now pass on this merged tree.
 - Bus regression files (`bus-truth-310`, `chambers-strip`,
   `chambers-widest-strip`, `monaco-strip`, `route11-monaco-strip`,
   `route483-strip`, `knot-bounds`): 23 pass, 0 fail.
 
 ## Limits
 
-- The before views are the scorecard's live build (`a732fdbe`), not this
-  branch's parent, so they also show other fixes made since (the Union
-  Station walk dots and kept letters, #953).
+- In the scorecard set, the before views are the scorecard's live build
+  (`a732fdbe`), not this branch's parent, so they also show other fixes made
+  since (the Union Station walk dots and kept letters, #953). The z13-16
+  pass's before is main's exact tree, from the same seeded data build.
 - Off-guide is measured against RTD's guide, itself a simplified shape; a
   drawn line within ~2.5 px is treated as on it.
 - Phone-size Chromium at 1x software rendering, not a physical phone.

@@ -1,6 +1,7 @@
 // Compare a before and an after capture set (#955 z13-16 pass), without a
 // browser: per pair, the changed-pixel count, the mean channel difference, and
-// a side-by-side before|after composite. sharp is a dev dependency (npm ci).
+// a side-by-side before|after composite. Needs sharp installed (the maintainer's
+// node_modules has it; it is not a package.json dependency).
 //
 //   node qa/955-boxes/diff-zooms.mjs --before DIR --after DIR
 import sharp from 'sharp';
