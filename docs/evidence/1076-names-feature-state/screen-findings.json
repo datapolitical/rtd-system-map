@@ -1,0 +1,6088 @@
+{
+ "version": 1,
+ "made": "2026-12-21T11:02:28.682Z",
+ "summary": {
+  "total": 118,
+  "faults": 0,
+  "byKind": {
+   "control-unnamed": 3,
+   "end-detached": 13,
+   "gap-thin": 12,
+   "ink-thin": 41,
+   "label-cut": 13,
+   "label-far": 6,
+   "label-under-control": 11,
+   "line-gap": 1,
+   "mark-covered": 1,
+   "names-uneven": 2,
+   "number-rotated": 5,
+   "number-sparse": 4,
+   "thumb-reach": 6
+  },
+  "byDrawing": {
+   "0": 34,
+   "2": 30,
+   "1.5": 54
+  },
+  "byTheme": {
+   "dark": 118
+  },
+  "byKindDrawing": {
+   "control-unnamed|0": 1,
+   "control-unnamed|1.5": 1,
+   "control-unnamed|2": 1,
+   "end-detached|1.5": 7,
+   "end-detached|2": 6,
+   "gap-thin|0": 2,
+   "gap-thin|1.5": 5,
+   "gap-thin|2": 5,
+   "ink-thin|0": 26,
+   "ink-thin|1.5": 15,
+   "label-cut|1.5": 9,
+   "label-cut|2": 4,
+   "label-far|0": 2,
+   "label-far|1.5": 4,
+   "label-under-control|1.5": 8,
+   "label-under-control|2": 3,
+   "line-gap|0": 1,
+   "mark-covered|1.5": 1,
+   "names-uneven|1.5": 2,
+   "number-rotated|2": 5,
+   "number-sparse|2": 4,
+   "thumb-reach|0": 2,
+   "thumb-reach|1.5": 2,
+   "thumb-reach|2": 2
+  }
+ },
+ "scope": {
+  "views": 7,
+  "drawings": 3,
+  "themes": [
+   "dark"
+  ],
+  "labels": {
+   "freeway": {
+    "drawn": 7,
+    "measured": 7
+   },
+   "place": {
+    "drawn": 3,
+    "measured": 1
+   },
+   "express-shield": {
+    "drawn": 8,
+    "measured": 8
+   },
+   "name": {
+    "drawn": 116,
+    "measured": 116
+   },
+   "letter-chip": {
+    "drawn": 47,
+    "measured": 47
+   },
+   "letter": {
+    "drawn": 78,
+    "measured": 78
+   },
+   "bus-number": {
+    "drawn": 5,
+    "measured": 5
+   },
+   "bus-stack": {
+    "drawn": 2,
+    "measured": 2
+   },
+   "bus-number-homeless": {
+    "drawn": 2,
+    "measured": 2
+   }
+  },
+  "marks": {
+   "airport-plane": {
+    "drawn": 2,
+    "measured": 2
+   },
+   "station": {
+    "drawn": 156,
+    "measured": 156
+   },
+   "mark": {
+    "drawn": 83,
+    "measured": 83
+   },
+   "pointer": {
+    "drawn": 2,
+    "measured": 2
+   },
+   "letter-chip": {
+    "drawn": 11,
+    "measured": 11
+   }
+  },
+  "lines": {
+   "c30": {
+    "drawn": 1551,
+    "measured": 1551
+   },
+   "c15": {
+    "drawn": 2998,
+    "measured": 2998
+   },
+   "c60": {
+    "drawn": 1273,
+    "measured": 1273
+   },
+   "c10": {
+    "drawn": 960,
+    "measured": 960
+   },
+   "c5": {
+    "drawn": 435,
+    "measured": 435
+   },
+   "rail": {
+    "drawn": 3918,
+    "measured": 3918
+   },
+   "c3": {
+    "drawn": 188,
+    "measured": 188
+   },
+   "hall": {
+    "drawn": 4,
+    "measured": 4
+   }
+  },
+  "wholeNetwork": false,
+  "note": "Measured in this run's views only: a sample of the district, not the whole network."
+ },
+ "cutCounts": {
+  "2": 4,
+  "1.5": 9
+ },
+ "numberCounts": {
+  "number-rotated|2": 5,
+  "number-sparse|2": 4
+ },
+ "changes": null,
+ "cropped": 118,
+ "findings": [
+  {
+   "kind": "control-unnamed",
+   "rule": "WCAG 4.1.2 (name, role, value)",
+   "level": null,
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "#locate-wrap",
+   "key": "control-unnamed|0|#locate-wrap",
+   "severity": "note",
+   "text": "The control #locate-wrap has no name and no text.",
+   "measure": {
+    "box": [
+     152,
+     790,
+     44,
+     44
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    152,
+    790,
+    44,
+    44
+   ],
+   "set": "pins",
+   "crop": "crops/control-unnamed_0_#locate-wrap.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "control-unnamed",
+   "rule": "WCAG 4.1.2 (name, role, value)",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "#locate-wrap",
+   "key": "control-unnamed|1.5|#locate-wrap",
+   "severity": "note",
+   "text": "The control #locate-wrap has no name and no text.",
+   "measure": {
+    "box": [
+     152,
+     790,
+     44,
+     44
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    152,
+    790,
+    44,
+    44
+   ],
+   "set": "pins",
+   "crop": "crops/control-unnamed_1.5_#locate-wrap.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "control-unnamed",
+   "rule": "WCAG 4.1.2 (name, role, value)",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "#locate-wrap",
+   "key": "control-unnamed|2|#locate-wrap",
+   "severity": "note",
+   "text": "The control #locate-wrap has no name and no text.",
+   "measure": {
+    "box": [
+     152,
+     790,
+     44,
+     44
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    152,
+    790,
+    44,
+    44
+   ],
+   "set": "pins",
+   "crop": "crops/control-unnamed_2_#locate-wrap.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "A#89",
+   "key": "end-detached|1.5|A#89",
+   "severity": "note",
+   "text": "The A line's ink ends 9.8 px before its end point; the end badge is drawn 37.2 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 37.2,
+    "toMark": 0,
+    "inkShort": 9.8,
+    "ground": 0.78
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    188.6,
+    422.3,
+    97.70000000000002,
+    51.19999999999999
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_1.5_A#89.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "route": "A",
+   "station": 89,
+   "capped": true,
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "B#89",
+   "key": "end-detached|1.5|B#89",
+   "severity": "note",
+   "text": "The B line's ink ends 2.9 px before its end point; the end badge is drawn 48.8 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 48.8,
+    "toMark": 0,
+    "inkShort": 2.9,
+    "ground": 0.68
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    178.2,
+    415.1,
+    108.10000000000002,
+    58.39999999999998
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_1.5_B#89.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "route": "B",
+   "station": 89,
+   "capped": true,
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "C#89",
+   "key": "end-detached|1.5|C#89",
+   "severity": "note",
+   "text": "The C line's ink ends 0.8 px before its end point; the end badge is drawn 88.2 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 88.2,
+    "toMark": 0,
+    "inkShort": 0.8,
+    "ground": 0.59
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    172.29999999999998,
+    409.5,
+    170.8,
+    71.50000000000004
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_1.5_C#89.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "route": "C",
+   "station": 89,
+   "capped": true,
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "E#89",
+   "key": "end-detached|1.5|E#89",
+   "severity": "note",
+   "text": "The E line's ink ends 6.1 px before its end point; the end badge is drawn 39.3 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 39.3,
+    "toMark": 0,
+    "inkShort": 6.1,
+    "ground": 0.74
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    120.99999999999999,
+    355.8,
+    181.70000000000002,
+    106.6
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_1.5_E#89.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "route": "E",
+   "station": 89,
+   "capped": true,
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "G#89",
+   "key": "end-detached|1.5|G#89",
+   "severity": "note",
+   "text": "The G line's ink ends 9.6 px before its end point; the end badge is drawn 55 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 55,
+    "toMark": 0,
+    "inkShort": 9.6,
+    "ground": 0.6
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    173,
+    410.8,
+    113.30000000000001,
+    62.69999999999999
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_1.5_G#89.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "route": "G",
+   "station": 89,
+   "capped": true,
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "N#89",
+   "key": "end-detached|1.5|N#89",
+   "severity": "note",
+   "text": "The N line's ink ends 3 px before its end point; the end badge is drawn 84.7 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 84.7,
+    "toMark": 0,
+    "inkShort": 3,
+    "ground": 0.58
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    175.5,
+    411.20000000000005,
+    167.59999999999997,
+    69.8
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_1.5_N#89.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "route": "N",
+   "station": 89,
+   "capped": true,
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "W#89",
+   "key": "end-detached|1.5|W#89",
+   "severity": "note",
+   "text": "The W line's ink ends 6 px before its end point; the end badge is drawn 92.8 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 92.8,
+    "toMark": 0,
+    "inkShort": 6,
+    "ground": 0.66
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    168.1,
+    406.1,
+    175,
+    74.90000000000002
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_1.5_W#89.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "route": "W",
+   "station": 89,
+   "capped": true,
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "A#89",
+   "key": "end-detached|2|A#89",
+   "severity": "note",
+   "text": "The A line's ink ends 10.9 px before its end point; the end badge is drawn 37.2 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 37.2,
+    "toMark": 0,
+    "inkShort": 10.9,
+    "ground": 0.8
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    173.7,
+    552.9,
+    56.8,
+    23.60000000000007
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_2_A#89.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "route": "A",
+   "station": 89,
+   "capped": true,
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "B#89",
+   "key": "end-detached|2|B#89",
+   "severity": "note",
+   "text": "The B line's ink ends 3.5 px before its end point; the end badge is drawn 50.4 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 50.4,
+    "toMark": 0,
+    "inkShort": 3.5,
+    "ground": 0.62
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    184.4,
+    421.3,
+    89.9,
+    45.89999999999998
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_2_B#89.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "route": "B",
+   "station": 89,
+   "capped": true,
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "C#89",
+   "key": "end-detached|2|C#89",
+   "severity": "note",
+   "text": "The C line's ink ends 1 px before its end point; the end badge is drawn 90.9 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 90.9,
+    "toMark": 0,
+    "inkShort": 1,
+    "ground": 0.55
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    171.1,
+    408.3,
+    176.9,
+    73.89999999999998
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_2_C#89.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "route": "C",
+   "station": 89,
+   "capped": true,
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "G#89",
+   "key": "end-detached|2|G#89",
+   "severity": "note",
+   "text": "The G line's ink ends 10.9 px before its end point; the end badge is drawn 84.3 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 84.3,
+    "toMark": 0,
+    "inkShort": 10.9,
+    "ground": 0.66
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    127.6,
+    509.4,
+    191.2,
+    96.40000000000002
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_2_G#89.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "route": "G",
+   "station": 89,
+   "capped": true,
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "N#89",
+   "key": "end-detached|2|N#89",
+   "severity": "note",
+   "text": "The N line's ink ends 3.4 px before its end point; the end badge is drawn 86.9 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 86.9,
+    "toMark": 0,
+    "inkShort": 3.4,
+    "ground": 0.55
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    174.9,
+    410.5,
+    173.1,
+    71.69999999999999
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_2_N#89.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "route": "N",
+   "station": 89,
+   "capped": true,
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "end-detached",
+   "rule": "section 5",
+   "level": "badge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "W#89",
+   "key": "end-detached|2|W#89",
+   "severity": "note",
+   "text": "The W line's ink ends 6.9 px before its end point; the end badge is drawn 96 px from the ink, off the line's end.",
+   "measure": {
+    "toBadge": 96,
+    "toMark": 0,
+    "inkShort": 6.9,
+    "ground": 0.61
+   },
+   "threshold": {
+    "endPx": 8,
+    "endGround": 0.5
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    166.6,
+    404.4,
+    181.4,
+    77.80000000000001
+   ],
+   "set": "pins",
+   "crop": "crops/end-detached_2_W#89.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "route": "W",
+   "station": 89,
+   "capped": true,
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 a rail line ends at the mark of the station it ends at",
+    "2026-12-04 bus lines carry no end mark"
+   ]
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "E|R",
+   "key": "gap-thin|0|E|R",
+   "severity": "note",
+   "text": "The E and R lines run side by side 38 samples long with 0.94 css px (0.16 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 0.94,
+    "mm": 0.16,
+    "run": 38
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    217,
+    787,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_0_E_R.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "sliver",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "E|T",
+   "key": "gap-thin|0|E|T",
+   "severity": "note",
+   "text": "The E and T lines run side by side 33 samples long with 0.89 css px (0.15 mm) of ground between them, under 0.15 mm.",
+   "measure": {
+    "px": 0.89,
+    "mm": 0.15,
+    "run": 33
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    215,
+    779,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_0_E_T.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 2,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "B|G",
+   "key": "gap-thin|1.5|B|G",
+   "severity": "note",
+   "text": "The B and G lines run side by side 30 samples long with 1.51 css px (0.25 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.51,
+    "mm": 0.25,
+    "run": 30
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    171,
+    231,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_1.5_B_G.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "C|E",
+   "key": "gap-thin|1.5|C|E",
+   "severity": "note",
+   "text": "The C and E lines run side by side 11 samples long with 1.55 css px (0.26 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.55,
+    "mm": 0.26,
+    "run": 11
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    154,
+    516,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_1.5_C_E.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 8,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "C|T",
+   "key": "gap-thin|1.5|C|T",
+   "severity": "note",
+   "text": "The C and T lines run side by side 5 samples long with 1.03 css px (0.17 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.03,
+    "mm": 0.17,
+    "run": 5
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    243,
+    776,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_1.5_C_T.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.9,
+    11.9
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "C|W",
+   "key": "gap-thin|1.5|C|W",
+   "severity": "note",
+   "text": "The C and W lines run side by side 16 samples long with 1.47 css px (0.24 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.47,
+    "mm": 0.24,
+    "run": 16
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    134,
+    409,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_1.5_C_W.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "E|T",
+   "key": "gap-thin|1.5|E|T",
+   "severity": "note",
+   "text": "The E and T lines run side by side 48 samples long with 1.53 css px (0.25 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.53,
+    "mm": 0.25,
+    "run": 48
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    325,
+    677,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_1.5_E_T.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "A|N",
+   "key": "gap-thin|2|A|N",
+   "severity": "note",
+   "text": "The A and N lines run side by side 13 samples long with 1.75 css px (0.29 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.75,
+    "mm": 0.29,
+    "run": 13
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    189,
+    539,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_2_A_N.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "B|G",
+   "key": "gap-thin|2|B|G",
+   "severity": "note",
+   "text": "The B and G lines run side by side 16 samples long with 1.69 css px (0.28 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.69,
+    "mm": 0.28,
+    "run": 16
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    188,
+    525,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_2_B_G.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "count": 6,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "B|N",
+   "key": "gap-thin|2|B|N",
+   "severity": "note",
+   "text": "The B and N lines run side by side 16 samples long with 1.79 css px (0.3 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.79,
+    "mm": 0.3,
+    "run": 16
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    188,
+    525,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_2_B_N.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "count": 4,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "C|E",
+   "key": "gap-thin|2|C|E",
+   "severity": "note",
+   "text": "The C and E lines run side by side 7 samples long with 1.87 css px (0.31 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.87,
+    "mm": 0.31,
+    "run": 7
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    67,
+    712,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_2_C_E.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "count": 5,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "gap-thin",
+   "rule": "PL-03 (Ledermann 2022 Table 8.1)",
+   "level": "count",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "C|W",
+   "key": "gap-thin|2|C|W",
+   "severity": "note",
+   "text": "The C and W lines run side by side 55 samples long with 1.7 css px (0.28 mm) of ground between them, under 0.5 mm.",
+   "measure": {
+    "px": 1.7,
+    "mm": 0.28,
+    "run": 55
+   },
+   "threshold": {
+    "sliverMm": 0.15,
+    "countMm": 0.5
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    85,
+    615,
+    20,
+    20
+   ],
+   "set": "pins",
+   "crop": "crops/gap-thin_2_C_W.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:130",
+   "key": "ink-thin|0|mark:station:130",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    224.3,
+    695,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_130.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:175",
+   "key": "ink-thin|0|mark:station:175",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    51,
+    550.3,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_175.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:177",
+   "key": "ink-thin|0|mark:station:177",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    32.3,
+    552.7,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_177.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:218",
+   "key": "ink-thin|0|mark:station:218",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    147.3,
+    493.3,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_218.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:219",
+   "key": "ink-thin|0|mark:station:219",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    207.7,
+    498.3,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_219.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:224",
+   "key": "ink-thin|0|mark:station:224",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    21.7,
+    449.7,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_224.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:228",
+   "key": "ink-thin|0|mark:station:228",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    44.7,
+    418.3,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_228.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:229",
+   "key": "ink-thin|0|mark:station:229",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    284.3,
+    623.3,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_229.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:230",
+   "key": "ink-thin|0|mark:station:230",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    288.3,
+    577.7,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_230.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:231",
+   "key": "ink-thin|0|mark:station:231",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    286,
+    554.3,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_231.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:233",
+   "key": "ink-thin|0|mark:station:233",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    281.3,
+    648,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_233.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:235",
+   "key": "ink-thin|0|mark:station:235",
+   "severity": "note",
+   "text": "A station mark mark is 6.7 css px (1.11 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.7,
+    "mm": 1.11
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    271.3,
+    522.3,
+    6.7,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_235.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:236",
+   "key": "ink-thin|0|mark:station:236",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    112.3,
+    501.7,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_236.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:237",
+   "key": "ink-thin|0|mark:station:237",
+   "severity": "note",
+   "text": "A station mark mark is 6.7 css px (1.11 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.7,
+    "mm": 1.11
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    337.3,
+    443.7,
+    6.7,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_237.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:251",
+   "key": "ink-thin|0|mark:station:251",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    116.3,
+    476.7,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_251.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:252",
+   "key": "ink-thin|0|mark:station:252",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    140,
+    413.3,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_252.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:253",
+   "key": "ink-thin|0|mark:station:253",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    139.7,
+    363.7,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_253.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:254",
+   "key": "ink-thin|0|mark:station:254",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    142.3,
+    329,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_254.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:255",
+   "key": "ink-thin|0|mark:station:255",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    128.7,
+    295,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_255.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:32",
+   "key": "ink-thin|0|mark:station:32",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    262.3,
+    672.3,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_32.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:60",
+   "key": "ink-thin|0|mark:station:60",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    79.3,
+    676,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_60.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:61",
+   "key": "ink-thin|0|mark:station:61",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    86.7,
+    642,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_61.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:63",
+   "key": "ink-thin|0|mark:station:63",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    61.7,
+    743,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_63.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:64",
+   "key": "ink-thin|0|mark:station:64",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    49.7,
+    792.3,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_64.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:65",
+   "key": "ink-thin|0|mark:station:65",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    74,
+    695.7,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_65.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:7",
+   "key": "ink-thin|0|mark:station:7",
+   "severity": "note",
+   "text": "A station mark mark is 6.3 css px (1.04 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 6.3,
+    "mm": 1.04
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    328.3,
+    499.7,
+    6.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_0_mark_station_7.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:175",
+   "key": "ink-thin|1.5|mark:station:175",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    91.3,
+    465,
+    7,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_175.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:176",
+   "key": "ink-thin|1.5|mark:station:176",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    63.7,
+    470.3,
+    7,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_176.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:177",
+   "key": "ink-thin|1.5|mark:station:177",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    41.3,
+    472,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_177.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:178",
+   "key": "ink-thin|1.5|mark:station:178",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    1,
+    471.7,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_178.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:218",
+   "key": "ink-thin|1.5|mark:station:218",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    345,
+    310,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_218.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:224",
+   "key": "ink-thin|1.5|mark:station:224",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    13,
+    197.3,
+    7.3,
+    7
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_224.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:225",
+   "key": "ink-thin|1.5|mark:station:225",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    93.3,
+    192,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_225.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:228",
+   "key": "ink-thin|1.5|mark:station:228",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    74,
+    116.7,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_228.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:236",
+   "key": "ink-thin|1.5|mark:station:236",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    249.7,
+    332.3,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_236.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:251",
+   "key": "ink-thin|1.5|mark:station:251",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    264.7,
+    271,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_251.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:252",
+   "key": "ink-thin|1.5|mark:station:252",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    342,
+    103.3,
+    7,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_252.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:253",
+   "key": "ink-thin|1.5|mark:station:253",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-eng",
+    "zoom": 11.1,
+    "lat": 39.758,
+    "lon": -104.99
+   },
+   "box": [
+    315,
+    25,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_253.png",
+   "link": "/?theme=dark#11.10/39.75800/-104.99000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:60",
+   "key": "ink-thin|1.5|mark:station:60",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    166,
+    796.7,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_60.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:61",
+   "key": "ink-thin|1.5|mark:station:61",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    188.3,
+    706.7,
+    7.3,
+    7.3
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_61.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "ink-thin",
+   "rule": "Ledermann 2022 (icons)",
+   "level": "below-good",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "mark:station:65",
+   "key": "ink-thin|1.5|mark:station:65",
+   "severity": "note",
+   "text": "A station mark mark is 7.3 css px (1.21 mm) across, under 1.25 mm.",
+   "measure": {
+    "px": 7.3,
+    "mm": 1.21
+   },
+   "threshold": {
+    "mm": 1.25,
+    "floorMm": 0.7
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    152,
+    848,
+    7.3,
+    7
+   ],
+   "set": "pins",
+   "crop": "crops/ink-thin_1.5_mark_station_65.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "60th / Sheridan-Arvada Gold Strike#224",
+   "key": "label-cut|1.5|60th / Sheridan-Arvada Gold Strike#224",
+   "severity": "note",
+   "text": "\"60th / Sheridan-Arvada Gold Strike\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    0,
+    212,
+    75.7,
+    16.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_1.5_60th_Sheridan-Arvada_Gold_Strike#224.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "name",
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Ball Arena / Elitch Gardens#87",
+   "key": "label-cut|1.5|Ball Arena / Elitch Gardens#87",
+   "severity": "note",
+   "text": "\"Ball Arena / Elitch Gardens\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    4.7,
+    390.7,
+    111,
+    7.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_1.5_Ball_Arena_Elitch_Gardens#87.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "name",
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Colorado#127",
+   "key": "label-cut|1.5|Colorado#127",
+   "severity": "note",
+   "text": "\"Colorado\" is cut by the right edge.",
+   "measure": {
+    "edge": "right"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    384,
+    702.7,
+    17.3,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_1.5_Colorado#127.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "name",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Empower Field at Mile High#86",
+   "key": "label-cut|1.5|Empower Field at Mile High#86",
+   "severity": "note",
+   "text": "\"Empower Field at Mile High\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    3.3,
+    438,
+    111.3,
+    8.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_1.5_Empower_Field_at_Mile_High#86.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "name",
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Louisiana / Pearl#128",
+   "key": "label-cut|1.5|Louisiana / Pearl#128",
+   "severity": "note",
+   "text": "\"Louisiana / Pearl\" is cut by the right edge.",
+   "measure": {
+    "edge": "right"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    350.3,
+    827,
+    49,
+    20.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_1.5_Louisiana_Pearl#128.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "cls": "name",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.9,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Perry#177",
+   "key": "label-cut|1.5|Perry#177",
+   "severity": "note",
+   "text": "\"Perry\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    0,
+    551.7,
+    8,
+    8.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_1.5_Perry#177.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "cls": "name",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.9,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Sheridan#178",
+   "key": "label-cut|1.5|Sheridan#178",
+   "severity": "note",
+   "text": "\"Sheridan\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    0,
+    492,
+    22.7,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_1.5_Sheridan#178.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "name",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Southmoor#43",
+   "key": "label-cut|1.5|Southmoor#43",
+   "severity": "note",
+   "text": "\"Southmoor\" is cut by the right edge.",
+   "measure": {
+    "edge": "right"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    364.3,
+    839.7,
+    37.7,
+    8.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_1.5_Southmoor#43.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "name",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Yale#126",
+   "key": "label-cut|1.5|Yale#126",
+   "severity": "note",
+   "text": "\"Yale\" is cut by the right edge.",
+   "measure": {
+    "edge": "right"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    400,
+    754.7,
+    2,
+    3.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_1.5_Yale#126.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "name",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "48th Ave / Brighton Blvd Nat'l Western Ctr#251",
+   "key": "label-cut|2|48th Ave / Brighton Blvd Nat'l Western Ctr#251",
+   "severity": "note",
+   "text": "\"48th Ave / Brighton Blvd Nat'l Western Ctr\" is cut by the right edge.",
+   "measure": {
+    "edge": "right"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    377,
+    105,
+    25,
+    9
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_2_48th_Ave_Brighton_Blvd_Nat_l_Western_Ctr#251.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "name",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Ball Arena / Elitch Gardens#87",
+   "key": "label-cut|2|Ball Arena / Elitch Gardens#87",
+   "severity": "note",
+   "text": "\"Ball Arena / Elitch Gardens\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    0,
+    607.3,
+    75.7,
+    9
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_2_Ball_Arena_Elitch_Gardens#87.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "name",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Decatur-Federal#175",
+   "key": "label-cut|2|Decatur-Federal#175",
+   "severity": "note",
+   "text": "\"Decatur-Federal\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    0,
+    796.7,
+    32.3,
+    8.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_2_Decatur-Federal#175.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "name",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-cut",
+   "rule": "UI-02",
+   "level": "edge",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Empower Field at Mile High#86",
+   "key": "label-cut|2|Empower Field at Mile High#86",
+   "severity": "note",
+   "text": "\"Empower Field at Mile High\" is cut by the left edge.",
+   "measure": {
+    "edge": "left"
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    2,
+    686,
+    26,
+    25
+   ],
+   "set": "pins",
+   "crop": "crops/label-cut_2_Empower_Field_at_Mile_High#86.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "name",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-17 panning at a given zoom leaves the drawing static"
+   ]
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Lincoln#121",
+   "key": "label-far|0|Lincoln#121",
+   "severity": "note",
+   "text": "\"Lincoln\" has its box 27 px from its own mark, and 2 px from another station's mark. Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "measure": {
+    "own": 27.1,
+    "usual": null,
+    "other": 1.9,
+    "slip": 0,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    217.7,
+    813,
+    37.7,
+    8.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-far_0_Lincoln#121.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "leader": false,
+   "capped": true,
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": [
+    "2026-11-07 station names sit within 1.4 em of their station"
+   ]
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "nearer-other",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Littleton / Mineral#64",
+   "key": "label-far|0|Littleton / Mineral#64",
+   "severity": "note",
+   "text": "\"Littleton / Mineral\" has its box 25 px from its own mark, and 15 px from another station's mark. Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "measure": {
+    "own": 24.9,
+    "usual": null,
+    "other": 14.7,
+    "slip": 0,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    6,
+    760.7,
+    94,
+    10
+   ],
+   "set": "pins",
+   "crop": "crops/label-far_0_Littleton_Mineral#64.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "leader": false,
+   "capped": true,
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": [
+    "2026-11-07 station names sit within 1.4 em of their station"
+   ]
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "far",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Ball Arena / Elitch Gardens#87",
+   "key": "label-far|1.5|Ball Arena / Elitch Gardens#87",
+   "severity": "note",
+   "text": "\"Ball Arena / Elitch Gardens\" has its box 43 px from its own mark (the usual gap in this view is 19 px). Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "measure": {
+    "own": 42.9,
+    "usual": 19.4,
+    "other": 65.3,
+    "slip": 30.19999999999999,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    0,
+    437.7,
+    128.3,
+    9.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-far_1.5_Ball_Arena_Elitch_Gardens#87.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "leader": false,
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-07 station names sit within 1.4 em of their station"
+   ]
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "far",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "I-25 / Broadway#62",
+   "key": "label-far|1.5|I-25 / Broadway#62",
+   "severity": "note",
+   "text": "\"I-25 / Broadway\" has its box 27 px from its own mark (the usual gap in this view is 11 px). Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "measure": {
+    "own": 27.2,
+    "usual": 11.3,
+    "other": 46.6,
+    "slip": 18.5,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "pin-p05-eng",
+    "zoom": 11.1,
+    "lat": 39.758,
+    "lon": -104.99
+   },
+   "box": [
+    132,
+    683.3,
+    51.7,
+    23.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-far_1.5_I-25_Broadway#62.png",
+   "link": "/?theme=dark#11.10/39.75800/-104.99000",
+   "leader": false,
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-11-07 station names sit within 1.4 em of their station"
+   ]
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "far",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Louisiana / Pearl#128",
+   "key": "label-far|1.5|Louisiana / Pearl#128",
+   "severity": "note",
+   "text": "\"Louisiana / Pearl\" has its box 18 px from its own mark (the usual gap in this view is 11 px). Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "measure": {
+    "own": 17.6,
+    "usual": 11.3,
+    "other": 41,
+    "slip": 13.450000000000017,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "pin-p05-eng",
+    "zoom": 11.1,
+    "lat": 39.758,
+    "lon": -104.99
+   },
+   "box": [
+    253.3,
+    667.7,
+    45.7,
+    16.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-far_1.5_Louisiana_Pearl#128.png",
+   "link": "/?theme=dark#11.10/39.75800/-104.99000",
+   "leader": false,
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-11-07 station names sit within 1.4 em of their station"
+   ]
+  },
+  {
+   "kind": "label-far",
+   "rule": "LB-03",
+   "level": "far",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "Pecos Jct#226",
+   "key": "label-far|1.5|Pecos Jct#226",
+   "severity": "note",
+   "text": "\"Pecos Jct\" has its box 17 px from its own mark (the usual gap in this view is 11 px). Decision 2026-11-07 station names sit within 1.4 em of their station.",
+   "measure": {
+    "own": 17.1,
+    "usual": 11.3,
+    "other": 68.7,
+    "slip": 11.249999999999972,
+    "leader": false
+   },
+   "threshold": {
+    "maxPx": 16
+   },
+   "view": {
+    "id": "pin-p05-wm",
+    "zoom": 11.1,
+    "lat": 39.727,
+    "lon": -104.99
+   },
+   "box": [
+    164.7,
+    133.3,
+    39,
+    6.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-far_1.5_Pecos_Jct#226.png",
+   "link": "/?theme=dark#11.10/39.72700/-104.99000",
+   "leader": false,
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-11-07 station names sit within 1.4 em of their station"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "express-shield:?@39.82,-105.00",
+   "key": "label-under-control|1.5|express-shield:?@39.82,-105.00",
+   "severity": "note",
+   "text": "97% of \"express-shield\" is hidden by #live-controls.",
+   "measure": {
+    "hidden": 0.97,
+    "control": "#live-controls",
+    "underShare": 1
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    182.3,
+    95,
+    7.3,
+    5
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_1.5_express-shield_@39.82,-105.00.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "express-shield",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "freeway:?@39.84,-104.98",
+   "key": "label-under-control|1.5|freeway:?@39.84,-104.98",
+   "severity": "note",
+   "text": "84% of \"freeway\" is hidden by #live-controls.",
+   "measure": {
+    "hidden": 0.843,
+    "control": "#live-controls",
+    "underShare": 1
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    200,
+    66.7,
+    42.7,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_1.5_freeway_@39.84,-104.98.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "freeway",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "letter:B@39.82,-105.02",
+   "key": "label-under-control|1.5|letter:B@39.82,-105.02",
+   "severity": "note",
+   "text": "100% of \"B\" is hidden by #live-controls.",
+   "measure": {
+    "hidden": 0.997,
+    "control": "#live-controls",
+    "underShare": 1
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p05-wm",
+    "zoom": 11.1,
+    "lat": 39.727,
+    "lon": -104.99
+   },
+   "box": [
+    132,
+    95.7,
+    6.3,
+    7.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_1.5_letter_B@39.82,-105.02.png",
+   "link": "/?theme=dark#11.10/39.72700/-104.99000",
+   "cls": "letter",
+   "count": 3,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "letter:C@39.62,-105.00",
+   "key": "label-under-control|1.5|letter:C@39.62,-105.00",
+   "severity": "note",
+   "text": "86% of \"C\" is hidden by #credit.",
+   "measure": {
+    "hidden": 0.855,
+    "control": "#credit",
+    "underShare": 1
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p05-wm",
+    "zoom": 11.1,
+    "lat": 39.727,
+    "lon": -104.99
+   },
+   "box": [
+    137,
+    837.3,
+    6,
+    7.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_1.5_letter_C@39.62,-105.00.png",
+   "link": "/?theme=dark#11.10/39.72700/-104.99000",
+   "cls": "letter",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "letter:C@39.66,-105.00",
+   "key": "label-under-control|1.5|letter:C@39.66,-105.00",
+   "severity": "note",
+   "text": "80% of \"C\" is hidden by #locate-wrap.",
+   "measure": {
+    "hidden": 0.799,
+    "control": "#locate-wrap",
+    "underShare": 1
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p05-eng",
+    "zoom": 11.1,
+    "lat": 39.758,
+    "lon": -104.99
+   },
+   "box": [
+    179,
+    803.7,
+    6,
+    7.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_1.5_letter_C@39.66,-105.00.png",
+   "link": "/?theme=dark#11.10/39.75800/-104.99000",
+   "cls": "letter",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "letter:E@39.70,-104.98",
+   "key": "label-under-control|1.5|letter:E@39.70,-104.98",
+   "severity": "note",
+   "text": "80% of \"E\" is hidden by #credit.",
+   "measure": {
+    "hidden": 0.804,
+    "control": "#credit",
+    "underShare": 0.518
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    301,
+    832,
+    6.3,
+    8.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_1.5_letter_E@39.70,-104.98.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "cls": "letter",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.9,
+    11.9
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "letter:G@39.80,-105.04",
+   "key": "label-under-control|1.5|letter:G@39.80,-105.04",
+   "severity": "note",
+   "text": "85% of \"G\" is hidden by #live-controls.",
+   "measure": {
+    "hidden": 0.845,
+    "control": "#live-controls",
+    "underShare": 0.841
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    11,
+    81,
+    6.3,
+    8
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_1.5_letter_G@39.80,-105.04.png",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "cls": "letter",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.9,
+    11.9
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "letter:N@39.84,-104.94",
+   "key": "label-under-control|1.5|letter:N@39.84,-104.94",
+   "severity": "note",
+   "text": "100% of \"N\" is hidden by #finder.",
+   "measure": {
+    "hidden": 1,
+    "control": "#finder",
+    "underShare": 1
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    323.7,
+    39.7,
+    6.7,
+    8
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_1.5_letter_N@39.84,-104.94.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "letter",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "freeway:?@39.78,-105.00",
+   "key": "label-under-control|2|freeway:?@39.78,-105.00",
+   "severity": "note",
+   "text": "99% of \"freeway\" is hidden by #finder.",
+   "measure": {
+    "hidden": 0.993,
+    "control": "#finder",
+    "underShare": 1
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    136.7,
+    39.7,
+    16.7,
+    6.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_2_freeway_@39.78,-105.00.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "cls": "freeway",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "letter:C@39.72,-105.00",
+   "key": "label-under-control|2|letter:C@39.72,-105.00",
+   "severity": "note",
+   "text": "100% of \"C\" is hidden by #locate-wrap.",
+   "measure": {
+    "hidden": 1,
+    "control": "#locate-wrap",
+    "underShare": 1
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    182,
+    818.3,
+    6.7,
+    8.3
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_2_letter_C@39.72,-105.00.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "cls": "letter",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "label-under-control",
+   "rule": "UI-01",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "letter:E@39.74,-105.00",
+   "key": "label-under-control|2|letter:E@39.74,-105.00",
+   "severity": "note",
+   "text": "40% of \"E\" is hidden by #steps.",
+   "measure": {
+    "hidden": 0.397,
+    "control": "#steps",
+    "underShare": 1
+   },
+   "threshold": {
+    "hidden": 0.1
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    121.3,
+    808.3,
+    6.7,
+    8.7
+   ],
+   "set": "pins",
+   "crop": "crops/label-under-control_2_letter_E@39.74,-105.00.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "letter",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-12-11 stop-group key fully on screen (the key, not names, is what that entry keeps clear of the controls)"
+   ]
+  },
+  {
+   "kind": "line-gap",
+   "rule": "PL continuity",
+   "level": null,
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "A@13,25",
+   "key": "line-gap|0|A@13,25",
+   "severity": "note",
+   "text": "The traced A line has 3 px with no ink between two stations.",
+   "measure": {
+    "len": 3,
+    "breaks": 1,
+    "at": [
+     264.3,
+     509.5
+    ]
+   },
+   "threshold": {
+    "gapPx": 3
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    252.3,
+    497.5,
+    24,
+    24
+   ],
+   "set": "pins",
+   "crop": "crops/line-gap_0_A@13,25.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "route": "A",
+   "capped": true,
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "mark-covered",
+   "rule": "ST, KD-02",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "station#127",
+   "key": "mark-covered|1.5|station#127",
+   "severity": "note",
+   "text": "A station mark (E T) shows 81% of its pixels on the map alone.",
+   "measure": {
+    "ink": 0.809
+   },
+   "threshold": {
+    "ink": 0.85
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    337.3,
+    689,
+    18,
+    18.3
+   ],
+   "set": "pins",
+   "crop": "crops/mark-covered_1.5_station#127.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "cls": "station",
+   "capped": true,
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "line:E",
+   "key": "names-uneven|1.5|line:E",
+   "severity": "note",
+   "text": "On line E, 3 stations are named bigger than a neighbour of equal or higher rank: Louisiana / Pearl Station (over Yale Station, small); University of Denver Station (over Yale Station, small); Colorado Station (over Yale Station, small).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Louisiana / Pearl Station",
+      "unnamed": [
+       "Yale Station"
+      ],
+      "shown": [
+       "small"
+      ]
+     },
+     {
+      "named": "University of Denver Station",
+      "unnamed": [
+       "Yale Station"
+      ],
+      "shown": [
+       "small"
+      ]
+     },
+     {
+      "named": "Colorado Station",
+      "unnamed": [
+       "Yale Station"
+      ],
+      "shown": [
+       "small"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": null,
+   "set": "pins",
+   "crop": "crops/names-uneven_1.5_line_E.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-12-09 a station name is judged as its whole label"
+   ]
+  },
+  {
+   "kind": "names-uneven",
+   "rule": "LB-09",
+   "level": null,
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "line:T",
+   "key": "names-uneven|1.5|line:T",
+   "severity": "note",
+   "text": "On line T, 3 stations are named bigger than a neighbour of equal or higher rank: Louisiana / Pearl Station (over Yale Station, small); University of Denver Station (over Yale Station, small); Colorado Station (over Yale Station, small).",
+   "measure": {
+    "outranked": [
+     {
+      "named": "Louisiana / Pearl Station",
+      "unnamed": [
+       "Yale Station"
+      ],
+      "shown": [
+       "small"
+      ]
+     },
+     {
+      "named": "University of Denver Station",
+      "unnamed": [
+       "Yale Station"
+      ],
+      "shown": [
+       "small"
+      ]
+     },
+     {
+      "named": "Colorado Station",
+      "unnamed": [
+       "Yale Station"
+      ],
+      "shown": [
+       "small"
+      ]
+     }
+    ]
+   },
+   "threshold": {},
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": null,
+   "set": "pins",
+   "crop": "crops/names-uneven_1.5_line_T.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 3,
+   "views": 3,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.1
+   ],
+   "decisions": [
+    "2026-12-09 a station name is judged as its whole label"
+   ]
+  },
+  {
+   "kind": "number-rotated",
+   "rule": "LB-04",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "1, 10, 23@2,22",
+   "key": "number-rotated|2|1, 10, 23@2,22",
+   "severity": "note",
+   "text": "The bus number \"1, 10, 23\" is turned 37.6 degrees from horizontal.",
+   "measure": {
+    "angle": 37.6
+   },
+   "threshold": {
+    "deg": 30
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    68.7,
+    666,
+    29.3,
+    24
+   ],
+   "set": "pins",
+   "crop": "crops/number-rotated_2_1,_10,_23@2,22.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "bus-number",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 the map shows which bus route is which without a tap (reverses 2026-11-06 numbers off)",
+    "2026-12-11 only text yields: a route number drops before it covers a name"
+   ]
+  },
+  {
+   "kind": "number-rotated",
+   "rule": "LB-04",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "1, 10, 23@3,18",
+   "key": "number-rotated|2|1, 10, 23@3,18",
+   "severity": "note",
+   "text": "The bus number \"1, 10, 23\" is turned 37.6 degrees from horizontal.",
+   "measure": {
+    "angle": 37.6
+   },
+   "threshold": {
+    "deg": 30
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    98,
+    549.7,
+    29.3,
+    24.3
+   ],
+   "set": "pins",
+   "crop": "crops/number-rotated_2_1,_10,_23@3,18.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "cls": "bus-number",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 the map shows which bus route is which without a tap (reverses 2026-11-06 numbers off)",
+    "2026-12-11 only text yields: a route number drops before it covers a name"
+   ]
+  },
+  {
+   "kind": "number-rotated",
+   "rule": "LB-04",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "28, 38, 43@12,19",
+   "key": "number-rotated|2|28, 38, 43@12,19",
+   "severity": "note",
+   "text": "The bus number \"28, 38, 43\" is turned 44.5 degrees from horizontal.",
+   "measure": {
+    "angle": 44.5
+   },
+   "threshold": {
+    "deg": 30
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    349.7,
+    577.7,
+    33.7,
+    33.7
+   ],
+   "set": "pins",
+   "crop": "crops/number-rotated_2_28,_38,_43@12,19.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "bus-number",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 the map shows which bus route is which without a tap (reverses 2026-11-06 numbers off)",
+    "2026-12-11 only text yields: a route number drops before it covers a name"
+   ]
+  },
+  {
+   "kind": "number-rotated",
+   "rule": "LB-04",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "8@11,21",
+   "key": "number-rotated|2|8@11,21",
+   "severity": "note",
+   "text": "The bus number \"8\" is turned 89.3 degrees from horizontal.",
+   "measure": {
+    "angle": 89.3
+   },
+   "threshold": {
+    "deg": 30
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    327.7,
+    636.7,
+    6.3,
+    4.7
+   ],
+   "set": "pins",
+   "crop": "crops/number-rotated_2_8@11,21.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "bus-number",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 the map shows which bus route is which without a tap (reverses 2026-11-06 numbers off)",
+    "2026-12-11 only text yields: a route number drops before it covers a name"
+   ]
+  },
+  {
+   "kind": "number-rotated",
+   "rule": "LB-04",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "8@12,17",
+   "key": "number-rotated|2|8@12,17",
+   "severity": "note",
+   "text": "The bus number \"8\" is turned 89.3 degrees from horizontal.",
+   "measure": {
+    "angle": 89.3
+   },
+   "threshold": {
+    "deg": 30
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": [
+    357.3,
+    520.7,
+    6,
+    4.3
+   ],
+   "set": "pins",
+   "crop": "crops/number-rotated_2_8@12,17.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "cls": "bus-number",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 the map shows which bus route is which without a tap (reverses 2026-11-06 numbers off)",
+    "2026-12-11 only text yields: a route number drops before it covers a name"
+   ]
+  },
+  {
+   "kind": "number-sparse",
+   "rule": "LB-04",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "c10",
+   "key": "number-sparse|2|c10",
+   "severity": "note",
+   "text": "Bus lines of class c10 run 981 px on screen and show 0 numbers, under one per 874 px.",
+   "measure": {
+    "len": 981,
+    "n": 0,
+    "perNumber": null,
+    "screen": 874
+   },
+   "threshold": {
+    "perScreen": 1
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": null,
+   "set": "pins",
+   "crop": "crops/number-sparse_2_c10.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "cls": "c10",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 the map shows which bus route is which without a tap (reverses 2026-11-06 numbers off)",
+    "2026-12-11 only text yields: a route number drops before it covers a name"
+   ]
+  },
+  {
+   "kind": "number-sparse",
+   "rule": "LB-04",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "c15",
+   "key": "number-sparse|2|c15",
+   "severity": "note",
+   "text": "Bus lines of class c15 run 1756 px on screen and show 1 number, under one per 874 px.",
+   "measure": {
+    "len": 1755.5,
+    "n": 1,
+    "perNumber": 1755.5,
+    "screen": 874
+   },
+   "threshold": {
+    "perScreen": 1
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": null,
+   "set": "pins",
+   "crop": "crops/number-sparse_2_c15.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "c15",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 the map shows which bus route is which without a tap (reverses 2026-11-06 numbers off)",
+    "2026-12-11 only text yields: a route number drops before it covers a name"
+   ]
+  },
+  {
+   "kind": "number-sparse",
+   "rule": "LB-04",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "c30",
+   "key": "number-sparse|2|c30",
+   "severity": "note",
+   "text": "Bus lines of class c30 run 3866 px on screen and show 2 numbers, under one per 874 px.",
+   "measure": {
+    "len": 3866,
+    "n": 2,
+    "perNumber": 1933,
+    "screen": 874
+   },
+   "threshold": {
+    "perScreen": 1
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": null,
+   "set": "pins",
+   "crop": "crops/number-sparse_2_c30.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "cls": "c30",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 the map shows which bus route is which without a tap (reverses 2026-11-06 numbers off)",
+    "2026-12-11 only text yields: a route number drops before it covers a name"
+   ]
+  },
+  {
+   "kind": "number-sparse",
+   "rule": "LB-04",
+   "level": null,
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "c60",
+   "key": "number-sparse|2|c60",
+   "severity": "note",
+   "text": "Bus lines of class c60 run 2365 px on screen and show 1 number, under one per 874 px.",
+   "measure": {
+    "len": 2365.2,
+    "n": 1,
+    "perNumber": 2365.2,
+    "screen": 874
+   },
+   "threshold": {
+    "perScreen": 1
+   },
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "box": null,
+   "set": "pins",
+   "crop": "crops/number-sparse_2_c60.png",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "cls": "c60",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": [
+    "2026-11-10 the map shows which bus route is which without a tap (reverses 2026-11-06 numbers off)",
+    "2026-12-11 only text yields: a route number drops before it covers a name"
+   ]
+  },
+  {
+   "kind": "thumb-reach",
+   "rule": "one-handed thumb zone",
+   "level": "top",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "#finder",
+   "key": "thumb-reach|0|#finder",
+   "severity": "note",
+   "text": "The control #finder sits in the top 25% of the phone screen (its centre is at 4%).",
+   "measure": {
+    "share": 0.039,
+    "box": [
+     12,
+     12,
+     378,
+     44
+    ]
+   },
+   "threshold": {
+    "reachTop": 0.25
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    12,
+    12,
+    378,
+    44
+   ],
+   "set": "pins",
+   "crop": "crops/thumb-reach_0_#finder.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "thumb-reach",
+   "rule": "one-handed thumb zone",
+   "level": "top",
+   "drawing": 0,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "#live-controls",
+   "key": "thumb-reach|0|#live-controls",
+   "severity": "note",
+   "text": "The control #live-controls sits in the top 25% of the phone screen (its centre is at 10%).",
+   "measure": {
+    "share": 0.104,
+    "box": [
+     12,
+     66,
+     378,
+     50
+    ]
+   },
+   "threshold": {
+    "reachTop": 0.25
+   },
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "box": [
+    12,
+    66,
+    378,
+    50
+   ],
+   "set": "pins",
+   "crop": "crops/thumb-reach_0_#live-controls.png",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "count": 1,
+   "views": 1,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    9.7,
+    9.7
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "thumb-reach",
+   "rule": "one-handed thumb zone",
+   "level": "top",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "#finder",
+   "key": "thumb-reach|1.5|#finder",
+   "severity": "note",
+   "text": "The control #finder sits in the top 25% of the phone screen (its centre is at 4%).",
+   "measure": {
+    "share": 0.039,
+    "box": [
+     12,
+     12,
+     378,
+     44
+    ]
+   },
+   "threshold": {
+    "reachTop": 0.25
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    12,
+    12,
+    378,
+    44
+   ],
+   "set": "pins",
+   "crop": "crops/thumb-reach_1.5_#finder.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "thumb-reach",
+   "rule": "one-handed thumb zone",
+   "level": "top",
+   "drawing": 1.5,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "#live-controls",
+   "key": "thumb-reach|1.5|#live-controls",
+   "severity": "note",
+   "text": "The control #live-controls sits in the top 25% of the phone screen (its centre is at 10%).",
+   "measure": {
+    "share": 0.104,
+    "box": [
+     12,
+     66,
+     378,
+     50
+    ]
+   },
+   "threshold": {
+    "reachTop": 0.25
+   },
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "box": [
+    12,
+    66,
+    378,
+    50
+   ],
+   "set": "pins",
+   "crop": "crops/thumb-reach_1.5_#live-controls.png",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "count": 4,
+   "views": 4,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    11.1,
+    11.9
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "thumb-reach",
+   "rule": "one-handed thumb zone",
+   "level": "top",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "#finder",
+   "key": "thumb-reach|2|#finder",
+   "severity": "note",
+   "text": "The control #finder sits in the top 25% of the phone screen (its centre is at 4%).",
+   "measure": {
+    "share": 0.039,
+    "box": [
+     12,
+     12,
+     378,
+     44
+    ]
+   },
+   "threshold": {
+    "reachTop": 0.25
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    12,
+    12,
+    378,
+    44
+   ],
+   "set": "pins",
+   "crop": "crops/thumb-reach_2_#finder.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": []
+  },
+  {
+   "kind": "thumb-reach",
+   "rule": "one-handed thumb zone",
+   "level": "top",
+   "drawing": 2,
+   "theme": "dark",
+   "viewport": "phone",
+   "target": "#live-controls",
+   "key": "thumb-reach|2|#live-controls",
+   "severity": "note",
+   "text": "The control #live-controls sits in the top 25% of the phone screen (its centre is at 10%).",
+   "measure": {
+    "share": 0.104,
+    "box": [
+     12,
+     66,
+     378,
+     50
+    ]
+   },
+   "threshold": {
+    "reachTop": 0.25
+   },
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "box": [
+    12,
+    66,
+    378,
+    50
+   ],
+   "set": "pins",
+   "crop": "crops/thumb-reach_2_#live-controls.png",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "count": 2,
+   "views": 2,
+   "themes": [
+    "dark"
+   ],
+   "viewports": [
+    "phone"
+   ],
+   "zoomRange": [
+    12.85,
+    12.85
+   ],
+   "decisions": []
+  }
+ ]
+}
