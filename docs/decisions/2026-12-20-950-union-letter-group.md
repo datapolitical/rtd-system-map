@@ -50,4 +50,28 @@ the anchor, which is the mark itself.
 
 ## Measurements and pictures
 
-(To fill from the before/after captures and the test run.)
+Captures (job 2413, phone 390x844, both themes; after `1015754b6`, before
+`ba0a5e18f`, the merged main): `qa/950-captures/after/` and `before/`, with the
+label geometry in each `geometry.json`.
+
+- z10 and z12, one Union Station name with seven chips: after, balanced rows of
+  4 + 3 at a 18.7 / 19.5 px pitch; before, one row of 7. At z12 the after group is
+  set below the name (its box ends 46.4 px below the station, was 23.4 px) and
+  every chip stays within half a phone's width of the station, so N and W are no
+  longer cut off by the screen edge.
+- z16, two platform name marks: each has its own group (A B G N; C E W), and
+  `union-2` / `union-3` frame each label whole. Both themes show the same.
+- Commuter square guard (`test/commuter-square-guard.test.mjs`): the filled
+  square is 0.8-1.18 times the filled disc, with the corner rounded and symmetric.
+
+Checks (job 2433 for tests, 2436 for recall and plan, both on `1015754b6`):
+
+- `npm test`: 2209 tests, 2207 pass, 1 fail, 1 skipped. The failure is the known
+  data-rebuild case in `qa/860-baseline-metrics`: the Table Mesa Dr loss no longer
+  appears in a freshly built report (qa/947-station-names/REPORT.md).
+- `check:recall`: exit 0, nothing worse than `baseline.json`.
+- `check:plan`: exit 1 on one unrecorded gave-way,
+  `street-name:Broadway#17` at z15. The same fault is on merged main: job 2456
+  built the plan at `ba0a5e18f` and reported the identical fault, so it is not
+  from this change. The plan also lists one pre-existing lost street name
+  (Colfax Ave, z15 -> 16).
