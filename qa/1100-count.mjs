@@ -151,9 +151,6 @@ try {
     await session.page.waitForFunction(() => window.sheetsReady && Boolean(window.sheetsMap), null, { timeout: 120_000 });
     const bs = bands(session.zooms, session.zooms.max);
     const sizes = await session.page.evaluate(layerSizes);
-    const layers = await session.page.evaluate(labelLayers);
-    await session.page.evaluate((l) => { window.__scrLabels = l; }, layers);
-    const classOf = Object.fromEntries(layers.map((l) => [l.id, l.id.replace(/-\d+(\.\d+)?$/, '')]));
     const views = {};
     for (const place of PLACES) {
       for (const zoom of [14, 15, 16]) {
@@ -187,6 +184,11 @@ try {
           n = await session.page.evaluate(countTransitFeatures);
         }
         if (n < 1) throw new Error(`${id} ${theme}: no transit drew at ${JSON.stringify(at)}`);
+        // The label layers active at this drawing: read after the move, since a layer
+        // outside the active drawing is held at minzoom 24.
+        const layers = await session.page.evaluate(labelLayers);
+        await session.page.evaluate((l) => { window.__scrLabels = l; }, layers);
+        const classOf = Object.fromEntries(layers.map((l) => [l.id, l.id.replace(/-\d+(\.\d+)?$/, '')]));
         const found = await session.page.evaluate(readFeatures, { classOf });
         const routePts = await session.page.evaluate(drawnRoutePixels);
         const drawn = Object.keys(routePts).sort();
