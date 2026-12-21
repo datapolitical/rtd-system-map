@@ -1815,14 +1815,22 @@ test('a stop whose ring would sit half under a rail line is not ringed', () => {
   assert.deepEqual(drawSheet(data, s).features.filter((f) => f.properties.kind === 'stop').map((f) => f.properties.id), ['clear']);
 });
 
-test('a street with many routes is labelled with all of them, or not at all: never a count of the rest', () => {
+test('a street with many routes is named along it in complete pieces, never a count of the rest', () => {
   const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: routes.split(' ').length, hw: 15, zoom: 'near' }, coords);
   const many = '0 3L 9 10 52 83 120X FF';
   const draw = (len) => drawSheet({ routes: all([]), stations: all([]), terminals: null, streets: all([street(many, [at3(0, 0), at3(len, 0)])]) }, near).features;
-  const labels = draw(600).filter((f) => f.properties.kind === 'bus-label').map((f) => f.properties.label);
-  assert.ok(labels.length && labels.every((l) => l === '0, 3L, 9, 10, 52, 83, 120X, FF'));
-  assert.equal(draw(60).filter((f) => f.properties.kind === 'bus-label').length, 0, 'too short for the list: no label');
-  assert.equal(draw(60).find((f) => f.properties.kind === 'bus').properties.routes, '0, 3L, 9, 10, 52, 83, 120X, FF', 'a tap still gives it');
+  const pieces = (len) => draw(len).filter((f) => f.properties.kind === 'bus-label').map((f) => String(f.properties.label).split(', '));
+  // A piece names its own routes in full (no ellipsis, no "+N" in the text), at most six of them.
+  const whole = many.split(' ');
+  for (const ps of [pieces(600), pieces(60)]) for (const rs of ps) {
+    assert.ok(rs.length > 0 && rs.length <= 6, `${rs.join(', ')} is one to six numbers`);
+    assert.ok(rs.every((r) => whole.includes(r) && r), `${rs.join(', ')} names only this street's routes, in full`);
+  }
+  // A long street names every route it carries, once or more, across its pieces.
+  const named = new Set(pieces(600).flat());
+  assert.deepEqual([...named].sort(), [...whole].sort());
+  assert.ok(pieces(600).length > 1, 'a street of eight routes takes more than one piece');
+  assert.equal(draw(60).find((f) => f.properties.kind === 'bus').properties.routes, '0, 3L, 9, 10, 52, 83, 120X, FF', 'a tap still gives the whole list');
 });
 
 test("a stop's ring sits on the street its buses are drawn on, and the two sides of a street are one ring", () => {
