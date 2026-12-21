@@ -1,0 +1,763 @@
+{
+ "site": "http://127.0.0.1:8790/",
+ "theme": "light",
+ "profile": {
+  "latency": 150,
+  "downloadThroughput": 200000,
+  "uploadThroughput": 93750
+ },
+ "runs": [
+  {
+   "at": "2026-12-19T08:03:32.993Z",
+   "theme": "light",
+   "marks": {
+    "main": 3281,
+    "map-made": 4653,
+    "load": 6548,
+    "idle": 6638
+   },
+   "ready": 6548,
+   "warmed": "20 programs, 275–1899",
+   "controlled": false,
+   "shot": "qa/969-font-glyph/shots/b2-base/ready-light-1.png",
+   "requests": 36,
+   "totalKB": 701,
+   "fontGlyphKB": 75,
+   "fontGlyphSpan": {
+    "first": 3193,
+    "last": 3965
+   },
+   "fontGlyphs": [
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+     "kind": "glyph",
+     "start": 3193,
+     "end": 3665,
+     "bytes": 12155,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+     "kind": "glyph",
+     "start": 3193,
+     "end": 3670,
+     "bytes": 12397,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+     "kind": "glyph",
+     "start": 3194,
+     "end": 3685,
+     "bytes": 12933,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/overpass-latin.woff2",
+     "kind": "font",
+     "start": 3200,
+     "end": 3965,
+     "bytes": 39637,
+     "status": 200,
+     "fail": null
+    }
+   ],
+   "all": [
+    {
+     "url": "http://127.0.0.1:8790/",
+     "kind": "other",
+     "start": 0,
+     "end": 265,
+     "bytes": 22466,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/maplibre-gl.css",
+     "kind": "other",
+     "start": 210,
+     "end": 417,
+     "bytes": 8625,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/maplibre-gl.mjs",
+     "kind": "other",
+     "start": 212,
+     "end": 3183,
+     "bytes": 245739,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/first.js",
+     "kind": "other",
+     "start": 213,
+     "end": 2357,
+     "bytes": 44186,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "blob:http://127.0.0.1:8790/5cc80bdf-b624-4760-9e85-543a8d0c6cd6",
+     "kind": "other",
+     "start": 252,
+     "end": -3432897236,
+     "bytes": 0,
+     "status": null,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/startup.js",
+     "kind": "other",
+     "start": 484,
+     "end": 1773,
+     "bytes": 2053,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+     "kind": "glyph",
+     "start": 3193,
+     "end": 3665,
+     "bytes": 12155,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+     "kind": "glyph",
+     "start": 3193,
+     "end": 3670,
+     "bytes": 12397,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+     "kind": "glyph",
+     "start": 3194,
+     "end": 3685,
+     "bytes": 12933,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/maplibre-gl.css",
+     "kind": "other",
+     "start": 3194,
+     "end": 3610,
+     "bytes": 8625,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/overpass-latin.woff2",
+     "kind": "font",
+     "start": 3200,
+     "end": 3965,
+     "bytes": 39637,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/loadlog.js",
+     "kind": "other",
+     "start": 3224,
+     "end": 3603,
+     "bytes": 6190,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/address.js",
+     "kind": "other",
+     "start": 3270,
+     "end": 3785,
+     "bytes": 2135,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+     "kind": "other",
+     "start": 3288,
+     "end": -3432897236,
+     "bytes": 0,
+     "status": null,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/data/meta.json",
+     "kind": "other",
+     "start": 3288,
+     "end": 3798,
+     "bytes": 2980,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/data/sheets.json",
+     "kind": "other",
+     "start": 3288,
+     "end": 4017,
+     "bytes": 16473,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/pmtiles.js",
+     "kind": "other",
+     "start": 3289,
+     "end": 3865,
+     "bytes": 2904,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/lang.js",
+     "kind": "other",
+     "start": 3604,
+     "end": 3995,
+     "bytes": 9361,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/times.js",
+     "kind": "other",
+     "start": 3786,
+     "end": 4542,
+     "bytes": 1222,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/pmtiles.mjs",
+     "kind": "other",
+     "start": 3866,
+     "end": 4578,
+     "bytes": 5170,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 4654,
+     "end": 4960,
+     "bytes": 14290,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 4654,
+     "end": 5276,
+     "bytes": 16886,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 4655,
+     "end": 5404,
+     "bytes": 10583,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 4655,
+     "end": 5038,
+     "bytes": 19060,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 4656,
+     "end": 5884,
+     "bytes": 43108,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 4656,
+     "end": 5832,
+     "bytes": 27614,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/live-phrases.js",
+     "kind": "other",
+     "start": 4661,
+     "end": 4832,
+     "bytes": 628,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 4892,
+     "end": 5853,
+     "bytes": 16706,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 4898,
+     "end": 5739,
+     "bytes": 16707,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 5743,
+     "end": 5972,
+     "bytes": 13032,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 5744,
+     "end": 6133,
+     "bytes": 6236,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 5744,
+     "end": 6377,
+     "bytes": 11241,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 5902,
+     "end": 6318,
+     "bytes": 30002,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 5903,
+     "end": 6422,
+     "bytes": 17791,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 5903,
+     "end": 6483,
+     "bytes": 16010,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/faults.js",
+     "kind": "other",
+     "start": 6548,
+     "end": 6733,
+     "bytes": 2595,
+     "status": 200,
+     "fail": null
+    }
+   ]
+  },
+  {
+   "at": "2026-12-19T08:03:40.656Z",
+   "theme": "light",
+   "marks": {
+    "main": 3163,
+    "map-made": 4554,
+    "load": 6472,
+    "idle": 6552
+   },
+   "ready": 6472,
+   "warmed": "20 programs, 184–2005",
+   "controlled": false,
+   "shot": "qa/969-font-glyph/shots/b2-base/ready-light-2.png",
+   "requests": 34,
+   "totalKB": 690,
+   "fontGlyphKB": 75,
+   "fontGlyphSpan": {
+    "first": 3118,
+    "last": 3883
+   },
+   "fontGlyphs": [
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+     "kind": "glyph",
+     "start": 3118,
+     "end": 3596,
+     "bytes": 12155,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+     "kind": "glyph",
+     "start": 3119,
+     "end": 3613,
+     "bytes": 12397,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+     "kind": "glyph",
+     "start": 3119,
+     "end": 3620,
+     "bytes": 12933,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/overpass-latin.woff2",
+     "kind": "font",
+     "start": 3122,
+     "end": 3883,
+     "bytes": 39637,
+     "status": 200,
+     "fail": null
+    }
+   ],
+   "all": [
+    {
+     "url": "http://127.0.0.1:8790/",
+     "kind": "other",
+     "start": 0,
+     "end": 269,
+     "bytes": 22466,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "blob:http://127.0.0.1:8790/da6fd21f-fcc0-4199-b03e-e03a8a1f0ff9",
+     "kind": "other",
+     "start": 179,
+     "end": -3432905081,
+     "bytes": 0,
+     "status": null,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/maplibre-gl.mjs",
+     "kind": "other",
+     "start": 184,
+     "end": 3110,
+     "bytes": 245739,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/first.js",
+     "kind": "other",
+     "start": 185,
+     "end": 2263,
+     "bytes": 44186,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/startup.js",
+     "kind": "other",
+     "start": 293,
+     "end": 1866,
+     "bytes": 2053,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+     "kind": "glyph",
+     "start": 3118,
+     "end": 3596,
+     "bytes": 12155,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+     "kind": "glyph",
+     "start": 3119,
+     "end": 3613,
+     "bytes": 12397,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+     "kind": "glyph",
+     "start": 3119,
+     "end": 3620,
+     "bytes": 12933,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/maplibre-gl.css",
+     "kind": "other",
+     "start": 3119,
+     "end": 3536,
+     "bytes": 8625,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/overpass-latin.woff2",
+     "kind": "font",
+     "start": 3122,
+     "end": 3883,
+     "bytes": 39637,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/loadlog.js",
+     "kind": "other",
+     "start": 3136,
+     "end": 3524,
+     "bytes": 6190,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/address.js",
+     "kind": "other",
+     "start": 3154,
+     "end": 3710,
+     "bytes": 2135,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+     "kind": "other",
+     "start": 3164,
+     "end": -3432905081,
+     "bytes": 0,
+     "status": null,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/data/meta.json",
+     "kind": "other",
+     "start": 3165,
+     "end": 3727,
+     "bytes": 2980,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/data/sheets.json",
+     "kind": "other",
+     "start": 3165,
+     "end": 3943,
+     "bytes": 16473,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/pmtiles.js",
+     "kind": "other",
+     "start": 3165,
+     "end": 3815,
+     "bytes": 2904,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/lang.js",
+     "kind": "other",
+     "start": 3525,
+     "end": 3922,
+     "bytes": 9361,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/sheets/times.js",
+     "kind": "other",
+     "start": 3711,
+     "end": 4460,
+     "bytes": 1222,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/vendor/pmtiles.mjs",
+     "kind": "other",
+     "start": 3816,
+     "end": 4496,
+     "bytes": 5170,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 4555,
+     "end": 4858,
+     "bytes": 14290,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 4556,
+     "end": 5218,
+     "bytes": 16886,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 4556,
+     "end": 5323,
+     "bytes": 10583,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 4556,
+     "end": 4949,
+     "bytes": 19060,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 4556,
+     "end": 5795,
+     "bytes": 43108,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 4557,
+     "end": 5735,
+     "bytes": 27614,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/js/live-phrases.js",
+     "kind": "other",
+     "start": 4559,
+     "end": 4731,
+     "bytes": 628,
+     "status": 200,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 4731,
+     "end": 5779,
+     "bytes": 16706,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 4736,
+     "end": 5652,
+     "bytes": 16707,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 5656,
+     "end": 5869,
+     "bytes": 13032,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 5656,
+     "end": 6013,
+     "bytes": 6236,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/ground-overview-5bf22d7553b4.pmtiles",
+     "kind": "other",
+     "start": 5656,
+     "end": 6260,
+     "bytes": 11241,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 5844,
+     "end": 6208,
+     "bytes": 30002,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 5844,
+     "end": 6313,
+     "bytes": 17791,
+     "status": 206,
+     "fail": null
+    },
+    {
+     "url": "http://127.0.0.1:8790/tiles/sheet-1-overview-085be503f46b.pmtiles",
+     "kind": "other",
+     "start": 5844,
+     "end": 6410,
+     "bytes": 16010,
+     "status": 206,
+     "fail": null
+    }
+   ]
+  }
+ ]
+}
