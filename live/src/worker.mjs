@@ -10,18 +10,26 @@
 //   npx wrangler deploy --config live/wrangler.toml
 
 import { DurableObject } from 'cloudflare:workers';
-import { ALERTS_EVERY_MS, POLL_MS, VEHICLE_POLL_MS, alertsFrom, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, stopsMessage, tick, watchList, wantsAlerts } from '../../public/js/realtime.js';
+import { ALERTS_EVERY_MS, POLL_MS, VEHICLE_POLL_MS, alertsFrom, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, withVehicles, stopsMessage, tick, watchList, wantsAlerts } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
 import { chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
+import { makeTripService, parseTripRequest, tripAllowed } from './trip.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
 import { MAX_BYTES, initialFaultState, recordReport, validateReport } from './faults.mjs';
+import { annotateRows, makeInferenceService } from './infer-run.mjs';
+import { delaysByTrip, makeFreeRideTracker } from './derived.mjs';
 
 // Where RTD publishes the feeds, unless the Worker's FEEDS var says otherwise.
 const RTD_FEEDS = 'https://open-data.rtd-denver.com/files/gtfs-rt/rtd/';
 const STATE_KEY = 'state';
 const FAULT_KEY = 'faults';
 const ALERT_STATE_KEY = 'alert-state';
+// Vehicles with no trip (deadheading, between runs): kept apart from STATE_KEY so the stored state
+// stays under the per-value size limit and every page that did not ask is sent exactly what it was.
+const NOTRIP_KEY = 'notrip';
 const FETCH_TIMEOUT_MS = 10_000;
+// Route inference (infer-run.mjs) runs after a cycle has been sent; none of it may hold the next one up.
+const INFERENCE_TIMEOUT_MS = 4_000;
 // Secret (never in the repo): RTD_GRAPHQL_API_KEY. Without it the relay uses the public feed only.
 
 // Wire compression (#544): Durable Object WebSockets cannot negotiate
@@ -40,10 +48,69 @@ export class LiveRoom extends DurableObject {
   // Memory only: reset when the object restarts, which is also when route names are logged again.
   backoff = makeBackoff();
   seenRoutes = new Set();
+  // Trip stops (live/src/trip.mjs): shared cache + in-flight sharing; per-socket limits in memory.
+  tripSeen = new WeakMap();
+  // Route inference (live/src/inference.mjs) for the no-trip and Loop Extra vehicles of `?all=1` pages.
+  // The index (scripts/trip-inference-index.mjs) is bundled but only loaded here, once, on first use.
+  inferenceService = makeInferenceService({
+    loadIndex: async () => (await import('./trip-inference.json')).default,
+    fetchTripUpdates: async () => {
+      return this.tripUpdateFeed();
+    },
+    fetchVehiclePositions: async () => decodeFeed(await this.fetchFeed('VehiclePosition.pb')),
+    log: (m) => console.log(m),
+  });
+  // What the relay works out for `?all=1` pages (live/src/derived.mjs, infer-run.mjs annotateRows). Kept in the
+  // object, refreshed every vehicle cycle while any page is connected, and in a new page's first snapshot.
+  _inferred = Object.assign(new Map(), { known: new Map() }); // id -> [route, headsign, evidence, trip had]; .known: id -> known trip
+  _delays = new Map(); // trip -> { sec, label } from TripUpdate
+  _freeRide = new Map(); // id -> "union" | "civic"
+  freeRideTracker = makeFreeRideTracker();
+  _sentBundle = {}; // what the last delta was diffed against
+
+  bundle(uncertain) {
+    return { inferred: this._inferred, known: this._inferred.known, delays: this._delays, freeRide: this._freeRide, uncertain: [...(uncertain ?? []), ...(this._noTripUncertain ?? [])] };
+  }
+
+  // TripUpdate, decoded, read at most every 15 s and shared by the delays and route inference.
+  async tripUpdateFeed() {
+    if (this._tuFeed && Date.now() - this._tuFeed.read < 15_000) return this._tuFeed.feed;
+    // The in-flight read is shared too: two callers on a cold cache make one download and one decode.
+    this._tuPending ??= this.fetchFeed('TripUpdate.pb').then((bytes) => {
+      const feed = decodeFeed(bytes);
+      this._tuFeed = { read: Date.now(), feed };
+      return feed;
+    }).finally(() => { this._tuPending = null; });
+    return this._tuPending;
+  }
+
+  // After a cycle is out: this cycle's delays and route inference. One pass at a time, time-boxed, so none of it
+  // can hold the vehicle cycle up; a pass that outlives the cap keeps running and its answer is kept when it lands.
+  async refreshDerived(rows, uncertain, cap = INFERENCE_TIMEOUT_MS) {
+    if (!this._inferring) {
+      this._inferring = (async () => {
+        this._inferred = await this.inferenceService.run(rows, { uncertain });
+        // After the inference: it loads the schedule index the delays are measured against.
+        try { this._delays = delaysByTrip(await this.tripUpdateFeed(), Date.now(), (t, q, d) => this.inferenceService.scheduledAt(t, q, d)); } catch { this._delays = new Map(); }
+        this._derivedReady = true;
+      })()
+        .catch((e) => console.log(`route inference failed (${e?.name ?? 'error'}): ${e?.message}`))
+        .finally(() => { this._inferring = null; });
+    }
+    let timer;
+    await Promise.race([this._inferring, new Promise((resolve) => { timer = setTimeout(resolve, cap); })]);
+    clearTimeout(timer);
+  }
+
+  routesField() {
+    const table = this.inferenceService.routes();
+    return table ? { routes: table } : {};
+  }
+  tripService = makeTripService({ getKey: () => this.env.RTD_GRAPHQL_API_KEY, log: (m) => console.log(m) });
 
   async fetch(request) {
     const { pathname } = new URL(request.url);
-    if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') { const q = new URL(request.url).searchParams; return this.connect(q.get('for') === 'card', q.get('gz') === '1'); }
+    if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') { const q = new URL(request.url).searchParams; return this.connect(q.get('for') === 'card', q.get('gz') === '1', q.get('all') === '1'); }
     if (pathname === '/state') return json(message(await this.state(), 'snapshot'));
     if (pathname === '/faults' && request.method === 'POST') return this.fault(request);
     if (pathname === '/faults' && request.method === 'GET') return json({ reports: (await this.faultState()).reports });
@@ -52,6 +119,12 @@ export class LiveRoom extends DurableObject {
 
   async state() {
     return (await this.ctx.storage.get(STATE_KEY)) ?? emptyState();
+  }
+
+  // The no-trip vehicles of the latest cycle (see NOTRIP_KEY); in memory once read.
+  async noTrip() {
+    if (!this._noTrip) this._noTrip = (await this.ctx.storage.get(NOTRIP_KEY)) ?? [];
+    return this._noTrip;
   }
 
   async faultState() {
@@ -87,13 +160,23 @@ export class LiveRoom extends DurableObject {
   // nothing between polls), send what we have, and make sure polling is on.
   // A page with only a card open (`card`) is not sent the vehicles: it says which stops it is
   // showing (webSocketMessage) and gets those stops' predictions.
-  async connect(card = false, gz = false) {
+  async connect(card = false, gz = false, all = false) {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [card ? 'card' : 'viewer']);
     const state = await this.state();
-    if (!card) server.serializeAttachment({ gz, seq: state.seq }); // last seq this socket was given (#555 race guard)
+    if (!card) server.serializeAttachment({ gz, all, seq: state.seq }); // last seq this socket was given (#555 race guard)
     if (!card) {
-      const text = JSON.stringify(message(state, 'snapshot'));
+      let text;
+      if (all) {
+        const noTrip = await this.noTrip();
+        // The first page since the object started: the inference is worked out now, so its first snapshot already has it.
+        if (!this._derivedReady) {
+          const rows = [...(state.vehicles?.list ?? []), ...noTrip];
+          this._freeRide = this.freeRideTracker.update(rows);
+          await this.refreshDerived(rows, this.bundle(state.vehicles?.uncertain).uncertain, 3_000);
+        }
+        text = JSON.stringify({ ...message(annotateRows(withVehicles(state, noTrip), this.bundle(state.vehicles?.uncertain)), 'snapshot'), ...this.routesField() });
+      } else text = JSON.stringify(message(state, 'snapshot'));
       server.send(gz && text.length > WIRE_GZIP_MIN ? await gzipped(text) : text);
     }
     // Polling stops when the last viewer leaves (see alarm). It restarts here,
@@ -173,21 +256,44 @@ export class LiveRoom extends DurableObject {
     // Vehicles are polled faster than the cards' predictions (see VEHICLE_POLL_MS).
     const state = await this.state();
     const next = await refresh(state, { fetchBytes: (name) => this.fetchFeed(name), decode: decodeFeed, fetchVehicles: () => this.vehicles() });
+    // The no-trip vehicles ride separately, to the pages that asked (`?all=1`); the stored state never holds them.
+    const prevNoTrip = await this.noTrip();
+    const nextNoTrip = next.vehicles?.notrip ?? (next.vehicles === state.vehicles ? prevNoTrip : []);
+    if (next.vehicles?.notrip || next.vehicles?.notripUncertain) {
+      this._noTripUncertain = next.vehicles.notripUncertain ?? []; // memory only; the stored state never holds them
+      next.vehicles = { ...next.vehicles }; delete next.vehicles.notrip; delete next.vehicles.notripUncertain;
+    }
+    if (JSON.stringify(nextNoTrip) !== JSON.stringify(prevNoTrip)) {
+      this._noTrip = nextNoTrip;
+      await this.ctx.storage.put(NOTRIP_KEY, nextNoTrip);
+    }
     // Stored before anyone sees it, so a viewer connecting now can't get a
     // snapshot older than the update everyone else just got.
     await this.ctx.storage.put(STATE_KEY, next);
     // Deltas only (#544): changed vehicles + changed alerts. A full snapshot
     // every 30 seqs (and on connect) bounds any drift; a seq gap resyncs too.
-    const text = JSON.stringify(next.seq === state.seq ? tick(next)
-      : next.seq % 30 === 0 ? message(next, 'snapshot') : deltaMessage(state, next));
+    const allRows = [...(next.vehicles?.list ?? []), ...nextNoTrip];
+    this._freeRide = this.freeRideTracker.update(allRows);
+    const bundle = this.bundle(next.vehicles?.uncertain), sentBundle = { ...this._sentBundle, uncertain: state.vehicles?.uncertain };
+    if (next.seq !== state.seq) this._sentBundle = bundle; // a tick carries no rows: the baseline stays what the sockets last got
+    let annotated = null;
+    const wireAll = () => annotated ??= annotateRows(withVehicles(next, nextNoTrip), bundle);
+    const wire = (all) => JSON.stringify(next.seq === state.seq ? tick(next)
+      : next.seq % 30 === 0 ? { ...message(all ? wireAll() : next, 'snapshot'), ...(all ? this.routesField() : {}) }
+      : all ? deltaMessage(annotateRows(withVehicles(state, prevNoTrip), sentBundle), wireAll(), { extras: true }) : deltaMessage(state, next));
+    const texts = { false: wire(false), true: wire(true) };
     // Re-read viewers after the put: one who connected mid-poll got the previous
     // snapshot and must apply this delta, not seq-gap into a reconnect flap. The
     // per-socket seq (set at connect, updated per send) skips anyone who already
     // has this seq (e.g. a snapshot taken after the put) (#555 review).
     const current = this.ctx.getWebSockets('viewer');
-    const gzText = current.some((s) => s.deserializeAttachment()?.gz) && text.length > WIRE_GZIP_MIN ? await gzipped(text) : null;
+    const gzTexts = {};
+    for (const all of [false, true]) {
+      gzTexts[all] = current.some((s) => s.deserializeAttachment()?.gz && !!s.deserializeAttachment()?.all === all) && texts[all].length > WIRE_GZIP_MIN ? await gzipped(texts[all]) : null;
+    }
     for (const socket of current) {
       const att = socket.deserializeAttachment() ?? {};
+      const all = att.all === true, text = texts[all], gzText = gzTexts[all];
       if (next.seq !== state.seq && (att.seq ?? 0) >= next.seq) continue; // already has it; ticks (seq unchanged) still go to all, as the page's quiet check needs them
       try {
         socket.send(gzText && att.gz ? gzText.slice() : text); // slice: a sent buffer may detach
@@ -201,6 +307,10 @@ export class LiveRoom extends DurableObject {
       }
     }
     await this.ctx.storage.setAlarm(Date.now() + VEHICLE_POLL_MS);
+    // Delays and route inference, after the snapshot is out and the next alarm is set: the answer rides the next
+    // cycle's rows. Every cycle while any page is connected (a new `?all=1` page's first snapshot has it).
+    if (!current.length) { this._inferred = Object.assign(new Map(), { known: new Map() }); this._delays = new Map(); this._derivedReady = false; }
+    else await this.refreshDerived(allRows, this.bundle(next.vehicles?.uncertain).uncertain);
     // After publishing, so a slow or stuck push can never delay this cycle's
     // vehicles (and attemptSend is time-boxed anyway). Persisted because the
     // object hibernates and restarts.
@@ -275,6 +385,8 @@ export class LiveRoom extends DurableObject {
   // with no stops, #13); an empty list with no alerts means its card closed. It is
   // answered at once, and polling is made sure of. Anything else anyone sends is ignored.
   async webSocketMessage(socket, text) {
+    const tripId = parseTripRequest(text);
+    if (tripId) return this.sendTrip(socket, tripId);
     if (typeof text !== 'string' || text.length > 2048 || !this.ctx.getTags(socket).includes('card')) return;
     const stops = watchList(text);
     if (!stops) return;
@@ -283,6 +395,13 @@ export class LiveRoom extends DurableObject {
     if (!stops.length && !alerts) return;
     await this.sendPredictions([{ socket, stops, alerts }]);
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
+  }
+
+  // A page tapped a vehicle: its stops go to that socket only. Always answered, quickly.
+  async sendTrip(socket, tripId) {
+    const seen = this.tripSeen.get(socket) ?? this.tripSeen.set(socket, {}).get(socket);
+    const reply = tripAllowed(seen, tripId, Date.now()) ? await this.tripService.trip(tripId) : { type: 'trip', tripId, error: 'too many requests' };
+    try { socket.send(JSON.stringify(reply)); } catch { /* gone: its close handler tidies up */ }
   }
 
   webSocketClose(socket, code, reason) {

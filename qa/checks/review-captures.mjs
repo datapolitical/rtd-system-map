@@ -16,6 +16,7 @@ import { chromium, devices } from '@playwright/test';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { mapPath } from '../lib/where.mjs';
+import { assertTransitRendered } from '../lib/transit-guard.mjs';
 
 const BASE = checkURL();
 const outIndex = process.argv.indexOf('--out');
@@ -57,6 +58,8 @@ try {
       await page.goto(`${BASE}${await mapPath(BASE)}#${v.zoom}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.__map && window.__map.loaded(), null, { timeout: 90_000 });
       await page.waitForTimeout(2500);
+      // A review picture with no transit is not evidence (qa/lib/transit-guard.mjs).
+      await assertTransitRendered(page, { label: `review ${theme} ${v.name}` });
       const buf = await page.screenshot();
       const file = `${theme}-${v.name}.png`;
       fs.writeFileSync(path.join(OUT, file), buf);

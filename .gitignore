@@ -48,3 +48,6 @@ public/zoom/
 
 # Built by npm run decisions from docs/decisions/; never committed.
 docs/decision-log.md
+
+# The Live relay's route-inference index, made by scripts/trip-inference-index.mjs
+live/src/trip-inference.json

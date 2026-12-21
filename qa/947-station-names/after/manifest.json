@@ -1,0 +1,254 @@
+[
+ {
+  "id": "z12-hub-light",
+  "file": "qa/947-station-names/after/z12-hub-light.png",
+  "note": "v05/v06: Ball Arena unlabelled at z12",
+  "camera": {
+   "id": "z12-hub",
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "note": "v05/v06: Ball Arena unlabelled at z12"
+  },
+  "actual": {
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "names": [
+   "10th /\nOsage",
+   "38th /\nBlake",
+   "41st / Fox",
+   "48th Ave / Brighton Blvd\nNat'l Western Ctr",
+   "Auraria West Campus",
+   "Ball Arena /\nElitch Gardens",
+   "Decatur-Federal",
+   "Empower Field\nat Mile High",
+   "Union Station"
+  ],
+  "transit": 1818,
+  "errors": 0
+ },
+ {
+  "id": "z14-hub-light",
+  "file": "qa/947-station-names/after/z14-hub-light.png",
+  "note": "v07/v08: no station names at the z14 hub",
+  "camera": {
+   "id": "z14-hub",
+   "zoom": 14,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "note": "v07/v08: no station names at the z14 hub"
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "names": [
+   "Union Station"
+  ],
+  "transit": 590,
+  "errors": 0
+ },
+ {
+  "id": "z14-sample59-light",
+  "file": "qa/947-station-names/after/z14-sample59-light.png",
+  "note": "v15/v16: Empower Field unlabelled",
+  "camera": {
+   "id": "z14-sample59",
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795,
+   "note": "v15/v16: Empower Field unlabelled"
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795,
+   "timedOut": false
+  },
+  "names": [
+   "10th /\nOsage",
+   "Auraria\nWest Campus",
+   "Ball Arena /\nElitch Gardens",
+   "Empower Field\nat Mile High"
+  ],
+  "transit": 256,
+  "errors": 0
+ },
+ {
+  "id": "z14-sample125-light",
+  "file": "qa/947-station-names/after/z14-sample125-light.png",
+  "note": "v25/v26: T chip covers Belleview",
+  "camera": {
+   "id": "z14-sample125",
+   "zoom": 14,
+   "lat": 39.62771,
+   "lon": -104.904511,
+   "note": "v25/v26: T chip covers Belleview"
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.62771,
+   "lon": -104.904511,
+   "timedOut": false
+  },
+  "names": [
+   "Belleview"
+  ],
+  "transit": 237,
+  "errors": 0
+ },
+ {
+  "id": "z14-sample121-light",
+  "file": "qa/947-station-names/after/z14-sample121-light.png",
+  "note": "v37/v38: Sky Ridge dark only",
+  "camera": {
+   "id": "z14-sample121",
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547,
+   "note": "v37/v38: Sky Ridge dark only"
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547,
+   "timedOut": false
+  },
+  "names": [
+   "Lincoln"
+  ],
+  "transit": 26,
+  "errors": 0
+ },
+ {
+  "id": "z12-hub-dark",
+  "file": "qa/947-station-names/after/z12-hub-dark.png",
+  "note": "v05/v06: Ball Arena unlabelled at z12",
+  "camera": {
+   "id": "z12-hub",
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "note": "v05/v06: Ball Arena unlabelled at z12"
+  },
+  "actual": {
+   "zoom": 12,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "names": [
+   "10th /\nOsage",
+   "38th /\nBlake",
+   "41st / Fox",
+   "48th Ave / Brighton Blvd\nNat'l Western Ctr",
+   "Auraria West Campus",
+   "Ball Arena /\nElitch Gardens",
+   "Decatur-Federal",
+   "Empower Field\nat Mile High",
+   "Union Station"
+  ],
+  "transit": 1679,
+  "errors": 0
+ },
+ {
+  "id": "z14-hub-dark",
+  "file": "qa/947-station-names/after/z14-hub-dark.png",
+  "note": "v07/v08: no station names at the z14 hub",
+  "camera": {
+   "id": "z14-hub",
+   "zoom": 14,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "note": "v07/v08: no station names at the z14 hub"
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.754289,
+   "lon": -105.001789,
+   "timedOut": false
+  },
+  "names": [
+   "Union Station"
+  ],
+  "transit": 556,
+  "errors": 0
+ },
+ {
+  "id": "z14-sample59-dark",
+  "file": "qa/947-station-names/after/z14-sample59-dark.png",
+  "note": "v15/v16: Empower Field unlabelled",
+  "camera": {
+   "id": "z14-sample59",
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795,
+   "note": "v15/v16: Empower Field unlabelled"
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.741672,
+   "lon": -105.010795,
+   "timedOut": false
+  },
+  "names": [
+   "10th /\nOsage",
+   "Auraria\nWest Campus",
+   "Ball Arena /\nElitch Gardens",
+   "Empower Field\nat Mile High"
+  ],
+  "transit": 238,
+  "errors": 0
+ },
+ {
+  "id": "z14-sample125-dark",
+  "file": "qa/947-station-names/after/z14-sample125-dark.png",
+  "note": "v25/v26: T chip covers Belleview",
+  "camera": {
+   "id": "z14-sample125",
+   "zoom": 14,
+   "lat": 39.62771,
+   "lon": -104.904511,
+   "note": "v25/v26: T chip covers Belleview"
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.62771,
+   "lon": -104.904511,
+   "timedOut": false
+  },
+  "names": [
+   "Belleview"
+  ],
+  "transit": 207,
+  "errors": 0
+ },
+ {
+  "id": "z14-sample121-dark",
+  "file": "qa/947-station-names/after/z14-sample121-dark.png",
+  "note": "v37/v38: Sky Ridge dark only",
+  "camera": {
+   "id": "z14-sample121",
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547,
+   "note": "v37/v38: Sky Ridge dark only"
+  },
+  "actual": {
+   "zoom": 14,
+   "lat": 39.545363,
+   "lon": -104.869547,
+   "timedOut": false
+  },
+  "names": [
+   "Lincoln"
+  ],
+  "transit": 24,
+  "errors": 0
+ }
+]

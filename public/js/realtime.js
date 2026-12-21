@@ -233,18 +233,33 @@ export const message = (state, kind) => ({
  * drop this and reconnect for a snapshot, so a missed message self-heals.
  */
 // route/trip/stop ride only when they changed (null = same as the page's last row) (#544)
-const encodeDeltaRow = (row, old, feedAt) => [
-  row[0], old && row[1] === old[1] ? null : row[1], old && row[2] === old[2] ? null : row[2], row[3],
+// A route or trip that became null (a bus ending its trip, in a page that asked for no-trip
+// vehicles) is sent as '' since null means "same as before".
+const keep = (v, old, i) => (old && v === old[i] ? null : v ?? (old ? '' : null));
+const unkeep = (e, o) => (e === '' ? null : e ?? o ?? null);
+// Columns beyond VEHICLE_COLUMNS (headsign, direction name) ride on the end of a row only for a
+// page that asked for them (`extras`); the map's own page is sent exactly the twelve it reads.
+const encodeDeltaRow = (row, old, feedAt, extras = false) => [
+  row[0], keep(row[1], old, 1), keep(row[2], old, 2), row[3],
   Math.round((row[4] - (old?.[4] ?? 0)) * 1e5), Math.round((row[5] - (old?.[5] ?? 0)) * 1e5),
   row[6], row[7] - feedAt, row[8], old && row[9] === old[9] ? null : row[9], row[10], row[11],
+  ...(extras ? row.slice(12) : []),
 ];
 const decodeDeltaRow = (enc, old, feedAt) => [
-  enc[0], enc[1] ?? old?.[1] ?? null, enc[2] ?? old?.[2] ?? null, enc[3],
+  enc[0], unkeep(enc[1], old?.[1]), unkeep(enc[2], old?.[2]), enc[3],
   Math.round(((old?.[4] ?? 0) * 1e5 + enc[4])) / 1e5, Math.round(((old?.[5] ?? 0) * 1e5 + enc[5])) / 1e5,
   enc[6], feedAt + enc[7], enc[8], enc[9] ?? old?.[9] ?? '', enc[10], enc[11],
+  ...enc.slice(12),
 ];
 
-export function deltaMessage(prev, next) {
+/**
+ * `state` with extra vehicle rows (the relay's no-trip vehicles) appended to its list, for the
+ * pages that asked for them (`?all=1`). The stored state never holds them, so every other page
+ * is sent exactly what it always was.
+ */
+export const withVehicles = (state, extra) => (extra?.length ? { ...state, vehicles: { ...state.vehicles, list: [...(state.vehicles?.list ?? []), ...extra] } } : state);
+
+export function deltaMessage(prev, next, { extras = false } = {}) {
   const prevById = new Map((prev.vehicles?.list ?? []).map((r) => [r[0], r]));
   const changed = [];
   const seenOnly = []; // [id, at]: only the report time moved — the rider sees the same vehicle (#544)
@@ -258,7 +273,7 @@ export function deltaMessage(prev, next) {
       // Compact delta row (#544): position as micro-degree offsets from this
       // vehicle's last row (absolute when new), report time as an offset from
       // the feed time. applyMessage decodes back to the exact snapshot row.
-      else changed.push(encodeDeltaRow(row, old, next.vehicles?.at ?? row[7]));
+      else changed.push(encodeDeltaRow(row, old, next.vehicles?.at ?? row[7], extras));
     }
   }
   const gone = [...prevById.keys()].filter((id) => !seen.has(id));

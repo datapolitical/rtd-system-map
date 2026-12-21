@@ -178,7 +178,7 @@ function fakeMap(zoom, initial, { moving = true, covered = null, from = null } =
   };
   const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
   handlers['style.load']();
-  return { map, managers, style, handoff, queried, layers, paintWrites, setMoving: (v) => { state.moving = v; }, fire: (type) => handlers[type]?.(),
+  return { map, managers, style, handoff, queried, layers, paintWrites, setMoving: (v) => { state.moving = v; }, fire: (type) => { handlers[type]?.(); return type === 'render' ? Promise.resolve() : undefined; },
     update: (z) => style._updateSources({ zoom: z }, []) };
 }
 
@@ -288,18 +288,19 @@ test('a query naming a layer not in the style (rail-0 race) reaches MapLibre wit
   assert.deepEqual(queried.layers, [`rail-${first.id}`]);
 });
 
-test('a layer that joins its drawing later keeps its own first zoom inside the band (#578)', () => {
+test('a layer that joins its drawing later keeps its own first zoom inside the band (#578)', async () => {
   // The handoff shows one drawing at a time by rewriting minzoom (0 for the active drawing's
   // layers, 24 for the rest). A layer whose metadata says it starts at 13 within the zoom-12
   // drawing's band (a bus hall's name) must not be shown from 12.5 just because its drawing is.
   const zoom12 = DRAWINGS.find((d) => d.id === 2);
   const zoom13 = DRAWINGS.find((d) => d.id === 2.5);
-  const { map, update } = fakeMap(12.75, zoom12, { moving: false, from: 13 });
+  const { map, update, fire } = fakeMap(12.75, zoom12, { moving: false, from: 13 });
   assert.equal(map.getLayer(`rail-${zoom12.id}`).minzoom, 13, 'the hall name waits for 13');
   assert.equal(map.getLayer(`rail-${zoom13.id}`).minzoom, 24, 'another drawing stays hidden');
   // 12.75 is inside the edge crossfade window (#331), so the neighbour's hall-label layer would
   // normally fade in from 12.5; its first zoom holds it back to 13 (#578).
   update(12.75);
+  await fire('render');
   assert.equal(map.getLayer(`name-${zoom13.id}`).minzoom, 13, 'the fading neighbour is held to 13 too');
   // At 13 the zoom-13 drawing is the active one; the drawing below leaves.
   const at13 = fakeMap(13, zoom13, { moving: false });
@@ -307,12 +308,13 @@ test('a layer that joins its drawing later keeps its own first zoom inside the b
   assert.equal(at13.map.getLayer(`rail-${zoom13.id}`).minzoom, 0, 'and the next drawing shows');
 });
 
-test('#331: inside the fade window the neighbouring drawing\'s fading layers show, others stay gated', () => {
+test('#331: inside the fade window the neighbouring drawing\'s fading layers show, others stay gated', async () => {
   // fakeMap managers report no tiles, so covered() is false and show() runs through the
   // best-drawing path; the gates it leaves are what MapLibre then renders by.
   const zoom = third.zoom - LETTER_FADE / 2;
-  const { layers, update } = fakeMap(zoom, drawingAt(zoom));
+  const { layers, update, fire } = fakeMap(zoom, drawingAt(zoom));
   update(zoom);
+  await fire('render');
   const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
   const incoming = byId[`name-${third.id}`];
   assert.equal(incoming.minzoom, third.zoom - LETTER_FADE, 'incoming station names keep their fade-in gate');
@@ -323,11 +325,13 @@ test('#331: inside the fade window the neighbouring drawing\'s fading layers sho
   // Below the window the incoming names are gated off again.
   const far = drawingAt(zoom).zoom + 0.1;
   update(far);
+  await fire('render');
   assert.equal(byId[`name-${third.id}`].minzoom, 24, 'outside the window the fade layers hide');
   // Past the edge, starting from the drawing below: the next drawing is active and the
   // outgoing names keep their fade-out gate.
   const past = fakeMap(third.zoom + LETTER_FADE / 2, DRAWINGS.find((d) => d.id === 1), { moving: false });
   past.update(third.zoom + LETTER_FADE / 2);
+  await past.fire('render');
   const pastById = Object.fromEntries(past.layers.map((l) => [l.id, l]));
   assert.equal(pastById[`name-${third.id}`].minzoom, 0, 'the next drawing is active past its edge');
   assert.equal(pastById['name-1'].minzoom, third.zoom - LETTER_FADE, 'outgoing names keep their fade-out gate');
@@ -350,13 +354,14 @@ test('#891: the incoming drawing takes over once its tiles are in', () => {
   assert.equal(handoff.debug().activeAfter, third.id, 'the covered band drawing becomes active');
 });
 
-test('#331: inside the fade window the needed neighbour resolves as best when the target is not covered', () => {
+test('#331: inside the fade window the needed neighbour resolves as best when the target is not covered', async () => {
   // z10.75: active and target are drawing 1, the shared edge with 1.5 is at z11.
   // Drawing 1's tiles are missing while 1.5's are ready: best must consider the
   // needed set, not only the target, or nothing is shown (job 1583: best null).
   const zoom = second.zoom + 0.75;
-  const { managers, layers, handoff, update } = fakeMap(zoom, second, { covered: [third.id], moving: false });
+  const { managers, layers, handoff, update, fire } = fakeMap(zoom, second, { covered: [third.id], moving: false });
   update(zoom);
+  await fire('render');
   const debug = handoff.debug();
   assert.equal(debug.atEdge, true);
   assert.deepEqual(debug.needed, [second.id, third.id]);
@@ -367,13 +372,13 @@ test('#331: inside the fade window the needed neighbour resolves as best when th
   assert.equal(byId[`name-${second.id}`].minzoom, third.zoom - LETTER_FADE, 'the outgoing names keep their fade-out gate');
 });
 
-test('show() writes a layer gate only when it changes, so a move does not keep the style dirty', () => {
+test('show() writes a layer gate only when it changes, so a move does not keep the style dirty', async () => {
   // _updateSources runs show() every frame of a move. Assigning an unchanged
   // minzoom/maxzoom still marks the style changed, keeps isStyleLoaded() false and
   // forces symbol re-placement; the gates are constant inside a fade window, so a
   // repeated show() must write nothing.
   const zoom = third.zoom - LETTER_FADE / 2;
-  const { layers, update } = fakeMap(zoom, drawingAt(zoom));
+  const { layers, update, fire } = fakeMap(zoom, drawingAt(zoom));
   let writes = 0;
   for (const layer of layers) {
     for (const key of ['minzoom', 'maxzoom']) {
@@ -382,17 +387,38 @@ test('show() writes a layer gate only when it changes, so a move does not keep t
     }
   }
   update(zoom);
+  await fire('render');
   const first = writes;
   assert.ok(first > 0, 'the first update establishes the gates');
   update(zoom);
+  await fire('render');
   update(zoom);
+  await fire('render');
   assert.equal(writes, first, 'showing the same drawing at the same zoom writes no gate again');
+});
+
+test('#992: a layer gate change waits for the frame boundary, never applied mid-frame', async () => {
+  // A symbol layer that becomes visible inside style._updateSources is drawn
+  // after MapLibre has already placed and uploaded the frame, with a bucket
+  // that was empty at upload (the updateData crash). show() must only record
+  // the gate; it is written once the frame has been drawn.
+  const zoom = third.zoom - LETTER_FADE / 2; // inside the edge window: the neighbour's names turn on
+  const { layers, update, fire } = fakeMap(zoom, DRAWINGS[1], { moving: false });
+  const incoming = layers.find((l) => l.id === `name-${third.id}`);
+  assert.equal(incoming.minzoom, 24, 'the neighbour starts hidden');
+  update(zoom);
+  assert.equal(incoming.minzoom, 24, 'no gate is written while the frame is being drawn');
+  assert.equal(incoming.maxzoom, 24);
+  await fire('render');
+  assert.equal(incoming.minzoom, third.zoom - LETTER_FADE, 'the gate is written between frames');
+  assert.equal(incoming.maxzoom, third.zoom + LETTER_FADE);
 });
 
 test('#922/#923: at rest inside a fade band the labels settle on the active drawing with a short transition', async () => {
   const zoom = third.zoom; // a drawing boundary: both drawings' copies are at half opacity in the crossfade
-  const { layers, update, handoff } = fakeMap(zoom, third, { moving: false });
+  const { layers, update, fire, handoff } = fakeMap(zoom, third, { moving: false });
   update(zoom);
+  await fire('render');
   const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
   const activeName = byId[`name-${third.id}`];
   const neighbourName = byId[`name-${DRAWINGS[1].id}`];
@@ -432,8 +458,9 @@ test('#922/#923: the crossfade returns only while the camera zooms, and a pan ke
 
 test('#922/#923: a drawing that becomes ready at rest crossfades to the new active drawing, no instant hide', async () => {
   const ready = DRAWINGS[1]; // the drawing below the boundary, active while the incoming one is not covered
-  const { layers, update } = fakeMap(third.zoom, ready, { moving: false, covered: [ready.id, third.id] });
+  const { layers, update, fire } = fakeMap(third.zoom, ready, { moving: false, covered: [ready.id, third.id] });
   update(third.zoom);
+  await fire('render');
   const byId = Object.fromEntries(layers.map((l) => [l.id, l]));
   assert.equal(byId[`name-${third.id}`].paint['text-opacity'], 1, 'the newly covered drawing becomes the rest drawing');
   assert.equal(byId[`name-${ready.id}`].paint['text-opacity'], 0, 'the old drawing fades out');

@@ -144,6 +144,26 @@ test('a name sits clear of the lines and of other names', () => {
   assert.ok(a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1], 'the two names do not touch');
 });
 
+test('a name that would reach across a phone is set where it reaches less (#947)', () => {
+  const rail = line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(-200, 0), at(200, 0)]);
+  const lines = railLines(all([rail]), sheet);
+  const marks = stationMarks(all([point({ id: 1, name: 'Jefferson CO Government-Golden', served: true, lines: 'A' }, at(0, 0))]), lines, sheet);
+  const [n] = names(marks, lines, [], sheet);
+  const far = Math.max(n.textBox[2] - n.at[0], n.at[0] - n.textBox[0]);
+  assert.ok(far <= SIZES.nameReach, `the name reaches ${far.toFixed(1)} px from its station, past the ${SIZES.nameReach} px a phone keeps it inside`);
+});
+
+test('a station name carries the box of its words alone, inside its whole box (#947)', () => {
+  const rail = line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(-200, 0), at(200, 0)]);
+  const drawn = drawSheet({ routes: all([rail]), stations: all([point({ id: 1, name: 'Union Station', served: true, lines: 'A', end: true }, at(0, 0))]), streets: all([]) }, sheet)
+    .features.filter((f) => f.properties.kind === 'station' && f.properties.shape === 'name');
+  assert.ok(drawn.length, 'the station is named');
+  for (const f of drawn) {
+    const bx = f.properties.bx.split(',').map(Number), tx = f.properties.tx.split(',').map(Number);
+    assert.ok(tx[0] >= bx[0] && tx[1] >= bx[1] && tx[2] <= bx[2] && tx[3] <= bx[3], `the words ${tx} are inside the whole box ${bx}`);
+  }
+});
+
 test('a name keeps the side the wider drawing gave it while it fits, and crosses once when it does not (#156)', () => {
   const rail = line({ mode: 'rail', route: 'A', color: '#57C1E9', slot: 0 }, [at(0, 0), at(300, 0)]);
   const lines = railLines(all([rail]), sheet);

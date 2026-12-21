@@ -1,0 +1,30 @@
+0 0L	17	39.70327	-104.98928	route runs 2 vertices, up to 25 px, off every street
+0 11 14	17	39.69919	-104.98752	route runs 1 vertices, up to 16 px, off every street
+100	17	39.82676	-105.10961	route runs 1 vertices, up to 25 px, off every street
+104L 145X 169L AB AL AT	17	39.83450	-104.72968	route runs 1 vertices, up to 28 px, off every street
+139	17	39.63598	-104.76300	route runs 2 vertices, up to 26 px, off every street
+169L	17	39.83580	-104.77033	route runs 7 vertices, up to Infinity px, off every street
+169L AT	17	39.84438	-104.67688	route runs 2 vertices, up to 19 px, off every street
+31	17	39.89884	-105.02523	route runs 4 vertices, up to 42 px, off every street
+32	17	39.76642	-105.14500	route runs 4 vertices, up to 33 px, off every street
+37 49 ART	17	39.78185	-104.94045	route runs 1 vertices, up to 42 px, off every street
+38	17	39.76907	-105.14739	route runs 7 vertices, up to 37 px, off every street
+38 72	17	39.77117	-105.14634	route runs 1 vertices, up to 32 px, off every street
+45	17	39.79472	-104.74995	route runs 2 vertices, up to 28 px, off every street
+48	17	39.78207	-104.95908	route runs 1 vertices, up to 26 px, off every street
+51	17	39.78368	-105.06246	route runs 2 vertices, up to 25 px, off every street
+52	17	39.76178	-105.00528	route runs 1 vertices, up to 59 px, off every street
+52 76 80	17	39.80183	-105.07676	route runs 3 vertices, up to 27 px, off every street
+53	17	39.95408	-104.99436	route runs 1 vertices, up to 25 px, off every street
+53 92	17	39.85923	-105.05520	route runs 1 vertices, up to 27 px, off every street
+6	17	39.71200	-104.82429	route runs 1 vertices, up to 18 px, off every street
+80 88L 92	17	39.85798	-104.95334	route runs 9 vertices, up to 66 px, off every street
+92	17	39.86339	-105.06280	route runs 2 vertices, up to 35 px, off every street
+AB FF	17	40.00590	-105.25852	route runs 1 vertices, up to 14 px, off every street
+ART	17	39.74242	-104.99817	route runs 13 vertices, up to Infinity px, off every street
+AT	17	39.69195	-104.82859	route runs 4 vertices, up to 34 px, off every street
+BOLT	17	40.09109	-105.18822	route runs 7 vertices, up to 55 px, off every street
+FF LD1	17	39.90644	-105.08539	route runs 3 vertices, up to 38 px, off every street
+JUMP	17	40.01512	-105.09924	route runs 3 vertices, up to 21 px, off every street
+NB	17	39.93788	-105.58384	route runs 8 vertices, up to Infinity px, off every street
+RX	17	39.97277	-104.82658	route runs 3 vertices, up to 40 px, off every street
