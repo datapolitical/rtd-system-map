@@ -48,8 +48,10 @@ for (const theme of THEMES) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: theme, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+  page.on('requestfailed', (r) => errors.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
+  page.on('response', (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   for (const v of VIEWS) {
     errors.length = 0;
     const url = `${base}#${v.zoom}/${v.lat}/${v.lon}`;
@@ -60,7 +62,7 @@ for (const theme of THEMES) {
     await page.waitForFunction(() => ['sheet-0', 'sheet-1', 'sheet-2', 'sheet-3', 'sheet-4']
       .some((id) => (window.sheetsMap?.querySourceFeatures(id)?.length ?? 0) > 0), null, { timeout: 120_000 }).catch(() => {});
     await page.waitForTimeout(2500);
-    const facts = await page.evaluate(() => {
+    const measure = () => page.evaluate(() => {
       const m = window.sheetsMap;
       const counts = {};
       for (const l of m.getStyle().layers) {
@@ -72,7 +74,15 @@ for (const theme of THEMES) {
       }
       return { camera: { zoom: m.getZoom(), center: m.getCenter().toArray() }, counts };
     });
-    const transit = Object.values(facts.counts).reduce((n, x) => n + x, 0);
+    let facts = await measure();
+    let transit = Object.values(facts.counts).reduce((n, x) => n + x, 0);
+    // Let the map paint again if the first frame after settling was still empty.
+    for (let tries = 0; transit === 0 && tries < 10; tries++) {
+      await page.evaluate(() => { window.sheetsMap.triggerRepaint(); });
+      await page.waitForTimeout(1000);
+      facts = await measure();
+      transit = Object.values(facts.counts).reduce((n, x) => n + x, 0);
+    }
     const file = `${v.id}-${theme}.png`;
     await page.screenshot({ path: new URL(file, out).pathname });
     if (!(transit > 0)) throw new Error(`${v.id} ${theme}: no transit drawn (${JSON.stringify(facts.counts)}) errors=${JSON.stringify(errors)}`);
