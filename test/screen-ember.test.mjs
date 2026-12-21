@@ -11,6 +11,7 @@ import { makeModel, opencodeCommand, engineOf } from '../qa/screen/look/model.mj
 import { askOrNull, runWeeklyOptional, weeklyLine } from '../qa/screen/look/weekly.mjs';
 import { judgeCommand } from '../qa/screen/look/judge.mjs';
 import { driftPlan, driftAlert, driftRow } from '../qa/screen/look/drift.mjs';
+import { worsePins, worsePinsLine } from '../qa/screen/lib/pin-weeks.mjs';
 import { CONFIG } from '../qa/screen/config.mjs';
 
 const png = async (dir) => { const b = Buffer.alloc(32); Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b); b.writeUInt32BE(10, 16); b.writeUInt32BE(10, 20); const f = join(dir, 'p.png'); await writeFile(f, b); return f; };
@@ -177,4 +178,45 @@ test('run.mjs uses the optional weekly step and prints its line, so a missing mo
   assert.match(src, /runWeeklyOptional\(/);
   assert.match(src, /weeklyLine\(rep\)/);
   assert.doesNotMatch(src, /rep\.stats\.calls/);
+});
+
+
+// Two fixture weeklies: the previous run's pin rows and this run's.
+const previousPinRows = [
+  { id: 'p01', kind: 'names-uneven', status: 'fault', result: 'found' },
+  { id: 'p02', kind: 'line-gap', status: 'fault', result: 'missed' },
+  { id: 'p03', kind: 'names-uneven', status: 'fault', result: 'found (partly)' },
+  { id: 'p04', kind: 'colour-close', status: 'not-a-fault', result: 'clean' },
+  { id: 'p05', kind: 'line-wobble', status: 'fault', result: 'not this stage' },
+];
+const currentPinRows = [
+  { id: 'p01', kind: 'names-uneven', status: 'fault', result: 'missed' },
+  { id: 'p02', kind: 'line-gap', status: 'fault', result: 'found' },
+  { id: 'p03', kind: 'names-uneven', status: 'fault', result: 'found (partly)' },
+  { id: 'p04', kind: 'colour-close', status: 'not-a-fault', result: 'false alarm' },
+  { id: 'p05', kind: 'line-wobble', status: 'fault', result: 'no record' },
+  { id: 'p06', kind: 'line-gap', status: 'fault', result: 'missed' },
+];
+
+test('weekly pins: only pins that got worse are listed, with their before and after', () => {
+  const worse = worsePins(previousPinRows, currentPinRows);
+  assert.deepEqual(worse.map((p) => p.id), ['p01', 'p04']);
+  assert.deepEqual(worse[0], { id: 'p01', kind: 'names-uneven', was: 'found', now: 'missed' });
+  assert.equal(worsePins(previousPinRows, previousPinRows).length, 0, 'the same week is not worse');
+  assert.equal(worsePins(previousPinRows, []).length, 0, 'no pins now is not a regression');
+  assert.match(worsePinsLine(worse, { judged: currentPinRows.length }), /pins \(6 judged\): 2 got worse.*p01 found -> missed; p04 clean -> false alarm/);
+  assert.match(worsePinsLine([], { judged: 6 }), /none got worse/);
+});
+
+test('weekly groups: two fixture weeklies put the pin that got worse in the weekly report', async () => {
+  const d = await mkdtemp(join(tmpdir(), 'ember-pins-'));
+  await writeFile(join(d, 'model-report.json'), JSON.stringify({ model: 'm-free', skipped: 'no model runner', critique: null, trace: [], traceWrong: [], secondLook: {}, stats: null, seconds: 0 }));
+  await writeFile(join(d, 'score.json'), JSON.stringify({ pins: currentPinRows }));
+  const previous = join(d, 'previous-weekly.json');
+  await writeFile(previous, JSON.stringify({ version: 1, summary: { pins: { rows: previousPinRows } }, groups: [] }));
+  const out = execFileSync('node', ['qa/screen/weekly-groups.mjs', d, '--out', join(d, 'weekly.json'), '--previous', previous], { encoding: 'utf8' });
+  assert.match(out, /2 got worse/);
+  const w = JSON.parse(await readFile(join(d, 'weekly.json'), 'utf8'));
+  assert.deepEqual(w.summary.pins.worse.map((p) => p.id), ['p01', 'p04']);
+  assert.equal(w.summary.pins.rows.length, currentPinRows.length);
 });

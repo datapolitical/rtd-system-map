@@ -20,6 +20,20 @@ git --git-dir="$RTD_MAC_RESULTS" archive "refs/heads/$branch" weekly-results | t
 out="$HOME/rtd-screen/last-weekly"; mkdir -p "$out"
 line="$(node "$(dirname "$0")/findings-list.mjs" --weekly --input "$work/weekly-results/weekly.json" --store "$store" --out "$out")"
 echo "$line"
+# Compare this run's pin results with the previous weekly's (#1046): the newest earlier weekly branch
+# that committed a weekly.json. Its pin rows are in that file; worse pins are printed and messaged.
+previous=""
+for ref in $(git --git-dir="$RTD_MAC_RESULTS" for-each-ref --sort=-committerdate --format='%(refname:short)' 'refs/heads/mac/screen-weekly-*'); do
+  [ "$ref" = "$branch" ] && continue
+  git --git-dir="$RTD_MAC_RESULTS" cat-file -e "$ref:weekly-results/weekly.json" 2>/dev/null || continue
+  previous="$ref"; break
+done
+pinline=""
+if [ -n "$previous" ]; then
+  git --git-dir="$RTD_MAC_RESULTS" show "$previous:weekly-results/weekly.json" > "$work/previous-weekly.json"
+  pinline="$(node "$(dirname "$0")/lib/pin-weeks.mjs" "$work/weekly-results/weekly.json" "$work/previous-weekly.json" 2>&1)" || pinline="pins: comparison against $previous failed"
+  echo "$pinline"
+fi
 if [ -f "$work/weekly-results/drift.json" ]; then
   drift="$(node "$(dirname "$0")/look/drift.mjs" check "$work/weekly-results/drift.json" --history "$HOME/rtd-screen/judge-history.jsonl")"
   [ -z "$drift" ] || { echo "$drift"; [ -n "${RTD_NO_MESSAGE:-}" ] || ao send --session "$RTD_COORDINATOR" --message "$drift"; }
@@ -27,4 +41,7 @@ fi
 case "$line" in
   0\ new*) ;;
   *) [ -n "${RTD_NO_MESSAGE:-}" ] || ao send --session "$RTD_COORDINATOR" --message "Screen checks, weekly model run, $line. The new faults are in $out/new.md. To quiet one: node qa/screen/findings-list.mjs --store $store --quiet ID --reason TEXT." ;;
+esac
+case "$pinline" in
+  *"got worse"*) [ -n "${RTD_NO_MESSAGE:-}" ] || ao send --session "$RTD_COORDINATOR" --message "Screen checks, weekly pins: ${pinline#pins: }" ;;
 esac
