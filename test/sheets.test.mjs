@@ -554,6 +554,16 @@ test('a short break between two ends that share a route is bridged, and a short 
   assert.deepEqual([...new Set(drawn.map((s) => s.cls))], ['c15']);
 });
 
+test('a loose end is bridged only where its route guide runs between: a loop is not cut across (#955)', () => {
+  const street = (coords) => line({ mode: 'bus', cls: 'c15', routes: '1', n: 1, hw: 15, zoom: 'near' }, coords);
+  const streets = all([street([at3(0, 0), at3(0, 30)]), street([at3(15, 0), at3(15, 30)])]);
+  const guide = (coords) => all([line({ mode: 'bus', route: '1' }, coords)]);
+  const reaches = (drawn) => drawn.some((s) => s.path.some(([x, y]) => x - origin3[0] > 2 && x - origin3[0] < 13 && y - origin3[1] > 2 && y - origin3[1] < 28));
+  assert.ok(reaches(busStreets(streets, near)), 'without a guide the two ends are bridged');
+  // The route really goes round the top: the guide never runs across the gap.
+  assert.ok(!reaches(busStreets(streets, near, [], [], [], guide([at3(0, 0), at3(0, 50), at3(15, 50), at3(15, 0)]))), 'the guide goes round, so the ends are not bridged across');
+});
+
 test('a name is shortened only where the full name sits badly, and the short form stays plain', () => {
   assert.equal(shortened('Mill Station'), 'Mill Stn');
   assert.equal(shortened('Orchard'), 'Orchard');
