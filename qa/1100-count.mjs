@@ -10,7 +10,7 @@ import http from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { launch, openPage } from './screen/capture.mjs';
-import { goTo, labelLayers, readFeatures } from './screen/inpage.mjs';
+import { labelLayers, readFeatures } from './screen/inpage.mjs';
 import { bands, bandAt } from './screen/grid.mjs';
 import { countTransitFeatures } from './lib/transit-guard.mjs';
 
@@ -35,7 +35,7 @@ const metres = (a, b) => {
 const PLACES = [];
 for (const s of stops) {
   if (PLACES.length >= 5) break;
-  if (PLACES.every((p) => metres(p, s) >= 1400)) PLACES.push(s);
+  if (PLACES.every((p) => metres(p, s) >= 900)) PLACES.push(s);
 }
 if (PLACES.length < 5) throw new Error(`only ${PLACES.length} dense places found`);
 
@@ -127,7 +127,16 @@ try {
       for (const zoom of [14, 15, 16]) {
         const id = `${place.name.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 28)}-z${zoom}`;
         const band = bandAt(bs, zoom);
-        const at = await session.page.evaluate(goTo, { zoom, lat: place.lat, lon: place.lon, expectId: band?.id ?? null });
+        // A measurement sweep: jump the camera and wait for idle (the harness goTo waits
+        // for the page's own address settle, up to 60 s a view, which is too slow here).
+        const at = await session.page.evaluate(async ({ lat, lon, zoom, expectId }) => {
+          const map = window.sheetsMap;
+          map.jumpTo({ center: [lon, lat], zoom });
+          await new Promise((ok) => { const t = setTimeout(ok, 15000); map.once('idle', () => { clearTimeout(t); ok(); }); map.triggerRepaint(); });
+          const c = map.getCenter();
+          const layer = expectId != null && map.getLayer(`name-${expectId}`);
+          return { zoom: map.getZoom(), lat: c.lat, lon: c.lng, drawn: expectId == null || Boolean(layer && layer.minzoom < 24) };
+        }, { lat: place.lat, lon: place.lon, zoom, expectId: band?.id ?? null });
         let n = await session.page.evaluate(countTransitFeatures);
         for (let tries = 0; n < 1 && tries < 10; tries++) {
           await session.page.evaluate(() => { window.sheetsMap.triggerRepaint(); });
