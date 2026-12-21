@@ -1,0 +1,4188 @@
+{
+ "at": "2026-12-21T03:53:24.865Z",
+ "issue": 1038,
+ "cpu": 4,
+ "view": {
+  "lat": 39.747,
+  "lon": -104.993,
+  "zoom": 14
+ },
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "gpuArgs": [
+  "--use-angle=metal",
+  "--ignore-gpu-blocklist",
+  "--enable-gpu-rasterization"
+ ],
+ "builds": {
+  "head": {
+   "root": "public",
+   "runs": [
+    {
+     "build": "head",
+     "theme": "light",
+     "run": 1,
+     "from": "light",
+     "to": "dark",
+     "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+     "errors": [],
+     "transit": {
+      "before": 840,
+      "after": 815
+     },
+     "baseline": {
+      "gapMs": {
+       "median": 16.7,
+       "p90": 16.7,
+       "p95": 16.8,
+       "longest": 16.8,
+       "over50": 0
+      },
+      "frames": 60
+     },
+     "during": {
+      "frames": 13,
+      "samples": 12,
+      "gapMs": {
+       "median": 116.7,
+       "p90": 249.9,
+       "p95": 266.7,
+       "longest": 266.7,
+       "over50": 7
+      },
+      "gaps": [
+       116.7,
+       133.3,
+       266.7,
+       249.9,
+       150,
+       116.7,
+       33.3,
+       50.1,
+       50,
+       49.9,
+       50,
+       33.3
+      ],
+      "renders": 52,
+      "noLoaf": false,
+      "scriptMs": {
+       "ours": 86,
+       "vendor": 855,
+       "third-party": 0,
+       "inline": 0
+      },
+      "maxOursFrameMs": 22,
+      "longTasks": [
+       {
+        "at": 4,
+        "ms": 376,
+        "ours": true,
+        "oursMs": 163,
+        "msBy": {
+         "ours": 163,
+         "vendor": 182,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 383,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 182,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+          "ms": 153,
+          "cat": "ours",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 10,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 389,
+        "ms": 106,
+        "ours": false,
+        "oursMs": 12,
+        "msBy": {
+         "ours": 12,
+         "vendor": 91,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 116,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 91,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 12,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 533,
+        "ms": 96,
+        "ours": false,
+        "oursMs": 12,
+        "msBy": {
+         "ours": 12,
+         "vendor": 88,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 133,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 83,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 12,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 5,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 742,
+        "ms": 149,
+        "ours": false,
+        "oursMs": 21,
+        "msBy": {
+         "ours": 21,
+         "vendor": 219,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 261,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 126,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 21,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 994,
+        "ms": 152,
+        "ours": false,
+        "oursMs": 19,
+        "msBy": {
+         "ours": 19,
+         "vendor": 231,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 255,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 132,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 25,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 19,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 16,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 1153,
+        "ms": 135,
+        "ours": false,
+        "oursMs": 22,
+        "msBy": {
+         "ours": 22,
+         "vendor": 111,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 141,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 111,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 22,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 1289,
+        "ms": 115,
+        "ours": false,
+        "oursMs": 0,
+        "msBy": {
+         "ours": 0,
+         "vendor": 115,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 116,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 115,
+          "cat": "vendor",
+          "inv": "user-callback"
+         }
+        ]
+       }
+      ],
+      "longTaskTotalMs": 1129,
+      "themeChangedMs": 161,
+      "themeIdleMs": 1634
+     },
+     "settling": {
+      "frames": 16,
+      "samples": 15,
+      "gapMs": {
+       "median": 16.7,
+       "p90": 99.9,
+       "p95": 233.4,
+       "longest": 233.4,
+       "over50": 3
+      },
+      "gaps": [
+       16.6,
+       16.7,
+       16.7,
+       16.7,
+       16.6,
+       16.7,
+       16.7,
+       16.6,
+       16.8,
+       16.6,
+       16.6,
+       16.7,
+       66.7,
+       99.9,
+       233.4
+      ],
+      "renders": 53,
+      "noLoaf": false,
+      "scriptMs": {
+       "ours": 52,
+       "vendor": 407,
+       "third-party": 0,
+       "inline": 0
+      },
+      "maxOursFrameMs": 18,
+      "longTasks": [
+       {
+        "at": 210,
+        "ms": 79,
+        "ours": false,
+        "oursMs": 18,
+        "msBy": {
+         "ours": 18,
+         "vendor": 65,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 90,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 65,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 18,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 294,
+        "ms": 84,
+        "ours": false,
+        "oursMs": 18,
+        "msBy": {
+         "ours": 18,
+         "vendor": 65,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 90,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 65,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 18,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 411,
+        "ms": 65,
+        "ours": false,
+        "oursMs": 16,
+        "msBy": {
+         "ours": 16,
+         "vendor": 213,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 242,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 92,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 34,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 27,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 511,
+        "ms": 109,
+        "ours": false,
+        "oursMs": 16,
+        "msBy": {
+         "ours": 16,
+         "vendor": 213,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 242,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 92,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 34,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 27,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       }
+      ],
+      "longTaskTotalMs": 337,
+      "themeChangedMs": 161,
+      "themeIdleMs": 1634
+     },
+     "shot": "qa/1038-theme-gpu/shots/head-light-1.png"
+    },
+    {
+     "build": "head",
+     "theme": "light",
+     "run": 2,
+     "from": "light",
+     "to": "dark",
+     "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+     "errors": [],
+     "transit": {
+      "before": 840,
+      "after": 815
+     },
+     "baseline": {
+      "gapMs": {
+       "median": 16.7,
+       "p90": 16.7,
+       "p95": 16.7,
+       "longest": 16.8,
+       "over50": 0
+      },
+      "frames": 59
+     },
+     "during": {
+      "frames": 15,
+      "samples": 14,
+      "gapMs": {
+       "median": 99.9,
+       "p90": 250,
+       "p95": 300.1,
+       "longest": 300.1,
+       "over50": 9
+      },
+      "gaps": [
+       300.1,
+       116.6,
+       116.7,
+       250,
+       249.9,
+       133.4,
+       99.9,
+       50.1,
+       33.3,
+       50,
+       50,
+       33.3,
+       50.1,
+       33.3
+      ],
+      "renders": 56,
+      "noLoaf": false,
+      "scriptMs": {
+       "ours": 86,
+       "vendor": 804,
+       "third-party": 0,
+       "inline": 0
+      },
+      "maxOursFrameMs": 23,
+      "longTasks": [
+       {
+        "at": 5,
+        "ms": 134,
+        "ours": true,
+        "oursMs": 144,
+        "msBy": {
+         "ours": 144,
+         "vendor": 146,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 321,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 146,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+          "ms": 127,
+          "cat": "ours",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 17,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 141,
+        "ms": 181,
+        "ours": true,
+        "oursMs": 144,
+        "msBy": {
+         "ours": 144,
+         "vendor": 146,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 321,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 146,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+          "ms": 127,
+          "cat": "ours",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 17,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 330,
+        "ms": 99,
+        "ours": false,
+        "oursMs": 14,
+        "msBy": {
+         "ours": 14,
+         "vendor": 80,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 106,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 80,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 14,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 459,
+        "ms": 100,
+        "ours": false,
+        "oursMs": 13,
+        "msBy": {
+         "ours": 13,
+         "vendor": 85,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 130,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 85,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 13,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 662,
+        "ms": 133,
+        "ours": false,
+        "oursMs": 17,
+        "msBy": {
+         "ours": 17,
+         "vendor": 203,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 235,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 114,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 17,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 893,
+        "ms": 154,
+        "ours": false,
+        "oursMs": 19,
+        "msBy": {
+         "ours": 19,
+         "vendor": 223,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 252,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 132,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 19,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 15,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 1049,
+        "ms": 129,
+        "ours": false,
+        "oursMs": 23,
+        "msBy": {
+         "ours": 23,
+         "vendor": 105,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 132,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 105,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 23,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 1179,
+        "ms": 108,
+        "ours": false,
+        "oursMs": 0,
+        "msBy": {
+         "ours": 0,
+         "vendor": 108,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 108,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 108,
+          "cat": "vendor",
+          "inv": "user-callback"
+         }
+        ]
+       }
+      ],
+      "longTaskTotalMs": 1038,
+      "themeChangedMs": 135,
+      "themeIdleMs": 1546
+     },
+     "settling": {
+      "frames": 16,
+      "samples": 15,
+      "gapMs": {
+       "median": 16.7,
+       "p90": 83.4,
+       "p95": 216.6,
+       "longest": 216.6,
+       "over50": 3
+      },
+      "gaps": [
+       16.6,
+       16.7,
+       16.7,
+       16.6,
+       16.7,
+       16.7,
+       16.7,
+       16.6,
+       16.7,
+       16.7,
+       16.6,
+       16.7,
+       83.3,
+       83.4,
+       216.6
+      ],
+      "renders": 57,
+      "noLoaf": false,
+      "scriptMs": {
+       "ours": 65,
+       "vendor": 381,
+       "third-party": 0,
+       "inline": 0
+      },
+      "maxOursFrameMs": 27,
+      "longTasks": [
+       {
+        "at": 222,
+        "ms": 88,
+        "ours": false,
+        "oursMs": 22,
+        "msBy": {
+         "ours": 22,
+         "vendor": 64,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 88,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 64,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 22,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 316,
+        "ms": 81,
+        "ours": false,
+        "oursMs": 16,
+        "msBy": {
+         "ours": 16,
+         "vendor": 63,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 87,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 63,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 16,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 502,
+        "ms": 116,
+        "ours": true,
+        "oursMs": 27,
+        "msBy": {
+         "ours": 27,
+         "vendor": 183,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 221,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 87,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 27,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 20,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 16,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       }
+      ],
+      "longTaskTotalMs": 285,
+      "themeChangedMs": 135,
+      "themeIdleMs": 1546
+     },
+     "shot": "qa/1038-theme-gpu/shots/head-light-2.png"
+    },
+    {
+     "build": "head",
+     "theme": "dark",
+     "run": 1,
+     "from": "dark",
+     "to": "light",
+     "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+     "errors": [],
+     "transit": {
+      "before": 815,
+      "after": 865
+     },
+     "baseline": {
+      "gapMs": {
+       "median": 16.7,
+       "p90": 16.7,
+       "p95": 16.8,
+       "longest": 16.8,
+       "over50": 0
+      },
+      "frames": 60
+     },
+     "during": {
+      "frames": 14,
+      "samples": 13,
+      "gapMs": {
+       "median": 116.7,
+       "p90": 266.7,
+       "p95": 333.3,
+       "longest": 333.3,
+       "over50": 8
+      },
+      "gaps": [
+       333.3,
+       116.7,
+       150,
+       266.7,
+       266.6,
+       133.3,
+       116.7,
+       49.9,
+       50.1,
+       49.9,
+       33.4,
+       50,
+       50
+      ],
+      "renders": 52,
+      "noLoaf": false,
+      "scriptMs": {
+       "ours": 239,
+       "vendor": 1164,
+       "third-party": 0,
+       "inline": 0
+      },
+      "maxOursFrameMs": 150,
+      "longTasks": [
+       {
+        "at": 6,
+        "ms": 141,
+        "ours": true,
+        "oursMs": 150,
+        "msBy": {
+         "ours": 150,
+         "vendor": 176,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 351,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 176,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+          "ms": 135,
+          "cat": "ours",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 15,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 147,
+        "ms": 211,
+        "ours": true,
+        "oursMs": 150,
+        "msBy": {
+         "ours": 150,
+         "vendor": 176,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 351,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 176,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+          "ms": 135,
+          "cat": "ours",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 15,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 375,
+        "ms": 113,
+        "ours": false,
+        "oursMs": 14,
+        "msBy": {
+         "ours": 14,
+         "vendor": 105,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 128,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 97,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 14,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 8,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 515,
+        "ms": 111,
+        "ours": false,
+        "oursMs": 12,
+        "msBy": {
+         "ours": 12,
+         "vendor": 97,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 138,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 97,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 12,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 737,
+        "ms": 148,
+        "ours": false,
+        "oursMs": 20,
+        "msBy": {
+         "ours": 20,
+         "vendor": 220,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 258,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 127,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 20,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 19,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 990,
+        "ms": 165,
+        "ours": false,
+        "oursMs": 24,
+        "msBy": {
+         "ours": 24,
+         "vendor": 240,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 269,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 139,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 24,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 23,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 1160,
+        "ms": 135,
+        "ours": false,
+        "oursMs": 19,
+        "msBy": {
+         "ours": 19,
+         "vendor": 114,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 140,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 114,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 19,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 1296,
+        "ms": 113,
+        "ours": false,
+        "oursMs": 0,
+        "msBy": {
+         "ours": 0,
+         "vendor": 112,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 114,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 112,
+          "cat": "vendor",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 1409,
+        "ms": 53,
+        "ours": false,
+        "oursMs": 0,
+        "msBy": {
+         "ours": 0,
+         "vendor": 52,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 54,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 52,
+          "cat": "vendor",
+          "inv": "user-callback"
+         }
+        ]
+       }
+      ],
+      "longTaskTotalMs": 1190,
+      "themeChangedMs": 143,
+      "themeIdleMs": 1648
+     },
+     "settling": {
+      "frames": 17,
+      "samples": 16,
+      "gapMs": {
+       "median": 16.7,
+       "p90": 116.7,
+       "p95": 216.7,
+       "longest": 216.7,
+       "over50": 4
+      },
+      "gaps": [
+       16.6,
+       16.7,
+       16.6,
+       16.7,
+       16.6,
+       16.8,
+       16.6,
+       16.7,
+       16.7,
+       33.3,
+       16.7,
+       16.6,
+       66.7,
+       83.3,
+       216.7,
+       116.7
+      ],
+      "renders": 53,
+      "noLoaf": false,
+      "scriptMs": {
+       "ours": 47,
+       "vendor": 602,
+       "third-party": 0,
+       "inline": 0
+      },
+      "maxOursFrameMs": 17,
+      "longTasks": [
+       {
+        "at": 221,
+        "ms": 77,
+        "ours": false,
+        "oursMs": 17,
+        "msBy": {
+         "ours": 17,
+         "vendor": 58,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 77,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 58,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 17,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 303,
+        "ms": 85,
+        "ours": false,
+        "oursMs": 15,
+        "msBy": {
+         "ours": 15,
+         "vendor": 186,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 213,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 91,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 37,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 28,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 15,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 421,
+        "ms": 70,
+        "ours": false,
+        "oursMs": 15,
+        "msBy": {
+         "ours": 15,
+         "vendor": 186,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 213,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 91,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 37,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 28,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 15,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 493,
+        "ms": 108,
+        "ours": false,
+        "oursMs": 15,
+        "msBy": {
+         "ours": 15,
+         "vendor": 186,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 213,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 91,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 37,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 28,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 15,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 642,
+        "ms": 85,
+        "ours": false,
+        "oursMs": 0,
+        "msBy": {
+         "ours": 0,
+         "vendor": 118,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 127,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 85,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 19,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 14,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       }
+      ],
+      "longTaskTotalMs": 425,
+      "themeChangedMs": 143,
+      "themeIdleMs": 1648
+     },
+     "shot": "qa/1038-theme-gpu/shots/head-dark-1.png"
+    },
+    {
+     "build": "head",
+     "theme": "dark",
+     "run": 2,
+     "from": "dark",
+     "to": "light",
+     "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+     "errors": [],
+     "transit": {
+      "before": 815,
+      "after": 865
+     },
+     "baseline": {
+      "gapMs": {
+       "median": 16.7,
+       "p90": 16.7,
+       "p95": 16.7,
+       "longest": 16.8,
+       "over50": 0
+      },
+      "frames": 60
+     },
+     "during": {
+      "frames": 15,
+      "samples": 14,
+      "gapMs": {
+       "median": 116.7,
+       "p90": 266.6,
+       "p95": 350,
+       "longest": 350,
+       "over50": 9
+      },
+      "gaps": [
+       350,
+       183.3,
+       133.4,
+       266.6,
+       250,
+       150,
+       116.7,
+       33.3,
+       50,
+       33.3,
+       50.1,
+       33.2,
+       50,
+       50.1
+      ],
+      "renders": 55,
+      "noLoaf": false,
+      "scriptMs": {
+       "ours": 85,
+       "vendor": 915,
+       "third-party": 0,
+       "inline": 0
+      },
+      "maxOursFrameMs": 22,
+      "longTasks": [
+       {
+        "at": 5,
+        "ms": 160,
+        "ours": true,
+        "oursMs": 164,
+        "msBy": {
+         "ours": 164,
+         "vendor": 189,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 384,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 189,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+          "ms": 154,
+          "cat": "ours",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 10,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 166,
+        "ms": 223,
+        "ours": true,
+        "oursMs": 164,
+        "msBy": {
+         "ours": 164,
+         "vendor": 189,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 384,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 189,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+          "ms": 154,
+          "cat": "ours",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 10,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 399,
+        "ms": 154,
+        "ours": false,
+        "oursMs": 12,
+        "msBy": {
+         "ours": 12,
+         "vendor": 147,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 164,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 141,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 12,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 6,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 592,
+        "ms": 104,
+        "ours": false,
+        "oursMs": 12,
+        "msBy": {
+         "ours": 12,
+         "vendor": 98,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 143,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 90,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 12,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 8,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 809,
+        "ms": 152,
+        "ours": false,
+        "oursMs": 22,
+        "msBy": {
+         "ours": 19,
+         "vendor": 225,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 265,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 129,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 19,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 19,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 1062,
+        "ms": 148,
+        "ours": false,
+        "oursMs": 22,
+        "msBy": {
+         "ours": 22,
+         "vendor": 221,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 249,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 124,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 22,
+          "cat": "ours",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 19,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 19,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 17,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 1218,
+        "ms": 135,
+        "ours": false,
+        "oursMs": 20,
+        "msBy": {
+         "ours": 20,
+         "vendor": 113,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 144,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 113,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js l",
+          "ms": 20,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 1355,
+        "ms": 111,
+        "ours": false,
+        "oursMs": 0,
+        "msBy": {
+         "ours": 0,
+         "vendor": 111,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 113,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 111,
+          "cat": "vendor",
+          "inv": "user-callback"
+         }
+        ]
+       }
+      ],
+      "longTaskTotalMs": 1187,
+      "themeChangedMs": 161,
+      "themeIdleMs": 1721
+     },
+     "settling": {
+      "frames": 17,
+      "samples": 16,
+      "gapMs": {
+       "median": 16.7,
+       "p90": 116.7,
+       "p95": 183.3,
+       "longest": 183.3,
+       "over50": 4
+      },
+      "gaps": [
+       16.7,
+       16.6,
+       16.7,
+       16.7,
+       16.7,
+       16.6,
+       16.7,
+       16.6,
+       16.7,
+       33.3,
+       16.7,
+       16.7,
+       66.6,
+       66.7,
+       116.7,
+       183.3
+      ],
+      "renders": 56,
+      "noLoaf": false,
+      "scriptMs": {
+       "ours": 41,
+       "vendor": 488,
+       "third-party": 0,
+       "inline": 0
+      },
+      "maxOursFrameMs": 17,
+      "longTasks": [
+       {
+        "at": 227,
+        "ms": 70,
+        "ours": false,
+        "oursMs": 7,
+        "msBy": {
+         "ours": 7,
+         "vendor": 63,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 71,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 63,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 7,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 301,
+        "ms": 78,
+        "ours": false,
+        "oursMs": 17,
+        "msBy": {
+         "ours": 17,
+         "vendor": 60,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 82,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 60,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 17,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 391,
+        "ms": 91,
+        "ours": false,
+        "oursMs": 17,
+        "msBy": {
+         "ours": 17,
+         "vendor": 72,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 102,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 72,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/js/sheets/first.js Ju",
+          "ms": 17,
+          "cat": "ours",
+          "inv": "user-callback"
+         }
+        ]
+       },
+       {
+        "at": 488,
+        "ms": 66,
+        "ours": false,
+        "oursMs": 0,
+        "msBy": {
+         "ours": 0,
+         "vendor": 178,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 196,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 85,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 32,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 29,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 14,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       },
+       {
+        "at": 592,
+        "ms": 86,
+        "ours": false,
+        "oursMs": 0,
+        "msBy": {
+         "ours": 0,
+         "vendor": 178,
+         "third-party": 0,
+         "inline": 0
+        },
+        "loafMs": 196,
+        "top": [
+         {
+          "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+          "ms": 85,
+          "cat": "vendor",
+          "inv": "user-callback"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 32,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 29,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 18,
+          "cat": "vendor",
+          "inv": "event-listener"
+         },
+         {
+          "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+          "ms": 14,
+          "cat": "vendor",
+          "inv": "event-listener"
+         }
+        ]
+       }
+      ],
+      "longTaskTotalMs": 391,
+      "themeChangedMs": 161,
+      "themeIdleMs": 1721
+     },
+     "shot": "qa/1038-theme-gpu/shots/head-dark-2.png"
+    }
+   ]
+  }
+ },
+ "runs": [
+  {
+   "build": "head",
+   "theme": "light",
+   "run": 1,
+   "from": "light",
+   "to": "dark",
+   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+   "errors": [],
+   "transit": {
+    "before": 840,
+    "after": 815
+   },
+   "baseline": {
+    "gapMs": {
+     "median": 16.7,
+     "p90": 16.7,
+     "p95": 16.8,
+     "longest": 16.8,
+     "over50": 0
+    },
+    "frames": 60
+   },
+   "during": {
+    "frames": 13,
+    "samples": 12,
+    "gapMs": {
+     "median": 116.7,
+     "p90": 249.9,
+     "p95": 266.7,
+     "longest": 266.7,
+     "over50": 7
+    },
+    "gaps": [
+     116.7,
+     133.3,
+     266.7,
+     249.9,
+     150,
+     116.7,
+     33.3,
+     50.1,
+     50,
+     49.9,
+     50,
+     33.3
+    ],
+    "renders": 52,
+    "noLoaf": false,
+    "scriptMs": {
+     "ours": 86,
+     "vendor": 855,
+     "third-party": 0,
+     "inline": 0
+    },
+    "maxOursFrameMs": 22,
+    "longTasks": [
+     {
+      "at": 4,
+      "ms": 376,
+      "ours": true,
+      "oursMs": 163,
+      "msBy": {
+       "ours": 163,
+       "vendor": 182,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 383,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 182,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+        "ms": 153,
+        "cat": "ours",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 10,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 389,
+      "ms": 106,
+      "ours": false,
+      "oursMs": 12,
+      "msBy": {
+       "ours": 12,
+       "vendor": 91,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 116,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 91,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 12,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 533,
+      "ms": 96,
+      "ours": false,
+      "oursMs": 12,
+      "msBy": {
+       "ours": 12,
+       "vendor": 88,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 133,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 83,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 12,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 5,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 742,
+      "ms": 149,
+      "ours": false,
+      "oursMs": 21,
+      "msBy": {
+       "ours": 21,
+       "vendor": 219,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 261,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 126,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 21,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 994,
+      "ms": 152,
+      "ours": false,
+      "oursMs": 19,
+      "msBy": {
+       "ours": 19,
+       "vendor": 231,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 255,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 132,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 25,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 19,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 16,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 1153,
+      "ms": 135,
+      "ours": false,
+      "oursMs": 22,
+      "msBy": {
+       "ours": 22,
+       "vendor": 111,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 141,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 111,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 22,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 1289,
+      "ms": 115,
+      "ours": false,
+      "oursMs": 0,
+      "msBy": {
+       "ours": 0,
+       "vendor": 115,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 116,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 115,
+        "cat": "vendor",
+        "inv": "user-callback"
+       }
+      ]
+     }
+    ],
+    "longTaskTotalMs": 1129,
+    "themeChangedMs": 161,
+    "themeIdleMs": 1634
+   },
+   "settling": {
+    "frames": 16,
+    "samples": 15,
+    "gapMs": {
+     "median": 16.7,
+     "p90": 99.9,
+     "p95": 233.4,
+     "longest": 233.4,
+     "over50": 3
+    },
+    "gaps": [
+     16.6,
+     16.7,
+     16.7,
+     16.7,
+     16.6,
+     16.7,
+     16.7,
+     16.6,
+     16.8,
+     16.6,
+     16.6,
+     16.7,
+     66.7,
+     99.9,
+     233.4
+    ],
+    "renders": 53,
+    "noLoaf": false,
+    "scriptMs": {
+     "ours": 52,
+     "vendor": 407,
+     "third-party": 0,
+     "inline": 0
+    },
+    "maxOursFrameMs": 18,
+    "longTasks": [
+     {
+      "at": 210,
+      "ms": 79,
+      "ours": false,
+      "oursMs": 18,
+      "msBy": {
+       "ours": 18,
+       "vendor": 65,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 90,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 65,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 18,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 294,
+      "ms": 84,
+      "ours": false,
+      "oursMs": 18,
+      "msBy": {
+       "ours": 18,
+       "vendor": 65,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 90,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 65,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 18,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 411,
+      "ms": 65,
+      "ours": false,
+      "oursMs": 16,
+      "msBy": {
+       "ours": 16,
+       "vendor": 213,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 242,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 92,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 34,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 27,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 511,
+      "ms": 109,
+      "ours": false,
+      "oursMs": 16,
+      "msBy": {
+       "ours": 16,
+       "vendor": 213,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 242,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 92,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 34,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 27,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     }
+    ],
+    "longTaskTotalMs": 337,
+    "themeChangedMs": 161,
+    "themeIdleMs": 1634
+   },
+   "shot": "qa/1038-theme-gpu/shots/head-light-1.png"
+  },
+  {
+   "build": "head",
+   "theme": "light",
+   "run": 2,
+   "from": "light",
+   "to": "dark",
+   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+   "errors": [],
+   "transit": {
+    "before": 840,
+    "after": 815
+   },
+   "baseline": {
+    "gapMs": {
+     "median": 16.7,
+     "p90": 16.7,
+     "p95": 16.7,
+     "longest": 16.8,
+     "over50": 0
+    },
+    "frames": 59
+   },
+   "during": {
+    "frames": 15,
+    "samples": 14,
+    "gapMs": {
+     "median": 99.9,
+     "p90": 250,
+     "p95": 300.1,
+     "longest": 300.1,
+     "over50": 9
+    },
+    "gaps": [
+     300.1,
+     116.6,
+     116.7,
+     250,
+     249.9,
+     133.4,
+     99.9,
+     50.1,
+     33.3,
+     50,
+     50,
+     33.3,
+     50.1,
+     33.3
+    ],
+    "renders": 56,
+    "noLoaf": false,
+    "scriptMs": {
+     "ours": 86,
+     "vendor": 804,
+     "third-party": 0,
+     "inline": 0
+    },
+    "maxOursFrameMs": 23,
+    "longTasks": [
+     {
+      "at": 5,
+      "ms": 134,
+      "ours": true,
+      "oursMs": 144,
+      "msBy": {
+       "ours": 144,
+       "vendor": 146,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 321,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 146,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+        "ms": 127,
+        "cat": "ours",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 17,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 141,
+      "ms": 181,
+      "ours": true,
+      "oursMs": 144,
+      "msBy": {
+       "ours": 144,
+       "vendor": 146,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 321,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 146,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+        "ms": 127,
+        "cat": "ours",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 17,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 330,
+      "ms": 99,
+      "ours": false,
+      "oursMs": 14,
+      "msBy": {
+       "ours": 14,
+       "vendor": 80,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 106,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 80,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 14,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 459,
+      "ms": 100,
+      "ours": false,
+      "oursMs": 13,
+      "msBy": {
+       "ours": 13,
+       "vendor": 85,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 130,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 85,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 13,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 662,
+      "ms": 133,
+      "ours": false,
+      "oursMs": 17,
+      "msBy": {
+       "ours": 17,
+       "vendor": 203,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 235,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 114,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 17,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 893,
+      "ms": 154,
+      "ours": false,
+      "oursMs": 19,
+      "msBy": {
+       "ours": 19,
+       "vendor": 223,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 252,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 132,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 19,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 15,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 1049,
+      "ms": 129,
+      "ours": false,
+      "oursMs": 23,
+      "msBy": {
+       "ours": 23,
+       "vendor": 105,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 132,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 105,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 23,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 1179,
+      "ms": 108,
+      "ours": false,
+      "oursMs": 0,
+      "msBy": {
+       "ours": 0,
+       "vendor": 108,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 108,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 108,
+        "cat": "vendor",
+        "inv": "user-callback"
+       }
+      ]
+     }
+    ],
+    "longTaskTotalMs": 1038,
+    "themeChangedMs": 135,
+    "themeIdleMs": 1546
+   },
+   "settling": {
+    "frames": 16,
+    "samples": 15,
+    "gapMs": {
+     "median": 16.7,
+     "p90": 83.4,
+     "p95": 216.6,
+     "longest": 216.6,
+     "over50": 3
+    },
+    "gaps": [
+     16.6,
+     16.7,
+     16.7,
+     16.6,
+     16.7,
+     16.7,
+     16.7,
+     16.6,
+     16.7,
+     16.7,
+     16.6,
+     16.7,
+     83.3,
+     83.4,
+     216.6
+    ],
+    "renders": 57,
+    "noLoaf": false,
+    "scriptMs": {
+     "ours": 65,
+     "vendor": 381,
+     "third-party": 0,
+     "inline": 0
+    },
+    "maxOursFrameMs": 27,
+    "longTasks": [
+     {
+      "at": 222,
+      "ms": 88,
+      "ours": false,
+      "oursMs": 22,
+      "msBy": {
+       "ours": 22,
+       "vendor": 64,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 88,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 64,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 22,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 316,
+      "ms": 81,
+      "ours": false,
+      "oursMs": 16,
+      "msBy": {
+       "ours": 16,
+       "vendor": 63,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 87,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 63,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 16,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 502,
+      "ms": 116,
+      "ours": true,
+      "oursMs": 27,
+      "msBy": {
+       "ours": 27,
+       "vendor": 183,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 221,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 87,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 27,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 20,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 16,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     }
+    ],
+    "longTaskTotalMs": 285,
+    "themeChangedMs": 135,
+    "themeIdleMs": 1546
+   },
+   "shot": "qa/1038-theme-gpu/shots/head-light-2.png"
+  },
+  {
+   "build": "head",
+   "theme": "dark",
+   "run": 1,
+   "from": "dark",
+   "to": "light",
+   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+   "errors": [],
+   "transit": {
+    "before": 815,
+    "after": 865
+   },
+   "baseline": {
+    "gapMs": {
+     "median": 16.7,
+     "p90": 16.7,
+     "p95": 16.8,
+     "longest": 16.8,
+     "over50": 0
+    },
+    "frames": 60
+   },
+   "during": {
+    "frames": 14,
+    "samples": 13,
+    "gapMs": {
+     "median": 116.7,
+     "p90": 266.7,
+     "p95": 333.3,
+     "longest": 333.3,
+     "over50": 8
+    },
+    "gaps": [
+     333.3,
+     116.7,
+     150,
+     266.7,
+     266.6,
+     133.3,
+     116.7,
+     49.9,
+     50.1,
+     49.9,
+     33.4,
+     50,
+     50
+    ],
+    "renders": 52,
+    "noLoaf": false,
+    "scriptMs": {
+     "ours": 239,
+     "vendor": 1164,
+     "third-party": 0,
+     "inline": 0
+    },
+    "maxOursFrameMs": 150,
+    "longTasks": [
+     {
+      "at": 6,
+      "ms": 141,
+      "ours": true,
+      "oursMs": 150,
+      "msBy": {
+       "ours": 150,
+       "vendor": 176,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 351,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 176,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+        "ms": 135,
+        "cat": "ours",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 15,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 147,
+      "ms": 211,
+      "ours": true,
+      "oursMs": 150,
+      "msBy": {
+       "ours": 150,
+       "vendor": 176,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 351,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 176,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+        "ms": 135,
+        "cat": "ours",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 15,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 375,
+      "ms": 113,
+      "ours": false,
+      "oursMs": 14,
+      "msBy": {
+       "ours": 14,
+       "vendor": 105,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 128,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 97,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 14,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 8,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 515,
+      "ms": 111,
+      "ours": false,
+      "oursMs": 12,
+      "msBy": {
+       "ours": 12,
+       "vendor": 97,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 138,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 97,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 12,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 737,
+      "ms": 148,
+      "ours": false,
+      "oursMs": 20,
+      "msBy": {
+       "ours": 20,
+       "vendor": 220,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 258,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 127,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 20,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 19,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 990,
+      "ms": 165,
+      "ours": false,
+      "oursMs": 24,
+      "msBy": {
+       "ours": 24,
+       "vendor": 240,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 269,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 139,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 24,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 23,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 1160,
+      "ms": 135,
+      "ours": false,
+      "oursMs": 19,
+      "msBy": {
+       "ours": 19,
+       "vendor": 114,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 140,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 114,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 19,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 1296,
+      "ms": 113,
+      "ours": false,
+      "oursMs": 0,
+      "msBy": {
+       "ours": 0,
+       "vendor": 112,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 114,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 112,
+        "cat": "vendor",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 1409,
+      "ms": 53,
+      "ours": false,
+      "oursMs": 0,
+      "msBy": {
+       "ours": 0,
+       "vendor": 52,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 54,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 52,
+        "cat": "vendor",
+        "inv": "user-callback"
+       }
+      ]
+     }
+    ],
+    "longTaskTotalMs": 1190,
+    "themeChangedMs": 143,
+    "themeIdleMs": 1648
+   },
+   "settling": {
+    "frames": 17,
+    "samples": 16,
+    "gapMs": {
+     "median": 16.7,
+     "p90": 116.7,
+     "p95": 216.7,
+     "longest": 216.7,
+     "over50": 4
+    },
+    "gaps": [
+     16.6,
+     16.7,
+     16.6,
+     16.7,
+     16.6,
+     16.8,
+     16.6,
+     16.7,
+     16.7,
+     33.3,
+     16.7,
+     16.6,
+     66.7,
+     83.3,
+     216.7,
+     116.7
+    ],
+    "renders": 53,
+    "noLoaf": false,
+    "scriptMs": {
+     "ours": 47,
+     "vendor": 602,
+     "third-party": 0,
+     "inline": 0
+    },
+    "maxOursFrameMs": 17,
+    "longTasks": [
+     {
+      "at": 221,
+      "ms": 77,
+      "ours": false,
+      "oursMs": 17,
+      "msBy": {
+       "ours": 17,
+       "vendor": 58,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 77,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 58,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 17,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 303,
+      "ms": 85,
+      "ours": false,
+      "oursMs": 15,
+      "msBy": {
+       "ours": 15,
+       "vendor": 186,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 213,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 91,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 37,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 28,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 15,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 421,
+      "ms": 70,
+      "ours": false,
+      "oursMs": 15,
+      "msBy": {
+       "ours": 15,
+       "vendor": 186,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 213,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 91,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 37,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 28,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 15,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 493,
+      "ms": 108,
+      "ours": false,
+      "oursMs": 15,
+      "msBy": {
+       "ours": 15,
+       "vendor": 186,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 213,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 91,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 37,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 28,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 15,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 642,
+      "ms": 85,
+      "ours": false,
+      "oursMs": 0,
+      "msBy": {
+       "ours": 0,
+       "vendor": 118,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 127,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 85,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 19,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 14,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     }
+    ],
+    "longTaskTotalMs": 425,
+    "themeChangedMs": 143,
+    "themeIdleMs": 1648
+   },
+   "shot": "qa/1038-theme-gpu/shots/head-dark-1.png"
+  },
+  {
+   "build": "head",
+   "theme": "dark",
+   "run": 2,
+   "from": "dark",
+   "to": "light",
+   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+   "errors": [],
+   "transit": {
+    "before": 815,
+    "after": 865
+   },
+   "baseline": {
+    "gapMs": {
+     "median": 16.7,
+     "p90": 16.7,
+     "p95": 16.7,
+     "longest": 16.8,
+     "over50": 0
+    },
+    "frames": 60
+   },
+   "during": {
+    "frames": 15,
+    "samples": 14,
+    "gapMs": {
+     "median": 116.7,
+     "p90": 266.6,
+     "p95": 350,
+     "longest": 350,
+     "over50": 9
+    },
+    "gaps": [
+     350,
+     183.3,
+     133.4,
+     266.6,
+     250,
+     150,
+     116.7,
+     33.3,
+     50,
+     33.3,
+     50.1,
+     33.2,
+     50,
+     50.1
+    ],
+    "renders": 55,
+    "noLoaf": false,
+    "scriptMs": {
+     "ours": 85,
+     "vendor": 915,
+     "third-party": 0,
+     "inline": 0
+    },
+    "maxOursFrameMs": 22,
+    "longTasks": [
+     {
+      "at": 5,
+      "ms": 160,
+      "ours": true,
+      "oursMs": 164,
+      "msBy": {
+       "ours": 164,
+       "vendor": 189,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 384,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 189,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+        "ms": 154,
+        "cat": "ours",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 10,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 166,
+      "ms": 223,
+      "ours": true,
+      "oursMs": 164,
+      "msBy": {
+       "ours": 164,
+       "vendor": 189,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 384,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 189,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js BUTTON#theme-toggle.onclick",
+        "ms": 154,
+        "cat": "ours",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 10,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 399,
+      "ms": 154,
+      "ours": false,
+      "oursMs": 12,
+      "msBy": {
+       "ours": 12,
+       "vendor": 147,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 164,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 141,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 12,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 6,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 592,
+      "ms": 104,
+      "ours": false,
+      "oursMs": 12,
+      "msBy": {
+       "ours": 12,
+       "vendor": 98,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 143,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 90,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 12,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 8,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 809,
+      "ms": 152,
+      "ours": false,
+      "oursMs": 22,
+      "msBy": {
+       "ours": 19,
+       "vendor": 225,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 265,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 129,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 19,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 19,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 1062,
+      "ms": 148,
+      "ours": false,
+      "oursMs": 22,
+      "msBy": {
+       "ours": 22,
+       "vendor": 221,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 249,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 124,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 22,
+        "cat": "ours",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 19,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 19,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 17,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 1218,
+      "ms": 135,
+      "ours": false,
+      "oursMs": 20,
+      "msBy": {
+       "ours": 20,
+       "vendor": 113,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 144,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 113,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js l",
+        "ms": 20,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 1355,
+      "ms": 111,
+      "ours": false,
+      "oursMs": 0,
+      "msBy": {
+       "ours": 0,
+       "vendor": 111,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 113,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 111,
+        "cat": "vendor",
+        "inv": "user-callback"
+       }
+      ]
+     }
+    ],
+    "longTaskTotalMs": 1187,
+    "themeChangedMs": 161,
+    "themeIdleMs": 1721
+   },
+   "settling": {
+    "frames": 17,
+    "samples": 16,
+    "gapMs": {
+     "median": 16.7,
+     "p90": 116.7,
+     "p95": 183.3,
+     "longest": 183.3,
+     "over50": 4
+    },
+    "gaps": [
+     16.7,
+     16.6,
+     16.7,
+     16.7,
+     16.7,
+     16.6,
+     16.7,
+     16.6,
+     16.7,
+     33.3,
+     16.7,
+     16.7,
+     66.6,
+     66.7,
+     116.7,
+     183.3
+    ],
+    "renders": 56,
+    "noLoaf": false,
+    "scriptMs": {
+     "ours": 41,
+     "vendor": 488,
+     "third-party": 0,
+     "inline": 0
+    },
+    "maxOursFrameMs": 17,
+    "longTasks": [
+     {
+      "at": 227,
+      "ms": 70,
+      "ours": false,
+      "oursMs": 7,
+      "msBy": {
+       "ours": 7,
+       "vendor": 63,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 71,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 63,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 7,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 301,
+      "ms": 78,
+      "ours": false,
+      "oursMs": 17,
+      "msBy": {
+       "ours": 17,
+       "vendor": 60,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 82,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 60,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 17,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 391,
+      "ms": 91,
+      "ours": false,
+      "oursMs": 17,
+      "msBy": {
+       "ours": 17,
+       "vendor": 72,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 102,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 72,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/js/sheets/first.js Ju",
+        "ms": 17,
+        "cat": "ours",
+        "inv": "user-callback"
+       }
+      ]
+     },
+     {
+      "at": 488,
+      "ms": 66,
+      "ours": false,
+      "oursMs": 0,
+      "msBy": {
+       "ours": 0,
+       "vendor": 178,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 196,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 85,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 32,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 29,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 14,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     },
+     {
+      "at": 592,
+      "ms": 86,
+      "ours": false,
+      "oursMs": 0,
+      "msBy": {
+       "ours": 0,
+       "vendor": 178,
+       "third-party": 0,
+       "inline": 0
+      },
+      "loafMs": 196,
+      "top": [
+       {
+        "what": "/vendor/maplibre-gl.mjs FrameRequestCallback",
+        "ms": 85,
+        "cat": "vendor",
+        "inv": "user-callback"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 32,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 29,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 18,
+        "cat": "vendor",
+        "inv": "event-listener"
+       },
+       {
+        "what": "/vendor/maplibre-gl.mjs Worker.onmessage",
+        "ms": 14,
+        "cat": "vendor",
+        "inv": "event-listener"
+       }
+      ]
+     }
+    ],
+    "longTaskTotalMs": 391,
+    "themeChangedMs": 161,
+    "themeIdleMs": 1721
+   },
+   "shot": "qa/1038-theme-gpu/shots/head-dark-2.png"
+  }
+ ]
+}

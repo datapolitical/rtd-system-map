@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DRAWINGS, LETTER_FADE, SHEETS, drawingAt, sheetStyle, PALETTES } from '../public/js/sheets/style.js';
-import { drawingHandoff, installDrawingLayers, SETTLE_MS } from '../public/js/sheets/drawing-handoff.js';
+import { drawingHandoff, installDrawingLayers, installDrawingLayersSoon, SETTLE_MS } from '../public/js/sheets/drawing-handoff.js';
 import { withLandmarks } from '../public/js/sheets/zoomin.js';
 
 const [first, second, third, fourth] = DRAWINGS;
@@ -111,6 +111,33 @@ test('repairing an inverted pair moves the old anchor below an interleaved outsi
   assert.deepEqual(map.getLayersOrder(), ['base', 'first', 'last', 'outside-overlay']);
   assert.deepEqual(moves, ['first'], 'only the inverted anchor moves, down below its successor');
   assert.equal(map.getLayer(overlay.id), overlay);
+});
+
+test('the other drawings install in short slices, not one long task (#970)', async () => {
+  // A tap queued during the install waits for the whole task, so adding hundreds of layers
+  // at once made a tap just after load answer late. A clock that advances with each layer
+  // shows the slice budget is kept; the one-shot install would spend all 100 in one turn.
+  let clock = 0;
+  const { map } = layerRegistry({ layers: [], sources: {} });
+  const add = map.style.addLayer;
+  map.style.addLayer = (spec, before) => { clock += 1; add(spec, before); };
+  const specs = Array.from({ length: 100 }, (_, i) => ({ id: `layer-${i}`, type: 'background' }));
+  const queue = [];
+  let attached = 0;
+  const done = installDrawingLayersSoon(map, specs, {
+    budget: 5, now: () => clock, schedule: (fn) => queue.push(fn), afterSlice: () => attached++,
+  });
+  const slices = [];
+  while (queue.length) {
+    const start = clock;
+    queue.shift()();
+    slices.push(clock - start);
+  }
+  await done;
+  assert.ok(slices.length > 15, `the install yields between slices (${slices.length})`);
+  assert.ok(Math.max(...slices) <= 6, `each slice stays within the budget: ${slices.join(',')}`);
+  assert.equal(attached, slices.length, 'what each slice added is attached before the next');
+  assert.deepEqual(map.getLayersOrder(), specs.map((s) => s.id), 'and every layer ends up in order');
 });
 
 // A MapLibre stand-in with just what drawingHandoff reaches into.

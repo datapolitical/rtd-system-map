@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { devCommand } from './lib/ports.mjs';
-import { staleTiles } from './lib/tile-zooms.mjs';
+import { devCommand, ports } from './lib/ports.mjs';
+import { pmtilesProblems, staleTiles } from './lib/tile-zooms.mjs';
 import { preparePage } from './prepare-page.mjs';
 
 const live = process.argv[2] === 'live';
@@ -44,11 +44,58 @@ if (!live) {
   // the map draws no transit, so strip it before serving: the page then reads
   // this build's archives.json. A matching stamp is kept.
   await preparePage({ mode: 'strip', label: 'dev' });
+  // The host answers any missing file with the front page (200 text/html), so a
+  // missing archives.json or archive does not 404: the page gets HTML where JSON
+  // or PMTiles bytes belong and draws nothing. Refuse to serve that state.
+  const archiveProblems = await pmtilesProblems(path.join(root, 'public/tiles'));
+  if (archiveProblems.length) {
+    console.error(`dev: cannot serve the map until its tile archives are built:\n  ${archiveProblems.join('\n  ')}`);
+    process.exit(1);
+  }
 }
 
 const { args, env } = devCommand(live);
 const wrangler = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url));
 const child = spawn(process.execPath, [wrangler, ...args, ...process.argv.slice(3)], { env, stdio: 'inherit' });
+let exited = false, refusing = false;
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
 child.on('error', (error) => { console.error(error); process.exitCode = 1; });
-child.on('exit', (code, signal) => { process.exitCode = code ?? (signal === 'SIGINT' ? 130 : 143); });
+child.on('exit', (code, signal) => {
+  exited = true;
+  if (!refusing) process.exitCode = code ?? (signal === 'SIGINT' ? 130 : 143);
+});
+
+if (!live) {
+  // Pages answers a missing path with the front page at HTTP 200, so an
+  // HTML response would look like success to a plain readiness check. Confirm
+  // the endpoint itself serves a parseable manifest with archives before
+  // leaving the server up; otherwise stop it and refuse.
+  const { site } = ports(process.env);
+  const url = `http://127.0.0.1:${site}/tiles/archives.json`;
+  const deadline = Date.now() + 45_000;
+  let ready = false, lastError = null;
+  while (!exited && !ready && Date.now() < deadline) {
+    try {
+      const response = await fetch(url);
+      const doc = JSON.parse(await response.text());
+      if (!response.ok || !Array.isArray(doc?.archives) || !doc.archives.length) {
+        throw new Error(`HTTP ${response.status}, ${doc?.archives?.length ?? 'no'} archives`);
+      }
+      ready = true;
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+  if (!ready && !exited) {
+    console.error(`dev: refusing to serve: ${url} is not a valid tile manifest (${lastError?.message ?? 'timed out'})`);
+    refusing = true;
+    child.kill('SIGTERM');
+    process.exitCode = 1;
+    await new Promise((resolve) => {
+      const timer = setTimeout(resolve, 3000);
+      child.once('exit', () => { clearTimeout(timer); resolve(); });
+    });
+    if (!exited) child.kill('SIGKILL');
+  }
+}

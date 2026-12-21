@@ -7,6 +7,7 @@
 // Options: --only id,id  --themes light,dark  --base URL
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
+import { trackPageErrors } from '../lib/page-errors.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -45,15 +46,15 @@ await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const manifest = [];
 for (const theme of THEMES) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: theme, hasTouch: true, isMobile: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: theme, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
   const page = await context.newPage();
+  const tracker = await trackPageErrors(page);
   const errors = [];
-  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
   page.on('requestfailed', (r) => errors.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
   page.on('response', (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   for (const v of VIEWS) {
     errors.length = 0;
+    await tracker.reset();
     const url = `${base}#${v.zoom}/${v.lat}/${v.lon}`;
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => Boolean(window.sheetsMap), null, { timeout: 120_000 });
@@ -85,8 +86,11 @@ for (const theme of THEMES) {
     }
     const file = `${v.id}-${theme}.png`;
     await page.screenshot({ path: new URL(file, out).pathname });
-    if (!(transit > 0)) throw new Error(`${v.id} ${theme}: no transit drawn (${JSON.stringify(facts.counts)}) errors=${JSON.stringify(errors)}`);
-    manifest.push({ id: v.id, theme, url, ...facts, transit, errors: [...errors], file });
+    const allErrors = [...errors, ...await tracker.list()];
+    const consoleErrors = await tracker.full();
+    if (allErrors.length || consoleErrors.length) console.log(`${v.id} ${theme} errors: ${JSON.stringify({ events: allErrors, console: consoleErrors }, null, 1)}`);
+    if (!(transit > 0)) throw new Error(`${v.id} ${theme}: no transit drawn (${JSON.stringify(facts.counts)}) errors=${JSON.stringify({ events: allErrors, console: consoleErrors })}`);
+    manifest.push({ id: v.id, theme, url, ...facts, transit, errors: allErrors, consoleErrors, file });
     console.log(`${v.id} ${theme}: z${facts.camera.zoom.toFixed(2)} transit=${transit} errors=${errors.length}`);
   }
   await context.close();
