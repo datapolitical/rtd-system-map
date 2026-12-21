@@ -1052,7 +1052,11 @@ const enqueueSettle = (run) => { settleQueue.push({ view: settleView, run }); pl
 const settleNewView = () => { settleView++; settleQueue.length = 0; };
 // The keepout source is redrawn by the map's own moveend handler; it is not a
 // name, mark or line any of this scores, so it does not count as new data.
-map.on('sourcedata', (e) => { if (e.sourceId !== KEEPOUT_SOURCE) settleEpoch++; });
+// Vehicle and Go marker updates cannot change what the key scores (key-slot.js asks only
+// about names, alert marks, route lists, rail letters and shields), so a feed refresh does
+// not throw its scores away and start a rescore (#1086).
+const steersKey = (id) => id !== 'live-vehicles' && id !== 'live-go';
+map.on('sourcedata', (e) => { if (e.sourceId !== KEEPOUT_SOURCE && steersKey(e.sourceId)) settleEpoch++; });
 map.on('movestart', settleNewView);
 map.on('resize', settleNewView);
 map.on('style.load', settleNewView);
