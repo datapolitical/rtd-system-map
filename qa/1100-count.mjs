@@ -159,12 +159,23 @@ try {
       for (const zoom of [14, 15, 16]) {
         const id = `${place.name.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 28)}-z${zoom}`;
         const band = bandAt(bs, zoom);
-        // A measurement sweep: jump the camera and wait for idle (the harness goTo waits
-        // for the page's own address settle, up to 60 s a view, which is too slow here).
+        // A measurement sweep: the harness goTo, capped at 10 s a view instead of 60, and
+        // with the settle frames goTo ends on, so labels are placed before they are read.
         const at = await session.page.evaluate(async ({ lat, lon, zoom, expectId }) => {
           const map = window.sheetsMap;
-          map.jumpTo({ center: [lon, lat], zoom });
-          await new Promise((ok) => { const t = setTimeout(ok, 15000); map.once('idle', () => { clearTimeout(t); ok(); }); map.triggerRepaint(); });
+          const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+          location.hash = `#${zoom}/${lat}/${lon}`;
+          const t0 = performance.now();
+          for (;;) {
+            await frames();
+            const c = map.getCenter();
+            const there = Math.abs(map.getZoom() - zoom) < 0.01 && Math.abs(c.lat - lat) < 1e-4 && Math.abs(c.lng - lon) < 1e-4;
+            if (there && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && map.loaded()) break;
+            if (performance.now() - t0 > 10000) break;
+            await new Promise((ok) => setTimeout(ok, 50));
+          }
+          await new Promise((ok) => { const t = setTimeout(ok, 4000); map.once('idle', () => { clearTimeout(t); ok(); }); map.triggerRepaint(); });
+          await frames();
           const c = map.getCenter();
           const layer = expectId != null && map.getLayer(`name-${expectId}`);
           return { zoom: map.getZoom(), lat: c.lat, lon: c.lng, drawn: expectId == null || Boolean(layer && layer.minzoom < 24) };
