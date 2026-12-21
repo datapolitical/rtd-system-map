@@ -234,7 +234,10 @@ try {
         }
         views[id] = { place: place.name, stopRoutes: place.routes, theme, zoom, at, transit: n,
           drawn: drawn.length, counts, extra, zero, spanningZero: spanningZero.map((r) => ({ route: r, extent: Math.round(extent[r]) })),
-          minGap, nameOverlaps };
+          minGap, nameOverlaps,
+          debug: { labelLayers: layers.filter((l) => /number|stack/.test(l.id)).map((l) => l.id).slice(0, 8), labels: found.labels.length,
+            numberLabels: found.labels.filter((l) => /number|stack/.test(l.cls)).length,
+            sample: found.labels.filter((l) => /number|stack/.test(l.cls)).slice(0, 3).map((l) => ({ layer: l.layer, cls: l.cls, text: l.text })) } };
         await session.page.screenshot({ path: `${out}/${id}-${theme}.png` });
         console.log(`${id} ${theme}: ${n} transit, ${drawn.length} routes, ${numbers.length} lists, zero ${zero.length}, spanning-zero ${spanningZero.length}, minGap ${minGap?.d ?? '-'}px, name overlaps ${nameOverlaps.length}`);
       }
