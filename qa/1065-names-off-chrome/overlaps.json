@@ -1,0 +1,228 @@
+{
+ "at": "2026-12-21T08:49:17.554Z",
+ "screen": "qa/1065-names-off-chrome/screen",
+ "count": 13,
+ "findings": [
+  {
+   "view": {
+    "id": "pin-p05-9.7",
+    "zoom": 9.7,
+    "lat": 39.813,
+    "lon": -104.9
+   },
+   "cls": "letter-chip",
+   "hidden": 0.684,
+   "control": "#credit",
+   "text": "68% of \"T\" is hidden by #credit.",
+   "link": "/?theme=dark#9.70/39.81300/-104.90000",
+   "crop": "overlaps/01-pin-p05-9.7-letter-chip.png",
+   "pair": "overlaps/pair-01-pin-p05-9.7-letter-chip.png",
+   "verdict": "acceptable",
+   "reason": "A line-end chip behind the credit text at the screen's bottom edge. On the whole-district sheet the chip is deliberately kept at its station even when its name is dropped (#925), and the line stays drawn and pickable; only a rim of the disc shows between the credit words, not a letter that could be misread, and a pan brings it clear."
+  },
+  {
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "cls": "express-shield",
+   "hidden": 0.97,
+   "control": "#live-controls",
+   "text": "97% of \"express-shield\" is hidden by #live-controls.",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "crop": "overlaps/02-pin-p05-cc-express-shield.png",
+   "pair": "overlaps/pair-02-pin-p05-cc-express-shield.png",
+   "verdict": "acceptable",
+   "reason": "A basemap expressway shield, 97% hidden by the Live pill. It is ground decoration, not transit information, nothing partial is legible, and it returns on pan."
+  },
+  {
+   "view": {
+    "id": "pin-p05-wm",
+    "zoom": 11.1,
+    "lat": 39.727,
+    "lon": -104.99
+   },
+   "cls": "freeway",
+   "hidden": 0.772,
+   "control": "#finder",
+   "text": "77% of \"freeway\" is hidden by #finder.",
+   "link": "/?theme=dark#11.10/39.72700/-104.99000",
+   "crop": "overlaps/03-pin-p05-wm-freeway.png",
+   "pair": "overlaps/pair-03-pin-p05-wm-freeway.png",
+   "verdict": "acceptable",
+   "reason": "A basemap freeway name under the search bar (77% hidden). Ground decoration, not what a rider acts on; the search bar is translucent and the name returns on pan."
+  },
+  {
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "cls": "freeway",
+   "hidden": 0.843,
+   "control": "#live-controls",
+   "text": "84% of \"freeway\" is hidden by #live-controls.",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "crop": "overlaps/04-pin-p05-cc-freeway.png",
+   "pair": "overlaps/pair-04-pin-p05-cc-freeway.png",
+   "verdict": "acceptable",
+   "reason": "A basemap freeway name under the Live pill (84% hidden). Same as the search-bar case: decoration, no transit information lost."
+  },
+  {
+   "view": {
+    "id": "pin-p05-wm",
+    "zoom": 11.1,
+    "lat": 39.727,
+    "lon": -104.99
+   },
+   "cls": "letter",
+   "hidden": 0.997,
+   "control": "#live-controls",
+   "text": "100% of \"B\" is hidden by #live-controls.",
+   "link": "/?theme=dark#11.10/39.72700/-104.99000",
+   "crop": "overlaps/05-pin-p05-wm-letter.png",
+   "pair": "overlaps/pair-05-pin-p05-wm-letter.png",
+   "verdict": "acceptable",
+   "reason": "A line-end letter chip, 100% under the Live pill. The rider loses the chip, not a station name: the line is still drawn and tappable, the key names it, and nothing partial is served. The project rule only makes station names faults (qa/screen/config.mjs, control.faultClasses)."
+  },
+  {
+   "view": {
+    "id": "pin-p05-wm",
+    "zoom": 11.1,
+    "lat": 39.727,
+    "lon": -104.99
+   },
+   "cls": "letter",
+   "hidden": 0.855,
+   "control": "#steps",
+   "text": "86% of \"C\" is hidden by #steps.",
+   "link": "/?theme=dark#11.10/39.72700/-104.99000",
+   "crop": "overlaps/06-pin-p05-wm-letter.png",
+   "pair": "overlaps/pair-06-pin-p05-wm-letter.png",
+   "verdict": "acceptable",
+   "reason": "A letter chip 86% under the zoom buttons. Only the disc rim shows; no wrong letter is legible, and the line stays drawn. Same rule as the other chips."
+  },
+  {
+   "view": {
+    "id": "pin-p05-eng",
+    "zoom": 11.1,
+    "lat": 39.758,
+    "lon": -104.99
+   },
+   "cls": "letter",
+   "hidden": 1,
+   "control": "#locate-wrap",
+   "text": "100% of \"C\" is hidden by #locate-wrap.",
+   "link": "/?theme=dark#11.10/39.75800/-104.99000",
+   "crop": "overlaps/07-pin-p05-eng-letter.png",
+   "pair": "overlaps/pair-07-pin-p05-eng-letter.png",
+   "verdict": "acceptable",
+   "reason": "A letter chip fully under the locate button. Nothing partial is shown; the line is still drawn and the chip returns on pan. Same rule as the other chips."
+  },
+  {
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "cls": "letter",
+   "hidden": 0.962,
+   "control": "#key-toggle",
+   "text": "96% of \"E\" is hidden by #key-toggle.",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "crop": "overlaps/08-pin-p06-11.9-letter.png",
+   "pair": "overlaps/pair-08-pin-p06-11.9-letter.png",
+   "verdict": "acceptable",
+   "reason": "A letter chip 96% under the Key pill. Effectively fully hidden, no misleading fragment, the line stays drawn. Same rule as the other chips."
+  },
+  {
+   "view": {
+    "id": "pin-p06-11.9",
+    "zoom": 11.9,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "cls": "letter",
+   "hidden": 0.845,
+   "control": "#live-controls",
+   "text": "85% of \"G\" is hidden by #live-controls.",
+   "link": "/?theme=dark#11.90/39.75430/-105.00180",
+   "crop": "overlaps/09-pin-p06-11.9-letter.png",
+   "pair": "overlaps/pair-09-pin-p06-11.9-letter.png",
+   "verdict": "acceptable",
+   "reason": "A letter chip 85% under the Network pill: the visible part is the disc beside the pill, not the letter. Same rule as the other chips."
+  },
+  {
+   "view": {
+    "id": "pin-p05-cc",
+    "zoom": 11.1,
+    "lat": 39.745,
+    "lon": -104.99
+   },
+   "cls": "letter",
+   "hidden": 1,
+   "control": "#finder",
+   "text": "100% of \"N\" is hidden by #finder.",
+   "link": "/?theme=dark#11.10/39.74500/-104.99000",
+   "crop": "overlaps/10-pin-p05-cc-letter.png",
+   "pair": "overlaps/pair-10-pin-p05-cc-letter.png",
+   "verdict": "acceptable",
+   "reason": "A letter chip fully under the search bar. Nothing partial is shown; the line is still drawn and pickable. Same rule as the other chips."
+  },
+  {
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "cls": "freeway",
+   "hidden": 0.993,
+   "control": "#finder",
+   "text": "99% of \"freeway\" is hidden by #finder.",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "crop": "overlaps/11-pin-p06-12.85-freeway.png",
+   "pair": "overlaps/pair-11-pin-p06-12.85-freeway.png",
+   "verdict": "acceptable",
+   "reason": "A basemap freeway name 99% under the search bar. Ground decoration, effectively hidden, returns on pan."
+  },
+  {
+   "view": {
+    "id": "pin-p06-12.85",
+    "zoom": 12.85,
+    "lat": 39.7543,
+    "lon": -105.0018
+   },
+   "cls": "letter",
+   "hidden": 0.923,
+   "control": "#locate-wrap",
+   "text": "92% of \"C\" is hidden by #locate-wrap.",
+   "link": "/?theme=dark#12.85/39.75430/-105.00180",
+   "crop": "overlaps/12-pin-p06-12.85-letter.png",
+   "pair": "overlaps/pair-12-pin-p06-12.85-letter.png",
+   "verdict": "acceptable",
+   "reason": "A letter chip 92% under the locate button. Only the rim shows, the line stays drawn. Same rule as the other chips."
+  },
+  {
+   "view": {
+    "id": "pin-p05-osage",
+    "zoom": 12.85,
+    "lat": 39.7628,
+    "lon": -104.999
+   },
+   "cls": "letter",
+   "hidden": 0.875,
+   "control": "#steps",
+   "text": "88% of \"E\" is hidden by #steps.",
+   "link": "/?theme=dark#12.85/39.76280/-104.99900",
+   "crop": "overlaps/13-pin-p05-osage-letter.png",
+   "pair": "overlaps/pair-13-pin-p05-osage-letter.png",
+   "verdict": "acceptable",
+   "reason": "A letter chip 88% under the zoom buttons. Only the rim shows, the line stays drawn. Same rule as the other chips."
+  }
+ ]
+}
