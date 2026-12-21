@@ -55,6 +55,7 @@ it. To add a find:
 
 1. Freeze the build it was seen on, if it is not already (below).
 2. `node qa/recall/capture.mjs --url <preview> --view z/lat/lon --theme dark --out qa/.scratch/recall/x.png --grid`
+   (the current sheet map; a Classic-only server is refused)
 3. Read the fault's pixels off the grid; add a pin to `pins.mjs`; run `node qa/recall/pins.mjs`.
 
 **Planted faults** (`plant.mjs`): the newest frozen build's own data, broken

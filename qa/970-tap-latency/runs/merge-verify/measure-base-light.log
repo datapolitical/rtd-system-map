@@ -1,0 +1,94 @@
+[19:23:38] serving public/ on 8788
+[19:23:38] launching chromium (real GPU)
+[19:23:38] context ready, cpu 4x, theme light
+[19:23:38] navigating
+[19:23:39] load complete after 2 taps (0.646s); tapping just after
+[19:23:47] taps done; settling
+[19:23:53] stopping profile and reading the record
+[19:23:53] record written to /Users/myagent/mac-jobs.noindex/2260/wt/qa/.scratch/970-merge/run-base-light.json
+{
+ "cpu": 4,
+ "theme": "light",
+ "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+ "loadAt": 2278.4,
+ "taps": 12,
+ "tapInputDelay": {
+  "duringLoad": {
+   "n": 21,
+   "median": 118.1,
+   "p90": 220.2,
+   "worst": 237.1
+  },
+  "justAfterLoad": {
+   "n": 9,
+   "median": 571.7,
+   "p90": 757.8,
+   "worst": 757.8
+  }
+ },
+ "longTasks": {
+  "n": 22,
+  "totalMs": 6767,
+  "worst": [
+   "4530.9: 742 ms",
+   "2382.6: 491 ms",
+   "5832.8: 406 ms",
+   "8236: 369 ms",
+   "11902.8: 367 ms",
+   "10324.9: 362 ms",
+   "13419.9: 359 ms",
+   "11084.8: 358 ms"
+  ]
+ },
+ "loaf": {
+  "n": 71,
+  "totalMs": 12526.4,
+  "blockingMs": 6221
+ },
+ "mapClickHandlers": [
+  644.9,
+  654.3,
+  1482.9,
+  1821.9,
+  3246.8,
+  3885.6,
+  7045.7
+ ],
+ "card": [
+  "1065.6 open"
+ ],
+ "marks": [
+  "rtd:main 165.6",
+  "rtd:map-made 272",
+  "rtd:load 2278.4",
+  "rtd:idle 2377.7"
+ ],
+ "topScripts": [
+  "11041 ms (375) vendor /vendor/maplibre-gl.mjs ?",
+  "468 ms (1) ours /js/sheets/first.js au",
+  "278 ms (4) ours /js/sheets/first.js ?",
+  "49 ms (1) ours /js/panel/departures.js ?"
+ ],
+ "topSelf": [
+  "1621.3 ms /vendor/maplibre-gl.mjs Lt",
+  "1086.8 ms /vendor/maplibre-gl.mjs receive",
+  "689.3 ms /vendor/maplibre-gl.mjs Cl",
+  "291.5 ms  (program)",
+  "234.5 ms /vendor/maplibre-gl.mjs (anonymous)",
+  "180.8 ms /vendor/maplibre-gl.mjs Sl",
+  "174.3 ms  (garbage collector)",
+  "134.3 ms /vendor/maplibre-gl.mjs U_",
+  "102.3 ms /vendor/maplibre-gl.mjs e",
+  "90.8 ms /vendor/maplibre-gl.mjs A",
+  "88 ms /vendor/maplibre-gl.mjs parse",
+  "84.3 ms /vendor/maplibre-gl.mjs vl",
+  "71.5 ms /vendor/maplibre-gl.mjs Pt",
+  "62.3 ms /vendor/maplibre-gl.mjs updateBucketOpacities",
+  "49.5 ms /vendor/maplibre-gl.mjs commit",
+  "49.3 ms /vendor/maplibre-gl.mjs _markDuplicates",
+  "48 ms  (idle)",
+  "47 ms /vendor/maplibre-gl.mjs serialize",
+  "45 ms /vendor/maplibre-gl.mjs zu",
+  "39 ms /vendor/maplibre-gl.mjs yl"
+ ]
+}

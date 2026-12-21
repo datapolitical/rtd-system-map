@@ -192,6 +192,12 @@ export const SIZES = {
   // A name whose best spot still sits on this much line is left for a closer sheet.
   nameCrowd: 26,
   nameShorten: 3,
+  // How far a name's text may reach from its station before the reach starts to cost, and what
+  // each px past it costs (#947). A long one-row name reaches far enough that a phone's edge
+  // drops it whole (main.js, namesOffChrome); a two-row form of the same name reaches half as
+  // far, so the cost makes the narrower form win where both are equally clear.
+  nameReach: 100,
+  nameReachCost: 1,
   // What it costs a last station's name to stand beside its bar when the station before is closer than the name is tall.
   nameBeside: 20,
   // A station's other bar this far from its first is named too, so each end of a long station says what it is.
@@ -263,6 +269,20 @@ export const SIZES = {
   // than 100 m from any street. The pull is capped toward the kept street's
   // own line instead of being dropped, so a divided road still middles.
   busPullMetres: 20,
+  // The bus street graph is tidied at a drawing's scale by pixel sizes, which
+  // on the wide drawings come to most of a downtown block: a diagonal street
+  // was folded into the one a block away, corners that are not there were
+  // welded, and the smoothing window was a kilometre wide, so the downtown
+  // grid was drawn at angles the streets do not have (#927). Each is bounded
+  // on the ground where RTD's route guides are drawn, as the pull and
+  // rounding are (#516): the fold and weld stay above the widest divided road
+  // (24 m, streets.mjs) so its carriageways still draw as one line and a
+  // branch can rejoin its source, and below the narrowest downtown block so
+  // two streets are never made one. The rounding radius is capped separately.
+  busFoldMetres: 60,
+  busSnapMetres: 40,
+  busWeldMetres: 30,
+  busRoundRadiusMetres: 30,
   busBridgeMetres: 110,
   busRunMetres: 220,
   busSpeck: 10,
@@ -1157,7 +1177,13 @@ export function stationMarks(stations, lines, sheet, walls = []) {
       return [side(-1), side(1)].map((v) => [c[0] + n[0] * v, c[1] + n[1] * v]);
     });
     const ends = bars[0];
+    const middle = (bar) => lerp(bar[0], bar[1], 0.5);
     marks.push({ id: q.id, name: q.label ?? q.name, hub: !!q.hub, end: !!q.end, lines: q.lines, count: hits.length, ends, span: dist(ends[0], ends[1]), more: bars.slice(1), fat: !!groups[0].fat,
+      // The walk from the station's own mark to each other platform group's, down the
+      // middle of a hall between them where there is one (platforms.mjs, walkAxis):
+      // DESIGN.md, "Platform groups", draws it as a row of dots from zoom 11, where
+      // stations become capsules and a group gets its own mark.
+      walks: sheet.zoom >= 11 ? bars.slice(1).map((bar) => [middle(ends), middle(bar)]) : [],
       // Each bar with the lines that end at it, for its name.
       bars: bars.map((ends, i) => ({ ends, ending: groups[i].ending })) });
   }
@@ -1494,6 +1520,20 @@ export function farEnds(marks) {
  * the sign (labels.mjs, ANCHORS) - or centred on the point when it has no side.
  * Reading order stays left to right whichever side the sign is on.
  */
+/** The disc of a line-letter chip as the eye sees it, casing rim included. */
+export const chipExtent = (r) => 2 * (r + SIZES.nameLetterRim);
+/** The pitch of a row of line-letter chips: the disc as drawn, plus 2 px of air,
+ * so two chips never touch whatever rim their lines carry. */
+export const chipPitch = (r) => chipExtent(r) + 2;
+/** How a name's chips break into balanced rows of at most `most`: 7 -> [4, 3],
+ * 5 -> [3, 2], 3 -> [3]. A long list reads as one compact group, not a line. */
+export function chipRows(count, most = 4) {
+  if (!count) return [];
+  const rows = Math.ceil(count / most);
+  const per = Math.ceil(count / rows);
+  return Array.from({ length: rows }, (_, i) => Math.min(per, count - i * per));
+}
+
 export function signChips(point, count, anchor, r) {
   if (!count) return [];
   const R = r + SIZES.nameLetterRim;
@@ -2002,7 +2042,11 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
               if (gap < rad) { chipHits++; chipCover += rad - gap; }
             }
           }
-          const rawScore = hits * 1000 + chipHits * 1000 + chipCover * 10 + (pointer ? inkedClear(box) : inked(box)) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray;
+          // The text's reach from the station, charged past `nameReach`: a name is kept on a
+          // phone whatever its row of letters does (#947).
+          const far = Math.max(x0 + w - c[0], c[0] - x0, 0);
+          const rawScore = hits * 1000 + chipHits * 1000 + chipCover * 10 + (pointer ? inkedClear(box) : inked(box)) + cost + (reach - 1) * 2 + (crowded ? SIZES.nameBeside : 0) + extraScore + spill(box) * SIZES.nameSpill + graded * SIZES.nameStray
+            + Math.max(0, far - SIZES.nameReach) * SIZES.nameReachCost;
           const score = rawScore + (pref && anchor !== pref ? SIDE_COST : 0);
           // The text stands clear of the arrow, which sits level with its first row.
           const tx = at[0] - pointer * arrowRoom;
@@ -2053,14 +2097,49 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     if (!must && (best.hits || best.chipHits || (minor && best.score >= SIZES.nameCrowd))) continue;
     const finish = (b) => {
       const justify = b.anchor.includes('left') ? 'left' : b.anchor.includes('right') ? 'right' : 'center';
-      // The letters stand under the text, not the arrow.
-      const [x0, x1] = [b.box[0] + (pointer < 0 ? arrowRoom : 0), b.box[2] - (pointer > 0 ? arrowRoom : 0)];
-      const span = row.length * (2 * r + 2) - 2;
-      const left = justify === 'left' ? x0 : justify === 'right' ? x1 - span : (x0 + x1 - span) / 2;
-      const letters = row.map((l, i) => ({ route: l.route, color: l.color, ink: inkOn(l.color), at: [left + r + i * (2 * r + 2), b.box[1] + b.tall + 3 + r] }));
+      // The letters are one compact group beside the text, not a line stretched under it:
+      // balanced rows of at most four, each disc spaced by the size the eye sees (its
+      // casing rim included). The side is the one with the least ink under the group -
+      // below the text on a tie, the side DESIGN.md reads first - so a station in the
+      // middle of its lines (Union Station at every zoom) does not hang its letters on
+      // them, and a name anchored below its mark does not put the row on the mark.
+      // A side that would carry the group past half a phone's width from the station is
+      // used only when no side fits: the group must stay beside the name on the phone,
+      // not run off its edge (Union Station at z12).
+      const extent = chipExtent(r), pitch = chipPitch(r);
+      const shape = chipRows(row.length);
+      const width = shape.length ? Math.max(...shape) * pitch - 2 : 0;
+      const height = shape.length ? shape.length * pitch - 2 : 0;
+      const text = b.textBox;
+      const [cx, cy] = [(text[0] + text[2]) / 2, (text[1] + text[3]) / 2];
+      const gap = 3;
+      const sides = [
+        { cost: 0, origin: [cx - width / 2, text[3] + gap] },
+        { cost: 0.25, origin: [cx - width / 2, text[1] - gap - height] },
+        { cost: 0.5, origin: [text[2] + gap, cy - height / 2] },
+        { cost: 0.75, origin: [text[0] - gap - width, cy - height / 2] },
+      ];
+      const place = (origin) => shape.flatMap((n, i) => {
+        const rowW = n * pitch - 2;
+        const left = origin[0] + (width - rowW) / 2;
+        return Array.from({ length: n }, (_, j) => [left + extent / 2 + j * pitch, origin[1] + extent / 2 + i * pitch]);
+      });
+      const chipBox = ([x, y]) => [x - extent / 2, y - extent / 2, x + extent / 2, y + extent / 2];
+      const scored = row.length ? sides.map((s) => {
+        const pts = place(s.origin);
+        return { pts, reach: Math.max(...pts.map(([x]) => Math.abs(x - c[0]))), score: pts.reduce((sum, p) => { const box = chipBox(p); return sum + inked(box) + 4 * hardInk(box); }, s.cost) };
+      }) : [];
+      const fitting = scored.filter((s) => s.reach <= SIZES.nameScreen / 2);
+      const pool = fitting.length ? fitting : scored;
+      const at = pool.length ? pool.reduce((a, x) => (x.score < a.score ? x : a)).pts : [];
+      const letters = row.map((l, i) => ({ route: l.route, color: l.color, ink: inkOn(l.color), at: at[i] }));
+      // The name's room is its text and the chips where they really stand.
+      const boxes = [text, ...at.map(chipBox)];
+      const box = [Math.min(...boxes.map((x) => x[0])), Math.min(...boxes.map((x) => x[1])),
+        Math.max(...boxes.map((x) => x[2])), Math.max(...boxes.map((x) => x[3]))];
       // The arrow turns to the end itself, clockwise from east in degrees, as MapLibre turns an icon.
       const arrow = b.arrow && { at: b.arrow, turn: Math.round((Math.atan2(mid[1] - b.arrow[1], mid[0] - b.arrow[0]) * 180) / Math.PI) };
-      const result = { text: b.text, box: b.box, textBox: b.textBox, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits, chipHits: b.chipHits,
+      const result = { text: b.text, box, textBox: b.textBox, anchor: b.anchor, offset: b.offset, justify, letters, arrow, hits: b.hits, chipHits: b.chipHits,
         ...(pref && b.anchor !== pref ? { sideWhy: `the side chosen across zooms (${pref}) is not clear here; placed ${b.anchor}` } : {}) };
       return result;
     };
@@ -2079,12 +2158,14 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
     // the name itself is written once. Alone under a bar, the letters move up into the name's row.
     n.railOthers = set.filter((x) => x !== n && x.mark === n.mark).flatMap((x) => x.railAlt);
     // The bare row is this placement's letters moved up into the name's row, across the
-    // text itself. Only keep that move where the row clears the text (with its halo):
-    // otherwise the letters stay under the text, where the name was scored with them.
+    // text itself. Only keep that move where the row first stood below the text (a name
+    // anchored below its mark, or a group set under it) and the move clears the text
+    // (with its halo): otherwise the letters stay where the name was scored with them.
     // A chip never covers its own name's glyphs (#445: the G chip over "CO").
-    n.bare = n.anchor.startsWith('bottom') ? n.letters : (() => {
-      const moved = n.letters.map((l) => ({ ...l, at: [l.at[0], n.box[1] + r] }));
+    n.bare = (() => {
       const text = n.textBox ?? n.box;
+      if (n.anchor.startsWith('bottom') || !n.letters.length || n.letters[0].at[1] < text[3]) return n.letters;
+      const moved = n.letters.map((l) => ({ ...l, at: [l.at[0], n.box[1] + r] }));
       const over = moved.some((l) => l.at[0] + r > text[0] - 2 && l.at[0] - r < text[2] + 2 && l.at[1] + r > text[1] - 2 && l.at[1] - r < text[3] + 2);
       return over ? n.letters : moved;
     })();
@@ -3269,6 +3350,14 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   for (const e of edges) for (const end of [e.path[0], e.path.at(-1)]) met.set(key(end), (met.get(key(end)) ?? 0) + 1);
   const loose = edges.flatMap((e) => [0, 1].map((end) => ({ e, end, p: end ? e.path.at(-1) : e.path[0] }))).filter((x) => met.get(key(x.p)) === 1);
   const reach = Math.max(SIZES.busSpeck, SIZES.busBridgeMetres * perMetre);
+  // A bridge is drawn only where the route really runs between the two ends: if
+  // the guide of a route they share does not pass along it, the bus goes round,
+  // not across, and joining would cut a loop short (#955).
+  const onGuide = (from, to, routes) => {
+    const paths = routes.flatMap((r) => guidePaths.get(r) ?? []);
+    if (!paths.length) return true;
+    return resample([from, to], 1.5).every((p) => paths.some((g) => nearest(g, p).d <= 2.5));
+  };
   const pairs = [];
   for (let i = 0; i < loose.length; i++) for (let j = i + 1; j < loose.length; j++) {
     const [a, b] = [loose[i], loose[j]];
@@ -3276,7 +3365,8 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     const d = dist(a.p, b.p);
     if (d > reach) continue;
     const mine = new Set(a.e.routes.split(' '));
-    if (b.e.routes.split(' ').some((r) => mine.has(r))) pairs.push({ a, b, d });
+    const shared = b.e.routes.split(' ').filter((r) => mine.has(r));
+    if (shared.length && onGuide(a.p, b.p, shared)) pairs.push({ a, b, d });
   }
   const joined = new Set();
   for (const { a, b } of pairs.sort((x, y) => x.d - y.d)) {
@@ -3303,7 +3393,10 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
         if (o === x.e || !o.routes.split(' ').some((r) => mine.has(r))) continue;
         if ([o.path[0], o.path.at(-1)].some((q) => ends.some((p) => dist(p, q) < 1))) continue;
         const hit = nearest(o.path, x.p);
-        if (hit.d <= walkTo && (!best || hit.d < best.d)) best = hit;
+        if (hit.d > walkTo) continue;
+        const shared = [...mine].filter((r) => o.routes.split(' ').includes(r));
+        if (!onGuide(x.p, hit.at, shared)) continue;
+        if (!best || hit.d < best.d) best = hit;
       }
       if (!best) continue;
       // A street that already passes the point it would be led to is there
@@ -3381,6 +3474,19 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // (then the longer) is kept and carries the other's routes. Streets that meet end to end
   // are never folded into each other, so no street gains a gap.
   const cell = mergeDistance(sheet, lat);
+  // The tidies below are pixel sizes, tuned on the close drawings. On the wide
+  // ones they come to most of a downtown block, so folding merges streets a
+  // block apart and welding joins corners that are not there, and the downtown
+  // diagonal grid is drawn at angles it does not have (#927). Bound them on the
+  // ground wherever a route guide says where the bus really runs, as the pull
+  // and rounding already are (#516). Nothing is bounded on the whole-district
+  // drawing, a schematic overview where a downtown block is two pixels and the
+  // merge distance is deliberately large, or when there is no guide to keep
+  // the drawing on the street (the older, looser strip behavior the tests pin).
+  const ground = sheet.whole || !guidePaths.size ? Infinity : perMetre;
+  const foldMax = Math.min(cell, SIZES.busFoldMetres * ground);
+  const snapMax = Math.min(SIZES.busSnap, SIZES.busSnapMetres * ground);
+  const weldMax = SIZES.busWeldMetres * ground;
   // The merge-distance rounding's reach on the ground (#82 stage 3, #516).
   // It was bounded only on the zoom 14-15 drawings, where the cut was
   // measured. On the wide sheets the merge distance is most of a downtown
@@ -3393,6 +3499,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // its corner is smoothed over the full window; the zoom 12 drawing was
   // verified clean at Union Station as it stands (qa/516-chris-view). On
   // the zoom 14-15 drawings the bound is exactly busRoundMetres, as before.
+  const roundRadius = Math.min(cell, SIZES.busRoundRadiusMetres * ground);
   const roundMax = sheet.zoom >= 14 && sheet.zoom <= 15 ? SIZES.busRoundMetres * perMetre
     : (sheet.zoom < 12 || sheet.zoom >= 13) ? Math.max(1, SIZES.busRoundMetres * perMetre)
     : Infinity;
@@ -3416,7 +3523,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
         const d = dist(hit.p, w.p);
         // Beside means abreast: a street that carries on from this one's end is ahead of it, not beside it.
         const ahead = Math.abs((hit.p[0] - w.p[0]) * w.t[0] + (hit.p[1] - w.p[1]) * w.t[1]);
-        if (d <= cell && ahead <= step && Math.abs(hit.t[0] * w.t[0] + hit.t[1] * w.t[1]) > 0.8 && (!best || d < best.d)) best = { ...hit, d };
+        if (d <= foldMax && ahead <= step && Math.abs(hit.t[0] * w.t[0] + hit.t[1] * w.t[1]) > 0.8 && (!best || d < best.d)) best = { ...hit, d };
       }
     }
     return best;
@@ -3540,7 +3647,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     // holds that corner too (else rounding drops the tip of a street drawn out and back, leaving a gap).
     const hold = sheet.streets === 'near' ? 1.6 : 0.5;
     const fixed = path.map((p, i) => (i > 0 && i < path.length - 1 && endsNear(p, hold) ? i : -1)).filter((i) => i > 0);
-    e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), cell, roundMax); return n ? part.slice(1) : part; });
+    e.path = [0, ...fixed].flatMap((from, n) => { const part = rounded(path.slice(from, (n < fixed.length ? fixed[n] : path.length - 1) + 1), roundRadius, roundMax); return n ? part.slice(1) : part; });
     e.len = length(e.path);
     // Where the folded routes start and stop along it, by point (the joined-on tails at either end
     // carry the routes of the point they leave from).
@@ -3559,7 +3666,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
     e.sets.forEach((set, i) => { if (runs.at(-1)?.set === set) runs.at(-1).to = i; else runs.push({ set, from: i, to: i }); });
     if (runs.length === 1) return [{ routes: runs[0].set, path: e.path }];
     // Each piece runs to the first point of the next, so the pieces meet.
-    return runs.map((r, k) => ({ routes: r.set, path: rounded(e.unrounded.slice(r.from, (k + 1 < runs.length ? runs[k + 1].from : r.to) + 1), cell, roundMax) }))
+    return runs.map((r, k) => ({ routes: r.set, path: rounded(e.unrounded.slice(r.from, (k + 1 < runs.length ? runs[k + 1].from : r.to) + 1), roundRadius, roundMax) }))
       .filter((x) => x.path.length > 1);
   };
   // A ring too small to read as one is not drawn: it is the point where its streets meet. A street
@@ -3604,7 +3711,7 @@ export function busStreets(streets, sheet, walls = [], marks = [], lines = [], g
   // from where they run: half round it is its reach at most.
   const ring = Math.min(SIZES.busRing, 2 * keepEnd);
   const separated = [];
-  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, SIZES.busSnap, cell, { onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
+  const tidied = (list) => unjogged(unlooped(unslivered(unringed(noded(list, snapMax, cell, { tight: weldMax, onGap: (join) => separated.push(join), guides: guidePaths }), ring), 5 * SIZES.busRing, SIZES.busSlim, SIZES.busSnap, cell + SIZES.rail[sheet.id], guidePaths, protectedSides), SIZES.busSlim, SIZES.busSpeck), 3 * SIZES.busSlim);
   // How far a point is from the nearest rail line or station bar.
   const inked = [...lines.flatMap((l) => l.paths), ...marks.flatMap((m) => [m.ends, ...(m.more ?? [])])];
   const railOff = (p) => inked.reduce((d, path) => (boxed(path, p, d) ? Math.min(d, nearest(path, p).d) : d), 1e9);
@@ -3759,25 +3866,33 @@ export function unstubbed(streets, sheet, most) {
  * meet at one point. Every later rule reads the drawing by its corners, so it sees what the
  * eye sees: a strip, a ring or a stub is found however the data was cut.
  */
-export function noded(streets, snap, reach = snap, { onGap = null, guides = null } = {}) {
+export function noded(streets, snap, reach = snap, { onGap = null, guides = null, tight = snap } = {}) {
   const paths = streets.map((st) => st.path.map((p) => [...p]));
-  // Ends within `snap` of each other are one corner, at the first of them.
+  // Ends within `snap` of each other are one corner, at the first of them. Beyond `tight`
+  // (a street's scale on the ground) they are one only when they carry a common route: two
+  // unrelated streets a block apart are not a corner, while a branch that rejoins its own
+  // source still is (#927).
   const corners = [];
+  const cornerRoutes = new Map();
+  const routesOf = (si) => new Set(String(streets[si]?.routes ?? '').split(' ').filter(Boolean));
+  const shares = (a, b) => !!a && !!b && [...a].some((r) => b.has(r));
   const cornerAt = (p) => corners.find((c) => Math.abs(c[0] - p[0]) <= snap && Math.abs(c[1] - p[1]) <= snap && dist(c, p) <= snap);
   const near = new Map();
   const cellOf = (p) => `${Math.floor(p[0] / 16)},${Math.floor(p[1] / 16)}`;
   // An end within `snap` of one already welded to a corner joins that corner too, so ends a hair
   // apart in a row are one corner, not two a little more than `snap` apart.
   const welded = new Map();
-  const weld = (p) => {
+  const weld = (p, mine = null) => {
     const [x, y] = [Math.floor(p[0] / 16), Math.floor(p[1] / 16)];
+    const joins = (c) => !mine || dist(c, p) <= tight || shares(cornerRoutes.get(c), mine);
     // The nearest corner, not the first found: an end between two is not taken from the one it is on.
     let best = null;
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const c of near.get(`${x + dx},${y + dy}`) ?? []) if (dist(c, p) <= snap && (!best || dist(c, p) < dist(best, p))) best = c;
-    if (best) return best;
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const w of welded.get(`${x + dx},${y + dy}`) ?? []) if (dist(w.p, p) <= snap && dist(w.c, p) <= 2 * snap) return w.c;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const c of near.get(`${x + dx},${y + dy}`) ?? []) if (dist(c, p) <= snap && joins(c) && (!best || dist(c, p) < dist(best, p))) best = c;
+    if (best) { if (mine) for (const r of mine) cornerRoutes.get(best).add(r); return best; }
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const w of welded.get(`${x + dx},${y + dy}`) ?? []) if (dist(w.p, p) <= snap && dist(w.c, p) <= 2 * snap && joins(w.c)) { if (mine) for (const r of mine) cornerRoutes.get(w.c).add(r); return w.c; }
     const c = [...p];
     near.set(cellOf(c), [...(near.get(cellOf(c)) ?? []), c]);
+    cornerRoutes.set(c, new Set(mine));
     corners.push(c);
     return c;
   };
@@ -3786,18 +3901,19 @@ export function noded(streets, snap, reach = snap, { onGap = null, guides = null
   // read after a nearer corner exists, another for the next, and the links between them (each short,
   // each seeming to start and end at one corner) are all dropped, leaving a hole in the street.
   const placed = new Map();
-  const weldEnd = (p) => {
+  const weldEnd = (p, mine) => {
     const at = `${p[0]},${p[1]}`;
     if (placed.has(at)) return placed.get(at);
-    const c = weld(p);
+    const c = weld(p, mine);
     welded.set(cellOf(p), [...(welded.get(cellOf(p)) ?? []), { p: [...p], c }]);
     placed.set(at, c);
     return c;
   };
-  for (const path of paths) {
-    path[0] = weldEnd(path[0]);
-    path[path.length - 1] = weldEnd(path.at(-1));
-  }
+  paths.forEach((path, si) => {
+    const mine = routesOf(si);
+    path[0] = weldEnd(path[0], mine);
+    path[path.length - 1] = weldEnd(path.at(-1), mine);
+  });
   // Snapping can move originally neighboring ends to different, distant corners. Keep
   // their join when they carry the same service: a chain of short links must not become
   // a hole just because its two sides reached different bounded clusters of ends.
@@ -6013,6 +6129,10 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     }
   }
   for (const m of marks) {
+    // The walk between a station's platform groups: a row of dots from mark to mark,
+    // so two marks read as one station and a hall between them is not a blank slab
+    // (DESIGN.md, "Platform groups").
+    for (const [a, b] of m.walks ?? []) features.push(feature({ kind: 'walk' }, { type: 'LineString', coordinates: [back(a), back(b)] }));
     const properties = { kind: 'station', shape: 'bar', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines };
     // A bar is drawn as a short round-ended line; a single stop is a bar of no length: a dot.
     for (const [i, [a, b]] of [m.ends, ...m.more].entries()) {
@@ -6056,40 +6176,46 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
       const attachment = rail && !place.arrow ? rail.attach(n.at, String(m.lines).split(' ')) : { center: n.at, shift: [0, 0] };
       // The measured box follows the chips as drawn (held, below): an end station's
       // row is its line-end sign, or centred on the station across its end.
-      const rowCx = place.letters.length ? place.letters.reduce((s, b) => s + b.at[0], 0) / place.letters.length : 0;
-      const rowCy = place.letters.length ? place.letters.reduce((s, x) => s + x.at[1], 0) / place.letters.length : 0;
       const chip = SIZES.nameLetter[sheet.id];
-      const step = 2 * (chip + SIZES.nameLetterRim) + 2;
-      // A row of n chips about `c`, at the drawn spacing.
-      const spread = (c, i, n) => [c[0] + (i - (n - 1) / 2) * step, c[1]];
       const signRow = m.end && place.letters.length && sheet.whole
         ? signChips(attachment.center, place.letters.length, signSides?.get(m.id), chip) : null;
-      const signAt = (i) => (signRow && i < signRow.length ? signRow[i] : spread(attachment.center, i, place.letters.length));
+      const signAt = (i) => signRow[i];
       // The chips as drawn (held, below): the end sign on its side, unless that would
-      // lay the row over the name's text, in which case they stay under it (#547).
+      // lay the row over the name's text, in which case they stay where the name was
+      // scored with them (#547). On the closer sheets there is no end sign: the name's
+      // own row is the only row, so it is never re-centred on the station behind it.
       const textBox = (() => { const tb = place.textBox ?? place.box; return [tb[0] - 2, tb[1] - 2, tb[2] + 2, tb[3] + 2]; })();
-      const overText = m.end && place.letters.length && place.letters.some((b, i) => { const c = signAt(i); return c[0] + chip > textBox[0] && c[0] - chip < textBox[2] && c[1] + chip > textBox[1] && c[1] - chip < textBox[3]; });
-      const chipAt = (b, i) => (m.end && place.letters.length ? (overText ? spread([rowCx, rowCy], i, place.letters.length) : signAt(i)) : b.at);
-      const reach = [place.box, ...place.letters.map((b, i) => { const c = chipAt(b, i); return [c[0] - chip, c[1] - chip, c[0] + chip, c[1] + chip]; })];
+      const overText = signRow && place.letters.some((b, i) => { const c = signAt(i); return c[0] + chip > textBox[0] && c[0] - chip < textBox[2] && c[1] + chip > textBox[1] && c[1] - chip < textBox[3]; });
+      const chipAt = (b, i) => (signRow && !overText ? signAt(i) : b.at);
+      const chipR = chip + SIZES.nameLetterRim;
+      const reach = [place.box, ...place.letters.map((b, i) => { const c = chipAt(b, i); return [c[0] - chipR, c[1] - chipR, c[0] + chipR, c[1] + chipR]; })];
       const bx = [Math.min(...reach.map((b) => b[0])) - n.at[0], Math.min(...reach.map((b) => b[1])) - n.at[1], Math.max(...reach.map((b) => b[2])) - n.at[0], Math.max(...reach.map((b) => b[3])) - n.at[1]].map(fixed).join(',');
+      // The words alone, without the row of letters below them: the page keeps a name on the
+      // screen by this box, so a long terminus row at a phone's edge does not take the name
+      // with it (#947, Union Station at the z14 hub). The row is still in `bx` for its chips.
+      // Like `bx`, it is the measured box without the halo air the page adds.
+      const words = place.textBox ?? place.box;
+      const tx = [words[0] - n.at[0], words[1] - n.at[1], words[2] - n.at[0], words[3] - n.at[1]].map(fixed).join(',');
       const nameSize = n.minor ? SIZES.nameMinor : SIZES.name[sheet.id];
       const offset = rail ? place.offset.map((v, i) => v + attachment.shift[i] / nameSize) : place.offset;
       features.push(feature({ kind: 'station', shape: 'name', id: m.id, name: m.name, hub: m.hub, end: m.end, lines: m.lines, minor: n.minor, text: place.text, anchor: place.anchor, side: place.anchor, offset, justify: place.justify, nid,
         ...((place.sideWhy ?? (k === 0 ? n.sideWhy : null)) ? { sideWhy: place.sideWhy ?? n.sideWhy } : {}),
-        bx: rail ? bx.split(',').map((v, i) => fixed(Number(v) + attachment.shift[i % 2])).join(',') : bx, ...tag },
+        bx: rail ? bx.split(',').map((v, i) => fixed(Number(v) + attachment.shift[i % 2])).join(',') : bx,
+        tx: rail ? tx.split(',').map((v, i) => fixed(Number(v) + attachment.shift[i % 2])).join(',') : tx, ...tag },
         { type: 'Point', coordinates: back(attachment.center) }));
       // On the whole district a name's letters are held to it in pixels, at its station: the page
       // rests that sheet closer than it is drawn on a wider screen (#152, main.js), and a letter
       // placed on the ground would drift off its name there. `px` places the disc, `em` its letter
       // (in the letter's own size), and `held` marks it (style.js: letter-chip).
       const held = (b, row = [b], i = 0) => {
-        // A line-end station's chip is the end sign: one row as wide as the discs
-        // are drawn, set just past the end on the side the build chose for it
-        // (labels.mjs), so no chip sits on the line or its tick and no two
-        // overlap (#924). Where the sign would lie over the name's own text,
-        // the row stays where the name was scored with it, under the text
-        // (#547); with no side, it is centred on the station (#523/#536).
-        const at = m.end ? (overText ? spread([rowCx, rowCy], i, row.length) : signAt(i)) : b.at;
+        // A line-end station's chip is the end sign on the whole district: one row as
+        // wide as the discs are drawn, set just past the end on the side the build
+        // chose for it (labels.mjs), so no chip sits on the line or its tick and no two
+        // overlap (#924). Where the sign would lie over the name's own text, the row
+        // stays where the name was scored with it (#547). On the closer sheets there is
+        // no end sign: the name's own row stands where it was scored, never re-centred
+        // on the station behind it.
+        const at = signRow && !overText ? signRow[i] : b.at;
         const d = at.map((v, k) => v - attachment.center[k]);
         const size = SIZES.nameLetter[sheet.id] * SIZES.letterText;
         return { held: true, px: d.map(fixed), em: [d[0] / size, d[1] / size + SIZES.letterLift].map((v) => Math.round(v * 1000) / 1000) };

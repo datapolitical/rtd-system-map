@@ -12,7 +12,7 @@
 //
 // Nothing here names RTD's network: every label comes from the built drawing, and
 // every size and offset comes from SIZES and the page's own style constants.
-import { SIZES, toPx, toLonLat, busWide } from './sheets.mjs';
+import { SIZES, toPx, toLonLat, busWide, chipExtent } from './sheets.mjs';
 import { textWidth } from '../glyphs.mjs';
 import { NUMBER_SIZE, PLACE_MAJOR_RANK, ROUTE_END, ROW_HEIGHT, numberOffset, sample } from '../../public/js/sheets/style.js';
 import { END_SIDES, NEAR_END_METRES, NEAR_END_PX, endMetresPerPx, endsKey, routeEnd, routeEndFeatures } from '../../public/js/sheets/route-ends.js';
@@ -330,7 +330,7 @@ export function planEntries({ id: sheetId, zoom, features }) {
       out.push({
         kind: 'station-letter', key: `station-letter:${own.key}:${p.route}`, text: p.route, font: FONT.name,
         anchor: own.at, centre, angle: 0, size: nameLetter * SIZES.letterText,
-        room: [2 * nameLetter, 2 * nameLetter], partOf: own.key,
+        room: [chipExtent(nameLetter), chipExtent(nameLetter)], partOf: own.key,
       });
     }
     // A line's letter on its disc.

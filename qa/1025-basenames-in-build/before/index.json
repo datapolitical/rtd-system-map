@@ -1,0 +1,93 @@
+{
+  "label": "before",
+  "results": [
+    {
+      "name": "denver-z8.75-light.png",
+      "place": "denver",
+      "zoom": 8.75,
+      "theme": "light",
+      "places": [
+        "LAKEWOOD",
+        "PARKER"
+      ],
+      "transit": 2647,
+      "placeLayers": 16,
+      "rendered": 4087,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "aurora-z8.75-light.png",
+      "place": "aurora",
+      "zoom": 8.75,
+      "theme": "light",
+      "places": [
+        "PARKER"
+      ],
+      "transit": 2355,
+      "placeLayers": 16,
+      "rendered": 3737,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "denver-z8.75-dark.png",
+      "place": "denver",
+      "zoom": 8.75,
+      "theme": "dark",
+      "places": [
+        "LAKEWOOD",
+        "PARKER"
+      ],
+      "transit": 2509,
+      "placeLayers": 16,
+      "rendered": 3949,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    },
+    {
+      "name": "aurora-z8.75-dark.png",
+      "place": "aurora",
+      "zoom": 8.75,
+      "theme": "dark",
+      "places": [
+        "PARKER"
+      ],
+      "transit": 2217,
+      "placeLayers": 16,
+      "rendered": 3599,
+      "sources": [
+        "ground",
+        "ground-0",
+        "keep-off-controls",
+        "sheet-0"
+      ]
+    }
+  ],
+  "themeErrors": {
+    "light": [
+      "warning: [.WebGL-0x10c02a27700]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: [.WebGL-0x10c02a27700]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "dark": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+}

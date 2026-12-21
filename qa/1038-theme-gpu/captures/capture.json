@@ -1,0 +1,357 @@
+{
+ "at": "2026-12-21T04:25:14.040Z",
+ "view": {
+  "lat": 39.747,
+  "lon": -104.993,
+  "zoom": 14
+ },
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "dpr": 3,
+ "cpu": 4,
+ "gpuArgs": [
+  "--use-angle=metal",
+  "--ignore-gpu-blocklist",
+  "--enable-gpu-rasterization"
+ ],
+ "builds": {
+  "before": {
+   "root": "qa/.scratch/1038/before/public",
+   "switches": [
+    {
+     "from": "light",
+     "to": "dark",
+     "transitBefore": 840,
+     "transitAfter": 815,
+     "frames": [
+      {
+       "frame": 0,
+       "changed": 998,
+       "max": 163,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 1,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 2,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 3,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 4,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 5,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      }
+     ],
+     "back": null,
+     "themeAfter": "dark"
+    },
+    {
+     "from": "dark",
+     "to": "light",
+     "transitBefore": 840,
+     "transitAfter": 840,
+     "frames": [
+      {
+       "frame": 0,
+       "changed": 999,
+       "max": 171,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 1,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 2,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 3,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 4,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 5,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      }
+     ],
+     "back": {
+      "changed": 0,
+      "max": 0,
+      "total": 2962440,
+      "note": "switched back to light vs the light page before any switch"
+     },
+     "themeAfter": "light"
+    }
+   ],
+   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+   "darkVsFresh": {
+    "changed": 0,
+    "max": 0,
+    "total": 2962440
+   }
+  },
+  "head": {
+   "root": "public",
+   "switches": [
+    {
+     "from": "light",
+     "to": "dark",
+     "transitBefore": 840,
+     "transitAfter": 815,
+     "frames": [
+      {
+       "frame": 0,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 1,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 2,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 3,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 4,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      },
+      {
+       "frame": 5,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        15,
+        21,
+        30
+       ]
+      }
+     ],
+     "back": null,
+     "themeAfter": "dark"
+    },
+    {
+     "from": "dark",
+     "to": "light",
+     "transitBefore": 840,
+     "transitAfter": 840,
+     "frames": [
+      {
+       "frame": 0,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 1,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 2,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 3,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 4,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      },
+      {
+       "frame": 5,
+       "changed": 0,
+       "max": 0,
+       "total": 2962440,
+       "patch": [
+        244,
+        242,
+        238
+       ]
+      }
+     ],
+     "back": {
+      "changed": 1090,
+      "max": 245,
+      "total": 2962440,
+      "note": "switched back to light vs the light page before any switch"
+     },
+     "themeAfter": "light"
+    }
+   ],
+   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+   "darkVsFresh": {
+    "changed": 0,
+    "max": 0,
+    "total": 2962440
+   }
+  }
+ }
+}

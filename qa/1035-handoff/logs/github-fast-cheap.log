@@ -1,0 +1,157 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [phone-light] › qa/checks/zz-1035-handoff.spec.mjs:17:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame
+[phone-light] › qa/checks/zz-1035-handoff.spec.mjs:17:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame
+1035 [light] SWEEP frames=11
+
+1035 [light] SWEEP_FRAME {"zoom":9.322,"active":0,"target":0,"needed":[0,1],"best":null,"atEdge":false,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0"},"features":2422,"sources":["sheet-0"],"ink":462}
+
+1035 [light] SWEEP_FRAME {"zoom":12.654,"active":0,"target":2,"needed":[0,2,2.5,1],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","2":"gU0/4 sU0/4 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"features":656,"sources":["sheet-1"],"ink":185}
+
+1035 [light] SWEEP_FRAME {"zoom":13.027,"active":1,"target":2.5,"needed":[1,2.5,0,2,3],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","2":"gU0/4 sU0/4 r-0/0","3":"gU0/4 sU0/1 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"features":563,"sources":["sheet-1"],"ink":243}
+
+1035 [light] SWEEP_FRAME {"zoom":13.492,"active":1,"target":2.5,"needed":[1,2.5,0,2,3],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","2":"gU0/4 sU0/4 r-0/0","3":"gU0/4 sU0/1 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"ink":231}
+
+1035 [light] SWEEP_FRAME {"zoom":13.854,"active":1,"target":2.5,"needed":[1,2.5,0,3],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"ink":197}
+
+1035 [light] SWEEP_FRAME {"zoom":14.344,"active":1,"target":3,"needed":[1,3,0,2.5,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","2.5":"gU0/6 sU0/2 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"features":206,"sources":["sheet-1"],"ink":162}
+
+1035 [light] SWEEP_FRAME {"zoom":14.743,"active":1,"target":3,"needed":[1,3,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"ink":139}
+
+1035 [light] SWEEP_FRAME {"zoom":15.078,"active":1,"target":3.5,"needed":[1,3.5,0,3,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","4":"gU0/1 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"features":124,"sources":["sheet-1"],"ink":120}
+
+1035 [light] SWEEP_FRAME {"zoom":15.565,"active":1,"target":3.5,"needed":[1,3.5,0,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","4":"gU0/1 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"ink":123}
+
+1035 [light] SWEEP_FRAME {"zoom":16.021,"active":1,"target":4,"needed":[1,4,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","4":"gU0/1 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"features":70,"sources":["sheet-1"],"ink":110}
+
+1035 [light] SWEEP_FRAME {"zoom":16.398,"active":1,"target":4,"needed":[1,4,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","4":"gU0/1 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"ink":105}
+
+1035 [light] SETTLED_Z16 {"zoom":16,"active":4,"target":4,"needed":[4,0,3.5],"best":null,"atEdge":true,"rest":4,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","4":"gU1/1 sU1/1 r-0/0","3.5":"gU2/2 sU2/2 r-0/0"},"features":121,"sources":["sheet-4"],"label":"settled-z16"}
+
+1035 [light] STEP {"zoom":10,"active":1,"target":1,"needed":[1,0],"best":null,"atEdge":true,"rest":1,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0"},"features":2697,"sources":["sheet-1"],"label":"step-z10","expected":1}
+
+1035 [light] STEP {"zoom":11,"active":1.5,"target":1.5,"needed":[1.5,1],"best":null,"atEdge":true,"rest":1.5,"settling":null,"tiles":{"1":"gU6/6 sU6/6 r-0/0","1.5":"gU4/4 sU4/4 r-0/0"},"features":2116,"sources":["sheet-1.5"],"label":"step-z11","expected":1.5}
+
+1035 [light] STEP {"zoom":12,"active":2,"target":2,"needed":[2,1.5],"best":null,"atEdge":true,"rest":2,"settling":null,"tiles":{"2":"gU4/4 sU4/4 r-0/0","1.5":"gU4/4 sU4/4 r-0/0"},"features":1698,"sources":["sheet-2"],"label":"step-z12","expected":2}
+
+1035 [light] STEP {"zoom":13,"active":2.5,"target":2.5,"needed":[2.5,0,2],"best":null,"atEdge":true,"rest":2.5,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","2":"gU4/4 sU4/4 r-0/0","2.5":"gU6/6 sU2/2 r-0/0"},"features":1287,"sources":["sheet-2.5"],"label":"step-z13","expected":2.5}
+
+1035 [light] STEP {"zoom":14,"active":3,"target":3,"needed":[3,2.5],"best":null,"atEdge":true,"rest":3,"settling":null,"tiles":{"3":"gU4/4 sU1/1 r-0/0","2.5":"gU6/6 sU2/2 r-0/0"},"features":579,"sources":["sheet-3"],"label":"step-z14","expected":3}
+
+1035 [light] STEP {"zoom":15,"active":3.5,"target":3.5,"needed":[3.5,0,3],"best":null,"atEdge":true,"rest":3.5,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","3":"gU4/4 sU1/1 r-0/0","3.5":"gU2/2 sU2/2 r-0/0"},"features":293,"sources":["sheet-3.5"],"label":"step-z15","expected":3.5}
+
+1035 [light] STEP {"zoom":16,"active":4,"target":4,"needed":[4,0,3.5],"best":null,"atEdge":true,"rest":4,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","4":"gU1/1 sU1/1 r-0/0","3.5":"gU2/2 sU2/2 r-0/0"},"features":120,"sources":["sheet-4"],"label":"step-z16","expected":4}
+
+1035 [light] SUMMARY frames=11 noInk=0 checkpoints=6 noFeatures=0 active=0,1
+
+[2/2] [phone-dark] › qa/checks/zz-1035-handoff.spec.mjs:17:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame
+[phone-dark] › qa/checks/zz-1035-handoff.spec.mjs:17:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame
+1035 [dark] SWEEP frames=16
+
+1035 [dark] SWEEP_FRAME {"zoom":9,"active":0,"target":0,"needed":[0,1],"best":null,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0"},"features":2553,"sources":["sheet-0"],"ink":418}
+
+1035 [dark] SWEEP_FRAME {"zoom":11.989,"active":0,"target":1.5,"needed":[0,1.5,2,1],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","2":"gU0/4 sU0/4 r-0/0","1.5":"gU0/4 sU0/4 r-0/0"},"features":772,"sources":["sheet-1"],"ink":166}
+
+1035 [dark] SWEEP_FRAME {"zoom":12.313,"active":1,"target":2,"needed":[1,2,0,1.5,2.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","2":"gU0/4 sU0/4 r-0/0","1.5":"gU0/4 sU0/4 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"features":722,"sources":["sheet-1"],"ink":261}
+
+1035 [dark] SWEEP_FRAME {"zoom":12.609,"active":1,"target":2,"needed":[1,2,0,2.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","2":"gU0/4 sU0/4 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"ink":266}
+
+1035 [dark] SWEEP_FRAME {"zoom":12.92,"active":1,"target":2,"needed":[1,2,0,2.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","2":"gU0/4 sU0/4 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"ink":248}
+
+1035 [dark] SWEEP_FRAME {"zoom":13.322,"active":1,"target":2.5,"needed":[1,2.5,0,2,3],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","2":"gU0/4 sU0/4 r-0/0","3":"gU0/4 sU0/1 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"features":416,"sources":["sheet-1"],"ink":223}
+
+1035 [dark] SWEEP_FRAME {"zoom":13.684,"active":1,"target":2.5,"needed":[1,2.5,0,3],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"ink":190}
+
+1035 [dark] SWEEP_FRAME {"zoom":13.943,"active":1,"target":2.5,"needed":[1,2.5,0,3],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","2.5":"gU0/6 sU0/2 r-0/0"},"ink":176}
+
+1035 [dark] SWEEP_FRAME {"zoom":14.376,"active":1,"target":3,"needed":[1,3,0,2.5,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","2.5":"gU0/6 sU0/2 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"features":179,"sources":["sheet-1"],"ink":148}
+
+1035 [dark] SWEEP_FRAME {"zoom":14.753,"active":1,"target":3,"needed":[1,3,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"ink":137}
+
+1035 [dark] SWEEP_FRAME {"zoom":14.989,"active":1,"target":3,"needed":[1,3,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"ink":127}
+
+1035 [dark] SWEEP_FRAME {"zoom":15.218,"active":1,"target":3.5,"needed":[1,3.5,0,3,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","3":"gU0/4 sU0/1 r-0/0","4":"gU0/1 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"features":98,"sources":["sheet-1"],"ink":117}
+
+1035 [dark] SWEEP_FRAME {"zoom":15.538,"active":1,"target":3.5,"needed":[1,3.5,0,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","4":"gU0/1 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"ink":103}
+
+1035 [dark] SWEEP_FRAME {"zoom":15.772,"active":1,"target":3.5,"needed":[1,3.5,0,4],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","4":"gU0/1 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"ink":108}
+
+1035 [dark] SWEEP_FRAME {"zoom":16.026,"active":1,"target":4,"needed":[1,4,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","4":"gU0/1 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"features":61,"sources":["sheet-1"],"ink":105}
+
+1035 [dark] SWEEP_FRAME {"zoom":16.241,"active":1,"target":4,"needed":[1,4,0,3.5],"best":1,"atEdge":true,"rest":null,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0","4":"gU0/1 sU0/1 r-0/0","3.5":"gU0/2 sU0/2 r-0/0"},"ink":102}
+
+1035 [dark] SETTLED_Z16 {"zoom":16,"active":4,"target":4,"needed":[4,3.5],"best":null,"atEdge":true,"rest":4,"settling":null,"tiles":{"4":"gU1/1 sU1/1 r-0/0","3.5":"gU2/2 sU2/2 r-0/0"},"features":118,"sources":["sheet-4"],"label":"settled-z16"}
+
+PAGE ERROR (phone-dark):
+TypeError: Cannot read properties of undefined (reading 'updateData')
+    at Bk (http://127.0.0.1:8788/vendor/maplibre-gl.mjs:5:649560)
+    at qN (http://127.0.0.1:8788/vendor/maplibre-gl.mjs:849:24751)
+    at Object.VN [as symbol] (http://127.0.0.1:8788/vendor/maplibre-gl.mjs:849:20292)
+    at e.renderLayer (http://127.0.0.1:8788/vendor/maplibre-gl.mjs:849:67252)
+    at e.render (http://127.0.0.1:8788/vendor/maplibre-gl.mjs:849:66276)
+    at PR._render (http://127.0.0.1:8788/vendor/maplibre-gl.mjs:849:220655)
+    at http://127.0.0.1:8788/vendor/maplibre-gl.mjs:849:222905
+    at http://127.0.0.1:8788/vendor/maplibre-gl.mjs:5:24563
+
+1035 [dark] STEP {"zoom":10,"active":1,"target":1,"needed":[1,0],"best":null,"atEdge":true,"rest":1,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","1":"gU6/6 sU6/6 r-0/0"},"features":2517,"sources":["sheet-1"],"label":"step-z10","expected":1}
+
+1035 [dark] STEP {"zoom":11,"active":1.5,"target":1.5,"needed":[1.5,1],"best":null,"atEdge":true,"rest":1.5,"settling":null,"tiles":{"1":"gU6/6 sU6/6 r-0/0","1.5":"gU4/4 sU4/4 r-0/0"},"features":1957,"sources":["sheet-1.5"],"label":"step-z11","expected":1.5}
+
+1035 [dark] STEP {"zoom":12,"active":2,"target":2,"needed":[2,1.5],"best":null,"atEdge":true,"rest":2,"settling":null,"tiles":{"2":"gU4/4 sU4/4 r-0/0","1.5":"gU4/4 sU4/4 r-0/0"},"features":1592,"sources":["sheet-2"],"label":"step-z12","expected":2}
+
+1035 [dark] STEP {"zoom":13,"active":2.5,"target":2.5,"needed":[2.5,0,2],"best":null,"atEdge":true,"rest":2.5,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","2":"gU4/4 sU4/4 r-0/0","2.5":"gU6/6 sU2/2 r-0/0"},"features":1197,"sources":["sheet-2.5"],"label":"step-z13","expected":2.5}
+
+1035 [dark] STEP {"zoom":14,"active":3,"target":3,"needed":[3,2.5],"best":null,"atEdge":true,"rest":3,"settling":null,"tiles":{"3":"gU4/4 sU1/1 r-0/0","2.5":"gU6/6 sU2/2 r-0/0"},"features":556,"sources":["sheet-3"],"label":"step-z14","expected":3}
+
+1035 [dark] STEP {"zoom":15,"active":3.5,"target":3.5,"needed":[3.5,0,3],"best":null,"atEdge":true,"rest":3.5,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","3":"gU4/4 sU1/1 r-0/0","3.5":"gU2/2 sU2/2 r-0/0"},"features":288,"sources":["sheet-3.5"],"label":"step-z15","expected":3.5}
+
+1035 [dark] STEP {"zoom":16,"active":4,"target":4,"needed":[4,0,3.5],"best":null,"atEdge":true,"rest":4,"settling":null,"tiles":{"0":"gU4/4 sU4/4 r-0/0","4":"gU1/1 sU1/1 r-0/0","3.5":"gU2/2 sU2/2 r-0/0"},"features":117,"sources":["sheet-4"],"label":"step-z16","expected":4}
+
+1035 [dark] SUMMARY frames=16 noInk=0 checkpoints=7 noFeatures=0 active=0,1
+
+Internal error: step id not found: fixture@63
+
+  1) [phone-dark] › qa/checks/zz-1035-handoff.spec.mjs:17:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame 
+
+    Error: page errors
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Cannot read properties of undefined (reading 'updateData')",
+    + ]
+
+       at sheets-fixture.mjs:45
+
+      43 |     };
+      44 |     await use({ page, theme, goto, settled, errors, consoleLog, preloadTiming, failed, flushConsole: () => Promise.all(consoleTasks) });
+    > 45 |     expect(errors, 'page errors').toEqual([]);
+         |                                   ^
+      46 |   },
+      47 | });
+      48 |
+        at Object.sheetPage (/home/runner/work/rtd-system-map/rtd-system-map/qa/checks/sheets-fixture.mjs:45:35)
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    qa/checks/out/zz-1035-handoff-1035-hando-c3069--rendered-transit-per-frame-phone-dark/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: qa/checks/out/zz-1035-handoff-1035-hando-c3069--rendered-transit-per-frame-phone-dark/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa/checks/out/zz-1035-handoff-1035-hando-c3069--rendered-transit-per-frame-phone-dark/trace.zip
+    Usage:
+
+        npx playwright show-trace qa/checks/out/zz-1035-handoff-1035-hando-c3069--rendered-transit-per-frame-phone-dark/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [phone-dark] › qa/checks/zz-1035-handoff.spec.mjs:17:1 › 1035: handoff state, loaded sheet tiles and rendered transit per frame 
+  1 passed (1.1m)
