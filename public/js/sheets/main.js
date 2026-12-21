@@ -7,6 +7,7 @@ import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayersSoon } from './drawing-handoff.js';
 import { themePlan, applyThemeOps } from './theme-switch.js';
 import { prewarmPrograms } from './programs.js';
+import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels, edgeLabels, letteringScale } from './keepout.js';
@@ -19,7 +20,8 @@ installLanguage();
 // Modules the first frame does not need (load speed, Principle 2): they load
 // after sheetsready, or on first use, and every control awaits them. Only
 // what the opening view draws — maplibre, style.js (and its zoomin/color),
-// fit, drawing-handoff, route-stops, keepout, view, startup — stays static and
+// fit, drawing-handoff, route-stops, keepout, view, startup, lang, and the
+// pmtiles loader (needed before the map is made, #967) — stays static and
 // preloaded. pick/say/live-phrases are tap-time words; address is read at
 // once below but its file is tiny and share links must open exactly; faults
 // observes only, so it starts after the first frame; locate's button waits
@@ -94,12 +96,12 @@ const usePmtiles = search.get('tiles') !== 'loose';
 const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
-  usePmtiles ? import('./pmtiles.js').then((m) => {
+  usePmtiles ? Promise.resolve().then(() => {
     // The build-time archive list stamped into #poster (data-archives) means no
     // archives.json round-trip before the first tile range (#297); fall back to fetching it.
     let stamped = [];
     try { stamped = JSON.parse(document.getElementById('poster')?.dataset.archives || '[]'); } catch { stamped = []; }
-    return stamped.length ? m.createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href) : m.createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href);
+    return stamped.length ? createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href) : createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href);
   }).catch(() => null) : null,
 ]);
 window.sheetsDrawing = drawing;
