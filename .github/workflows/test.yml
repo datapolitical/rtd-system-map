@@ -59,5 +59,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The relay bundles its route-inference index (live/src/trip-inference.json, not in git).
+      - name: Build the relay's route-inference index
+        run: node scripts/trip-inference-index.mjs
       - name: Bundle the Live relay
         run: npx --yes wrangler@4.153.0 deploy --dry-run --outdir "$RUNNER_TEMP/live" --config live/wrangler.toml

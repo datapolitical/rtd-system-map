@@ -16,6 +16,7 @@ import { chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, f
 import { makeTripService, parseTripRequest, tripAllowed } from './trip.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
 import { MAX_BYTES, initialFaultState, recordReport, validateReport } from './faults.mjs';
+import { makeInferenceService, withInference } from './infer-run.mjs';
 
 // Where RTD publishes the feeds, unless the Worker's FEEDS var says otherwise.
 const RTD_FEEDS = 'https://open-data.rtd-denver.com/files/gtfs-rt/rtd/';
@@ -26,6 +27,8 @@ const ALERT_STATE_KEY = 'alert-state';
 // stays under the per-value size limit and every page that did not ask is sent exactly what it was.
 const NOTRIP_KEY = 'notrip';
 const FETCH_TIMEOUT_MS = 10_000;
+// Route inference (infer-run.mjs) runs after a cycle has been sent; none of it may hold the next one up.
+const INFERENCE_TIMEOUT_MS = 4_000;
 // Secret (never in the repo): RTD_GRAPHQL_API_KEY. Without it the relay uses the public feed only.
 
 // Wire compression (#544): Durable Object WebSockets cannot negotiate
@@ -46,6 +49,19 @@ export class LiveRoom extends DurableObject {
   seenRoutes = new Set();
   // Trip stops (live/src/trip.mjs): shared cache + in-flight sharing; per-socket limits in memory.
   tripSeen = new WeakMap();
+  // Route inference (live/src/inference.mjs) for the no-trip and Loop Extra vehicles of `?all=1` pages.
+  // The index (scripts/trip-inference-index.mjs) is bundled but only loaded here, once, on first use.
+  inferenceService = makeInferenceService({
+    loadIndex: async () => (await import('./trip-inference.json')).default,
+    fetchTripUpdates: async () => {
+      const res = await fetch((this.env.FEEDS || RTD_FEEDS) + 'TripUpdate.pb', { signal: AbortSignal.timeout(3_000), cf: { cacheTtl: 0 } });
+      if (!res.ok) throw new Error(`TripUpdate.pb: HTTP ${res.status}`);
+      return decodeFeed(new Uint8Array(await res.arrayBuffer()));
+    },
+    log: (m) => console.log(m),
+  });
+  _inferred = new Map(); // vehicle id -> [route, headsign, evidence] from the last inference pass
+  _sentInferred = new Map(); // what the last delta was diffed against
   tripService = makeTripService({ getKey: () => this.env.RTD_GRAPHQL_API_KEY, log: (m) => console.log(m) });
 
   async fetch(request) {
@@ -106,7 +122,7 @@ export class LiveRoom extends DurableObject {
     const state = await this.state();
     if (!card) server.serializeAttachment({ gz, all, seq: state.seq }); // last seq this socket was given (#555 race guard)
     if (!card) {
-      const text = JSON.stringify(message(all ? withVehicles(state, await this.noTrip()) : state, 'snapshot'));
+      const text = JSON.stringify(message(all ? withInference(withVehicles(state, await this.noTrip()), this._inferred) : state, 'snapshot'));
       server.send(gz && text.length > WIRE_GZIP_MIN ? await gzipped(text) : text);
     }
     // Polling stops when the last viewer leaves (see alarm). It restarts here,
@@ -199,9 +215,11 @@ export class LiveRoom extends DurableObject {
     await this.ctx.storage.put(STATE_KEY, next);
     // Deltas only (#544): changed vehicles + changed alerts. A full snapshot
     // every 30 seqs (and on connect) bounds any drift; a seq gap resyncs too.
+    const inferred = this._inferred, sentInferred = this._sentInferred;
+    if (next.seq !== state.seq) this._sentInferred = inferred; // a tick carries no rows: the baseline stays what the sockets last got
     const wire = (all) => JSON.stringify(next.seq === state.seq ? tick(next)
-      : next.seq % 30 === 0 ? message(all ? withVehicles(next, nextNoTrip) : next, 'snapshot')
-      : all ? deltaMessage(withVehicles(state, prevNoTrip), withVehicles(next, nextNoTrip), { extras: true }) : deltaMessage(state, next));
+      : next.seq % 30 === 0 ? message(all ? withInference(withVehicles(next, nextNoTrip), inferred) : next, 'snapshot')
+      : all ? deltaMessage(withInference(withVehicles(state, prevNoTrip), sentInferred), withInference(withVehicles(next, nextNoTrip), inferred), { extras: true }) : deltaMessage(state, next));
     const texts = { false: wire(false), true: wire(true) };
     // Re-read viewers after the put: one who connected mid-poll got the previous
     // snapshot and must apply this delta, not seq-gap into a reconnect flap. The
@@ -228,6 +246,20 @@ export class LiveRoom extends DurableObject {
       }
     }
     await this.ctx.storage.setAlarm(Date.now() + VEHICLE_POLL_MS);
+    // Route inference, after the snapshot is out and the next alarm is set: its answer rides the next cycle's
+    // rows. Only while a `?all=1` page is connected, and capped, so it can never slow the vehicle cycle.
+    if (!current.some((s) => s.deserializeAttachment()?.all)) this._inferred = new Map(); // nobody to send them to; none go stale
+    else if (!this._inferring) {
+      // One pass at a time. A pass that outlives the cap keeps running and its answer is kept when it lands.
+      const rows = [...(next.vehicles?.list ?? []), ...nextNoTrip];
+      this._inferring = this.inferenceService.run(rows, { uncertain: next.vehicles?.uncertain })
+        .then((out) => { this._inferred = out; })
+        .catch((e) => console.log(`route inference failed (${e?.name ?? 'error'}): ${e?.message}`))
+        .finally(() => { this._inferring = null; });
+      let timer;
+      await Promise.race([this._inferring, new Promise((resolve) => { timer = setTimeout(resolve, INFERENCE_TIMEOUT_MS); })]);
+      clearTimeout(timer);
+    }
     // After publishing, so a slow or stuck push can never delay this cycle's
     // vehicles (and attemptSend is time-boxed anyway). Persisted because the
     // object hibernates and restarts.
