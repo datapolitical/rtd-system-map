@@ -26,10 +26,10 @@ test('every rail stretch has a category-bearing disc within disc-spacing of it',
   ]);
   const lines = railLines(routes, sheet);
   const discs = letters(lines, [], sheet);
-  const every = SIZES.letterEvery[sheet.id];
+  const every = SIZES.letterRepeat;
   for (const ln of lines) {
     const mine = discs.filter((d) => d.route === ln.route);
-    assert.ok(mine.length >= 2, `${ln.route} has discs`);
+    assert.ok(mine.length >= 1, `${ln.route} has discs`);
     for (const d of mine) assert.equal(d.railKind, ln.route === 'A' ? 'commuter' : 'light');
     const path = resample(ln.paths[0], 2); // dense samples: discs sit between sparse vertices
     const total = length(path);
@@ -43,9 +43,10 @@ test('every rail stretch has a category-bearing disc within disc-spacing of it',
       }
       return best;
     }).sort((a,b)=>a-b);
-    assert.ok(along[0] <= 2 * every, `${ln.route}: first disc ${along[0].toFixed(0)}px from end > ${2*every}`);
-    assert.ok(total - along.at(-1) <= 2 * every, `${ln.route}: last disc ${total-along.at(-1)}px from end`);
-    for (let i = 1; i < along.length; i++) assert.ok(along[i]-along[i-1] <= 2.6 * every, `${ln.route}: disc gap ${along[i]-along[i-1]}px > ${2.6*every}`);
+    // Within reach of both ends, and never twice within one repeat distance (#951).
+    assert.ok(along[0] <= every, `${ln.route}: first disc ${along[0].toFixed(0)}px from end > ${every}`);
+    assert.ok(total - along.at(-1) <= every, `${ln.route}: last disc ${(total-along.at(-1)).toFixed(0)}px from end > ${every}`);
+    for (let i = 1; i < along.length; i++) assert.ok(along[i]-along[i-1] >= every, `${ln.route}: discs ${(along[i]-along[i-1]).toFixed(0)}px apart < ${every}`);
   }
 });
 

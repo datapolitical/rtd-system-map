@@ -167,10 +167,14 @@ export const SIZES = {
   markRoom: 8.5,
   // A line within this many metres of a station stops there.
   walk: 600,
-  // A letter sits at least this far from a station mark and from another letter,
-  // and repeats along its line about this often.
+  // A letter sits at least this far from a station mark and from another letter.
   letterClear: { 0: 14, 1: 15, 2: 16, 3: 19, 4: 22 },
-  letterEvery: { 0: 170, 1: 190, 2: 260, 3: 340, 4: 420 },
+  // Two copies of one line's letter are never nearer than this, at the drawing's own
+  // zoom, and the line repeats its letter this often (#951). It is a distance on the
+  // screen, not per drawing: the page shows a drawing from its own zoom in, so at its
+  // own zoom the same pixels are the fewest they ever are, and 930 px is the diagonal
+  // of the 390 x 844 phone view, so one view cannot hold the same letter twice.
+  letterRepeat: 930,
   // Another line within this many pitches means the line isn't running alone.
   alone: 1.6,
   // Station names: lettering size, and whether the sheet names every station or only the hub and line ends.
@@ -417,7 +421,7 @@ export const SIZES = {
 // one of today's zooms is exactly the drawing it is now. A table is wrapped so the
 // existing `SIZES.name[sheet.id]` call sites work for a zoom's fractional sheet id too.
 const PER_SHEET_SIZES = ['pickStub', 'pickApart', 'pickBridge', 'pickFar', 'pickSmooth', 'rail', 'gap', 'round',
-  'letterClear', 'letterEvery', 'name', 'nameLetter', 'busTurn', 'busMerge', 'busLabelEvery', 'busLabelSize',
+  'letterClear', 'name', 'nameLetter', 'busTurn', 'busMerge', 'busLabelEvery', 'busLabelSize',
   'streetAhead', 'streetEvery', 'letterDisc', 'busiestOverRail'];
 const N = (v) => typeof v === 'number';
 function running(table) {
@@ -1296,7 +1300,7 @@ export function letters(lines, marks, sheet, prior = null) {
   const bars = marks.flatMap((m) => [m.ends, ...m.more]);
   const stops = bars.flat();
   const clear = SIZES.letterClear[sheet.id];
-  const every = SIZES.letterEvery[sheet.id];
+  const every = SIZES.letterRepeat;
   const pitch = SIZES.rail[sheet.id] + SIZES.gap[sheet.id];
   const aloneBy = SIZES.alone * pitch;
   // Each test below asks what lies within a few pixels of a point, at every 2 px of every line.
@@ -1304,6 +1308,14 @@ export function letters(lines, marks, sheet, prior = null) {
   // neighbourhood, so a sheet drawn larger costs in proportion to its lines, not their square.
   const stopGrid = grid(stops, (s) => s, 1.4 * clear);
   const letterGrid = grid([], (s) => s.at, 2 * clear);
+  // One line's own letters, so a copy stays a phone view from the next: a line drawn in
+  // many short paths used to put two letters at each join, and a long one repeated its
+  // letter a few hundred px apart (#951).
+  const ownGrids = new Map();
+  const ownGrid = (route) => {
+    if (!ownGrids.has(route)) ownGrids.set(route, grid([], (s) => s, every));
+    return ownGrids.get(route);
+  };
   const segments = segmentGrid(lines, aloneBy);
   for (const line of lines) {
     for (const path of line.paths) {
@@ -1319,6 +1331,7 @@ export function letters(lines, marks, sheet, prior = null) {
       const fits = (i, alone = true, markClear = 1.4 * clear) => {
         const p = pts[i];
         return Math.min(i, pts.length - 1 - i) * 2 >= 2 * clear
+          && !ownGrid(line.route).some(p, every, (q) => dist(q, p) < every)
           && !stopGrid.some(p, markClear, (s) => dist(s, p) < markClear)
           && !letterGrid.some(p, 2 * clear, (s) => dist(s.at, p) < 2 * clear)
           // Alone means alone for a letter's width each way, so no letter sits where lines part.
@@ -1328,6 +1341,7 @@ export function letters(lines, marks, sheet, prior = null) {
         const letter = { route: line.route, color: line.color, ...(line.railKind ? { railKind: line.railKind } : {}), ...runsProps(line), ink: inkOn(line.color), at: pts[i], i };
         mine.push(letter);
         letterGrid.add(letter);
+        ownGrid(line.route).add(letter.at);
       };
       // The wider drawing's disc places for this route (#331): a free choice within half a
       // spacing of one keeps that place across the fractional gap between drawings, when it
@@ -1372,7 +1386,6 @@ export function letters(lines, marks, sheet, prior = null) {
         let placedAny = false;
         for (let g = 0; g + 1 < bounds.length; g++) {
           const [a, b] = [bounds[g], bounds[g + 1]];
-          if ((b - a) * 2 <= every) continue;
           const room = (p) => Math.min(...stops.map((s) => dist(s, p)), ...placed.map((s) => dist(s.at, p)), ...mine.map((s) => dist(s.at, p)), every);
           let best = -1, bestRoom = -Infinity;
           // Bars along the track can nearly touch between close stations (the W line on
