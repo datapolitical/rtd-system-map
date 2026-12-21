@@ -1,12 +1,16 @@
 import { spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { devCommand, ports } from './lib/ports.mjs';
 import { pmtilesProblems, staleTiles } from './lib/tile-zooms.mjs';
-import { preparePage } from './prepare-page.mjs';
+import { prepareServeDir } from './lib/serve-page.mjs';
 
 const live = process.argv[2] === 'live';
 const root = path.resolve(import.meta.dirname, '..');
+let serveDir = null;
+const cleanServeDir = () => { if (serveDir) rmSync(serveDir, { recursive: true, force: true }); };
+process.on('exit', cleanServeDir);
 // Fresh worktree: public/data is gitignored build output, so the map would
 // draw blank bands. Build it first (idempotent; reuses an existing build).
 if (!live) {
@@ -41,9 +45,9 @@ if (!live) {
   // The tracked index.html carries the #poster stamp of the last deploy, and
   // the tiles here can be another build (a reused cache, or the recut above).
   // A stamp naming absent archives makes every PMTiles read "wrong magic" and
-  // the map draws no transit, so strip it before serving: the page then reads
-  // this build's archives.json. A matching stamp is kept.
-  await preparePage({ mode: 'strip', label: 'dev' });
+  // the map draws no transit, so serve a copy with it stripped (the page then
+  // reads this build's archives.json). The copy lives under .wrangler/: the
+  // tracked page is never edited (#1070). A matching stamp is kept.
   // The host answers any missing file with the front page (200 text/html), so a
   // missing archives.json or archive does not 404: the page gets HTML where JSON
   // or PMTiles bytes belong and draws nothing. Refuse to serve that state.
@@ -52,9 +56,16 @@ if (!live) {
     console.error(`dev: cannot serve the map until its tile archives are built:\n  ${archiveProblems.join('\n  ')}`);
     process.exit(1);
   }
+  serveDir = path.join(root, '.wrangler/serve');
+  await prepareServeDir({
+    publicDir: path.join(root, 'public'),
+    serveDir,
+    tiles: path.join(root, 'public/tiles'),
+    label: 'dev',
+  });
 }
 
-const { args, env } = devCommand(live);
+const { args, env } = devCommand(live, process.env, root, serveDir ?? 'public');
 const wrangler = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler.js', import.meta.url));
 const child = spawn(process.execPath, [wrangler, ...args, ...process.argv.slice(3)], { env, stdio: 'inherit' });
 let exited = false, refusing = false;

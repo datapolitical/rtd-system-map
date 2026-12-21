@@ -32,10 +32,11 @@ September) and edits its map or republishes its feed now and then between.
    it, so if one is listed the layers have not flipped yet and the rebuild
    should be run again when they do (the hourly check alerts on that too,
    as it does on the period's start date itself).
-4. Commit `public/index.html`, `public/icons`, `public/manifest.webmanifest`
-   and `public/og.png` (the build rewrites them). `public/data` is not committed. Push a branch, run `npm run deploy`
-   from it, check the preview at `<branch>.rtd-system-map.pages.dev`, and
-   merge.
+4. Commit what the build rewrote among the tracked files: `public/index.html`,
+   `public/icons`, `public/manifest.webmanifest`, `public/og.png`,
+   `public/share` and `live/src/tiles.json` (`public/data` is not committed).
+   Push a branch, run `npm run deploy` from it, check the preview at
+   `<branch>.rtd-system-map.pages.dev`, and merge.
 5. A merge does not publish. From `main`, with the merged commit checked out
    and the data built from it, run `npm run deploy`: that publishes the live
    site.
@@ -45,7 +46,14 @@ September) and edits its map or republishes its feed now and then between.
 Cloudflare builds nothing. `npm run deploy` (`scripts/deploy.mjs`) runs the
 publish check (`scripts/publish-check.mjs`) against the build on disk and
 refuses to upload when it fails, or when the worktree has uncommitted changes
-(`--allow-dirty` overrides that). It also refuses unless `HEAD` is the commit
+(`--allow-dirty` overrides that). The dirty check ignores plain worktree
+modifications (` M`) to the tracked files the build itself rewrites
+(`BUILD_GENERATED` in `scripts/deploy.mjs`: `public/index.html`, the icons and
+manifest, `public/og.png`, `public/share`, and `live/src/tiles.json`), so a
+clean checkout that was just built still stamps the manifest `dirty:false`.
+Deletions, staged changes, renames, untracked files and edits to any other
+path still count as dirty, and the failure lists the offending paths (#1045).
+It also refuses unless `HEAD` is the commit
 GitHub has for the branch (push first, or pull if behind; `--dry-run` reports
 this without failing), and, from `main`, when `public/` holds ignored files
 beyond the built site (such as `public/data.next/`); on a branch those are listed as "also uploading (preview
@@ -90,7 +98,8 @@ from `main` (`workflow_dispatch`, and the job refuses any other ref), in the
 checks out `main`, runs `npm ci` and `npm run build:data` (the data is not in
 git), then `npm run deploy`, whose publish check still guards the upload,
 and afterwards confirms the live `/deploy-manifest.json` names the commit it
-just deployed. To run it:
+just deployed. `deploy.yml` still passes `--allow-dirty` until a live deploy
+shows `dirty:false` with the #1045 fix; a follow-up can remove it. To run it:
 
 ```
 gh workflow run deploy.yml --ref main
@@ -175,5 +184,14 @@ code. `node scripts/publish-check.mjs` run locally gives the same answer
   first, so `scripts/tiles.mjs` found no plan to bake and every place drew at
   its centre. Both now plan before the tiles, and the publish check refuses a
   deploy whose `basenames.json` is missing or planned on another ground.
+- The live build stamp said `dirty:true` on a clean CI checkout (#1045):
+  `npm run build:data` rewrites tracked generated files (the opening view,
+  sharing image, icons and manifest, printable card/slide, relay tile grid)
+  after checkout, before `deploy.mjs` read `git status --porcelain`. The
+  dirty check now ignores only plain worktree edits to those `BUILD_GENERATED`
+  paths; staged, deleted, renamed, untracked or other-path edits still count.
+  Separately, importing `scripts/bundle-first.mjs` ran its CLI footer, so the
+  publish check rewrote `public/js/sheets/first.js` before comparing it; its
+  CLI now runs only when invoked as the entry point.
 
 Add each new failure here with how it was found and fixed.

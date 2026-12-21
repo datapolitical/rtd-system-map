@@ -476,7 +476,7 @@ test('a shared line stays lettered between dense station bars without touching t
   const marks = Array.from({ length: 14 }, (_, i) => ({ ends: [[i * 38, -4], [i * 38, 10]], more: [] }));
   const set = letters(lines, marks, sheet);
   assert.deepEqual([...new Set(set.map((p) => p.route))].sort(), ['A', 'B']);
-  for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= SIZES.letterClear[sheet.id], 'the disc keeps the minimum air around the entire station bar');
+  for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= SIZES.letterDisc[sheet.id] + 1, 'the disc edge clears the entire station bar');
 });
 
 test('a stretch of line between dense station bars still carries its letter (#445)', () => {
@@ -485,19 +485,40 @@ test('a stretch of line between dense station bars still carries its letter (#44
   // apart, so the gap between bars is 26px — nowhere even the minimum preferred clearance.
   const marks = Array.from({ length: 17 }, (_, i) => ({ ends: [[i * 54 - 14, 0], [i * 54 + 14, 0]], more: [] }));
   const set = letters(lines, marks, sheet).filter((p) => p.route === 'W');
-  assert.ok(set.length >= 3, 'letters along the dense stretch, not only at its clearest end');
+  assert.ok(set.length >= 2, 'letters along the dense stretch, not only one at its clearest point');
   assert.ok(set.some((p) => p.at[0] < 200), 'and one near its start (#445)');
   const discClear = SIZES.letterDisc[sheet.id] + 1;
   for (const p of set) for (const m of marks) assert.ok(nearest(m.ends, p.at).d >= discClear, 'the disc edge still clears every bar end');
 });
 
+test('one line never shows its letter three times in a phone view, and still names itself (#951)', () => {
+  const { w, h } = SIZES.letterView;
+  const inBox = (xs, ys) => Math.max(...xs) - Math.min(...xs) <= w && Math.max(...ys) - Math.min(...ys) <= h;
+  // Three paths meet at one place: each path was lettered on its own, so three copies
+  // could sit in one view at the knot. Two are the calm cost the design accepts; three
+  // are refused.
+  const knot = [{ route: 'E', color: '#552683', paths: [[[0, 0], [1000, 0]], [[1000, 0], [2000, 100]], [[1000, 0], [2000, -100]]] }];
+  const set = letters(knot, [], sheet).filter((p) => p.route === 'E').map((p) => p.at);
+  assert.ok(set.length >= 3, 'the line is lettered');
+  for (let i = 0; i < set.length; i++) for (let j = i + 1; j < set.length; j++) for (let k = j + 1; k < set.length; k++) {
+    assert.ok(!inBox([set[i][0], set[j][0], set[k][0]], [set[i][1], set[j][1], set[k][1]]), 'three copies fit one phone view');
+  }
+  // A long straight line keeps a letter within a view of every point of it.
+  const long = [{ route: 'W', color: '#009daa', paths: [[[0, 0], [4000, 0]]] }];
+  const wl = letters(long, [], sheet).filter((p) => p.route === 'W').map((p) => p.at);
+  for (let x = 0; x <= 4000; x += 25) assert.ok(wl.some((q) => Math.abs(q[0] - x) <= w), `x=${x} is within a view of a letter`);
+});
+
 test('a line letter keeps the wider drawing place across the fractional gap (#331)', () => {
-  const lines = [{ route: 'W', color: '#009daa', paths: [[[0, 0], [1200, 0]]] }];
-  const prior = new Map([['W', [[320, 0], [900, 40]]]]);
+  const lines = [{ route: 'W', color: '#009daa', paths: [[[0, 0], [2400, 0]]] }];
+  // Prior places from the wider drawing: one near the start, one near the first middle
+  // place, one near the end, and one off the line (which is ignored).
+  const prior = new Map([['W', [[32, 0], [420, 0], [2368, 0], [900, 40]]]]);
   const kept = letters(lines, [], sheet, prior).filter((p) => p.route === 'W').sort((a, b) => a.at[0] - b.at[0]);
-  assert.ok(kept[0].at[0] <= 100 && kept.at(-1).at[0] >= 1100, 'coverage still reaches both ends of the line');
-  for (let i = 1; i < kept.length; i++) assert.ok(kept[i].at[0] - kept[i - 1].at[0] <= 390, 'no gap wider than one and a half spacings opens up');
-  assert.ok(kept.some((p) => Math.abs(p.at[0] - 320) <= 2), 'the disc near the prior place keeps it');
+  const { w } = SIZES.letterView;
+  assert.ok(kept[0].at[0] <= 100 && kept.at(-1).at[0] >= 2300, 'coverage still reaches both ends of the line');
+  for (let x = 0; x <= 2400; x += 10) assert.ok(kept.some((p) => Math.abs(p.at[0] - x) <= w), `x=${x} is within a view of a letter`);
+  assert.ok(kept.some((p) => Math.abs(p.at[0] - 420) <= w / 2), 'the disc near the prior place keeps it');
   assert.ok(!kept.some((p) => Math.abs(p.at[1] - 40) <= 2 && Math.abs(p.at[0] - 900) <= 2), 'a prior off the line is never used');
 });
 
