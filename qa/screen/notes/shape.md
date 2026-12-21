@@ -104,6 +104,24 @@ there; drawing 2 draws the grid.
 
 ![downtown](shape-downtown.jpg)
 
+### Fixed 2026-12-19: the pins are controls now
+
+#1001 (`fix(927): bound the bus street tidies on the ground`) found that on
+drawings 1 and 1.5 the bus street graph's fold, weld and reach came to most of
+a downtown block: diagonal streets a block apart were folded into one and
+corners that are not there were welded. It bounded each on the ground (30 m).
+
+The fault this section recorded is therefore gone from the current drawing,
+and a pin that still demanded it turned the data check permanently red (it was
+`missed` on every pull request). d01 and d02 now say `expect: "absent"`, like
+d03: no direction fault at downtown in drawings 1 or 1.5. They are not
+loosened. The match is unchanged, so a fault coming back at downtown raises
+them. The check was shown red and green on real runs: scored against the
+2026-12-17 shape findings (before #1001's drawing) d01 had 1 and d02 had 2
+findings (raised); against the 2026-12-20 run they are clean. The detector's
+planted direction case (`test/screen-shape.test.mjs`, a street grid with lines
+drawn across it) still passes.
+
 ## 3. Per drawing (all windows over the district, top of each band)
 
 | drawing | top zoom | half windows judged | quarter windows judged | direction (half / quarter) | off | join | rail | jump (to next) | kept | resemblance worst | median |

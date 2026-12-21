@@ -6,6 +6,8 @@
    "found": "2026-12-11",
    "from": "qa/screen/notes/shape.md, section 2 (the known fault: downtown); a person looking at the live map",
    "family": "shape",
+   "expect": "absent",
+   "settled": "2026-12-19 #927/#1001 bounded the bus street tidies on the ground: the downtown grid is drawn at its streets' angles again",
    "match": {
     "kind": "shape-direction",
     "drawing": "1",
@@ -16,13 +18,15 @@
      "km": 1.5
     }
    },
-   "note": "Bus lines at the downtown grid run off the true direction of the streets at drawing 1."
+   "note": "Was the known fault (bus lines at the downtown grid off the streets' direction at drawing 1); now a control that no FAULT is raised. #1001 fixed the fold/weld/reach that drew a downtown block as its neighbour, so a fault here again means the drawing regressed."
   },
   {
    "id": "d02-downtown-direction-1.5",
    "found": "2026-12-11",
    "from": "qa/screen/notes/shape.md, section 2",
    "family": "shape",
+   "expect": "absent",
+   "settled": "2026-12-19 #927/#1001 bounded the bus street tidies on the ground: the downtown grid is drawn at its streets' angles again",
    "match": {
     "kind": "shape-direction",
     "drawing": "1.5",
@@ -33,7 +37,7 @@
      "km": 1.5
     }
    },
-   "note": "Same place at drawing 1.5."
+   "note": "Same place at drawing 1.5: was the known fault, now a control that no FAULT is raised (see d01)."
   },
   {
    "id": "d03-downtown-direction-not-in-finer",
