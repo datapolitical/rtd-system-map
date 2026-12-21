@@ -86,18 +86,47 @@ nothing refused them.
 - `qa/lib/transit-guard.mjs` counts rendered features from the map's transit
   sources (never ground or the keep-off-controls layer) and
   `assertTransitRendered(page, { label })` throws when the count is 0, before
-  a picture is saved. `qa/lib/page.mjs` runs it for every opened page, and
-  `qa/screen/capture.mjs` runs it before the rider picture.
+  a picture is saved. `qa/lib/page.mjs` runs it for every opened page,
+  `qa/screen/capture.mjs` runs it in `openPage` (every `qa/checks` spec) and
+  again before the rider picture in `captureView`. A view that is
+  deliberately not the map passes `{ transit: false }`.
 - `scripts/lib/page-stamp.mjs` checks `#poster`'s build stamp
   (`data-archives`, `data-ranges`, `data-early`) against
   `public/tiles/archives.json`. `public/index.html` is tracked with a stamp
   from an older build, while `public/tiles` can be the current build, so the
   page asked for archives that were not on disk (PMTiles "wrong magic") and
-  only controls drew. `qa/perf/serve.mjs`, `qa/perf/serve-range.mjs` and the
-  poster build server strip a mismatched stamp (the page then reads this
-  build's `archives.json`); `prepareStamp(..., { mode: 'fail' })` throws
-  instead, for a build that must not ship a stale stamp.
+  only controls drew. `qa/perf/serve.mjs`, `qa/perf/serve-range.mjs`, the
+  poster build server, `scripts/dev.mjs` and `scripts/job-prepare.sh` strip a
+  mismatched stamp (the page then reads this build's `archives.json`);
+  `prepareStamp(..., { mode: 'fail' })` throws instead, for a build that must
+  not ship a stale stamp.
 - `node qa/capture-guard-proof.mjs` proves both: the transit gate passes at
   z13 Union and refuses the same page with transit blocked, and a stale stamp
   fails loudly while a fresh one passes. Unit tests are
-  `test/transit-guard.test.mjs` and `test/page-stamp.test.mjs`.
+  `test/transit-guard.test.mjs`, `test/page-stamp.test.mjs` and
+  `test/prepare-page.test.mjs`.
+
+## A job preamble that reliably serves a map with transit
+
+Copy this into a command job that runs checks or captures. It builds the
+gitignored data and tiles when they are missing, keeps the served `#poster`
+stamp in step with them, and serves through `npm run dev` (which also recuts
+tiles cut by older code) instead of calling `npx wrangler pages dev` directly.
+
+```sh
+set -euo pipefail
+[ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund
+bash scripts/job-prepare.sh          # public/data + public/tiles when missing; strips a stale stamp
+npm run dev > /tmp/dev.log 2>&1 &     # wrangler pages dev on 8788
+DEV_PID=$!
+trap 'kill $DEV_PID 2>/dev/null || true' EXIT
+for i in $(seq 1 90); do curl -sf http://127.0.0.1:8788/ >/dev/null && break; sleep 1; done
+curl -sf http://127.0.0.1:8788/ >/dev/null || { tail -30 /tmp/dev.log; exit 1; }
+```
+
+Run `npm run build:sheets` first only when the job changes drawing code; it
+redraws the sheets and rewrites the stamp to match the new build. Do not run
+`npm run build` alone and then serve: it recuts tiles without re-stamping, and
+do not bypass `npm run dev` with a bare `wrangler pages dev`, which skips both
+the stale-tile recut and the stamp check. Every capture asserts rendered
+transit features > 0, so an empty map fails the job instead of being saved.

@@ -11,6 +11,10 @@ cd "$(dirname "$0")/.."
 # page. Regenerate it before anything reuses this checkout, so checks and the
 # job's own commit see a valid page instead of a fingerprint duplicate.
 bash scripts/regen-coverage.sh
+# index.html carries the last deploy's #poster stamp while public/tiles is
+# this checkout's build: strip a stamp that names archives not on disk, or
+# every tile read fails ("wrong magic") and the map draws no transit.
+node scripts/prepare-page.mjs
 if [ -f public/data/directory.json ] && ls public/tiles/*.pmtiles >/dev/null 2>&1; then
   echo "job-prepare: built data present (public/data/directory.json, public/tiles) — reusing"
   exit 0
