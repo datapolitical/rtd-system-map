@@ -1629,8 +1629,8 @@ function slotSourceEntries() {
   const routes = routeEntries(sourceFeatures(queries.routes.source, queries.routes.opts), project, numberSize, liftFor);
   return { station, place, hall, landmark, routes };
 }
-function slotScores(source = slotSourceEntries()) {
-  if (!keySlotCode) return Object.fromEntries(SLOTS.map((slot) => [slot, { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 0 }]));
+function slotScores(source = slotSourceEntries(), slots = SLOTS) {
+  if (!keySlotCode) return Object.fromEntries(slots.map((slot) => [slot, { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 0 }]));
   const { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, distinctCount, countLetters, countShields, countRouteLists, nameIdentity, boxesIntersect } = keySlotCode;
   const n = activeDrawing().id;
   const layers = map.getStyle().layers;
@@ -1643,7 +1643,7 @@ function slotScores(source = slotSourceEntries()) {
   const networkIds = layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
   const sourceRoutes = routeIds.length ? source.routes : [];
   const scores = {};
-  for (const slot of SLOTS) {
+  for (const slot of slots) {
     const r = slotRect(slot);
     const box = [[r.left, r.top], [r.right, r.bottom]];
     const names = new Set();
@@ -1781,11 +1781,13 @@ function planKey() {
 // GPU), never a settling's whole set.
 function startKeyScore() {
   const queries = slotQueries(activeDrawing().id);
-  const run = { view: settleView, epoch: settleEpoch, source: null, scores: null };
+  const run = { view: settleView, epoch: settleEpoch, source: null, scores: {} };
   keyRun = run;
   for (const q of Object.values(queries)) if (q) enqueueSettle(() => sourceFeatures(q.source, q.opts), `keySource:${q.source}`);
   enqueueSettle(() => { run.source = slotSourceEntries(); }, 'keyEntries');
-  enqueueSettle(() => { run.scores = slotScores(run.source); }, 'keyScores');
+  // One corner a step: the four corners' rendered queries were 64 ms in one task
+  // at z16 (#1084), and each corner is independent.
+  for (const slot of SLOTS) enqueueSettle(() => { run.scores[slot] = slotScores(run.source, [slot])[slot]; }, `keyScore:${slot}`);
   enqueueSettle(() => {
     if (keyRun === run) keyRun = null;
     keyScores = { view: run.view, epoch: run.epoch, scores: run.scores };
