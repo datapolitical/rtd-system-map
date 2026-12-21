@@ -1652,7 +1652,7 @@ function slotScoreContext() {
   // serializes the whole style, ~30 ms at z16 (#1084).
   const layers = map.getLayersOrder().map((id) => {
     const l = map.getLayer(id);
-    return { id, type: l.type, source: l.source, layout: { visibility: l.visibility ?? 'visible' }, minzoom: l.minzoom, maxzoom: l.maxzoom };
+    return { id, type: l.type, source: l.source, layout: { visibility: map.getLayoutProperty(id, 'visibility') ?? 'visible' }, minzoom: l.minzoom, maxzoom: l.maxzoom };
   });
   const present = (ids) => ids.filter((id) => !map.getLayer || map.getLayer(id));
   return {
