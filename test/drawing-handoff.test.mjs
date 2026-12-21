@@ -219,12 +219,12 @@ test('a programmatic zoom fetches the landing drawing, not every band it passes 
   const end = DRAWINGS.at(-1);
   const { managers, update, map } = fakeMap(first.zoom, first, { moving: true });
   map.easeTo({ zoom: end.zoom });
-  for (const zoom of [first.zoom + 0.4, second.zoom + 0.4, third.zoom + 0.4, DRAWINGS[5].zoom + 0.4]) update(zoom);
+  for (const zoom of [first.zoom + 1.6, second.zoom + 1.6, third.zoom + 1.6]) update(zoom);
   const used = sheetUsed(managers);
   assert.ok(used.includes(first), 'the drawing on screen stays requested as cover');
   assert.ok(used.includes(end), 'the announced landing is requested from the start');
-  assert.ok(!used.includes(third), 'the first band passed through is not downloaded');
-  assert.ok(!used.includes(fourth), 'nor a later one');
+  assert.ok(!used.includes(fourth), 'the first band passed through is not downloaded');
+  assert.ok(!used.includes(DRAWINGS[4]), 'nor a later one');
 });
 
 test('a zoom that reverses stops fetching its old landing (#1067)', () => {

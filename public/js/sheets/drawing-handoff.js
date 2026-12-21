@@ -403,9 +403,11 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
         if (landingMax - camera.zoom > 0.75) landingZoom = null;
       }
       const landing = landingZoom !== null && camera.zoom < landingZoom - 0.05 ? drawingAt(landingZoom) : null;
-      // The landing is ahead of the band: the bands between are only passed
-      // through, so do not spend the link on them.
-      const deep = landing !== null && landing.zoom > target.zoom;
+      // The landing is ahead and the camera has already left the drawing on
+      // screen more than a band behind: the bands between are only passed
+      // through, so do not spend the link on them. A fast link keeps the
+      // drawing on screen advancing band by band and never gets here.
+      const deep = landing !== null && landing.zoom > target.zoom && camera.zoom - active.zoom >= 1.5;
       const needed = new Set(deep ? [active, landing] : [active, target]);
       // The wide fallback stays requested while the camera moves, until the
       // map is idle after it, and whenever the active drawing cannot draw:
