@@ -465,7 +465,12 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible, now = () 
       if (!deep && canWarm() && moving) warm(needed, target, active, moving, hasTiles(target));
       for (const drawing of DRAWINGS) {
         const { id } = drawing;
-        const used = needed.has(drawing) && layers.has(id) && (canCover(drawing, camera.zoom) || drawing === landing);
+        // The drawing on screen is painted whatever the camera's zoom (a handoff
+        // can leave it far above its band until a covered drawing replaces it),
+        // so its tiles must stay prepared: an unused manager skips tile.upload
+        // while its layers still draw, and a new bucket then draws unuploaded
+        // ("Cannot read properties of undefined (reading 'length')", #1079).
+        const used = needed.has(drawing) && layers.has(id) && (drawing === active || canCover(drawing, camera.zoom) || drawing === landing);
         managers[`ground-${id}`].used = used;
         managers[`sheet-${id}`].used = used;
         managers[`routes-${id}`].used = used && routes;

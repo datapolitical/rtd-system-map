@@ -231,6 +231,20 @@ test('a slow band makes a programmatic zoom fetch the landing, not every band it
   assert.ok(!used.includes(DRAWINGS[3]), 'the band passed through is not downloaded');
 });
 
+test('#1079: the drawing still on screen keeps its tiles requested when the camera leaves its band', () => {
+  // The whole-district control eases from 15.7 down while drawing 3.5 stays the
+  // active, drawn drawing until a covered one can replace it. canCover is false
+  // that far below its own zoom, but a manager marked unused skips tile.upload
+  // while the drawing's layers still paint: a bucket then draws before it is
+  // uploaded ("Cannot read properties of undefined (reading 'length')").
+  const drawn = DRAWINGS.find((d) => d.id === 3.5);
+  const { managers, handoff, update } = fakeMap(11.7, drawn, { moving: true, covered: [3.5] });
+  update(11.7);
+  assert.equal(handoff.debug().active, 3.5, 'nothing has replaced the drawing on screen yet');
+  assert.equal(managers['sheet-3.5'].used, true, 'the drawn drawing is prepared');
+  assert.equal(managers['sheet-4'].used, false, 'a drawing above the camera is still not downloaded');
+});
+
 test('a fast band keeps the band-by-band handoff (#1067)', () => {
   // With every band covered at once (a fast link) the landing is never fetched
   // instead of the band: nothing changes for a fast network.
