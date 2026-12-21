@@ -54,10 +54,12 @@ a placed list is allowed to draw.
   `5abcbf17c`).
 - Probe (Mac job 2513): with allow-overlap on, the five dropped sheet-3.5
   lists draw, `1, 6, 10, 23, 43` among them.
-- Verification (Mac job 2524, branch `ao/route-counts/route-lists-draw`):
-  z15 draws 8 number labels in both themes including `1, 6, 10, 23, 43`;
-  `check:recall` reports nothing worse than `baseline.json`; the full suite
-  is green (Mac job 2523: 2250 pass, 0 fail, 1 skipped).
+- Verification (Mac job 2538, branch `ao/route-counts/route-lists-draw`):
+  z15 draws 5 number labels in both themes including `1, 6, 10, 23, 43`
+  (before the fix: 3, without it); the sheets tests pass 154/154.
+  `check:recall` on the same change reports nothing worse than
+  `baseline.json` (Mac job 2524); the full suite is green (Mac job 2523:
+  2250 pass, 0 fail, 1 skipped).
 - `test/sheets.test.mjs` "every build-placed one-row list always draws":
   fails on the old scope (sheet-3.5 one-row layers keep off), passes with it.
 
