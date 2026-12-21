@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { streetNameLossLines } from '../qa/860-baseline-metrics/generate-report.mjs';
 
 const TEST_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'qa', '860-baseline-metrics');
 const SCRIPT = path.join(TEST_DIR, 'generate-report.mjs');
@@ -137,15 +138,31 @@ test('report transition summary has all 7 transitions', async () => {
   }
 });
 
-test('report includes the two known street name losses', async () => {
+test('the report lists every street name loss the plan records, and no others', async () => {
+  let plan;
   try {
-    await readFile(REPORT_OUT);
+    plan = JSON.parse(await readFile(path.join(DATA_DIR, 'lettering-plan.json'), 'utf8'));
   } catch {
-    console.log('Skipping: REPORT.md not found (generate-report.mjs not run)');
+    console.log('Skipping: public/data/lettering-plan.json not found (run build:data or CI with live build)');
     return;
   }
   const report = await readFile(REPORT_OUT, 'utf8');
-  
-  assert.ok(report.includes('Colfax Ave'), 'Colfax Ave loss not reported');
-  assert.ok(report.includes('Table Mesa Dr'), 'Table Mesa Dr loss not reported');
+  const section = report.split('## 9. Street Names Lost Between Drawings')[1]?.split('\n---')[0] ?? '';
+  const listed = section.split('\n').map((line) => line.match(/^- \*\*(.*?)\*\* at /)).filter(Boolean).map((m) => m[1]).sort();
+  const recorded = plan.labels.filter((l) => l.loss).map((l) => l.stops.at(-1).text).sort();
+  assert.deepEqual(listed, recorded, 'the report names exactly the losses the plan records');
+  if (!recorded.length) assert.ok(section.includes('(none)'), 'no loss reads as (none)');
+});
+
+test('a planted street name loss is reported: the section follows the plan, not a remembered name', () => {
+  const planted = streetNameLossLines({ labels: [{
+    to: 15,
+    loss: { zoom: 16, reason: 'planted for the control' },
+    stops: [{ zoom: 15, text: 'Planted Mesa Dr', at: [-105.1, 39.7] }],
+  }] });
+  assert.equal(planted.length, 1);
+  assert.ok(planted[0].includes('Planted Mesa Dr'), 'the planted loss is named');
+  assert.ok(planted[0].includes('zoom 15 -> 16'), 'the drawings it left are named');
+  assert.ok(planted[0].includes('planted for the control'), 'the reason is carried');
+  assert.deepEqual(streetNameLossLines({ labels: [] }), ['(none)'], 'no loss reads as (none), so an empty section is not silent');
 });
