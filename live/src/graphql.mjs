@@ -183,7 +183,9 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
     list.push(row(p));
   }
   const noTripIds = new Set();
-  const notrip = pickedNoTrip.filter((p) => !seen.has(p.id) && !noTripIds.has(p.id) && noTripIds.add(p.id)).map(row);
+  const keptNoTrip = pickedNoTrip.filter((p) => !seen.has(p.id) && !noTripIds.has(p.id) && noTripIds.add(p.id));
+  for (const p of keptNoTrip) if (p.ms == null) uncertain.push(p.id); // a no-trip row with no fix time is just as uncertain (the map reads ids by row, so extra ids are ignored)
+  const notrip = keptNoTrip.map(row);
   const out = uncertain.length ? { at, list, uncertain } : { at, list };
   if (notrip.length) out.notrip = notrip;
   return out;
