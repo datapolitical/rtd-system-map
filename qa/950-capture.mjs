@@ -48,18 +48,31 @@ const controls = [...controlData.values()]
   .sort((a, b) => b.lines - a.lines || b.sheets.size - a.sheets.size || a.name.localeCompare(b.name))
   .slice(0, 2);
 if (controls.length < 2) throw new Error(`found ${controls.length} multi-line control stations, need 2`);
-// The hub's name is its flagged name feature, never written here. Union Station is
-// two platforms (two marks), each with its own name and letters; at z16 one label's
-// chip group can fall off a phone's edge when centred between them, so also frame
-// each hub name mark that is not at the hub point (the extra shots only at z16).
-const hubNames = (sid) => (sheetGeo.get(sid)?.features ?? []).filter((f) => {
+// The hub's name is the station name nearest the hub point on the view sheet,
+// never written here. Union Station is two platforms (two marks), each with its
+// own name and letters; at z16 one label's chip group can fall off a phone's edge
+// when centred between them, so also frame each hub name mark that is not at the
+// hub point (the extra shots only at z16).
+const nameFeatures = (sid) => (sheetGeo.get(sid)?.features ?? []).filter((f) => {
   const p = f.properties;
-  return p.kind === 'station' && p.shape === 'name' && p.hub && !p.alt && !p.railAlt && p.name;
+  return p.kind === 'station' && p.shape === 'name' && !p.alt && !p.railAlt && p.name;
 });
-const hubName = hubNames(1)[0]?.name;
-if (!hubName) throw new Error('no hub name feature on sheet 1: cannot name the framed hub');
+const nearestName = (sid, lon, lat) => {
+  let best = null, bestD = Infinity;
+  for (const f of nameFeatures(sid)) {
+    const [x, y] = f.geometry.coordinates;
+    const d = Math.hypot(x - lon, y - lat);
+    if (d < bestD) { best = f; bestD = d; }
+  }
+  return { best, bestD };
+};
+const hubPick = nearestName(1, hubLonLat[0], hubLonLat[1]);
+if (!hubPick.best || hubPick.bestD > 0.02) {
+  throw new Error(`no station name near the hub on sheet 1 (nearest ${hubPick.best ? `${hubPick.best.properties.name} at ${hubPick.bestD.toFixed(4)} deg` : 'none'})`);
+}
+const hubName = hubPick.best.properties.name;
 const hubMarks = [];
-for (const f of hubNames(4)) {
+for (const f of nameFeatures(4)) {
   if (f.properties.name !== hubName) continue;
   const [lon, lat] = f.geometry.coordinates;
   if (!hubMarks.some((m) => Math.hypot(m.lon - lon, m.lat - lat) < 1e-5)) hubMarks.push({ lon, lat });
