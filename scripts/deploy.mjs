@@ -51,6 +51,39 @@ const PROJECT = 'rtd-system-map';
 // The build records no list of its files, so a new folder is added here by
 // hand, with the change that makes the build write it.
 export const BUILT_DATA_FOLDERS = ['departures'];
+
+// Tracked files `npm run build:data` / `npm run build:sheets` rewrite on every
+// build: the opening view, loading sketch and programs stamp (public/index.html),
+// the sharing image, icons and manifest, the printable card and slide, and the
+// relay's tile grid. A clean checkout that has just been built is still clean,
+// so deploy.mjs ignores plain worktree edits (" M") to these paths when it
+// computes the manifest's dirty stamp (#1045). Anything staged, deleted,
+// renamed, untracked, or any other edited path still counts as dirty.
+export const BUILD_GENERATED = [
+  'live/src/tiles.json',
+  'public/icons/apple-touch-icon.png',
+  'public/icons/favicon-32.png',
+  'public/icons/icon-192.png',
+  'public/icons/icon-512.png',
+  'public/icons/icon-maskable-512.png',
+  'public/index.html',
+  'public/manifest.webmanifest',
+  'public/og.png',
+  'public/share/card-sheet.pdf',
+  'public/share/card.pdf',
+  'public/share/map-card-light.png',
+  'public/share/map-slide-dark.png',
+  'public/share/slide.pdf',
+];
+
+// `git status --porcelain` lines for changes that make the worktree dirty,
+// leaving out only plain worktree modifications to BUILD_GENERATED.
+export function uncommittedChanges(root = ROOT) {
+  return execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' })
+    .split('\n')
+    .filter(Boolean)
+    .filter((line) => !(line.slice(0, 2) === ' M' && BUILD_GENERATED.includes(line.slice(3))));
+}
 export function judgePublicExtras(ignored, branch) {
   const expected = (p) =>
     /^public\/data\/[^/]+$/.test(p) ||
@@ -150,8 +183,11 @@ async function main() {
   const sha = git('rev-parse', 'HEAD');
   const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
   if (branch === 'HEAD') fail('the checkout is on no branch (detached HEAD); check out a branch');
-  const dirty = git('status', '--porcelain').length > 0;
-  if (dirty && !allowDirty) fail('the worktree has uncommitted changes; commit them, or pass --allow-dirty');
+  const changes = uncommittedChanges();
+  const dirty = changes.length > 0;
+  if (dirty && !allowDirty) {
+    fail(`the worktree has uncommitted changes; commit them, or pass --allow-dirty:\n  ${changes.map((line) => line.slice(3)).join('\n  ')}`);
+  }
 
   let remote = null;
   try {

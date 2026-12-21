@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- The opening frame cannot run without these two, so they are the first bytes of the head:
+     the preload scanner starts them before the inline scripts below can hold it, and every
+     later preload or fetch waits behind them (#967, #587). MapLibre stays its own module
+     (its worker URL derives from its own location); first.js is the minified bundle of the
+     rest of the static graph (scripts/bundle-first.mjs). -->
+<link rel="modulepreload" href="/vendor/maplibre-gl.mjs" fetchpriority="high">
+<link rel="modulepreload" href="/js/sheets/first.js" fetchpriority="high">
 <meta charset="utf-8">
 <script>
   // The interface follows the device's language (#25), Spanish when Spanish is among its
@@ -163,8 +170,6 @@
      the one file main.js cannot run without, and it derives its worker URL from its own
      location, which packing it into js/sheets/ would break. Its tiles are fetched by the
      script after the placeholder, which knows the view. -->
-<link rel="modulepreload" href="/vendor/maplibre-gl.mjs" fetchpriority="high">
-<link rel="modulepreload" href="/js/sheets/first.js" fetchpriority="high">
 <!-- meta.json/sheets.json are fetched by main.js as it starts (#587): preloading them
      took link share from maplibre for a saving of one round trip after it. -->
 <!-- The UI font is fetched when maplibre has downloaded (the head script adds .fonts-ready,

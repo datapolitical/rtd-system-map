@@ -30,7 +30,10 @@ Run each command exactly as written. After each, write down whether it worked.
 
    `npm run check:screen:weekly -- --url https://rtd-system-map.pages.dev --set pins --theme both --out qa/.scratch/screen/weekly`
 
-   It ends with a line starting `weekly model step:` giving the calls, tokens and cost. Copy that line.
+   It ends with a line starting `weekly model step:` giving the calls, tokens and cost, or with
+   `weekly model step skipped: REASON` when the model could not run (for example `spawn opencode ENOENT` in a job
+   that has no OpenCode command). Copy that line. A skipped model step is not a failed job: `model-report.json`
+   exists with the reason and no faults, so go on with steps 2 to 4 and report the skip in the last step.
    If the command prints an error and `qa/.scratch/screen/weekly/model-report.json` does not exist, stop and
    report the error's first 10 lines. Do not retry more than once.
 

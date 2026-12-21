@@ -24,9 +24,11 @@ function mark(m) {
 
 /**
  * Wires the search box in `root` (index.html, #finder). `open(result)` is called with what was
- * chosen (find.js, result) and the box, so whatever opens can hand the focus back.
+ * chosen (find.js, result) and the box, so whatever opens can hand the focus back. `dismiss()`
+ * is called when Escape has closed the list and emptied the box and there is nothing left for
+ * the box itself to do (Go folds its search back to a round button there).
  */
-export function initSearch({ root, open }) {
+export function initSearch({ root, open, dismiss = () => {} }) {
   const input = root.querySelector('input');
   const clear = root.querySelector('.clear');
   const pop = root.querySelector('.pop');
@@ -152,7 +154,8 @@ export function initSearch({ root, open }) {
     } else if (e.key === 'Escape') {
       // Esc closes the list, then empties the box; only after that is it the page's (which closes the card).
       if (isOpen()) { e.stopPropagation(); setOpen(false); }
-      else if (input.value) { e.stopPropagation(); input.value = ''; refresh(); }
+      else if (input.value) { e.stopPropagation(); input.value = ''; refresh(); dismiss(); }
+      else dismiss();
     }
   });
   root.addEventListener('submit', (e) => e.preventDefault());
