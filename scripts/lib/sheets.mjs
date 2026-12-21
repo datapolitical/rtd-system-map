@@ -2129,8 +2129,8 @@ function placeNames(marks, lines, discs, sheet, streets, prior, refused, pinOf, 
         const pts = place(s.origin);
         return { pts, reach: Math.max(...pts.map(([x]) => Math.abs(x - c[0]))), score: pts.reduce((sum, p) => { const box = chipBox(p); return sum + inked(box) + 4 * hardInk(box); }, s.cost) };
       }) : [];
-      const fitting = scored.filter((s) => s.reach <= SIZES.nameScreen / 2);
-      const at = (fitting.length ? fitting : scored).reduce((a, x) => (x.score < a.score ? x : a), { pts: [] }).pts;
+      const pool = fitting.length ? fitting : scored;
+      const at = pool.length ? pool.reduce((a, x) => (x.score < a.score ? x : a)).pts : [];
       const letters = row.map((l, i) => ({ route: l.route, color: l.color, ink: inkOn(l.color), at: at[i] }));
       // The name's room is its text and the chips where they really stand.
       const boxes = [text, ...at.map(chipBox)];
