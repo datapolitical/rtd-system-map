@@ -1,0 +1,922 @@
+{
+  "issue": 975,
+  "phase": "before",
+  "capturedAt": "2026-12-19T08:15:57.740Z",
+  "base": "http://127.0.0.1:8788",
+  "browser": "140.0.7339.186",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "deviceScaleFactor": 2,
+  "station": "Union Station",
+  "themes": {
+    "light": {
+      "network": {
+        "photo": "network-light.png",
+        "indicators": {
+          "theme": "light",
+          "mode": "network",
+          "pressed": {
+            "id": "network-button",
+            "rect": {
+              "x": 15,
+              "y": 69,
+              "width": 81,
+              "height": 44
+            },
+            "backgroundColor": "color(srgb 0.0862745 0.109804 0.156863 / 0.14)",
+            "boxShadow": "color(srgb 0.0862745 0.109804 0.156863 / 0.38) 0px 0px 0px 1.5px inset",
+            "ring": {
+              "r": 21.999997500000003,
+              "g": 28.00002,
+              "b": 40.000065,
+              "a": 0.38
+            },
+            "pressedFill": {
+              "r": 222.37999964999997,
+              "g": 223.22000279999997,
+              "b": 224.90000909999998,
+              "a": 1
+            },
+            "card": {
+              "r": 255,
+              "g": 255,
+              "b": 255,
+              "a": 1
+            }
+          },
+          "liveDot": null,
+          "cardDots": [],
+          "cardRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        "ringPixels": {
+          "sides": [
+            {
+              "side": "left",
+              "ring": "rgb(146, 149, 154)",
+              "fill": "rgb(222, 223, 225)",
+              "card": "rgb(255, 255, 255)",
+              "ringVsFill": 2.25,
+              "ringVsCard": 3.01
+            },
+            {
+              "side": "right",
+              "ring": "rgb(146, 149, 154)",
+              "fill": "rgb(222, 223, 225)",
+              "card": "rgb(255, 255, 255)",
+              "ringVsFill": 2.25,
+              "ringVsCard": 3.01
+            },
+            {
+              "side": "top",
+              "ring": "rgb(146, 149, 154)",
+              "fill": "rgb(222, 223, 225)",
+              "card": "rgb(254, 254, 254)",
+              "ringVsFill": 2.25,
+              "ringVsCard": 2.98
+            },
+            {
+              "side": "bottom",
+              "ring": "rgb(146, 149, 154)",
+              "fill": "rgb(222, 223, 225)",
+              "card": "rgb(255, 255, 255)",
+              "ringVsFill": 2.25,
+              "ringVsCard": 3.01
+            }
+          ],
+          "ringVsFill": {
+            "min": 2.25,
+            "median": 2.25
+          },
+          "ringVsCard": {
+            "min": 2.98,
+            "median": 3.01
+          }
+        },
+        "creditPixels": {
+          "y": 807,
+          "pixels": 717,
+          "min": 4.43,
+          "median": 4.99,
+          "max": 4.99,
+          "sample": "rgb(244, 242, 238)"
+        }
+      },
+      "live": {
+        "photo": "live-light.png",
+        "indicators": {
+          "theme": "light",
+          "mode": "live",
+          "pressed": {
+            "id": "live-button",
+            "rect": {
+              "x": 98,
+              "y": 69,
+              "width": 134,
+              "height": 44
+            },
+            "backgroundColor": "color(srgb 0.0862745 0.109804 0.156863 / 0.14)",
+            "boxShadow": "color(srgb 0.0862745 0.109804 0.156863 / 0.38) 0px 0px 0px 1.5px inset",
+            "ring": {
+              "r": 21.999997500000003,
+              "g": 28.00002,
+              "b": 40.000065,
+              "a": 0.38
+            },
+            "pressedFill": {
+              "r": 222.37999964999997,
+              "g": 223.22000279999997,
+              "b": 224.90000909999998,
+              "a": 1
+            },
+            "card": {
+              "r": 255,
+              "g": 255,
+              "b": 255,
+              "a": 1
+            }
+          },
+          "liveDot": {
+            "rect": {
+              "x": 98,
+              "y": 69,
+              "width": 134,
+              "height": 44
+            },
+            "background": "rgb(232, 154, 0)",
+            "color": {
+              "r": 232,
+              "g": 154,
+              "b": 0,
+              "a": 1
+            },
+            "pressedFill": {
+              "r": 222.37999964999997,
+              "g": 223.22000279999997,
+              "b": 224.90000909999998,
+              "a": 1
+            },
+            "card": {
+              "r": 255,
+              "g": 255,
+              "b": 255,
+              "a": 1
+            }
+          },
+          "cardDots": [],
+          "cardRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        "liveDotPixels": {
+          "found": true,
+          "dotPixel": "rgb(232, 154, 0)",
+          "dotBBox": {
+            "x": 111,
+            "y": 87,
+            "width": 8,
+            "height": 8
+          },
+          "pixels": 180,
+          "buttonFillPixel": "rgb(222, 223, 225)",
+          "contrastVsButtonFill": 1.74,
+          "contrastVsCard": 2.32
+        },
+        "ringPixels": {
+          "sides": [
+            {
+              "side": "left",
+              "ring": "rgb(146, 149, 154)",
+              "fill": "rgb(222, 223, 225)",
+              "card": "rgb(255, 255, 255)",
+              "ringVsFill": 2.25,
+              "ringVsCard": 3.01
+            },
+            {
+              "side": "right",
+              "ring": "rgb(146, 149, 154)",
+              "fill": "rgb(222, 223, 225)",
+              "card": "rgb(255, 255, 255)",
+              "ringVsFill": 2.25,
+              "ringVsCard": 3.01
+            },
+            {
+              "side": "top",
+              "ring": "rgb(146, 149, 154)",
+              "fill": "rgb(222, 223, 225)",
+              "card": "rgb(254, 254, 254)",
+              "ringVsFill": 2.25,
+              "ringVsCard": 2.98
+            },
+            {
+              "side": "bottom",
+              "ring": "rgb(146, 149, 154)",
+              "fill": "rgb(222, 223, 225)",
+              "card": "rgb(255, 255, 255)",
+              "ringVsFill": 2.25,
+              "ringVsCard": 3.01
+            }
+          ],
+          "ringVsFill": {
+            "min": 2.25,
+            "median": 2.25
+          },
+          "ringVsCard": {
+            "min": 2.98,
+            "median": 3.01
+          }
+        }
+      },
+      "card": {
+        "photo": "live-card-light.png",
+        "indicators": {
+          "theme": "light",
+          "mode": "live",
+          "pressed": {
+            "id": "live-button",
+            "rect": {
+              "x": 98,
+              "y": 69,
+              "width": 128,
+              "height": 44
+            },
+            "backgroundColor": "color(srgb 0.0862745 0.109804 0.156863 / 0.14)",
+            "boxShadow": "color(srgb 0.0862745 0.109804 0.156863 / 0.38) 0px 0px 0px 1.5px inset",
+            "ring": {
+              "r": 21.999997500000003,
+              "g": 28.00002,
+              "b": 40.000065,
+              "a": 0.38
+            },
+            "pressedFill": {
+              "r": 222.37999964999997,
+              "g": 223.22000279999997,
+              "b": 224.90000909999998,
+              "a": 1
+            },
+            "card": {
+              "r": 255,
+              "g": 255,
+              "b": 255,
+              "a": 1
+            }
+          },
+          "liveDot": {
+            "rect": {
+              "x": 98,
+              "y": 69,
+              "width": 128,
+              "height": 44
+            },
+            "background": "rgb(232, 154, 0)",
+            "color": {
+              "r": 232,
+              "g": 154,
+              "b": 0,
+              "a": 1
+            },
+            "pressedFill": {
+              "r": 222.37999964999997,
+              "g": 223.22000279999997,
+              "b": 224.90000909999998,
+              "a": 1
+            },
+            "card": {
+              "r": 255,
+              "g": 255,
+              "b": 255,
+              "a": 1
+            }
+          },
+          "cardDots": [
+            {
+              "rect": {
+                "x": 271,
+                "y": 286.78125,
+                "width": 45,
+                "height": 16
+              },
+              "background": "rgb(232, 154, 0)",
+              "color": {
+                "r": 232,
+                "g": 154,
+                "b": 0,
+                "a": 1
+              },
+              "card": {
+                "r": 255,
+                "g": 255,
+                "b": 255,
+                "a": 1
+              }
+            },
+            {
+              "rect": {
+                "x": 263,
+                "y": 318.78125,
+                "width": 53,
+                "height": 16
+              },
+              "background": "rgb(232, 154, 0)",
+              "color": {
+                "r": 232,
+                "g": 154,
+                "b": 0,
+                "a": 1
+              },
+              "card": {
+                "r": 255,
+                "g": 255,
+                "b": 255,
+                "a": 1
+              }
+            },
+            {
+              "rect": {
+                "x": 271,
+                "y": 350.78125,
+                "width": 45,
+                "height": 16
+              },
+              "background": "rgb(232, 154, 0)",
+              "color": {
+                "r": 232,
+                "g": 154,
+                "b": 0,
+                "a": 1
+              },
+              "card": {
+                "r": 255,
+                "g": 255,
+                "b": 255,
+                "a": 1
+              }
+            }
+          ],
+          "cardRect": {
+            "x": 12,
+            "y": 171.78125,
+            "width": 366,
+            "height": 588.21875
+          }
+        },
+        "dotPixels": [
+          {
+            "index": 0,
+            "found": true,
+            "dotPixel": "rgb(232, 154, 0)",
+            "dotBBox": {
+              "x": 271,
+              "y": 290,
+              "width": 7,
+              "height": 7
+            },
+            "pixels": 140,
+            "backgroundPixel": "rgb(255, 255, 255)",
+            "contrastVsBackground": 2.32,
+            "contrastVsCard": 2.32,
+            "declared": "rgb(232, 154, 0)"
+          },
+          {
+            "index": 1,
+            "found": true,
+            "dotPixel": "rgb(232, 154, 0)",
+            "dotBBox": {
+              "x": 263,
+              "y": 322,
+              "width": 7,
+              "height": 7
+            },
+            "pixels": 140,
+            "backgroundPixel": "rgb(255, 255, 255)",
+            "contrastVsBackground": 2.32,
+            "contrastVsCard": 2.32,
+            "declared": "rgb(232, 154, 0)"
+          },
+          {
+            "index": 2,
+            "found": true,
+            "dotPixel": "rgb(232, 154, 0)",
+            "dotBBox": {
+              "x": 271,
+              "y": 354,
+              "width": 7,
+              "height": 7
+            },
+            "pixels": 140,
+            "backgroundPixel": "rgb(255, 255, 255)",
+            "contrastVsBackground": 2.32,
+            "contrastVsCard": 2.32,
+            "declared": "rgb(232, 154, 0)"
+          }
+        ],
+        "allDotsPass": false
+      },
+      "credit": {
+        "rect": {
+          "x": 8,
+          "y": 806,
+          "width": 382,
+          "height": 30
+        },
+        "color": "rgb(101, 106, 116)",
+        "textColor": {
+          "r": 101,
+          "g": 106,
+          "b": 116,
+          "a": 1
+        },
+        "background": "color(srgb 0.960784 0.952941 0.937255 / 0.82)",
+        "backgroundRGBA": {
+          "r": 244.99992,
+          "g": 242.999955,
+          "b": 239.000025,
+          "a": 0.82
+        },
+        "note": "#656a74",
+        "ground": "#f5f3ef",
+        "backdropShot": "credit-backdrop-light.png",
+        "renderedTopStrip": {
+          "y": 807,
+          "pixels": 717,
+          "min": 4.43,
+          "median": 4.99,
+          "max": 4.99,
+          "sample": "rgb(244, 242, 238)"
+        },
+        "overMapBackdrop": {
+          "min": 4.28,
+          "p05": 4.67,
+          "median": 4.9,
+          "p95": 4.99,
+          "max": 4.99,
+          "below4_5": 0.008
+        }
+      },
+      "consoleErrors": 28
+    },
+    "dark": {
+      "network": {
+        "photo": "network-dark.png",
+        "indicators": {
+          "theme": "dark",
+          "mode": "network",
+          "pressed": {
+            "id": "network-button",
+            "rect": {
+              "x": 15,
+              "y": 69,
+              "width": 81,
+              "height": 44
+            },
+            "backgroundColor": "color(srgb 0.952941 0.960784 0.976471 / 0.14)",
+            "boxShadow": "color(srgb 0.952941 0.960784 0.976471 / 0.38) 0px 0px 0px 1.5px inset",
+            "ring": {
+              "r": 242.999955,
+              "g": 244.99992,
+              "b": 249.000105,
+              "a": 0.38
+            },
+            "pressedFill": {
+              "r": 56.3799937,
+              "g": 63.5399888,
+              "b": 74.4200147,
+              "a": 1
+            },
+            "card": {
+              "r": 26,
+              "g": 34,
+              "b": 46,
+              "a": 1
+            }
+          },
+          "liveDot": null,
+          "cardDots": [],
+          "cardRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        "ringPixels": {
+          "sides": [
+            {
+              "side": "left",
+              "ring": "rgb(127, 132, 141)",
+              "fill": "rgb(56, 63, 75)",
+              "card": "rgb(26, 34, 46)",
+              "ringVsFill": 2.82,
+              "ringVsCard": 4.26
+            },
+            {
+              "side": "right",
+              "ring": "rgb(127, 132, 141)",
+              "fill": "rgb(56, 63, 75)",
+              "card": "rgb(26, 34, 46)",
+              "ringVsFill": 2.82,
+              "ringVsCard": 4.26
+            },
+            {
+              "side": "top",
+              "ring": "rgb(127, 132, 141)",
+              "fill": "rgb(56, 63, 75)",
+              "card": "rgb(26, 34, 46)",
+              "ringVsFill": 2.82,
+              "ringVsCard": 4.26
+            },
+            {
+              "side": "bottom",
+              "ring": "rgb(127, 132, 141)",
+              "fill": "rgb(56, 63, 75)",
+              "card": "rgb(26, 34, 46)",
+              "ringVsFill": 2.82,
+              "ringVsCard": 4.26
+            }
+          ],
+          "ringVsFill": {
+            "min": 2.82,
+            "median": 2.82
+          },
+          "ringVsCard": {
+            "min": 4.26,
+            "median": 4.26
+          }
+        },
+        "creditPixels": {
+          "y": 807,
+          "pixels": 717,
+          "min": 5.36,
+          "median": 5.75,
+          "max": 5.9,
+          "sample": "rgb(13, 20, 29)"
+        }
+      },
+      "live": {
+        "photo": "live-dark.png",
+        "indicators": {
+          "theme": "dark",
+          "mode": "live",
+          "pressed": {
+            "id": "live-button",
+            "rect": {
+              "x": 98,
+              "y": 69,
+              "width": 134,
+              "height": 44
+            },
+            "backgroundColor": "color(srgb 0.952941 0.960784 0.976471 / 0.14)",
+            "boxShadow": "color(srgb 0.952941 0.960784 0.976471 / 0.38) 0px 0px 0px 1.5px inset",
+            "ring": {
+              "r": 242.999955,
+              "g": 244.99992,
+              "b": 249.000105,
+              "a": 0.38
+            },
+            "pressedFill": {
+              "r": 56.3799937,
+              "g": 63.5399888,
+              "b": 74.4200147,
+              "a": 1
+            },
+            "card": {
+              "r": 26,
+              "g": 34,
+              "b": 46,
+              "a": 1
+            }
+          },
+          "liveDot": {
+            "rect": {
+              "x": 98,
+              "y": 69,
+              "width": 134,
+              "height": 44
+            },
+            "background": "rgb(232, 154, 0)",
+            "color": {
+              "r": 232,
+              "g": 154,
+              "b": 0,
+              "a": 1
+            },
+            "pressedFill": {
+              "r": 56.3799937,
+              "g": 63.5399888,
+              "b": 74.4200147,
+              "a": 1
+            },
+            "card": {
+              "r": 26,
+              "g": 34,
+              "b": 46,
+              "a": 1
+            }
+          },
+          "cardDots": [],
+          "cardRect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        "liveDotPixels": {
+          "found": true,
+          "dotPixel": "rgb(232, 154, 0)",
+          "dotBBox": {
+            "x": 111,
+            "y": 87,
+            "width": 8,
+            "height": 8
+          },
+          "pixels": 180,
+          "buttonFillPixel": "rgb(56, 63, 75)",
+          "contrastVsButtonFill": 4.57,
+          "contrastVsCard": 6.9
+        },
+        "ringPixels": {
+          "sides": [
+            {
+              "side": "left",
+              "ring": "rgb(127, 132, 141)",
+              "fill": "rgb(56, 63, 75)",
+              "card": "rgb(26, 34, 46)",
+              "ringVsFill": 2.82,
+              "ringVsCard": 4.26
+            },
+            {
+              "side": "right",
+              "ring": "rgb(127, 132, 141)",
+              "fill": "rgb(56, 63, 75)",
+              "card": "rgb(26, 34, 46)",
+              "ringVsFill": 2.82,
+              "ringVsCard": 4.26
+            },
+            {
+              "side": "top",
+              "ring": "rgb(127, 132, 141)",
+              "fill": "rgb(56, 63, 75)",
+              "card": "rgb(26, 34, 46)",
+              "ringVsFill": 2.82,
+              "ringVsCard": 4.26
+            },
+            {
+              "side": "bottom",
+              "ring": "rgb(127, 132, 141)",
+              "fill": "rgb(56, 63, 75)",
+              "card": "rgb(26, 34, 46)",
+              "ringVsFill": 2.82,
+              "ringVsCard": 4.26
+            }
+          ],
+          "ringVsFill": {
+            "min": 2.82,
+            "median": 2.82
+          },
+          "ringVsCard": {
+            "min": 4.26,
+            "median": 4.26
+          }
+        }
+      },
+      "card": {
+        "photo": "live-card-dark.png",
+        "indicators": {
+          "theme": "dark",
+          "mode": "live",
+          "pressed": {
+            "id": "live-button",
+            "rect": {
+              "x": 98,
+              "y": 69,
+              "width": 128,
+              "height": 44
+            },
+            "backgroundColor": "color(srgb 0.952941 0.960784 0.976471 / 0.14)",
+            "boxShadow": "color(srgb 0.952941 0.960784 0.976471 / 0.38) 0px 0px 0px 1.5px inset",
+            "ring": {
+              "r": 242.999955,
+              "g": 244.99992,
+              "b": 249.000105,
+              "a": 0.38
+            },
+            "pressedFill": {
+              "r": 56.3799937,
+              "g": 63.5399888,
+              "b": 74.4200147,
+              "a": 1
+            },
+            "card": {
+              "r": 26,
+              "g": 34,
+              "b": 46,
+              "a": 1
+            }
+          },
+          "liveDot": {
+            "rect": {
+              "x": 98,
+              "y": 69,
+              "width": 128,
+              "height": 44
+            },
+            "background": "rgb(232, 154, 0)",
+            "color": {
+              "r": 232,
+              "g": 154,
+              "b": 0,
+              "a": 1
+            },
+            "pressedFill": {
+              "r": 56.3799937,
+              "g": 63.5399888,
+              "b": 74.4200147,
+              "a": 1
+            },
+            "card": {
+              "r": 26,
+              "g": 34,
+              "b": 46,
+              "a": 1
+            }
+          },
+          "cardDots": [
+            {
+              "rect": {
+                "x": 271,
+                "y": 286.78125,
+                "width": 45,
+                "height": 16
+              },
+              "background": "rgb(232, 154, 0)",
+              "color": {
+                "r": 232,
+                "g": 154,
+                "b": 0,
+                "a": 1
+              },
+              "card": {
+                "r": 26,
+                "g": 34,
+                "b": 46,
+                "a": 1
+              }
+            },
+            {
+              "rect": {
+                "x": 271,
+                "y": 318.78125,
+                "width": 45,
+                "height": 16
+              },
+              "background": "rgb(232, 154, 0)",
+              "color": {
+                "r": 232,
+                "g": 154,
+                "b": 0,
+                "a": 1
+              },
+              "card": {
+                "r": 26,
+                "g": 34,
+                "b": 46,
+                "a": 1
+              }
+            },
+            {
+              "rect": {
+                "x": 271,
+                "y": 350.78125,
+                "width": 45,
+                "height": 16
+              },
+              "background": "rgb(232, 154, 0)",
+              "color": {
+                "r": 232,
+                "g": 154,
+                "b": 0,
+                "a": 1
+              },
+              "card": {
+                "r": 26,
+                "g": 34,
+                "b": 46,
+                "a": 1
+              }
+            }
+          ],
+          "cardRect": {
+            "x": 12,
+            "y": 171.78125,
+            "width": 366,
+            "height": 588.21875
+          }
+        },
+        "dotPixels": [
+          {
+            "index": 0,
+            "found": true,
+            "dotPixel": "rgb(232, 154, 0)",
+            "dotBBox": {
+              "x": 271,
+              "y": 290,
+              "width": 7,
+              "height": 7
+            },
+            "pixels": 140,
+            "backgroundPixel": "rgb(26, 34, 46)",
+            "contrastVsBackground": 6.9,
+            "contrastVsCard": 6.9,
+            "declared": "rgb(232, 154, 0)"
+          },
+          {
+            "index": 1,
+            "found": true,
+            "dotPixel": "rgb(232, 154, 0)",
+            "dotBBox": {
+              "x": 271,
+              "y": 322,
+              "width": 7,
+              "height": 7
+            },
+            "pixels": 140,
+            "backgroundPixel": "rgb(26, 34, 46)",
+            "contrastVsBackground": 6.9,
+            "contrastVsCard": 6.9,
+            "declared": "rgb(232, 154, 0)"
+          },
+          {
+            "index": 2,
+            "found": true,
+            "dotPixel": "rgb(232, 154, 0)",
+            "dotBBox": {
+              "x": 271,
+              "y": 354,
+              "width": 7,
+              "height": 7
+            },
+            "pixels": 140,
+            "backgroundPixel": "rgb(26, 34, 46)",
+            "contrastVsBackground": 6.9,
+            "contrastVsCard": 6.9,
+            "declared": "rgb(232, 154, 0)"
+          }
+        ],
+        "allDotsPass": true
+      },
+      "credit": {
+        "rect": {
+          "x": 8,
+          "y": 806,
+          "width": 382,
+          "height": 30
+        },
+        "color": "rgb(133, 146, 166)",
+        "textColor": {
+          "r": 133,
+          "g": 146,
+          "b": 166,
+          "a": 1
+        },
+        "background": "color(srgb 0.054902 0.0784314 0.113725 / 0.82)",
+        "backgroundRGBA": {
+          "r": 14.00001,
+          "g": 20.000007,
+          "b": 28.999875000000003,
+          "a": 0.82
+        },
+        "note": "#8592a6",
+        "ground": "#0e141d",
+        "backdropShot": "credit-backdrop-dark.png",
+        "renderedTopStrip": {
+          "y": 807,
+          "pixels": 717,
+          "min": 5.36,
+          "median": 5.75,
+          "max": 5.9,
+          "sample": "rgb(13, 20, 29)"
+        },
+        "overMapBackdrop": {
+          "min": 5.35,
+          "p05": 5.7,
+          "median": 5.86,
+          "p95": 5.88,
+          "max": 5.89,
+          "below4_5": 0
+        }
+      },
+      "consoleErrors": 28
+    }
+  },
+  "errors": []
+}

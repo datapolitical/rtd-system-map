@@ -1,0 +1,387 @@
+{
+ "union-z10": {
+  "nid": "0.0",
+  "name": "Union Station",
+  "text": "Union Station",
+  "anchor": "left",
+  "bx": "10.5,-6.4,133.9,22.6",
+  "tx": "27,-6.4,119.4,6.4",
+  "lines": "A B C E G N W",
+  "hub": true,
+  "letters": [
+   "A",
+   "B",
+   "G",
+   "N",
+   "C",
+   "E",
+   "W"
+  ],
+  "chips": [
+   {
+    "route": "A",
+    "px": [
+     16.1,
+     15
+    ]
+   },
+   {
+    "route": "B",
+    "px": [
+     34.8,
+     15
+    ]
+   },
+   {
+    "route": "G",
+    "px": [
+     53.5,
+     15
+    ]
+   },
+   {
+    "route": "N",
+    "px": [
+     72.2,
+     15
+    ]
+   },
+   {
+    "route": "C",
+    "px": [
+     90.9,
+     15
+    ]
+   },
+   {
+    "route": "E",
+    "px": [
+     109.6,
+     15
+    ]
+   },
+   {
+    "route": "W",
+    "px": [
+     128.3,
+     15
+    ]
+   }
+  ],
+  "minApart": 18.7,
+  "rows": [
+   7
+  ]
+ },
+ "control-1-z10": {
+  "nid": "1.0",
+  "name": "Alameda",
+  "text": "Alameda",
+  "anchor": "right",
+  "bx": "-60.3,-6.4,-13.3,6.4",
+  "tx": "-60.3,-6.4,-13.3,6.4",
+  "lines": "C E T",
+  "hub": false,
+  "letters": [],
+  "chips": [],
+  "minApart": null,
+  "rows": []
+ },
+ "control-2-z10": {
+  "nid": "12.0",
+  "name": "Dry Creek",
+  "text": "Dry Creek",
+  "anchor": "top-right",
+  "bx": "-55.4,9.5,-9.5,20.7",
+  "tx": "-55.4,9.5,-9.5,20.7",
+  "lines": "E R T",
+  "hub": false,
+  "letters": [],
+  "chips": [],
+  "minApart": null,
+  "rows": []
+ },
+ "union-z12": {
+  "nid": "0.0",
+  "name": "Union Station",
+  "text": "Union Station",
+  "anchor": "left",
+  "bx": "27.3,-6.4,156.3,23.4",
+  "tx": "43.8,-6.4,141.8,6.4",
+  "lines": "A B C E G N W",
+  "hub": true,
+  "letters": [
+   "A",
+   "B",
+   "G",
+   "N",
+   "C",
+   "E",
+   "W"
+  ],
+  "chips": [
+   {
+    "route": "A",
+    "px": [
+     33.3,
+     15.4
+    ]
+   },
+   {
+    "route": "B",
+    "px": [
+     52.8,
+     15.4
+    ]
+   },
+   {
+    "route": "G",
+    "px": [
+     72.3,
+     15.4
+    ]
+   },
+   {
+    "route": "N",
+    "px": [
+     91.8,
+     15.4
+    ]
+   },
+   {
+    "route": "C",
+    "px": [
+     111.3,
+     15.4
+    ]
+   },
+   {
+    "route": "E",
+    "px": [
+     130.8,
+     15.4
+    ]
+   },
+   {
+    "route": "W",
+    "px": [
+     150.3,
+     15.4
+    ]
+   }
+  ],
+  "minApart": 19.5,
+  "rows": [
+   7
+  ]
+ },
+ "control-1-z12": {
+  "nid": "1.0",
+  "name": "Alameda",
+  "text": "Alameda",
+  "anchor": "right",
+  "bx": "-61.1,-6.4,-14.2,6.4",
+  "tx": "-61.1,-6.4,-14.2,6.4",
+  "lines": "C E T",
+  "hub": false,
+  "letters": [],
+  "chips": [],
+  "minApart": null,
+  "rows": []
+ },
+ "control-2-z12": {
+  "nid": "17.0",
+  "name": "Dry Creek",
+  "text": "Dry Creek",
+  "anchor": "top-right",
+  "bx": "-63.5,10.8,-10.8,23.7",
+  "tx": "-63.5,10.8,-10.8,23.7",
+  "lines": "E R T",
+  "hub": false,
+  "letters": [],
+  "chips": [],
+  "minApart": null,
+  "rows": []
+ },
+ "union-z16": {
+  "name": "Union Station",
+  "names": [
+   {
+    "nid": "0.0",
+    "name": "Union Station",
+    "text": "Union Stn",
+    "anchor": "left",
+    "bx": "-40.9,-7.4,138,31.6",
+    "tx": "70.8,-4.4,138,11.8",
+    "lines": "A B C E G N W",
+    "hub": true,
+    "letters": [
+     "A",
+     "B",
+     "G",
+     "N"
+    ],
+    "chips": [
+     {
+      "route": "A",
+      "px": [
+       -33.5,
+       0
+      ]
+     },
+     {
+      "route": "B",
+      "px": [
+       -11.2,
+       0
+      ]
+     },
+     {
+      "route": "G",
+      "px": [
+       11.2,
+       0
+      ]
+     },
+     {
+      "route": "N",
+      "px": [
+       33.5,
+       0
+      ]
+     }
+    ],
+    "minApart": 22.3,
+    "rows": [
+     4
+    ]
+   },
+   {
+    "nid": "1.0",
+    "name": "Union Station",
+    "text": "Union Stn",
+    "anchor": "bottom-left",
+    "bx": "-29.7,-54.1,84.5,7.4",
+    "tx": "18,-54.1,84.5,-37.8",
+    "lines": "A B C E G N W",
+    "hub": true,
+    "letters": [
+     "C",
+     "E",
+     "W"
+    ],
+    "chips": [
+     {
+      "route": "C",
+      "px": [
+       -22.3,
+       0
+      ]
+     },
+     {
+      "route": "E",
+      "px": [
+       0,
+       0
+      ]
+     },
+     {
+      "route": "W",
+      "px": [
+       22.3,
+       0
+      ]
+     }
+    ],
+    "minApart": 22.3,
+    "rows": [
+     3
+    ]
+   }
+  ]
+ },
+ "control-1-z16": {
+  "nid": "2.0",
+  "name": "Alameda",
+  "text": "Alameda",
+  "anchor": "right",
+  "bx": "-90.3,-8.1,-25.6,27.9",
+  "tx": "-90.3,-8.1,-31.1,8.1",
+  "lines": "C E T",
+  "hub": false,
+  "letters": [
+   "C",
+   "E",
+   "T"
+  ],
+  "chips": [
+   {
+    "route": "C",
+    "px": [
+     -77.6,
+     18.5
+    ]
+   },
+   {
+    "route": "E",
+    "px": [
+     -55.3,
+     18.5
+    ]
+   },
+   {
+    "route": "T",
+    "px": [
+     -33,
+     18.5
+    ]
+   }
+  ],
+  "minApart": 22.3,
+  "rows": [
+   3
+  ]
+ },
+ "control-2-z16": {
+  "nid": "18.0",
+  "name": "Dry Creek",
+  "text": "Dry Creek",
+  "anchor": "top-right",
+  "bx": "-83.6,17.2,-17.2,53.2",
+  "tx": "-83.6,17.2,-17.2,33.4",
+  "lines": "E R T",
+  "hub": false,
+  "letters": [
+   "E",
+   "R",
+   "T"
+  ],
+  "chips": [
+   {
+    "route": "E",
+    "px": [
+     -58.2,
+     43.8
+    ]
+   },
+   {
+    "route": "R",
+    "px": [
+     -41.4,
+     43.8
+    ]
+   },
+   {
+    "route": "T",
+    "px": [
+     -24.6,
+     43.8
+    ]
+   }
+  ],
+  "minApart": 16.8,
+  "rows": [
+   3
+  ]
+ }
+}

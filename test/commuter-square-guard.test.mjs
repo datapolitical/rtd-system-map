@@ -86,19 +86,29 @@ const alphaAt = (img, dx, dy) => {
 const inside = (img, dx, dy) => alphaAt(img, dx, dy) >= 192;
 const filled = (img) => { let n = 0; for (let i = 3; i < img.data.length; i += 4) if (img.data[i] >= 192) n++; return n; };
 
-test('the letter-square SDF is a rounded square, not a circle', () => {
+test('the letter-square SDF is a rounded square set to the circle\'s area, not a circle', () => {
   for (const radius of [2, 3, 4]) {
     const r = radius * 2;
     const square = discImage(`letter-square-${radius}`);
     const disc = discImage(`letter-disc-${radius}`);
     assert.ok(square && disc, `both masks exist at radius ${radius}`);
-    // Same extent straight out from the middle: the square is not simply bigger.
-    assert.equal(alphaAt(square, r, 0), alphaAt(disc, r, 0), `radius ${radius}: the axes meet the same edge`);
-    assert.equal(alphaAt(square, 0, r), alphaAt(disc, 0, r), `radius ${radius}: the axes meet the same edge`);
-    // On the corner diagonal the square still fills where the circle has ended: the
-    // measured difference that makes it a square, and that fails if the branch is lost.
-    assert.ok(inside(square, 0.8 * r, 0.8 * r), `radius ${radius}: the square fills the corner diagonal`);
-    assert.ok(!inside(disc, 0.8 * r, 0.8 * r), `radius ${radius}: the circle does not`);
+    // At one visual size beside a light-rail name chip: the square holds about the
+    // circle's area (corner cut included), not the quarter more it covered at the
+    // circle's own radius. The old square read as a bigger badge in a mixed row (#950).
+    const sq = filled(square), dc = filled(disc);
+    assert.ok(sq > dc * 0.8, `radius ${radius}: the square covers ${sq} px, not far under the circle's ${dc}`);
+    assert.ok(sq < dc * 1.18, `radius ${radius}: the square covers ${sq} px, not clearly more than the circle's ${dc}`);
+    // Its rounded corner still fills where the circle has ended: the measured shape
+    // difference that makes a commuter badge a square, and that fails if it becomes one.
+    let squareOnly = 0;
+    const side = square.width;
+    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+      const a = square.data[(y * side + x) * 4 + 3];
+      const b = disc.data[(y * side + x) * 4 + 3];
+      if (a >= 192 && b < 192) squareOnly++;
+    }
+    assert.ok(squareOnly > 0, `radius ${radius}: the square fills a corner pixel the circle leaves empty`);
+    assert.ok(!inside(disc, 0.8 * r, 0.8 * r), `radius ${radius}: the circle does not fill that diagonal`);
     // Its corner is rounded away, not sharp: the very corner is well outside the edge.
     assert.ok(alphaAt(square, r, r) <= 175, `radius ${radius}: the square's corner is cut (${alphaAt(square, r, r)})`);
     // Symmetric across both axes.
@@ -107,8 +117,6 @@ test('the letter-square SDF is a rounded square, not a circle', () => {
       assert.equal(alphaAt(square, -dx, dy), a, `radius ${radius}: symmetric across x`);
       assert.equal(alphaAt(square, dx, -dy), a, `radius ${radius}: symmetric across y`);
     }
-    // A square covers clearly more ground than the circle of the same radius.
-    assert.ok(filled(square) > filled(disc) * 1.1, `radius ${radius}: ${filled(square)} square px > ${filled(disc)} disc px`);
   }
   assert.equal(discImage('letter-disc'), null, 'a badge id without a radius is not a mask');
 });
