@@ -235,34 +235,34 @@ async function runTheme(browser, theme, bucket, log) {
     await collect(page, bucket, def, theme);
     // Log each clipped/wrapped detail for review; also capture scrolled sections.
     await page.evaluate(() => {
-      const sec = [...document.querySelectorAll('#key-panel section')].find((x) => /Bright dashes/.test(x.textContent));
+      const sec = [...document.querySelectorAll('#key-panel section')].find((x) => /Bright dashes|Guiones brillantes/.test(x.textContent));
       if (sec) sec.scrollIntoView({ block: 'start' });
     });
     await page.waitForTimeout(250);
     const marks = await observe(page);
     bucket.screens.push({
       id: 'key-marks', label: 'Key panel scrolled to bus marks', theme, url: page.url(),
-      strings: marks.strings.filter((s) => /Bright|dashed|express|airport|Numbers|hall/i.test(s.text)),
+      strings: marks.strings.filter((s) => /Bright|Guiones|dashed|guiones|express|exprés|airport|aeropuerto|Numbers|Números|hall|sala/i.test(s.text)),
       layout: marks.layout, findings: marks.strings.filter((s) => !s.data && /Bright|express or airport/.test(s.text)).flatMap((s) => FINDING_RULES.filter((r) => r.re.test(s.text)).map((r) => ({ rule: r.id, text: s.text, key: r.key, path: s.path }))),
       captures: [await shot(page, theme, 'key-marks')],
     });
     await page.evaluate(() => {
-      const sec = [...document.querySelectorAll('#key-panel section')].find((x) => /Other agencies/.test(x.textContent));
+      const sec = [...document.querySelectorAll('#key-panel section')].find((x) => /Other agencies|otras agencias/.test(x.textContent));
       if (sec) sec.scrollIntoView({ block: 'start' });
     });
     await page.waitForTimeout(250);
     const ag = await observe(page);
     bucket.screens.push({
       id: 'key-agencies', label: 'Key panel scrolled to other agencies', theme, url: page.url(),
-      strings: ag.strings.filter((s) => /agencies|operated by|Drawn like/.test(s.text)),
-      layout: ag.layout, findings: ag.strings.filter((s) => !s.data && /agencies|operated by|Drawn like/.test(s.text)).flatMap((s) => FINDING_RULES.filter((r) => r.re.test(s.text)).map((r) => ({ rule: r.id, text: s.text, key: r.key, path: s.path }))),
+      strings: ag.strings.filter((s) => /agencies|agencias|operated by|operado por|Drawn like|Dibujados como/.test(s.text)),
+      layout: ag.layout, findings: ag.strings.filter((s) => !s.data && /agencies|agencias|operated by|operado por|Drawn like|Dibujados como/.test(s.text)).flatMap((s) => FINDING_RULES.filter((r) => r.re.test(s.text)).map((r) => ({ rule: r.id, text: s.text, key: r.key, path: s.path }))),
       captures: [await shot(page, theme, 'key-agencies')],
     });
   }, log);
 
   await safe(`${theme}/key-times`, async () => {
     // Key is still open from the previous step; click Saturday then weekday evenings.
-    await page.locator('#key-times button', { hasText: /^(Saturday|Sábado)$/ }).click();
+    await page.locator('#key-times button[data-time="saturday"]').click();
     await page.waitForTimeout(1300);
     await page.locator('#key-panel').evaluate((el) => { el.scrollTop = 0; });
     const sat = { id: 'key-saturday', label: 'Key panel, Saturday chosen', captures: [await shot(page, theme, 'key-saturday')] };
@@ -275,11 +275,11 @@ async function runTheme(browser, theme, bucket, log) {
     const satMarks = await observe(page);
     bucket.screens.push({
       id: 'key-saturday-marks', label: 'Key panel, Saturday, part-time section', theme, url: page.url(),
-      strings: satMarks.strings.filter((s) => /Dashed|A few trips/.test(s.text)), layout: satMarks.layout,
-      findings: satMarks.strings.filter((s) => !s.data && /Dashed|A few trips/.test(s.text)).flatMap((s) => FINDING_RULES.filter((r) => r.re.test(s.text)).map((r) => ({ rule: r.id, text: s.text, key: r.key, path: s.path }))),
+      strings: satMarks.strings.filter((s) => /Dashed|guiones|A few trips|Pocos viajes/i.test(s.text)), layout: satMarks.layout,
+      findings: satMarks.strings.filter((s) => !s.data && /Dashed|guiones|A few trips|Pocos viajes/i.test(s.text)).flatMap((s) => FINDING_RULES.filter((r) => r.re.test(s.text)).map((r) => ({ rule: r.id, text: s.text, key: r.key, path: s.path }))),
       captures: [await shot(page, theme, 'key-saturday-marks')],
     });
-    await page.locator('#key-times button', { hasText: /Weekday evenings|Tarde/i }).click();
+    await page.locator('#key-times button[data-time="evening"]').click();
     await page.waitForTimeout(1200);
     await page.locator('#key-panel').evaluate((el) => { el.scrollTop = 0; });
     const eve = { id: 'key-evening', label: 'Key panel, weekday evening chosen', captures: [await shot(page, theme, 'key-evening')] };
