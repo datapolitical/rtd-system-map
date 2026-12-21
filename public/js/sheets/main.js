@@ -14,6 +14,7 @@ import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, coveredLabels
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
 import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
+import { createSettleQueue } from './settle-queue.js';
 
 installLanguage();
 
@@ -1024,32 +1025,26 @@ function namesOffChromeFor(drawing, rects, box) {
     // Each setFilter is its own step: MapLibre re-evaluates the layer's buckets in
     // it (30-56 ms on a phone GPU for a names layer, #979), so two in one task
     // would make a long task of our own.
-    enqueueSettle(() => map.setFilter(id, filter));
+    enqueueSettle(() => map.setFilter(id, filter), `setFilter:${id}`);
   }
 }
-// --- Settling work, one step a frame (#979) -------------------------------------
+// --- Settling work, one step an idle callback (#979, #1084) ----------------------
 // Work that follows every gesture (names off the controls, the key's corner, rail
 // colours, street names) asks the map for source or rendered features. One gesture
 // used to run it all in a few tasks, each holding several queries: 0.8-1.7 s of
 // first-party map work after every pan, pinch and fling on a phone (#959). Steps now
-// run one per animation frame from a shared queue, so a tap is answered between
-// them, and a step whose view has gone is dropped. A view is the camera, style,
-// size and theme since the last change; source data has its own epoch, so tiles
-// arriving never throw the work away (they only make the answers worth asking
-// again, which the next settling does).
+// run one per idle callback from a shared queue, so a tap is answered between them,
+// and a step whose view has gone is dropped. An idle callback, not an animation
+// frame: a frame's task also holds MapLibre's render, and our query beside it made
+// a long task of ours (#1084). A view is the camera, style, size and theme since the
+// last change; source data has its own epoch, so tiles arriving never throw the work
+// away (they only make the answers worth asking again, which the next settling does).
 let settleView = 0;
 let settleEpoch = 0;
-const settleQueue = [];
-let settlePlanned = false;
-const planSettle = () => { if (settlePlanned) return; settlePlanned = true; requestAnimationFrame(settlePump); };
-function settlePump() {
-  settlePlanned = false;
-  const step = settleQueue.shift();
-  if (step?.view === settleView) step.run();
-  if (settleQueue.length) planSettle();
-}
-const enqueueSettle = (run) => { settleQueue.push({ view: settleView, run }); planSettle(); };
-const settleNewView = () => { settleView++; settleQueue.length = 0; };
+const settleIdle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 0));
+const settleQueue = createSettleQueue({ schedule: settleIdle, view: () => settleView });
+const enqueueSettle = (run, label) => settleQueue.enqueue(run, label);
+const settleNewView = () => { settleView++; settleQueue.clear(); };
 // The keepout source is redrawn by the map's own moveend handler; it is not a
 // name, mark or line any of this scores, so it does not count as new data.
 map.on('sourcedata', (e) => { if (e.sourceId !== KEEPOUT_SOURCE) settleEpoch++; });
@@ -1073,8 +1068,8 @@ function namesOffChrome() {
     const drawing = DRAWINGS.find((d) => d.id === id);
     if (!drawing || !map.getLayer(`name-${drawing.id}`)) continue;
     // The query is one step and the name work the next: a step holds one map query.
-    enqueueSettle(() => namesOf(drawing));
-    enqueueSettle(() => namesOffChromeFor(drawing, rects, box));
+    enqueueSettle(() => namesOf(drawing), `namesOf:${drawing.id}`);
+    enqueueSettle(() => namesOffChromeFor(drawing, rects, box), `namesOff:${drawing.id}`);
   }
 }
 map.on('moveend', namesOffChrome);
@@ -1094,12 +1089,20 @@ function streetsOnScreen() {
   if (!map.getLayer(id)) return;
   if (!streetBase.has(id)) streetBase.set(id, map.getFilter(id));
   const ours = ['bus-street', 'picked-street', 'bus-number', 'picked-number'].map((l) => `${l}-${n}`).filter((l) => map.getLayer(l));
+  // One rendered query per layer, a step each: all four in one query was 37-62
+  // ms of ours in one task (#1084). The names are the same union either way.
+  if (!ours.length) return applyStreetNames(id, []);
   const names = new Set();
-  for (const f of map.queryRenderedFeatures({ layers: ours })) {
-    const name = f.properties.kind === 'bus-street' ? f.properties.label : f.properties.street;
-    if (name) names.add(bareStreet(name));
-  }
-  const list = [...names].sort();
+  let left = ours.length;
+  for (const layer of ours) enqueueSettle(() => {
+    for (const f of map.queryRenderedFeatures({ layers: [layer] })) {
+      const name = f.properties.kind === 'bus-street' ? f.properties.label : f.properties.street;
+      if (name) names.add(bareStreet(name));
+    }
+    if (--left === 0) applyStreetNames(id, [...names].sort());
+  }, `streetNames:${layer}`);
+}
+function applyStreetNames(id, list) {
   const filter = list.length ? ['all', streetBase.get(id), ['!', ['in', groundStreet, ['literal', list]]]] : streetBase.get(id);
   // (A new style, on a change of theme, comes with the layer's own filter again.)
   const key = JSON.stringify(filter);
@@ -1108,7 +1111,7 @@ function streetsOnScreen() {
   map.setFilter(id, filter);
 }
 let streetView = -1;
-map.on('idle', () => { if (streetView !== settleView) { streetView = settleView; enqueueSettle(streetsOnScreen); } });
+map.on('idle', () => { if (streetView !== settleView) { streetView = settleView; enqueueSettle(streetsOnScreen, 'streets'); } });
 new ResizeObserver(keepVisible).observe(card);
 // Each line's colour, as the sheets draw it (a station lists its lines by letter only).
 const colorOf = new Map();
@@ -1121,7 +1124,7 @@ map.on('idle', () => {
     const source = `sheet-${activeDrawing().id}`;
     if (!map.getSource(source)) return;
     for (const f of sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
-  });
+  }, 'railColors');
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
@@ -1780,14 +1783,14 @@ function startKeyScore() {
   const queries = slotQueries(activeDrawing().id);
   const run = { view: settleView, epoch: settleEpoch, source: null, scores: null };
   keyRun = run;
-  for (const q of Object.values(queries)) if (q) enqueueSettle(() => sourceFeatures(q.source, q.opts));
-  enqueueSettle(() => { run.source = slotSourceEntries(); });
-  enqueueSettle(() => { run.scores = slotScores(run.source); });
+  for (const q of Object.values(queries)) if (q) enqueueSettle(() => sourceFeatures(q.source, q.opts), `keySource:${q.source}`);
+  enqueueSettle(() => { run.source = slotSourceEntries(); }, 'keyEntries');
+  enqueueSettle(() => { run.scores = slotScores(run.source); }, 'keyScores');
   enqueueSettle(() => {
     if (keyRun === run) keyRun = null;
     keyScores = { view: run.view, epoch: run.epoch, scores: run.scores };
     if (run.view === settleView) keyApply(run.scores);
-  });
+  }, 'keyApply');
 }
 if (keyBox) {
   keyShown(false);

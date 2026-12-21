@@ -209,7 +209,7 @@ test('main.js drops covered station names (and their letters) off the map contro
   // outgoing drawing's names are still on screen during a handoff (and querying the
   // other drawings' sources was most of the settling cost, #979).
   assert.match(main, /const ids = \[\.\.\.new Set\(\[activeDrawing\(\)\.id, \.\.\.handoff\.needed\(\)\]\)\]/);
-  assert.match(main, /enqueueSettle\(\(\) => namesOffChromeFor\(drawing, rects, box\)\)/);
+  assert.match(main, /enqueueSettle\(\(\) => namesOffChromeFor\(drawing, rects, box\)/);
   assert.match(main, /map\.on\('idle', namesOffChrome\)/);
   assert.ok(main.includes('`name-${n}`'), 'the station-name layer is filtered');
   assert.ok(main.includes(`['get', 'nid']`), 'the clause matches the build nid');
