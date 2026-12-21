@@ -1035,7 +1035,10 @@ function flushNameChrome() {
 // away (they only make the answers worth asking again, which the next settling does).
 let settleView = 0;
 let settleEpoch = 0;
-const settleIdle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 0));
+// One step a frame at most: an idle callback in the gap after a frame, but never two
+// in one frame's worth of time, or the long-animation-frame entry adds them together
+// and a settling of 10 ms steps reads as one long task of ours (#1084).
+const settleIdle = (fn) => requestAnimationFrame(() => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 0)));
 const settleQueue = createSettleQueue({ schedule: settleIdle, view: () => settleView });
 const enqueueSettle = (run, label) => settleQueue.enqueue(run, label);
 const settleNewView = () => { settleView++; settleQueue.clear(); };
