@@ -10,8 +10,8 @@
   "scripts": {
     "postinstall": "node scripts/vendor.mjs && node scripts/tiles.mjs",
     "build": "node scripts/decisions.mjs && node scripts/vendor.mjs && node scripts/tiles.mjs && node scripts/zoom-tiles.mjs && node scripts/publish-check.mjs",
-    "build:data": "node scripts/build-data.mjs && node scripts/vendor.mjs && node scripts/tiles.mjs && node scripts/live-tiles.mjs && node scripts/pack-tiles.mjs --remove-loose && node scripts/poster-build.mjs",
-    "build:sheets": "node scripts/vendor.mjs && node scripts/sheets.mjs && node scripts/tiles.mjs && node scripts/live-tiles.mjs && node scripts/pack-tiles.mjs --remove-loose && node scripts/poster-build.mjs",
+    "build:data": "node scripts/build-data.mjs && node scripts/vendor.mjs && node scripts/basenames.mjs && node scripts/tiles.mjs && node scripts/live-tiles.mjs && node scripts/pack-tiles.mjs --remove-loose && node scripts/poster-build.mjs",
+    "build:sheets": "node scripts/vendor.mjs && node scripts/sheets.mjs && node scripts/basenames.mjs && node scripts/tiles.mjs && node scripts/live-tiles.mjs && node scripts/pack-tiles.mjs --remove-loose && node scripts/poster-build.mjs",
     "build:card": "node scripts/card.mjs",
     "build:basemap": "node scripts/basemap.mjs && node scripts/tiles.mjs",
     "build:basenames": "node scripts/basenames.mjs",
