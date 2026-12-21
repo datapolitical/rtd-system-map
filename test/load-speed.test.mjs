@@ -33,10 +33,10 @@ const DEFERRED = [
 ];
 // The opening frame's own set (#587 bundle): our static graph (main.js and what it
 // imports statically — style, fit, view, drawing-handoff, zoomin, keepout, route-ends,
-// route-stops, startup, color, lang) as one minified bundle, plus MapLibre, which
-// stays external (it derives its worker URL from its own location). The sources stay
-// the tested modules; scripts/bundle-first.mjs packs them and publish-check fails a
-// stale bundle.
+// route-stops, startup, color, lang, and the pmtiles loader, #967) as one minified
+// bundle, plus MapLibre, which stays external (it derives its worker URL from its own
+// location). The sources stay the tested modules; scripts/bundle-first.mjs packs them
+// and publish-check fails a stale bundle.
 const FIRST_FRAME = [
   '/vendor/maplibre-gl.mjs',
   '/js/sheets/first.js',
@@ -70,6 +70,10 @@ test('maplibre downloads first; the early work that can wait for it starts after
   const mlAt = preloads.indexOf('/vendor/maplibre-gl.mjs');
   assert.ok(mlAt >= 0, 'maplibre is preloaded');
   assert.equal(order[mlAt], Math.min(...order), 'maplibre is the first preload in the page');
+  // #967: both preloads are the first bytes of the head, before the inline scripts, so the
+  // preload scanner starts them at once instead of after those scripts run.
+  assert.ok(html.indexOf('href="/vendor/maplibre-gl.mjs"') < html.indexOf('<script'), 'maplibre is preloaded before the first inline script');
+  assert.ok(html.indexOf('href="/js/sheets/first.js"') < html.indexOf('<script'), 'first.js is preloaded before the first inline script');
   for (const href of ['/vendor/maplibre-gl.mjs', '/js/sheets/first.js']) {
     assert.match(link(href), /fetchpriority="high"/, `${href} preload is high priority (the module graph cannot run without it)`);
   }
@@ -211,8 +215,12 @@ test('the first-frame bundle is fresh, keeps deferred imports dynamic, and leave
   assert.equal(committed, await bundleFirst(), 'first.js is the current bundle of the sources (run node scripts/bundle-first.mjs)');
   assert.ok(committed.length < 200000, 'the bundle is minified (the unbundled graph is ~230 KB raw)');
   assert.match(committed, /vendor\/maplibre-gl\.mjs/, 'maplibre stays an external import (its worker URL derives from its own location)');
-  for (const frag of ['"./pick.js"', '"./say.js"', '"../locate.js"', '"./key.js"', '"./key-slot.js"', '"./faults.js"', '"./pmtiles.js"']) {
+  for (const frag of ['"./pick.js"', '"./say.js"', '"../locate.js"', '"./key.js"', '"./key-slot.js"', '"./faults.js"']) {
     assert.ok(committed.includes(`import(${frag})`), `${frag} is still a dynamic import in the bundle`);
   }
+  // #967: the pmtiles loader is needed before the map is made, so it is packed into the
+  // first-frame bundle instead of costing a serial module chain after main.js.
+  assert.ok(!committed.includes('import("./pmtiles.js")'), 'the pmtiles loader is not a runtime import');
+  assert.match(committed, /PMTiles/, 'the pmtiles loader is packed into the bundle');
   assert.doesNotMatch(committed, /maplibre-gl-worker/, 'maplibre code (and its worker derivation) is not packed in');
 });

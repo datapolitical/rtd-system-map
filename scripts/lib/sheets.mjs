@@ -167,10 +167,18 @@ export const SIZES = {
   markRoom: 8.5,
   // A line within this many metres of a station stops there.
   walk: 600,
-  // A letter sits at least this far from a station mark and from another letter,
-  // and repeats along its line about this often.
+  // A letter sits at least this far from a station mark and from another letter.
   letterClear: { 0: 14, 1: 15, 2: 16, 3: 19, 4: 22 },
-  letterEvery: { 0: 170, 1: 190, 2: 260, 3: 340, 4: 420 },
+  // One line's letters and the phone view (#951). The view is the 390 x 844 screen
+  // the drawing is made for; at its own zoom the drawing's pixels are the screen's,
+  // and closer in the same pixels are more, so this is the tightest they ever are.
+  // Two copies are kept out of a box just under half the view each way (380 x 422):
+  // that leaves room for a letter on every part of a line a view shows (a gap under
+  // the view's span), and two such gaps cannot both fit a view, so a view holds at
+  // most two. A third is refused outright where a bend would let three boxes pass.
+  letterView: { w: 390, h: 844 },
+  letterApart: { w: 380, h: 422 },
+  letterTry: 380,
   // Another line within this many pitches means the line isn't running alone.
   alone: 1.6,
   // Station names: lettering size, and whether the sheet names every station or only the hub and line ends.
@@ -417,7 +425,7 @@ export const SIZES = {
 // one of today's zooms is exactly the drawing it is now. A table is wrapped so the
 // existing `SIZES.name[sheet.id]` call sites work for a zoom's fractional sheet id too.
 const PER_SHEET_SIZES = ['pickStub', 'pickApart', 'pickBridge', 'pickFar', 'pickSmooth', 'rail', 'gap', 'round',
-  'letterClear', 'letterEvery', 'name', 'nameLetter', 'busTurn', 'busMerge', 'busLabelEvery', 'busLabelSize',
+  'letterClear', 'name', 'nameLetter', 'busTurn', 'busMerge', 'busLabelEvery', 'busLabelSize',
   'streetAhead', 'streetEvery', 'letterDisc', 'busiestOverRail'];
 const N = (v) => typeof v === 'number';
 function running(table) {
@@ -1296,7 +1304,14 @@ export function letters(lines, marks, sheet, prior = null) {
   const bars = marks.flatMap((m) => [m.ends, ...m.more]);
   const stops = bars.flat();
   const clear = SIZES.letterClear[sheet.id];
-  const every = SIZES.letterEvery[sheet.id];
+  const every = SIZES.letterTry;
+  const viewW = SIZES.letterView.w, viewH = SIZES.letterView.h;
+  const apartW = SIZES.letterApart.w, apartH = SIZES.letterApart.h;
+  // Two copies sharing a view is the calm cost the design accepts; three is not. The
+  // exclusion box keeps a pair far enough apart that a view of the line still finds a
+  // letter, and the triple check refuses a third that a bend could sneak in beside two
+  // whose boxes pass (#951, docs/decisions).
+  const apart = (q, p) => Math.abs(q[0] - p[0]) <= apartW && Math.abs(q[1] - p[1]) <= apartH;
   const pitch = SIZES.rail[sheet.id] + SIZES.gap[sheet.id];
   const aloneBy = SIZES.alone * pitch;
   // Each test below asks what lies within a few pixels of a point, at every 2 px of every line.
@@ -1304,6 +1319,28 @@ export function letters(lines, marks, sheet, prior = null) {
   // neighbourhood, so a sheet drawn larger costs in proportion to its lines, not their square.
   const stopGrid = grid(stops, (s) => s, 1.4 * clear);
   const letterGrid = grid([], (s) => s.at, 2 * clear);
+  // One line's own letters: a line drawn in many short paths used to put two letters
+  // at each join, and a long one repeated its letter a few hundred px apart (#951).
+  const ownGrids = new Map();
+  const ownPoints = new Map();
+  const ownGrid = (route) => {
+    if (!ownGrids.has(route)) ownGrids.set(route, grid([], (s) => s, Math.max(apartW, apartH)));
+    return ownGrids.get(route);
+  };
+  const ownList = (route) => {
+    if (!ownPoints.has(route)) ownPoints.set(route, []);
+    return ownPoints.get(route);
+  };
+  // Would `p` make three of this line's letters fit one phone view? Two already do with
+  // `p` when the box around all three is no wider than the view and no taller.
+  const third = (route, p) => {
+    const near = ownList(route).filter((q) => Math.abs(q[0] - p[0]) <= viewW && Math.abs(q[1] - p[1]) <= viewH);
+    for (let a = 0; a < near.length; a++) for (let b = a + 1; b < near.length; b++) {
+      const xs = [p[0], near[a][0], near[b][0]], ys = [p[1], near[a][1], near[b][1]];
+      if (Math.max(...xs) - Math.min(...xs) <= viewW && Math.max(...ys) - Math.min(...ys) <= viewH) return true;
+    }
+    return false;
+  };
   const segments = segmentGrid(lines, aloneBy);
   for (const line of lines) {
     for (const path of line.paths) {
@@ -1319,6 +1356,8 @@ export function letters(lines, marks, sheet, prior = null) {
       const fits = (i, alone = true, markClear = 1.4 * clear) => {
         const p = pts[i];
         return Math.min(i, pts.length - 1 - i) * 2 >= 2 * clear
+          && !ownGrid(line.route).some(p, Math.max(apartW, apartH), (q) => apart(q, p))
+          && !third(line.route, p)
           && !stopGrid.some(p, markClear, (s) => dist(s, p) < markClear)
           && !letterGrid.some(p, 2 * clear, (s) => dist(s.at, p) < 2 * clear)
           // Alone means alone for a letter's width each way, so no letter sits where lines part.
@@ -1328,6 +1367,8 @@ export function letters(lines, marks, sheet, prior = null) {
         const letter = { route: line.route, color: line.color, ...(line.railKind ? { railKind: line.railKind } : {}), ...runsProps(line), ink: inkOn(line.color), at: pts[i], i };
         mine.push(letter);
         letterGrid.add(letter);
+        ownGrid(line.route).add(letter.at);
+        ownList(line.route).push(letter.at);
       };
       // The wider drawing's disc places for this route (#331): a free choice within half a
       // spacing of one keeps that place across the fractional gap between drawings, when it
@@ -1372,6 +1413,7 @@ export function letters(lines, marks, sheet, prior = null) {
         let placedAny = false;
         for (let g = 0; g + 1 < bounds.length; g++) {
           const [a, b] = [bounds[g], bounds[g + 1]];
+          // Shorter than the pitch: the two letters at its ends are already a view apart.
           if ((b - a) * 2 <= every) continue;
           const room = (p) => Math.min(...stops.map((s) => dist(s, p)), ...placed.map((s) => dist(s.at, p)), ...mine.map((s) => dist(s.at, p)), every);
           let best = -1, bestRoom = -Infinity;
@@ -1388,10 +1430,11 @@ export function letters(lines, marks, sheet, prior = null) {
         }
         if (!placedAny) break;
       }
-      // A short line wholly inside a shared pack still needs its own letter. The first pass
-      // prefers open track; if there is none, use the clearest point on this line among its
-      // neighbours rather than leaving it identified only by colour.
-      if (!mine.length && !placed.some((p) => p.route === line.route)) {
+      // A short path wholly inside a shared pack still needs its own letter. The first
+      // pass prefers open track; if there is none, use the clearest point on this path
+      // among its neighbours rather than leaving it identified only by colour. The view
+      // rule above still keeps it out of another copy's view of the same line (#951).
+      if (!mine.length) {
         // Dense station marks can leave no place with the preferred extra air.
         // Keep the configured minimum clearance from each complete bar instead.
         const candidates = pts.map((p, i) => ({ p, i })).filter(({ p, i }) => fits(i, false, clear) && bars.every((bar) => nearest(bar, p).d >= clear));

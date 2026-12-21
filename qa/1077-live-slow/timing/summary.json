@@ -1,0 +1,105 @@
+{
+ "measured": "2026-12-21T09:50:14.655Z",
+ "url": "https://map.chrisfnicholson.com",
+ "runs": 1,
+ "duration": 6000,
+ "cpu": 4,
+ "start": 10,
+ "end": 16,
+ "boundaries": [
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "networks": {
+  "slow4g": {
+   "latency": 150,
+   "downloadThroughput": 200000,
+   "uploadThroughput": 93750
+  },
+  "typical4g": {
+   "latency": 170,
+   "downloadThroughput": 1125000,
+   "uploadThroughput": 375000
+  }
+ },
+ "results": {
+  "slow4g-light": {
+   "runs": 1,
+   "gestureMs": 6248.8,
+   "windowMs": 6248.8,
+   "stretchedMs": 4139,
+   "gestureStretchedMs": 4139,
+   "tailStretchedMs": 0,
+   "stretchedShare": 0.662,
+   "longestMs": 583,
+   "stretchedZoom": 4.12,
+   "bands": {
+    "11": {
+     "delayMs": 4139,
+     "overshoot": 4.156
+    },
+    "12": {
+     "delayMs": 3169,
+     "overshoot": 3.156
+    },
+    "13": {
+     "delayMs": 2198,
+     "overshoot": 2.156
+    },
+    "14": {
+     "delayMs": 1161,
+     "overshoot": 1.156
+    },
+    "15": {
+     "delayMs": 0,
+     "overshoot": 0.156
+    },
+    "16": {
+     "delayMs": 0,
+     "overshoot": 0
+    }
+   }
+  },
+  "slow4g-dark": {
+   "runs": 1,
+   "gestureMs": 6200.6,
+   "windowMs": 6200.6,
+   "stretchedMs": 3980,
+   "gestureStretchedMs": 3980,
+   "tailStretchedMs": 0,
+   "stretchedShare": 0.642,
+   "longestMs": 494,
+   "stretchedZoom": 3.94,
+   "bands": {
+    "11": {
+     "delayMs": 3980,
+     "overshoot": 4.178
+    },
+    "12": {
+     "delayMs": 3100,
+     "overshoot": 3.178
+    },
+    "13": {
+     "delayMs": 2095,
+     "overshoot": 2.178
+    },
+    "14": {
+     "delayMs": 1175,
+     "overshoot": 1.178
+    },
+    "15": {
+     "delayMs": 0,
+     "overshoot": 0.178
+    },
+    "16": {
+     "delayMs": 0,
+     "overshoot": 0
+    }
+   }
+  }
+ }
+}

@@ -26,10 +26,10 @@ test('every rail stretch has a category-bearing disc within disc-spacing of it',
   ]);
   const lines = railLines(routes, sheet);
   const discs = letters(lines, [], sheet);
-  const every = SIZES.letterEvery[sheet.id];
+  const { w, h } = SIZES.letterView;
   for (const ln of lines) {
     const mine = discs.filter((d) => d.route === ln.route);
-    assert.ok(mine.length >= 2, `${ln.route} has discs`);
+    assert.ok(mine.length >= 1, `${ln.route} has discs`);
     for (const d of mine) assert.equal(d.railKind, ln.route === 'A' ? 'commuter' : 'light');
     const path = resample(ln.paths[0], 2); // dense samples: discs sit between sparse vertices
     const total = length(path);
@@ -43,9 +43,13 @@ test('every rail stretch has a category-bearing disc within disc-spacing of it',
       }
       return best;
     }).sort((a,b)=>a-b);
-    assert.ok(along[0] <= 2 * every, `${ln.route}: first disc ${along[0].toFixed(0)}px from end > ${2*every}`);
-    assert.ok(total - along.at(-1) <= 2 * every, `${ln.route}: last disc ${total-along.at(-1)}px from end`);
-    for (let i = 1; i < along.length; i++) assert.ok(along[i]-along[i-1] <= 2.6 * every, `${ln.route}: disc gap ${along[i]-along[i-1]}px > ${2.6*every}`);
+    // Within a view of both ends, and never three copies in one view (#951).
+    assert.ok(along[0] <= w, `${ln.route}: first disc ${along[0].toFixed(0)}px from end > ${w}`);
+    assert.ok(total - along.at(-1) <= w, `${ln.route}: last disc ${(total-along.at(-1)).toFixed(0)}px from end > ${w}`);
+    for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) for (let k = j + 1; k < mine.length; k++) {
+      const xs = [mine[i].at[0], mine[j].at[0], mine[k].at[0]], ys = [mine[i].at[1], mine[j].at[1], mine[k].at[1]];
+      assert.ok(Math.max(...xs) - Math.min(...xs) > w || Math.max(...ys) - Math.min(...ys) > h, `${ln.route}: three discs fit one view`);
+    }
   }
 });
 

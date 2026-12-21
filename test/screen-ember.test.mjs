@@ -8,9 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { makeModel, opencodeCommand, engineOf } from '../qa/screen/look/model.mjs';
-import { askOrNull } from '../qa/screen/look/weekly.mjs';
+import { askOrNull, runWeeklyOptional, weeklyLine } from '../qa/screen/look/weekly.mjs';
 import { judgeCommand } from '../qa/screen/look/judge.mjs';
 import { driftPlan, driftAlert, driftRow } from '../qa/screen/look/drift.mjs';
+import { worsePins, worsePinsLine } from '../qa/screen/lib/pin-weeks.mjs';
 import { CONFIG } from '../qa/screen/config.mjs';
 
 const png = async (dir) => { const b = Buffer.alloc(32); Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b); b.writeUInt32BE(10, 16); b.writeUInt32BE(10, 20); const f = join(dir, 'p.png'); await writeFile(f, b); return f; };
@@ -124,4 +125,98 @@ test('weekly.mjs command line: the stations file path points at public/data from
   const src = readFileSync(new URL('../qa/screen/look/weekly.mjs', import.meta.url), 'utf8');
   const rel = src.match(/new URL\('([^']*stations\.geojson)'/)[1];
   assert.equal(rel, '../../../public/data/stations.geojson');
+});
+
+// A run folder with one view: the weekly step's critique reads its rider.png.
+async function weeklyRun() {
+  const d = await mkdtemp(join(tmpdir(), 'ember-run-'));
+  await mkdir(join(d, 'dark', 'v1'), { recursive: true });
+  await writeFile(join(d, 'dark/v1/record.json'), JSON.stringify({ id: 'v1', theme: 'dark', drawing: 0, size: { dpr: 3 } }));
+  await writeFile(join(d, 'dark/v1/rider.png'), await readFile(await png(join(d, 'dark/v1'))));
+  return d;
+}
+
+test('weekly model step is optional: a command that cannot start is a skipped report, not a failed run', async () => {
+  const d = await weeklyRun();
+  const command = async () => { throw Object.assign(new Error('spawn opencode ENOENT'), { code: 'ENOENT' }); };
+  const rep = await runWeeklyOptional(d, { stations: [], command, logPrefix: join(d, 'scratch') });
+  assert.match(rep.skipped, /spawn opencode ENOENT/);
+  assert.deepEqual(rep.traceWrong, []);
+  assert.equal(rep.stats, null);
+  const saved = JSON.parse(await readFile(join(d, 'model-report.json'), 'utf8'));
+  assert.match(saved.skipped, /spawn opencode ENOENT/);
+  assert.equal(saved.critique, null);
+});
+
+test('weekly model step: a command that works returns its report, with no skip', async () => {
+  const d = await weeklyRun();
+  const command = async () => ({ text: JSON.stringify({ works: [], doesNotWork: [], biggestFixes: [] }), usage: { input: 3, output: 2, cost: 0 } });
+  const rep = await runWeeklyOptional(d, { stations: [], command, logPrefix: join(d, 'scratch') });
+  assert.equal(rep.skipped, undefined);
+  assert.deepEqual(rep.critique.biggestFixes, []);
+  assert.equal(rep.stats.calls, 1);
+  assert.equal(JSON.parse(await readFile(join(d, 'model-report.json'), 'utf8')).skipped, undefined);
+});
+
+test('weekly line: the same shape for a run and a skip', () => {
+  assert.equal(weeklyLine({ skipped: 'spawn opencode ENOENT' }), 'weekly model step skipped: spawn opencode ENOENT');
+  assert.equal(weeklyLine({ stats: { calls: 2, input: 10, output: 5, cost: 0 }, seconds: 3, traceWrong: [{}, {}] }), 'weekly model step: 2 calls, 15 tokens, cost 0, 3s; trace-wrong 2');
+});
+
+test('weekly groups: a skipped model report still makes a weekly file, carrying the reason', async () => {
+  const d = await mkdtemp(join(tmpdir(), 'ember-groups-'));
+  await writeFile(join(d, 'model-report.json'), JSON.stringify({ model: 'm-free', skipped: 'spawn opencode ENOENT', critique: null, trace: [], traceWrong: [], secondLook: {}, stats: null, seconds: 0 }));
+  const out = execFileSync('node', ['qa/screen/weekly-groups.mjs', d, '--out', join(d, 'weekly.json')], { encoding: 'utf8' });
+  assert.match(out, /model step skipped: spawn opencode ENOENT/);
+  const w = JSON.parse(await readFile(join(d, 'weekly.json'), 'utf8'));
+  assert.equal(w.groups.length, 0);
+  assert.equal(w.summary.model.skipped, 'spawn opencode ENOENT');
+});
+
+test('run.mjs uses the optional weekly step and prints its line, so a missing model cannot fail the run', () => {
+  const src = readFileSync(new URL('../qa/screen/run.mjs', import.meta.url), 'utf8');
+  assert.match(src, /runWeeklyOptional\(/);
+  assert.match(src, /weeklyLine\(rep\)/);
+  assert.doesNotMatch(src, /rep\.stats\.calls/);
+});
+
+
+// Two fixture weeklies: the previous run's pin rows and this run's.
+const previousPinRows = [
+  { id: 'p01', kind: 'names-uneven', status: 'fault', result: 'found' },
+  { id: 'p02', kind: 'line-gap', status: 'fault', result: 'missed' },
+  { id: 'p03', kind: 'names-uneven', status: 'fault', result: 'found (partly)' },
+  { id: 'p04', kind: 'colour-close', status: 'not-a-fault', result: 'clean' },
+  { id: 'p05', kind: 'line-wobble', status: 'fault', result: 'not this stage' },
+];
+const currentPinRows = [
+  { id: 'p01', kind: 'names-uneven', status: 'fault', result: 'missed' },
+  { id: 'p02', kind: 'line-gap', status: 'fault', result: 'found' },
+  { id: 'p03', kind: 'names-uneven', status: 'fault', result: 'found (partly)' },
+  { id: 'p04', kind: 'colour-close', status: 'not-a-fault', result: 'false alarm' },
+  { id: 'p05', kind: 'line-wobble', status: 'fault', result: 'no record' },
+  { id: 'p06', kind: 'line-gap', status: 'fault', result: 'missed' },
+];
+
+test('weekly pins: only pins that got worse are listed, with their before and after', () => {
+  const worse = worsePins(previousPinRows, currentPinRows);
+  assert.deepEqual(worse.map((p) => p.id), ['p01', 'p04']);
+  assert.deepEqual(worse[0], { id: 'p01', kind: 'names-uneven', was: 'found', now: 'missed' });
+  assert.equal(worsePins(previousPinRows, previousPinRows).length, 0, 'the same week is not worse');
+  assert.equal(worsePins(previousPinRows, []).length, 0, 'no pins now is not a regression');
+  assert.match(worsePinsLine(worse, { judged: currentPinRows.length }), /pins \(6 judged\): 2 got worse.*p01 found -> missed; p04 clean -> false alarm/);
+  assert.match(worsePinsLine([], { judged: 6 }), /none got worse/);
+});
+
+test('weekly groups: two fixture weeklies put the pin that got worse in the weekly report', async () => {
+  const d = await mkdtemp(join(tmpdir(), 'ember-pins-'));
+  await writeFile(join(d, 'model-report.json'), JSON.stringify({ model: 'm-free', skipped: 'no model runner', critique: null, trace: [], traceWrong: [], secondLook: {}, stats: null, seconds: 0 }));
+  await writeFile(join(d, 'score.json'), JSON.stringify({ pins: currentPinRows }));
+  const previous = join(d, 'previous-weekly.json');
+  await writeFile(previous, JSON.stringify({ version: 1, summary: { pins: { rows: previousPinRows } }, groups: [] }));
+  const out = execFileSync('node', ['qa/screen/weekly-groups.mjs', d, '--out', join(d, 'weekly.json'), '--previous', previous], { encoding: 'utf8' });
+  assert.match(out, /2 got worse/);
+  const w = JSON.parse(await readFile(join(d, 'weekly.json'), 'utf8'));
+  assert.deepEqual(w.summary.pins.worse.map((p) => p.id), ['p01', 'p04']);
+  assert.equal(w.summary.pins.rows.length, currentPinRows.length);
 });

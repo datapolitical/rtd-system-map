@@ -165,10 +165,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!args['no-analyse']) {
       await analyse(out, args);
       if (args.weekly) {
-        const { runWeekly } = await import('./look/weekly.mjs');
+        const { runWeeklyOptional, weeklyLine } = await import('./look/weekly.mjs');
         const stations = JSON.parse(await readFile(new URL('../../public/data/stations.geojson', import.meta.url), 'utf8')).features.map((f) => f.properties);
-        const rep = await runWeekly(out, { stations });
-        console.log(`weekly model step: ${rep.stats.calls} calls, ${rep.stats.input + rep.stats.output} tokens, cost ${rep.stats.cost}, ${rep.seconds}s; trace-wrong ${rep.traceWrong.length}`);
+        // Optional: a model that cannot run (no opencode command in a command job, no route) is reported, not fatal.
+        const rep = await runWeeklyOptional(out, { stations });
+        console.log(weeklyLine(rep));
       } else console.log('rules-only run: zero model calls');
       const { buildReport } = await import('./report.mjs');
       const rates = JSON.parse(await readFile(new URL('./notes/look/audit-rates.json', import.meta.url), 'utf8').catch(() => '{}'));

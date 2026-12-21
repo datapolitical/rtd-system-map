@@ -13,6 +13,7 @@ const node = (tag = 'div') => {
     setAttribute(k, v) { n.attrs[k] = v; }, addEventListener(k, f) { (on[k] ??= []).push(f); }, removeEventListener(k, f) { on[k] = (on[k] ?? []).filter((x) => x !== f); },
     all() { return n.children.flatMap((c) => [c, ...c.all()]); },
     querySelectorAll: (sel) => n.all().filter((c) => c.tag === sel),
+    querySelector: (sel) => n.all().find((c) => c.tag === sel) ?? null,
     contains: (x) => x === n || n.all().includes(x),
     focus() { globalThis.document.activeElement = n; },
     getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }),
@@ -123,6 +124,23 @@ test('the search opens while it has the focus and folds away after; leaving Go t
   go.exit();
   assert.ok(!rootClasses.has('go') && !rootClasses.has('go-search'));
   assert.equal(els.finder.on.focusin.length + els.finder.on.focusout.length, 0);
+});
+
+test('dismissing Go search folds it to the round button and drops the field\'s focus (#976)', async () => {
+  const { go, els, rootClasses } = rig(async () => ({ features: [] }));
+  await go.enter();
+  els.finder.on.focusin[0]();
+  assert.ok(rootClasses.has('go-search'));
+  const input = node('input');
+  let blurred = 0;
+  input.blur = () => { blurred++; };
+  els.finder.append(input);
+  go.dismissSearch();
+  assert.equal(blurred, 1, 'the field is blurred, so a phone puts its keyboard away');
+  assert.ok(!rootClasses.has('go-search'), 'and the search folds back to its button');
+  go.exit();
+  go.dismissSearch();
+  assert.equal(blurred, 1, 'outside Go there is nothing to dismiss');
 });
 
 test('the map padding follows the list as it grows; a marker stays at its vehicle even where the list covers it', async () => {

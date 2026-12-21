@@ -1,0 +1,204 @@
+{
+  "label": "after",
+  "at": "2026-12-19T08:25:11.994Z",
+  "results": [
+    {
+      "check": "key-escape",
+      "from": "#network-button",
+      "theme": "light",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#key-toggle",
+      "theme": "light",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#theme-toggle",
+      "theme": "light",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#search",
+      "theme": "light",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#map canvas",
+      "theme": "light",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#key-close",
+      "theme": "light",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "go-search-escape-once",
+      "theme": "light",
+      "active": "search",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": true,
+      "goSearch": true,
+      "popHidden": true,
+      "searchValue": "a"
+    },
+    {
+      "check": "go-search-escape-twice",
+      "theme": "light",
+      "active": "BODY",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": true,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "page-errors",
+      "theme": "light",
+      "errors": []
+    },
+    {
+      "check": "key-escape",
+      "from": "#network-button",
+      "theme": "dark",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#key-toggle",
+      "theme": "dark",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#theme-toggle",
+      "theme": "dark",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#search",
+      "theme": "dark",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#map canvas",
+      "theme": "dark",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "key-escape",
+      "from": "#key-close",
+      "theme": "dark",
+      "active": "key-toggle",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": false,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "go-search-escape-once",
+      "theme": "dark",
+      "active": "search",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": true,
+      "goSearch": true,
+      "popHidden": true,
+      "searchValue": "a"
+    },
+    {
+      "check": "go-search-escape-twice",
+      "theme": "dark",
+      "active": "BODY",
+      "keyHidden": true,
+      "keyExpanded": "false",
+      "go": true,
+      "goSearch": false,
+      "popHidden": true,
+      "searchValue": ""
+    },
+    {
+      "check": "page-errors",
+      "theme": "dark",
+      "errors": []
+    }
+  ]
+}
