@@ -169,12 +169,14 @@ export const SIZES = {
   walk: 600,
   // A letter sits at least this far from a station mark and from another letter.
   letterClear: { 0: 14, 1: 15, 2: 16, 3: 19, 4: 22 },
-  // Two copies of one line's letter are never nearer than this, at the drawing's own
-  // zoom, and the line repeats its letter this often (#951). It is a distance on the
-  // screen, not per drawing: the page shows a drawing from its own zoom in, so at its
-  // own zoom the same pixels are the fewest they ever are, and 930 px is the diagonal
-  // of the 390 x 844 phone view, so one view cannot hold the same letter twice.
-  letterRepeat: 930,
+  // One line's letters are kept out of one phone view of each other (#951): two copies
+  // are allowed any distance apart as long as one is not in the phone view with the
+  // other. The view is the 390 x 844 screen the drawing is drawn for; at its own zoom
+  // the drawing's pixels are the screen's, and closer in the same pixels are more, so
+  // this is the tightest the two copies ever are. Spacing along a line is this pitch
+  // (the shorter side), so a line is tried for a letter often enough wherever it runs.
+  letterView: { w: 390, h: 844 },
+  letterTry: 390,
   // Another line within this many pitches means the line isn't running alone.
   alone: 1.6,
   // Station names: lettering size, and whether the sheet names every station or only the hub and line ends.
@@ -1300,7 +1302,13 @@ export function letters(lines, marks, sheet, prior = null) {
   const bars = marks.flatMap((m) => [m.ends, ...m.more]);
   const stops = bars.flat();
   const clear = SIZES.letterClear[sheet.id];
-  const every = SIZES.letterRepeat;
+  const every = SIZES.letterTry;
+  const viewW = SIZES.letterView.w, viewH = SIZES.letterView.h;
+  // Two letters can share one phone view only when they are within its width in x and
+  // its height in y. Keeping every pair out of that box is what stops a repeat in a
+  // view; it lets a pair sit closer than the diagonal where the line runs across one
+  // side of the view, which a round distance could not (#951).
+  const inOneView = (q, p) => Math.abs(q[0] - p[0]) <= viewW && Math.abs(q[1] - p[1]) <= viewH;
   const pitch = SIZES.rail[sheet.id] + SIZES.gap[sheet.id];
   const aloneBy = SIZES.alone * pitch;
   // Each test below asks what lies within a few pixels of a point, at every 2 px of every line.
@@ -1308,12 +1316,12 @@ export function letters(lines, marks, sheet, prior = null) {
   // neighbourhood, so a sheet drawn larger costs in proportion to its lines, not their square.
   const stopGrid = grid(stops, (s) => s, 1.4 * clear);
   const letterGrid = grid([], (s) => s.at, 2 * clear);
-  // One line's own letters, so a copy stays a phone view from the next: a line drawn in
-  // many short paths used to put two letters at each join, and a long one repeated its
-  // letter a few hundred px apart (#951).
+  // One line's own letters, so no two sit in one phone view of each other: a line drawn
+  // in many short paths used to put two letters at each join, and a long one repeated
+  // its letter a few hundred px apart (#951).
   const ownGrids = new Map();
   const ownGrid = (route) => {
-    if (!ownGrids.has(route)) ownGrids.set(route, grid([], (s) => s, every));
+    if (!ownGrids.has(route)) ownGrids.set(route, grid([], (s) => s, Math.max(viewW, viewH)));
     return ownGrids.get(route);
   };
   const segments = segmentGrid(lines, aloneBy);
@@ -1331,7 +1339,7 @@ export function letters(lines, marks, sheet, prior = null) {
       const fits = (i, alone = true, markClear = 1.4 * clear) => {
         const p = pts[i];
         return Math.min(i, pts.length - 1 - i) * 2 >= 2 * clear
-          && !ownGrid(line.route).some(p, every, (q) => dist(q, p) < every)
+          && !ownGrid(line.route).some(p, Math.max(viewW, viewH), (q) => inOneView(q, p))
           && !stopGrid.some(p, markClear, (s) => dist(s, p) < markClear)
           && !letterGrid.some(p, 2 * clear, (s) => dist(s.at, p) < 2 * clear)
           // Alone means alone for a letter's width each way, so no letter sits where lines part.
@@ -1386,6 +1394,8 @@ export function letters(lines, marks, sheet, prior = null) {
         let placedAny = false;
         for (let g = 0; g + 1 < bounds.length; g++) {
           const [a, b] = [bounds[g], bounds[g + 1]];
+          // Shorter than the pitch: the two letters at its ends are already a view apart.
+          if ((b - a) * 2 <= every) continue;
           const room = (p) => Math.min(...stops.map((s) => dist(s, p)), ...placed.map((s) => dist(s.at, p)), ...mine.map((s) => dist(s.at, p)), every);
           let best = -1, bestRoom = -Infinity;
           // Bars along the track can nearly touch between close stations (the W line on
@@ -1401,10 +1411,11 @@ export function letters(lines, marks, sheet, prior = null) {
         }
         if (!placedAny) break;
       }
-      // A short line wholly inside a shared pack still needs its own letter. The first pass
-      // prefers open track; if there is none, use the clearest point on this line among its
-      // neighbours rather than leaving it identified only by colour.
-      if (!mine.length && !placed.some((p) => p.route === line.route)) {
+      // A short path wholly inside a shared pack still needs its own letter. The first
+      // pass prefers open track; if there is none, use the clearest point on this path
+      // among its neighbours rather than leaving it identified only by colour. The view
+      // rule above still keeps it out of another copy's view of the same line (#951).
+      if (!mine.length) {
         // Dense station marks can leave no place with the preferred extra air.
         // Keep the configured minimum clearance from each complete bar instead.
         const candidates = pts.map((p, i) => ({ p, i })).filter(({ p, i }) => fits(i, false, clear) && bars.every((bar) => nearest(bar, p).d >= clear));

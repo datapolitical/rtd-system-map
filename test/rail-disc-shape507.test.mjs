@@ -26,7 +26,7 @@ test('every rail stretch has a category-bearing disc within disc-spacing of it',
   ]);
   const lines = railLines(routes, sheet);
   const discs = letters(lines, [], sheet);
-  const every = SIZES.letterRepeat;
+  const { w, h } = SIZES.letterView;
   for (const ln of lines) {
     const mine = discs.filter((d) => d.route === ln.route);
     assert.ok(mine.length >= 1, `${ln.route} has discs`);
@@ -43,10 +43,13 @@ test('every rail stretch has a category-bearing disc within disc-spacing of it',
       }
       return best;
     }).sort((a,b)=>a-b);
-    // Within reach of both ends, and never twice within one repeat distance (#951).
-    assert.ok(along[0] <= every, `${ln.route}: first disc ${along[0].toFixed(0)}px from end > ${every}`);
-    assert.ok(total - along.at(-1) <= every, `${ln.route}: last disc ${(total-along.at(-1)).toFixed(0)}px from end > ${every}`);
-    for (let i = 1; i < along.length; i++) assert.ok(along[i]-along[i-1] >= every, `${ln.route}: discs ${(along[i]-along[i-1]).toFixed(0)}px apart < ${every}`);
+    // Within a view of both ends, and never two copies in one view (#951).
+    assert.ok(along[0] <= w, `${ln.route}: first disc ${along[0].toFixed(0)}px from end > ${w}`);
+    assert.ok(total - along.at(-1) <= w, `${ln.route}: last disc ${(total-along.at(-1)).toFixed(0)}px from end > ${w}`);
+    for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) {
+      const [dx, dy] = [Math.abs(mine[i].at[0] - mine[j].at[0]), Math.abs(mine[i].at[1] - mine[j].at[1])];
+      assert.ok(dx > w || dy > h, `${ln.route}: two discs ${dx.toFixed(0)}x${dy.toFixed(0)} apart fit one view`);
+    }
   }
 });
 
