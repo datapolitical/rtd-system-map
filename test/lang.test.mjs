@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectLanguage, translateString, translateParts, mapLocale, setLanguage } from '../public/js/lang.js';
+import { detectLanguage, translateString, translateParts, mapLocale, setLanguage, spanishStrings } from '../public/js/lang.js';
 import { bubbleData } from '../public/js/go.js';
 
 test('the device language chooses Spanish, and anything else stays English', () => {
@@ -57,5 +57,59 @@ test('canvas labels and the load details block use the chosen language', () => {
     assert.match(translateString('Last load: x (first visit)\nMap ready: 1.3 s\nMarks: main 201 ms\nBuild: unknown'), /Última carga: x \(primera visita\)\nMapa listo: 1.3 s\nMarcas: principal 201 ms\nCompilación: desconocido/);
   } finally {
     setLanguage('en');
+  }
+});
+
+// The interface strings the map builds (#989). Each must come out in Spanish,
+// whether it is a dictionary entry or a pattern, and none may keep the English
+// wording the Spanish walk found.
+const UI_KEYS = [
+  // Key: the time chooser and the legend
+  'Time of service shown', 'Weekday daytime', 'Weekday evenings', 'next 90 minutes',
+  'Showing Weekdays, 9am to 3pm', 'Show Weekday evenings, 7pm to 10pm',
+  'Bright dashes down a bus line',
+  'an express or airport bus that runs often, over its solid line — the dashes end where that bus thins out',
+  'Dashed or dotted wherever you are.',
+  'Dashed or dotted wherever you are. A street with no bus at this time is a faint hairline.',
+  'A few trips at this time', 'Other agencies’ buses',
+  'Drawn like RTD’s buses of the same frequency, but run by another agency — not RTD.',
+  'operated by Via Mobility Services',
+  // Cards and what a screen reader hears
+  'every 30 min', ', live', 'Last trip tonight:', 'Alerts', 'Vehicles now', 'and 6 more',
+  'next stop Colfax Station', 'Next stop Union Station', '1 min late', '4 min early', 'On time',
+  'Empty', 'Many seats available', 'Few seats available', 'Standing room only',
+  'Crushed standing room only', 'Full', 'Not accepting passengers',
+  'City of Boulder service, operated by Via Mobility Services — not RTD',
+  'The HOP on the City of Boulder’s site',
+  'Union Station. Bus stop 33646, Southbound. FreeRide',
+  'Route 15 shown, the rest faded. Route. Bus. Route 15',
+  'Last trip tonight: route Free MallRide to Civic Center at 11:55pm',
+  // Load details
+  'Build: c7dce1e (uncommitted)',
+];
+
+// English wording that must never survive inside a Spanish translation. Proper
+// nouns (RTD, HOP, station and operator names) are not on this list.
+const LEFT_ENGLISH = [
+  'Showing', 'Weekday', 'Alerts', 'Vehicles', 'next stop', 'Next stop', 'min late', 'min early',
+  'On time', 'uncommitted', 'operated by', 'Other agencies', 'Bright dashes', 'Dashed or dotted',
+  'Last trip tonight', 'Many seats available', 'Few seats available', 'Standing room only',
+  'Crushed standing room only', 'Not accepting passengers', 'Bus stop',
+];
+
+test('every interface key the map builds has a Spanish entry', () => {
+  for (const key of UI_KEYS) {
+    const es = translateString('es', key);
+    assert.notEqual(es, key, `missing Spanish for: ${key}`);
+    for (const word of LEFT_ENGLISH) assert.ok(!es.includes(word), `${key} -> ${es} still has "${word}"`);
+  }
+});
+
+test('every Spanish dictionary entry is filled in and holds no English wording', () => {
+  for (const [key, es] of Object.entries(spanishStrings)) {
+    // A few words are the same in both languages (Park-n-Ride, a brand name);
+    // an empty or missing value is what fails here.
+    assert.ok(typeof es === 'string' && es.length > 0, `no Spanish for: ${key}`);
+    for (const word of LEFT_ENGLISH) assert.ok(!es.includes(word), `${key} -> ${es} still has "${word}"`);
   }
 });

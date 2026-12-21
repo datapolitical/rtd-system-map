@@ -1,0 +1,11 @@
+{
+  "_note": "Loop Extra: extra/tripper buses named for the operating division running them. No feed or GTFS describes them, so this table cannot be derived; it is RTD's own naming (from RTD staff), ported from rtd-departures LOOP_EXTRA_DIVISIONS. The relay finds such rows structurally (a route in no feed), this only labels them.",
+  "MLX": "MOG",
+  "DLX": "Denver",
+  "ELX": "Englewood",
+  "NLX": "Northern Operations Group",
+  "LNLX": "Longmont",
+  "CCLX": "Commerce City",
+  "FFLX": "Flatiron Flyer",
+  "TDLX": "Transdev"
+}

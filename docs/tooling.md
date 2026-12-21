@@ -34,7 +34,7 @@ parts needed to test a change.
 | `scripts/live-tiles.mjs` | Writes the Live relay's tile grid | Run via `npm run build:data` |
 | `scripts/vendor.mjs` | Copies MapLibre and the font into `public/vendor/` | Runs automatically via `postinstall` |
 | `scripts/basemap.mjs` | Prepares the committed OpenFreeMap basemap | `npm run build:basemap` if basemap changes |
-| `scripts/basenames.mjs` | Builds place-name data for search | `npm run build:basenames` if search data changes |
+| `scripts/basenames.mjs` | Plans the ground's place names (`public/data/basenames.json`), which `scripts/tiles.mjs` bakes into the ground tiles | Runs in `npm run build:data` and `npm run build:sheets` before the tiles; `npm run build:basenames` alone to replan |
 | `scripts/decisions.mjs` | Builds `docs/decision-log.md` from `docs/decisions/` | `npm run decisions` after adding a decision file |
 | `scripts/dev.mjs` | Runs the dev server (`site`) or Live relay (`live`) | `npm run dev` or `npm run dev:live` |
 | `scripts/deploy.mjs` | Runs the publish check and uploads to Cloudflare Pages | Maintainer only (`npm run deploy`) |

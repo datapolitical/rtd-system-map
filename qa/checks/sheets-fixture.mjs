@@ -1,10 +1,15 @@
 import { test as base, expect } from '@playwright/test';
 import { stubAnalytics } from '../lib/analytics.mjs';
+import { assertTransitRendered } from '../lib/transit-guard.mjs';
 
 export const test = base.extend({
   sheetPage: async ({ page }, use, testInfo) => {
     const errors = [], consoleLog = [], preloadTiming = [], failed = [], consoleTasks = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('pageerror', (error) => {
+      errors.push(error.message);
+      // A failing page error is easier to place with its stack in the report.
+      if (error.stack) console.log(`PAGE ERROR (${testInfo.project.name}):\n${error.stack}`);
+    });
     page.on('console', (message) => {
       // Chromium's preload timing advisory depends on software-renderer speed.
       // Keep it in the report, separate from actual map warnings and errors.
@@ -30,6 +35,11 @@ export const test = base.extend({
     const goto = async (hash = '') => {
       await page.goto(`/?theme=${theme}${hash}`, { waitUntil: 'domcontentloaded' });
       await settled();
+      // A page with no transit is not a map to check (qa/lib/transit-guard.mjs):
+      // a stale tile stamp would otherwise surface as a confusing label or
+      // interaction failure. A spec that deliberately blanks the map after
+      // this uses page.goto/settled itself.
+      await assertTransitRendered(page, { label: `sheets ${theme} ${hash || 'home'}` });
     };
     await use({ page, theme, goto, settled, errors, consoleLog, preloadTiming, failed, flushConsole: () => Promise.all(consoleTasks) });
     expect(errors, 'page errors').toEqual([]);

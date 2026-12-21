@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { buildPMTiles } from '../scripts/lib/pmtiles-writer.mjs';
 import { createLoaderFromManifest, openingRangeRequests, warmedFetchSource } from '../public/js/sheets/pmtiles.js';
+import { openingTilePaths } from '../scripts/lib/opening-tiles.mjs';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
@@ -24,11 +25,11 @@ function headScript() {
   assert.ok(s, 'head opening-tile warm-up script exists');
   return s;
 }
-function runHead({ search = '', hash = '', fetchImpl, early = '{"ground":10,"sheet-1":9}', ranges = null }) {
+function runHead({ search = '', hash = '', fetchImpl, early = '{"ground":10,"sheet-1":9}', ranges = null, view = '10/39.747/-104.98', width = 390, height = 664 }) {
   const calls = [];
   const context = {
-    URLSearchParams, location: { search, hash }, window: {}, innerWidth: 390, innerHeight: 664,
-    document: { getElementById: () => ({ dataset: { view: '10/39.747/-104.98', early, archives: JSON.stringify([{ family: 'ground', file: 'g.pmtiles', minZoom: 10, maxZoom: 10 }]), ...(ranges ? { ranges: JSON.stringify(ranges) } : {}) } }) },
+    URLSearchParams, location: { search, hash }, window: {}, innerWidth: width, innerHeight: height,
+    document: { getElementById: () => ({ dataset: { view, early, archives: JSON.stringify([{ family: 'ground', file: 'g.pmtiles', minZoom: 10, maxZoom: 10 }]), ...(ranges ? { ranges: JSON.stringify(ranges) } : {}) } }) },
     fetch: (url, opts) => { calls.push({ url: String(url), opts }); return fetchImpl(url, opts); },
     Response, Uint8Array, ArrayBuffer, JSON, Math, Number, encodeURIComponent, DecompressionStream,
   };
@@ -82,6 +83,47 @@ test('stamped opening ranges warm only the opening drawing\'s sheet, not coarser
   assert.ok(files.some((u) => u.includes('/tiles/ground.pmtiles')), 'opening ground is warmed');
   assert.ok(files.some((u) => u.includes('/tiles/sheet-1.pmtiles')), 'opening sheet is warmed');
   assert.ok(!files.some((u) => u.includes('/tiles/sheet-0.pmtiles')), 'coarser fallback sheet is not warmed: ' + files.join(', '));
+});
+
+test('head warm-up covers the staged opening drawing zoom, not only the fractional live view (#968)', async () => {
+  // The opening view sits a quarter step into sheet-1's band (data-view z10.25),
+  // while drawing-handoff stages sheet-1 and ground tile managers at floor(drawing.zoom)
+  // = 10. At the staged zoom a 390x844 phone covers both x=212 and x=213 (y=387..389);
+  // computing the warm set at 10.25 misses x=212, so those tiles wait behind the archive
+  // header -> directory chain after map-made. All staged paths must start at map-made.
+  const lat = 39.74593199, lon = -105.001777;
+  const early = { ground: 10, 'sheet-1': 10 };
+  const paths = openingPaths(early, 10, lat, lon, 390, 844);
+  assert.ok(paths.some(([, p]) => p.includes('/10/212/388.pbf')), 'fixture has the staged-only column');
+  const ranges = {};
+  const wanted = new Set();
+  for (const [i, [name, path]] of paths.entries()) {
+    const start = 100 + i * 2;
+    ranges[path] = [`${name}.pmtiles`, start, start + 1, 0];
+    wanted.add(`/tiles/${name}.pmtiles|bytes=${start}-${start + 1}`);
+  }
+  const { calls, window } = runHead({
+    view: `10.25/${lat}/${lon}`, width: 390, height: 844,
+    early: JSON.stringify(early), ranges,
+    fetchImpl: async () => new Response(new Uint8Array(16), { status: 206 }),
+  });
+  await new Promise((r) => setTimeout(r, 10));
+  window.__startEarlyTiles?.();
+  await new Promise((r) => setTimeout(r, 50));
+  const started = new Set(calls.map((c) => `${c.url}|${c.opts?.headers?.range}`).filter((k) => wanted.has(k)));
+  assert.deepEqual([...started].sort(), [...wanted].sort(), 'every staged opening tile range starts, including the staged-only column');
+  assert.ok(!calls.some((c) => /bytes=0-16383/.test(c.opts?.headers?.range ?? '')), 'no archive header reads when every staged opening tile is stamped: ' + calls.map((c) => c.url + ' ' + c.opts?.headers?.range).join(', '));
+});
+
+test('opening range stamp covers the staged drawing zoom the head warms (#968)', () => {
+  const view = '10.25/39.74593199/-105.00177700';
+  const early = { ground: 10, 'sheet-1': 10 };
+  const stamped = openingTilePaths({ view, early, sizes: [{ width: 480, height: 960 }, { width: 1800, height: 1200 }] });
+  const phone = openingTilePaths({ view, early, sizes: [{ width: 390, height: 844 }] });
+  assert.equal(phone.size, 12, 'phone covers both columns x 3 rows for ground and sheet-1 at the staged zoom');
+  for (const path of phone) assert.ok(stamped.has(path), `stamped ranges cover the phone's staged tile ${path}`);
+  assert.ok(stamped.has('/tiles/ground/10/212/387.pbf') && stamped.has('/tiles/sheet-1/10/213/389.pbf'), 'both columns stamped');
+  assert.ok(phone.has('/tiles/sheet-1/10/212/388.pbf'), 'the staged-only column is in the phone warm set');
 });
 
 test('head script does not warm PMTiles ranges in loose mode', async () => {

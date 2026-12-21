@@ -1,0 +1,57 @@
+{
+ "issue": 968,
+ "profile": "390x844 phone, deviceScaleFactor 2, mobile+touch, Chromium, CPU 4x, Fast 4G (1.6 Mbps down / 750 Kbps up / 150 ms RTT), service workers allowed; 3 first+return runs per theme",
+ "before": {
+  "firstReadyByTheme": {
+   "light": 6506.899999999907,
+   "dark": 6495.800000000047
+  },
+  "returnReadyByTheme": {
+   "light": 5563.800000000047,
+   "dark": 5561.899999999907
+  },
+  "firstReady": 6501.349999999977,
+  "mapMadeToReady": 2922.4999999998836,
+  "firstRequestsAfterMapMade": 14,
+  "firstBytesAfterMapMade": 267787,
+  "returnReady": 5562.849999999977,
+  "returnRequestsAfterMapMade": 14,
+  "returnBytes": 0
+ },
+ "after": {
+  "firstReadyByTheme": {
+   "light": 6165.899999999907,
+   "dark": 5922.899999999907
+  },
+  "returnReadyByTheme": {
+   "light": 5769.799999999814,
+   "dark": 5135.299999999814
+  },
+  "firstReady": 5982.300000000279,
+  "mapMadeToReady": 2419.6500000001397,
+  "firstRequestsAfterMapMade": 12,
+  "firstBytesAfterMapMade": 234419,
+  "returnReady": 5334.550000000279,
+  "returnRequestsAfterMapMade": 12,
+  "returnBytes": 0
+ },
+ "delta": {
+  "firstReady": -519,
+  "mapMadeToReady": -502.8,
+  "firstBytesAfterMapMade": -33368,
+  "returnReady": -228.3
+ },
+ "captures": {
+  "viewport": "390x844, deviceScaleFactor 1, light and dark, real data, transit features rendered",
+  "transitAtReady": {
+   "light": 2535,
+   "dark": 2359
+  },
+  "sha256": {
+   "before-light": "fe0b748ba6e160f9d7c771fd347426ff5ef1b24830573fcd4377c961ed06aa27",
+   "after-light": "fe0b748ba6e160f9d7c771fd347426ff5ef1b24830573fcd4377c961ed06aa27",
+   "before-dark": "029511c738b73e3e4fb4daa9564f7c6372d1ff330b0045b36aacbb0964b17e1b",
+   "after-dark": "029511c738b73e3e4fb4daa9564f7c6372d1ff330b0045b36aacbb0964b17e1b"
+  }
+ }
+}

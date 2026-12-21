@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: every basemap label meets 4.5:1 on every ground in both themes (\#948)
+not ok 1 - every basemap label meets 4.5:1 on every ground in both themes (\#948)
+  ---
+  duration_ms: 2.778242
+  type: 'test'
+  location: '/home/runner/work/rtd-system-map/rtd-system-map/test/place-label-contrast.test.mjs:27:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    53 label/ground pairs are under 4.5:1:
+    light place #8b8f98 on land #f5f3ef: 2.92:1
+    light place #8b8f98 on water #d3e1ec: 2.43:1
+    light place #8b8f98 on park #e7ecdf: 2.69:1
+    light place #8b8f98 on landmark #ece4d2: 2.56:1
+    light place #8b8f98 on freeway #e0dcd4: 2.37:1
+    light place #8b8f98 on road #e9e6e0: 2.60:1
+    light place #8b8f98 on street #ebe8e3: 2.65:1
+    light place #8b8f98 on building #ebe8e2: 2.65:1
+    light place #8b8f98 on hall #dcd8cf: 2.28:1
+    light streetName #8a8d95 on land #f5f3ef: 3.00:1
+    light streetName #8a8d95 on water #d3e1ec: 2.49:1
+    light streetName #8a8d95 on park #e7ecdf: 2.76:1
+    light streetName #8a8d95 on landmark #ece4d2: 2.62:1
+    light streetName #8a8d95 on freeway #e0dcd4: 2.43:1
+    light streetName #8a8d95 on road #e9e6e0: 2.67:1
+    light streetName #8a8d95 on street #ebe8e3: 2.72:1
+    light streetName #8a8d95 on building #ebe8e2: 2.72:1
+    light streetName #8a8d95 on hall #dcd8cf: 2.33:1
+    light busStreetName #73777f on land #f5f3ef: 4.05:1
+    light busStreetName #73777f on water #d3e1ec: 3.37:1
+    light busStreetName #73777f on park #e7ecdf: 3.74:1
+    light busStreetName #73777f on landmark #ece4d2: 3.55:1
+    light busStreetName #73777f on freeway #e0dcd4: 3.29:1
+    light busStreetName #73777f on road #e9e6e0: 3.61:1
+    light busStreetName #73777f on street #ebe8e3: 3.68:1
+    light busStreetName #73777f on building #ebe8e2: 3.67:1
+    light busStreetName #73777f on hall #dcd8cf: 3.16:1
+    light waterName #48667c on freeway #e0dcd4: 4.43:1
+    light waterName #48667c on hall #dcd8cf: 4.26:1
+    light landmark #7a5a1c on hall #dcd8cf: 4.47:1
+    dark place #5f6b82 on land #0e141d: 3.44:1
+    dark place #5f6b82 on water #15202f: 3.06:1
+    dark place #5f6b82 on park #101a1c: 3.30:1
+    dark place #5f6b82 on landmark #1d1724: 3.26:1
+    dark place #5f6b82 on freeway #1b2535: 2.87:1
+    dark place #5f6b82 on road #131a25: 3.25:1
+    dark place #5f6b82 on street #151d2a: 3.15:1
+    dark place #5f6b82 on building #121924: 3.29:1
+    dark place #5f6b82 on hall #243147: 2.44:1
+    dark streetName #5c6780 on land #0e141d: 3.26:1
+    dark streetName #5c6780 on water #15202f: 2.90:1
+    dark streetName #5c6780 on park #101a1c: 3.12:1
+    dark streetName #5c6780 on landmark #1d1724: 3.09:1
+    dark streetName #5c6780 on freeway #1b2535: 2.72:1
+    dark streetName #5c6780 on road #131a25: 3.08:1
+    dark streetName #5c6780 on street #151d2a: 2.99:1
+    dark streetName #5c6780 on building #121924: 3.11:1
+    dark streetName #5c6780 on hall #243147: 2.31:1
+    dark busStreetName #7b869b on water #15202f: 4.47:1
+    dark busStreetName #7b869b on freeway #1b2535: 4.20:1
+    dark busStreetName #7b869b on hall #243147: 3.57:1
+    dark waterName #7388a5 on freeway #1b2535: 4.25:1
+    dark waterName #7388a5 on hall #243147: 3.61:1
+    
+    53 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 53
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/rtd-system-map/rtd-system-map/test/place-label-contrast.test.mjs:42:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: place words stay quieter than transit and cities stay a step above the other place words (\#948)
+ok 2 - place words stay quieter than transit and cities stay a step above the other place words (\#948)
+  ---
+  duration_ms: 0.332264
+  type: 'test'
+  ...
+# Subtest: the BUS CONCOURSE hall label meets 4.5:1 against the hall fill and grounds in both themes (\#948)
+not ok 3 - the BUS CONCOURSE hall label meets 4.5:1 against the hall fill and grounds in both themes (\#948)
+  ---
+  duration_ms: 114.11235
+  type: 'test'
+  location: '/home/runner/work/rtd-system-map/rtd-system-map/test/place-label-contrast.test.mjs:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    18 hall-name pairs are under 4.5:1:
+    light hall-name #8b8f98 on land #f5f3ef: 2.92:1
+    light hall-name #8b8f98 on water #d3e1ec: 2.43:1
+    light hall-name #8b8f98 on park #e7ecdf: 2.69:1
+    light hall-name #8b8f98 on landmark #ece4d2: 2.56:1
+    light hall-name #8b8f98 on freeway #e0dcd4: 2.37:1
+    light hall-name #8b8f98 on road #e9e6e0: 2.60:1
+    light hall-name #8b8f98 on street #ebe8e3: 2.65:1
+    light hall-name #8b8f98 on building #ebe8e2: 2.65:1
+    light hall-name #8b8f98 on hall #dcd8cf: 2.28:1
+    dark hall-name #5f6b82 on land #0e141d: 3.44:1
+    dark hall-name #5f6b82 on water #15202f: 3.06:1
+    dark hall-name #5f6b82 on park #101a1c: 3.30:1
+    dark hall-name #5f6b82 on landmark #1d1724: 3.26:1
+    dark hall-name #5f6b82 on freeway #1b2535: 2.87:1
+    dark hall-name #5f6b82 on road #131a25: 3.25:1
+    dark hall-name #5f6b82 on street #151d2a: 3.15:1
+    dark hall-name #5f6b82 on building #121924: 3.29:1
+    dark hall-name #5f6b82 on hall #243147: 2.44:1
+    
+    18 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 18
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/rtd-system-map/rtd-system-map/test/place-label-contrast.test.mjs:72:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 1
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 184.756194

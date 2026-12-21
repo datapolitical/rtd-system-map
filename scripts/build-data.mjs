@@ -7,6 +7,7 @@ import { writeSheets } from './sheets.mjs';
 import path from 'node:path';
 import { discoverLayers, discoverSearchLayers, downloadLayer } from './lib/arcgis.mjs';
 import { landmarkSet } from './lib/landmarks.mjs';
+import { areaSet } from './lib/areas.mjs';
 import { travelDirections } from './lib/travel.mjs';
 import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS, ymd } from './lib/gtfs.mjs';
 import { hopSummary } from './lib/hop.mjs';
@@ -28,15 +29,17 @@ import { buildStreets } from './lib/streets.mjs';
 import { airportRoutes } from './lib/sheets.mjs';
 import { BUILDING_R, terminalCandidates, terminalFootprints } from './lib/footprints.mjs';
 import { snapPartTime } from './lib/parttime.mjs';
+import { readPack } from './lib/basemap.mjs';
+import { matchRoads, packRoads } from './lib/roadmatch.mjs';
 import { extendLineToPlatforms, hallRoofs, platformsToMarks, stationStructures } from './lib/structures.mjs';
 import { clipAtHalls, shortenAtHall, stopsOfHalls } from './lib/halls.mjs';
 import { countProblems } from './lib/counts.mjs';
 import { STREET_CLASSES } from '../public/js/frequency.js';
 import { dataCode } from './lib/fingerprint.mjs';
+import { GTFS_URL, writeTripInferenceIndex } from './trip-inference-index.mjs';
 
 // The two fixed inputs: RTD's official system map and its published GTFS feed.
 const EXPERIENCE = { portal: 'https://www.arcgis.com', id: '4a812ebf793646be945b7d58dcfbb794' };
-const GTFS_URL = 'https://www.rtd-denver.com/files/gtfs/google_transit.zip';
 
 // Where the data is written. RTD_DATA_OUT writes somewhere else instead (to
 // try a change without touching the site's data), and RTD_GTFS_ZIP names a
@@ -161,6 +164,9 @@ async function main() {
 
   console.log("Reading RTD's map and downloading GTFS…");
   const [source, searchLayers, gtfs] = await Promise.all([discoverLayers(EXPERIENCE.portal, EXPERIENCE.id), discoverSearchLayers(EXPERIENCE.portal, EXPERIENCE.id), loadGtfs(GTFS_URL, GTFS_CACHE)]);
+  // The Live relay bundles this for its route inference (live/src/inference.mjs); not part of public/.
+  try { console.log('  relay route-inference index:', await writeTripInferenceIndex(gtfs.text)); }
+  catch (e) { console.log(`  relay route-inference index not built: ${e.message}`); } // the map does not use it
   console.log(`  web map: ${source.webmap.title} (${source.webmap.id}), ${source.layers.length} layers`);
   // The landmarks are optional: if the search layer is gone or no longer matches, the map draws none and says so.
   const optional = (() => { try { return assignRoles(searchLayers, SEARCH_ROLES); } catch (e) { console.log(`  NO LANDMARKS: ${e.message}`); return {}; } })();
@@ -453,6 +459,12 @@ async function main() {
   if (poorlyCovered.length) {
     console.log(`  bus routes mostly not on their GTFS shapes: ${poorlyCovered.map((r) => `${r.route} ${Math.round(r.uncovered * 100)}%`).join(', ')}`);
   }
+
+  // Areas riders type by name (#1007): derived from the base map's own districts and
+  // the landmarks already built, so a direction's shared core becomes a place.
+  const ground = await readPack();
+  geo.areas = ground ? areaSet(ground, geo.landmarks) : [];
+  console.log(`  searchable areas: ${geo.areas.map((f) => f.properties.name).join(', ') || 'none'}`);
 
   // Checks. Any failure stops the build before anything is written.
   const counts = Object.fromEntries(Object.entries(geo).map(([role, fs]) => [role, fs.length]));
@@ -871,6 +883,24 @@ async function main() {
   // The rail stations' shapes, and the roofs over the halls, drawn as one
   // layer: platforms, canopies and station buildings (network.js, 'structures').
   geo.structures = [...shapesAt.features, ...footprints.canopies];
+  // A bus shape that takes a bounded shortcut across a block, park or old
+  // airport ramp is drawn on the streets the map already draws between its
+  // entry and exit (scripts/lib/roadmatch.mjs; #957). A line on a loop or
+  // facility drive the map does not draw stays where it is.
+  const pack = await readPack();
+  if (pack) {
+    const roadChanges = [];
+    geo.routes = matchRoads(geo.routes, {
+      roads: packRoads(pack),
+      stops: geo.stops,
+      places: [...geo.stations, ...geo.terminals, ...geo.facilities],
+      precision: PRECISION,
+      changes: roadChanges,
+    });
+    if (roadChanges.length) {
+      console.log(`  bus lines moved onto their street: ${roadChanges.map((c) => `${c.route} (${c.off} m off)`).join(', ')}`);
+    }
+  }
   // A part-time excursion is drawn along the all-day line it shares: the dash
   // says the route is part-time, not that it wanders beside the street
   // (DESIGN.md, "Readable geometry"; scripts/lib/parttime.mjs; #82).

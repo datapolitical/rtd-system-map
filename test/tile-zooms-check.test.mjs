@@ -2,7 +2,7 @@
 // drawingTileZooms names (#304, item 6).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, readdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { DRAWINGS, drawingTileZooms } from '../public/js/sheets/style.js';
@@ -42,6 +42,77 @@ test('publish-check rejects a missing sheet zoom, an extra route zoom, an empty 
     assert.ok(problems.some((p) => p.includes(`public/tiles/${name} `)), `${name} reported: ${problems.join(' | ')}`);
   }
   assert.equal(problems.length, 4);
+});
+
+test('publish-check accepts a packed build whose archives cover each family\'s expected zooms', async (t) => {
+  const root = await build();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const families = new Map();
+  const span = (name, zooms) => {
+    const zs = zooms.map(Number).sort((a, b) => a - b);
+    families.set(name, { file: `${name}-all.pmtiles`, family: name, band: 'all', minZoom: zs[0], maxZoom: zs[zs.length - 1] });
+  };
+  span('ground', ['5']);
+  for (const drawing of DRAWINGS) for (const set of ['sheet', 'routes']) span(`${set}-${drawing.id}`, zoomsOf(drawing).map(String));
+  for (const e of await readdir(root)) if (e !== 'archives.json') await rm(path.join(root, e), { recursive: true, force: true });
+  await writeFile(path.join(root, 'archives.json'), JSON.stringify({ version: 1, archives: [...families.values()] }));
+  assert.deepEqual(await tileZoomProblems(root), []);
+
+  // A packed archive claiming a zoom the style never asks for is still a publish problem.
+  const extra = DRAWINGS[1];
+  await writeFile(path.join(root, 'archives.json'), JSON.stringify({ version: 1, archives: [...families.values(), { file: 'x.pmtiles', family: `routes-${extra.id}`, band: 'extra', minZoom: 0, maxZoom: 0 }] }));
+  const problems = await tileZoomProblems(root);
+  assert.ok(problems.some((p) => p.includes(`public/tiles/routes-${extra.id} `)), problems.join(' | '));
+});
+
+test('dev does not recut a fresh packed build and recuts one whose manifest lost a zoom', async (t) => {
+  const root = await build();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const data = await dataFolder(t);
+  const families = [];
+  families.push({ file: 'ground.pmtiles', family: 'ground', band: 'all', minZoom: 5, maxZoom: 5 });
+  for (const drawing of DRAWINGS) for (const set of ['sheet', 'routes']) {
+    const zs = zoomsOf(drawing);
+    families.push({ file: `${set}-${drawing.id}.pmtiles`, family: `${set}-${drawing.id}`, band: 'all', minZoom: zs[0], maxZoom: zs[zs.length - 1] });
+  }
+  for (const e of await readdir(root)) await rm(path.join(root, e), { recursive: true, force: true });
+  await writeFile(path.join(root, 'archives.json'), JSON.stringify({ version: 1, archives: families }));
+  assert.deepEqual(await staleTiles(root, data), { stale: false, problems: [] });
+
+  // The #530 z12 blank packed: sheet-2's manifest only advertises z11 even if
+  // loose folders from an interrupted cut still hold z12.
+  const at12 = DRAWINGS.find((d) => d.zoom === 12);
+  const sheet2 = families.find((a) => a.family === `sheet-${at12.id}`);
+  sheet2.maxZoom = 11;
+  await writeFile(path.join(root, 'archives.json'), JSON.stringify({ version: 1, archives: families }));
+  await tile(root, `sheet-${at12.id}`, 12);
+  const stale = await staleTiles(root, data);
+  assert.equal(stale.stale, true);
+  assert.ok(stale.problems.some((p) => p.includes(`public/tiles/sheet-${at12.id} `)), stale.problems.join(' | '));
+});
+
+test('tileZoomProblems rejects a corrupt packed manifest instead of reading loose folders', async (t) => {
+  const root = await build();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await writeFile(path.join(root, 'archives.json'), '<!doctype html><html><body>front page</body></html>');
+  const problems = await tileZoomProblems(root);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /archives\.json not valid JSON/);
+});
+
+test('publish-check rejects a packed build with no archives.json ground family', async (t) => {
+  const root = await build();
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const e of await readdir(root)) if (e !== 'archives.json') await rm(path.join(root, e), { recursive: true, force: true });
+  const archives = [];
+  for (const drawing of DRAWINGS) for (const set of ['sheet', 'routes']) {
+    const zs = zoomsOf(drawing);
+    archives.push({ file: `${set}-${drawing.id}.pmtiles`, family: `${set}-${drawing.id}`, band: 'all', minZoom: zs[0], maxZoom: zs[zs.length - 1] });
+  }
+  await writeFile(path.join(root, 'archives.json'), JSON.stringify({ version: 1, archives }));
+  const problems = await tileZoomProblems(root);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /public\/tiles\/ground /);
 });
 
 test('wide drawings are cut a level finer so no wide band overzooms two levels (#523)', () => {
@@ -91,10 +162,16 @@ test('dev does not recut a fresh checkout that has no built drawings to cut from
 
 test('npm run dev checks the tiles before serving, so a stale cut cannot blank a zoom band silently', async () => {
   const { readFile } = await import('node:fs/promises');
-  const source = await readFile(new URL('../scripts/dev.mjs', import.meta.url), 'utf8');
+  const { spawnSync } = await import('node:child_process');
+  const file = new URL('../scripts/dev.mjs', import.meta.url);
+  const source = await readFile(file, 'utf8');
   assert.match(source, /staleTiles\(/);
   assert.match(source, /tiles\.mjs/);
+  assert.match(source, /pmtilesProblems\(/, 'dev refuses to serve without complete tile archives');
+  assert.match(source, /\/tiles\/archives\.json/, 'dev verifies the served manifest parses');
   assert.ok(source.indexOf('staleTiles(') < source.indexOf('[wrangler, ...args,'), 'the check runs before wrangler starts');
+  const check = spawnSync(process.execPath, ['--check', file.pathname], { encoding: 'utf8' });
+  assert.equal(check.status, 0, check.stderr);
 });
 
 test('publish-check runs the tile zoom assertion', async () => {
