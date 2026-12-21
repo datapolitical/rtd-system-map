@@ -1,5 +1,6 @@
 // The front page keeps fractional cameras through controls, gestures and links.
 import { DRAWINGS, LOWEST, HIGHEST } from '../../public/js/sheets/style.js';
+import { isSoftwareRenderer, softwareRendererReason } from '../lib/renderer.mjs';
 import { test, expect } from './sheets-fixture.mjs';
 
 const zoom = (page) => page.evaluate(() => window.sheetsMap.getZoom());
@@ -128,8 +129,27 @@ test('a map double tap zooms one level about the tapped point', async ({ sheetPa
   expect(at[1]).toBeCloseTo(anchor[1], 4);
 });
 
+// The sweep below is judged on frame pixels, so it only means something on a
+// GPU: a software renderer drops frames and leaves incoming drawings loading,
+// which is how it failed on GitHub's Linux runners (#1035, #1074). On a Mac ask
+// for the GPU (headless Chromium otherwise draws in software,
+// qa/perf/browser-args.mjs); SOFTWARE_GL=1 keeps the software path on purpose.
+// Wherever the probe in the test finds software GL it skips, stating why,
+// never silently. The blank-frame assertion itself is unchanged.
+if (process.platform === 'darwin' && !process.env.SOFTWARE_GL) {
+  test.use({ launchOptions: { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } });
+}
+
 test('a continuous zoom sweep keeps a transit drawing visible through the handoffs', async ({ sheetPage }) => {
   const { page } = sheetPage;
+  const renderer = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    if (!gl) return 'no WebGL';
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  });
+  test.skip(isSoftwareRenderer(renderer), softwareRendererReason(renderer));
   await open(sheetPage, DRAWINGS[0].zoom);
   // Hide everything a rider reads except the transit lines, so every
   // non-background pixel below is transit ink and a blank handoff frame

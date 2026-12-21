@@ -1,0 +1,1014 @@
+[
+  {
+    "zoom": 11,
+    "names": [
+      {
+        "drawing": "1.5",
+        "station": 86,
+        "nid": "13.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": null,
+        "box": [
+          70.2,
+          448.7,
+          149.7,
+          474.5
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|28|",
+        "box": [
+          79,
+          403,
+          157.1,
+          428.8
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          63.9,
+          388,
+          142,
+          413.7
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.2",
+        "text": "Ball Arena / Elitch Gardens",
+        "alt": "|28|",
+        "under": null,
+        "box": [
+          -3.2,
+          400.8,
+          142,
+          413.7
+        ],
+        "onScreen": false,
+        "excluded": false,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.1,
+    "names": [
+      {
+        "drawing": "1.5",
+        "station": 86,
+        "nid": "13.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": null,
+        "box": [
+          67.9,
+          451.6,
+          147.4,
+          477.4
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|28|",
+        "box": [
+          77.4,
+          404.6,
+          155.5,
+          430.4
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          62.3,
+          389.6,
+          140.4,
+          415.3
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.2",
+        "text": "Ball Arena / Elitch Gardens",
+        "alt": "|28|",
+        "under": null,
+        "box": [
+          -4.8,
+          402.4,
+          140.4,
+          415.3
+        ],
+        "onScreen": false,
+        "excluded": false,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.25,
+    "names": [
+      {
+        "drawing": "1.5",
+        "station": 86,
+        "nid": "13.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": null,
+        "box": [
+          64.3,
+          456.2,
+          143.8,
+          482
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|28|",
+        "box": [
+          74.7,
+          407.2,
+          152.8,
+          433
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          59.6,
+          392.2,
+          137.7,
+          417.9
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.2",
+        "text": "Ball Arena / Elitch Gardens",
+        "alt": "|28|",
+        "under": null,
+        "box": [
+          -7.5,
+          405,
+          137.7,
+          417.9
+        ],
+        "onScreen": false,
+        "excluded": false,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.5,
+    "names": [
+      {
+        "drawing": "1.5",
+        "station": 86,
+        "nid": "13.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": null,
+        "box": [
+          57.4,
+          465.1,
+          136.9,
+          490.9
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|28|",
+        "box": [
+          69.6,
+          412.1,
+          147.7,
+          437.9
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          54.5,
+          397.1,
+          132.6,
+          422.8
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.2",
+        "text": "Ball Arena / Elitch Gardens",
+        "alt": "|28|",
+        "under": null,
+        "box": [
+          -12.6,
+          409.9,
+          132.6,
+          422.8
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.75,
+    "names": [
+      {
+        "drawing": "1.5",
+        "station": 86,
+        "nid": "13.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": null,
+        "box": [
+          49.1,
+          475.7,
+          128.6,
+          501.5
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|28|",
+        "box": [
+          63.5,
+          418,
+          141.6,
+          443.8
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          48.4,
+          403,
+          126.5,
+          428.7
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.2",
+        "text": "Ball Arena / Elitch Gardens",
+        "alt": "|28|",
+        "under": null,
+        "box": [
+          -18.7,
+          415.8,
+          126.5,
+          428.7
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.9,
+    "names": [
+      {
+        "drawing": "1.5",
+        "station": 86,
+        "nid": "13.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": null,
+        "box": [
+          43.4,
+          483,
+          122.9,
+          508.8
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|28|",
+        "box": [
+          59.3,
+          422,
+          137.4,
+          447.8
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          44.2,
+          407,
+          122.3,
+          432.7
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.2",
+        "text": "Ball Arena / Elitch Gardens",
+        "alt": "|28|",
+        "under": null,
+        "box": [
+          -22.9,
+          419.8,
+          122.3,
+          432.7
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 11.95,
+    "names": [
+      {
+        "drawing": "1.5",
+        "station": 86,
+        "nid": "13.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": null,
+        "box": [
+          41.4,
+          485.6,
+          120.9,
+          511.4
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|28|",
+        "box": [
+          57.8,
+          423.5,
+          135.9,
+          449.3
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          42.7,
+          408.5,
+          120.8,
+          434.2
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "1.5",
+        "station": 87,
+        "nid": "14.2",
+        "text": "Ball Arena / Elitch Gardens",
+        "alt": "|28|",
+        "under": null,
+        "box": [
+          -24.4,
+          421.3,
+          120.8,
+          434.2
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 12,
+    "names": [
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": "|1|10|20|23|",
+        "box": [
+          31,
+          489.3,
+          110.5,
+          515.1
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.1",
+        "text": "Empower Field\nat Mile High",
+        "alt": "|1|10|",
+        "under": null,
+        "box": [
+          24.9,
+          489.3,
+          104.4,
+          515.1
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.2",
+        "text": "Empower Field\nat Mile High",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          9.7,
+          489.3,
+          89.2,
+          515.1
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.3",
+        "text": "Empower Field at Mile High",
+        "alt": "|23|",
+        "under": null,
+        "box": [
+          -33.6,
+          469.6,
+          112.1,
+          482.5
+        ],
+        "onScreen": false,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 87,
+        "nid": "15.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|31|",
+        "box": [
+          54.7,
+          423.5,
+          132.8,
+          449.2
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "station": 87,
+        "nid": "15.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|31|",
+        "under": null,
+        "box": [
+          160.2,
+          476.6,
+          238.3,
+          502.4
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 12.25,
+    "names": [
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": "|1|10|20|23|",
+        "box": [
+          19,
+          504.5,
+          98.5,
+          530.3
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.1",
+        "text": "Empower Field\nat Mile High",
+        "alt": "|1|10|",
+        "under": null,
+        "box": [
+          12.9,
+          504.5,
+          92.4,
+          530.3
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.2",
+        "text": "Empower Field\nat Mile High",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          -2.3,
+          504.5,
+          77.2,
+          530.3
+        ],
+        "onScreen": false,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.3",
+        "text": "Empower Field at Mile High",
+        "alt": "|23|",
+        "under": null,
+        "box": [
+          -45.6,
+          484.8,
+          100.1,
+          497.7
+        ],
+        "onScreen": false,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 87,
+        "nid": "15.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|31|",
+        "box": [
+          46,
+          431.7,
+          124.1,
+          457.4
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "station": 87,
+        "nid": "15.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|31|",
+        "under": null,
+        "box": [
+          151.5,
+          484.8,
+          229.6,
+          510.6
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 12.5,
+    "names": [
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": "|1|10|20|23|",
+        "box": [
+          4.8,
+          522.5,
+          84.3,
+          548.3
+        ],
+        "onScreen": true,
+        "excluded": true,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.1",
+        "text": "Empower Field\nat Mile High",
+        "alt": "|1|10|",
+        "under": null,
+        "box": [
+          -1.3,
+          522.5,
+          78.2,
+          548.3
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.2",
+        "text": "Empower Field\nat Mile High",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          -16.5,
+          522.5,
+          63,
+          548.3
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.3",
+        "text": "Empower Field at Mile High",
+        "alt": "|23|",
+        "under": null,
+        "box": [
+          -59.8,
+          502.8,
+          85.9,
+          515.7
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 87,
+        "nid": "15.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|31|",
+        "box": [
+          35.6,
+          441.5,
+          113.7,
+          467.2
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "station": 87,
+        "nid": "15.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|31|",
+        "under": null,
+        "box": [
+          141.1,
+          494.6,
+          219.2,
+          520.4
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 12.75,
+    "names": [
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": "|1|10|20|23|",
+        "box": [
+          -12.2,
+          544,
+          67.3,
+          569.8
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.1",
+        "text": "Empower Field\nat Mile High",
+        "alt": "|1|10|",
+        "under": null,
+        "box": [
+          -18.3,
+          544,
+          61.2,
+          569.8
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.2",
+        "text": "Empower Field\nat Mile High",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          -33.5,
+          544,
+          46,
+          569.8
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 86,
+        "nid": "14.3",
+        "text": "Empower Field at Mile High",
+        "alt": "|23|",
+        "under": null,
+        "box": [
+          -76.8,
+          524.3,
+          68.9,
+          537.2
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      },
+      {
+        "drawing": "2",
+        "station": 87,
+        "nid": "15.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|31|",
+        "box": [
+          23.2,
+          453,
+          101.3,
+          478.7
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "2",
+        "station": 87,
+        "nid": "15.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|31|",
+        "under": null,
+        "box": [
+          128.7,
+          506.1,
+          206.8,
+          531.9
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      }
+    ]
+  },
+  {
+    "zoom": 13,
+    "names": [
+      {
+        "drawing": "2.5",
+        "station": 86,
+        "nid": "14.0",
+        "text": "Empower Field\nat Mile High",
+        "alt": null,
+        "under": "|20|",
+        "box": [
+          -46.7,
+          570,
+          38,
+          597.4
+        ],
+        "onScreen": false,
+        "excluded": true,
+        "rendered": false
+      },
+      {
+        "drawing": "2.5",
+        "station": 86,
+        "nid": "14.1",
+        "text": "Empower Field\nat Mile High",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          75.8,
+          543.8,
+          160.5,
+          571.2
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      },
+      {
+        "drawing": "2.5",
+        "station": 87,
+        "nid": "15.0",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": null,
+        "under": "|20|",
+        "box": [
+          5.3,
+          467.1,
+          88.5,
+          494.5
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": true
+      },
+      {
+        "drawing": "2.5",
+        "station": 87,
+        "nid": "15.1",
+        "text": "Ball Arena /\nElitch Gardens",
+        "alt": "|20|",
+        "under": null,
+        "box": [
+          122.2,
+          493.3,
+          205.4,
+          520.7
+        ],
+        "onScreen": true,
+        "excluded": false,
+        "rendered": false
+      }
+    ]
+  }
+]

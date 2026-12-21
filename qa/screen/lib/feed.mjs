@@ -4,7 +4,8 @@
 // stretches.mjs, forks.mjs and the like): routes, stations, order and end
 // stations are worked out below straight from the feed's own files, so a
 // mistake in the build cannot also be a mistake in the check. Only the zip
-// unpacking and the CSV reader are shared.
+// unpacking and the CSV reader are shared, and the build's service window
+// (WINDOW_DAYS), so the check looks at exactly the days the drawing carries.
 //
 //   feed zip -> readFeedZip() -> { 'routes.txt': text, ... }
 //   texts    -> buildFeed()   -> the feed as the check sees it
@@ -13,6 +14,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { unzipSync } from 'fflate';
 import { csvRows, readCsv } from '../../../scripts/lib/gtfs.mjs';
+import { WINDOW_DAYS } from '../../../scripts/lib/stations.mjs';
 
 // The feed's address is the build's (scripts/build-data.mjs). RTD_GTFS_ZIP names a local copy instead.
 export const FEED_URL = 'https://www.rtd-denver.com/files/gtfs/google_transit.zip';
@@ -104,7 +106,8 @@ const mostCommon = (counts) => {
 /**
  * The feed as the check needs it.
  *   texts  { 'routes.txt': text, ... }
- *   today  YYYYMMDD, the first of the `days` dates looked at (default 14)
+ *   today  YYYYMMDD, the first of the `days` dates looked at (default: the
+ *          build's service window, WINDOW_DAYS)
  * Returns
  *   info      feed_info.txt's version and dates
  *   dates     the dates looked at
@@ -117,7 +120,7 @@ const mostCommon = (counts) => {
  *               served    Set of station ids any pattern calls at
  *   bus       Set of non-rail route names with trips in the window
  */
-export function buildFeed(texts, { today, days = 14 } = {}) {
+export function buildFeed(texts, { today, days = WINDOW_DAYS } = {}) {
   const routes = readCsv(texts['routes.txt']);
   const trips = readCsv(texts['trips.txt']);
   const stops = readCsv(texts['stops.txt']);

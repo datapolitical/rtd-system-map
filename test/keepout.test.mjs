@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, frameRects, watchKeepout, coveredLabels, edgeLabels, letteringScale, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
+import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, frameRects, watchKeepout, coveredLabels, edgeLabels, letteringScale, nameChromeHeld, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
 
 const identity = ([x, y]) => ({ lng: x, lat: y });
 
@@ -200,7 +200,7 @@ test('a name with no measured box, and non-point features, are never dropped by 
 
 test('main.js drops covered station names (and their letters) off the map controls', () => {
   const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
-  assert.match(main, /coveredLabels\(/);
+  assert.match(main, /nameChromeHeld\(/);
   assert.match(main, /letteringScale\(/, 'the box scales by lettering growth, not by the ground spread (screen-checks 2026-12-14)');
   assert.doesNotMatch(main, /2 \*\* \(map\.getZoom\(\) - activeDrawing\(\)\.zoom\)/, 'no ground-spread scale (screen-checks 2026-12-14)');
   assert.match(main, /#live-button/, 'the Live button is chrome a station name must keep off');
@@ -211,8 +211,10 @@ test('main.js drops covered station names (and their letters) off the map contro
   assert.match(main, /const ids = \[\.\.\.new Set\(\[activeDrawing\(\)\.id, \.\.\.handoff\.needed\(\)\]\)\]/);
   assert.match(main, /enqueueSettle\(\(\) => namesOffChromeFor\(drawing, rects, box\)/);
   assert.match(main, /map\.on\('idle', namesOffChrome\)/);
-  assert.ok(main.includes('`name-${n}`'), 'the station-name layer is filtered');
-  assert.ok(main.includes(`['get', 'nid']`), 'the clause matches the build nid');
+  assert.match(main, /nameChromeHeld\(/, 'the held set is gathered once per drawing');
+  assert.match(main, /map\.setFeatureState\(/, 'the held set reaches the layers as feature-state (#1076)');
+  assert.doesNotMatch(main, /enqueueSettle\(\(\) => map\.setFilter/, 'no filter (and tile reload) per name layer (#1076)');
+  assert.doesNotMatch(main, /nameBase/, 'no per-layer filter base is kept any more');
 });
 
 test('main.js also keeps names off the key, the credit and the status pills', () => {
@@ -235,6 +237,19 @@ test('a pointing name whose box runs past the screen edge is dropped whole', () 
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(80, 280)), ['5.0']);
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 4)), ['5.0']);
   assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 838)), ['5.0']);
+});
+
+// #1076: a name wholly off the screen shows nothing there, so there is no half word to
+// keep whole and no reason to change its layer's filter on every pan. Old code dropped it
+// (its box is "not whole on the screen"), which reloaded the drawing's tiles each gesture.
+test('a name wholly off the screen is not dropped, only one that reaches an edge', () => {
+  // Point at (600, 280): box left 493.6, right 595.5, both past 390, nothing of it on screen.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(600, 280)), []);
+  // Just reaching the screen with a sliver: box left 322.6, right 424.5, so it is cut and dropped.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(429, 280)), ['5.0']);
+  // Fully above or below the screen, too.
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, -100)), []);
+  assert.deepEqual(edgeLabels([pointerName], PHONE, at(300, 950)), []);
 });
 
 // #947: Union Station at the z14 hub. Its words fit, but its row of seven terminus
@@ -270,11 +285,23 @@ test('a pointing name whole on the screen is kept', () => {
   assert.deepEqual(edgeLabels([noBox], PHONE, at(0, 0)), []);
 });
 
-test('main.js drops any name whole at the screen edge, arrow and letters with it', () => {
-  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
-  assert.match(main, /edgeLabels\(/, 'the edge drop is wired into namesOffChrome');
+test('the held set judges any name whole at the screen edge, arrow and letters with it', () => {
+  const keepout = readFileSync(new URL('../public/js/sheets/keepout.js', import.meta.url), 'utf8');
   // PR709 evidence (residuals 19 and 40): station names are judged at the edge as well as
-  // far-end pointer names, so a name cut by the screen is dropped whole, not half a word.
-  assert.match(main, /edgeLabels\(names,/, 'every name in the station-name layer is edge-dropped');
-  assert.ok(main.includes('`pointer-${n}`'), 'the arrow layer is filtered by the same nid clause');
+  // far-end pointer names, so a name cut by the screen is held whole, not half a word.
+  assert.match(keepout, /offText = new Set\(edgeLabels\(features,[^)]*'tx'\)\)/, 'a name is judged by its words');
+  assert.match(keepout, /off = new Set\(edgeLabels\(features,/, 'letters keep the whole box');
+  // The arrow shares its name's nid, so the same state holds it.
+  assert.match(keepout, /offPointer: covered\.has\(nid\) \|\| off\.has\(nid\)/);
+});
+
+// #1076: one state per station, read by every part of its name, instead of one filter per
+// layer (each of which reloaded the drawing's tiles and forced a placement pass).
+test('the held set is one state per station, shared by its name, letters, chips and arrow', () => {
+  const search = { left: 0, top: 0, right: 390, bottom: 56 };
+  const under = { type: 'Feature', geometry: { type: 'Point', coordinates: [100, 30] }, properties: { nid: '7.0', bx: '-20,-20,20,20', tx: '-20,-20,20,20' } };
+  const clear = { type: 'Feature', geometry: { type: 'Point', coordinates: [100, 500] }, properties: { nid: '8.0', bx: '-20,-20,20,20', tx: '-20,-20,20,20' } };
+  const held = nameChromeHeld([under, clear], [search], PHONE, ([x, y]) => ({ x, y }));
+  assert.deepEqual(held.get('7.0'), { offName: true, offLetter: true, offChip: true, offPointer: true });
+  assert.deepEqual(held.get('8.0'), { offName: false, offLetter: false, offChip: false, offPointer: false });
 });

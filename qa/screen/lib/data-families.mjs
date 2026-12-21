@@ -4,6 +4,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { markPlant } from './data-score.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 export const DATA = process.env.RTD_DATA_DIR ?? path.join(ROOT, 'public/data');
@@ -287,7 +288,7 @@ export async function plantRun() {
     for (const plant of TRUTH_PLANTS) {
       const mutated = plant.apply(data, feed);
       if (!mutated) continue;
-      out[plant.id] = { planted: truth({ feed, data: mutated, today, published }).map((f) => ({ ...f, family: 'plants' })), clean };
+      out[plant.id] = { planted: markPlant(truth({ feed, data: mutated, today, published }), clean, plant.id).map((f) => ({ ...f, family: 'plants' })), clean };
     }
   }
   // A rail bundle on the real sheets: one line's order across it reversed in the middle of a shared
