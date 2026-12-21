@@ -21,3 +21,6 @@ const misses = f.filter((x) => x.kind === "name-missing");
 console.log("name-missing", misses.length);
 for (const x of misses.slice(0, 20)) console.log("  missing", x.drawing, x.target);
 '
+# Keep the run's records on the job branch so they can be read from mini.
+git add -A qa/1065-names-off-chrome/screen qa/1065-names-off-chrome/overlaps qa/1065-names-off-chrome/overlaps.json
+git -c user.name=job -c user.email=job@local commit -q -m "qa(1076): pin screen check on the Mac" || true
