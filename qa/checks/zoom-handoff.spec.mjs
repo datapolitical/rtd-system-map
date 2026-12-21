@@ -56,13 +56,21 @@ for (const [place, location] of Object.entries(places)) {
       const result = await page.evaluate(async ({ gesture, boundaries, start, end }) => {
         const map = window.sheetsMap;
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) throw new Error('Pinch inertia is still enabled');
-        const layers = map.getStyle().layers;
-        const rail = layers.filter(({ id, type }) => type === 'line' && id.startsWith('rail-')).map(({ id }) => id);
-        const bus = layers.filter(({ id, type }) => type === 'line' && id.startsWith('bus-')).map(({ id }) => id);
-        const ground = layers.filter(({ id, source }) => source === 'ground' && !/-[\d.]+$/.test(id)).map(({ id }) => id);
-        const streets = layers.filter(({ id, type }) => type === 'line' && id.startsWith('roads-')).map(({ id }) => id);
-        const labels = layers.filter(({ id, type, layout }) => type === 'symbol' &&
-          layout?.['text-field'] && !id.startsWith('keep-')).map(({ id }) => id);
+        // The style can still grow: the other drawings install in slices after
+        // sheetsReady (#970), so a one-time snapshot would query only the opening
+        // drawing's layers at deep zooms and report no drawing while the map draws
+        // the fallback cover. Keep the lists current; every assertion is unchanged.
+        let layers, rail, bus, ground, streets, labels;
+        const readLayers = () => {
+          layers = map.getStyle().layers;
+          rail = layers.filter(({ id, type }) => type === 'line' && id.startsWith('rail-')).map(({ id }) => id);
+          bus = layers.filter(({ id, type }) => type === 'line' && id.startsWith('bus-')).map(({ id }) => id);
+          ground = layers.filter(({ id, source }) => source === 'ground' && !/-[\d.]+$/.test(id)).map(({ id }) => id);
+          streets = layers.filter(({ id, type }) => type === 'line' && id.startsWith('roads-')).map(({ id }) => id);
+          labels = layers.filter(({ id, type, layout }) => type === 'symbol' &&
+            layout?.['text-field'] && !id.startsWith('keep-')).map(({ id }) => id);
+        };
+        readLayers();
         const frames = [];
         const captures = {};
         const canvas = map.getCanvas();
@@ -79,6 +87,7 @@ for (const [place, location] of Object.entries(places)) {
           captures[key] = { frame: frames.length - 1, png: copy.toDataURL('image/png').split(',')[1] };
         };
         const sample = () => {
+          if (map.getStyle().layers.length !== layers.length) readLayers();
           const zoom = map.getZoom();
           const count = (layers) => map.queryRenderedFeatures({ layers }).length;
           const ink = map.queryRenderedFeatures({ layers: [...rail, ...bus] });
