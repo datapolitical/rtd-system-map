@@ -34,6 +34,12 @@ follows the maintainer's sign-off.
       the service worker and answers the first tap at 10.6 s (dark 10.0 s).
       Absolute times are inflated by SwiftShader rendering; see
       `qa/960-load/REPORT.md`.
+      Tap latency re-measured 2026-12-20 on the Mac's real GPU (ANGLE Metal,
+      Apple M2 Pro, iPhone 14 profile, 4x CPU) for #970: a tap just after load
+      waited p90 758 ms (dark 781 ms) before the fix and 320 ms (dark 162 ms)
+      after it, and the ~465 ms our-code long task right after the first sheet
+      is gone; during load p90 was 220/224 ms before and 144/285 ms after.
+      The same 8 views are pixel-identical. See `qa/970-tap-latency/REPORT.md`.
    2. **Build-step geometry and color.** Contrast-adjusted rail colors and
       bullet letter colors; computed shared track with per-line offsets
       (including one-way couplets); bus corridors with combined frequency.

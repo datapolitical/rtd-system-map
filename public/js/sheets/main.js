@@ -4,7 +4,7 @@ import { wholeFit, roomFrom, latShift } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
 import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
-import { drawingHandoff, drawingId, installDrawingLayers } from './drawing-handoff.js';
+import { drawingHandoff, drawingId, installDrawingLayersSoon } from './drawing-handoff.js';
 import { themePlan, applyThemeOps } from './theme-switch.js';
 import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
@@ -265,10 +265,13 @@ function mapStyle(t, only = null) {
 }
 // Install the remaining drawing bands after MapLibre has drawn the opening view.
 // test/pages.test.mjs validates the style with MapLibre's style spec.
-function addOtherSheets() {
+// In slices, not one task (#970): adding the other drawings' hundreds of layers took a
+// ~500 ms task at 4x CPU, and taps queued behind it. Each slice attaches what it added,
+// so a new layer is gated as soon as it exists; the map is fully installed when the
+// slices finish, before any drawing they carry can be needed on screen.
+async function addOtherSheets() {
   const all = mapStyle(theme()).layers;
-  installDrawingLayers(map, all);
-  handoff.attachLayers(all);
+  await installDrawingLayersSoon(map, all, { afterSlice: () => handoff.attachLayers(all) });
   // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
   // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
   // in replaces them with the wide-band copies the button path gets. No-op until Live's route
@@ -421,7 +424,7 @@ function changeTheme(next) {
   if (next === theme()) return;
   const was = theme();
   root.dataset.theme = next;
-  document.querySelector('meta[name="theme-color"]').content = PALETTES[next].ground;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = PALETTES[next].ground;
   themeButtonState();
   reveal();
   const from = themeStyle.theme === was && layersMatch(themeStyle.style) ? themeStyle.style : mapStyle(was);
@@ -2436,18 +2439,24 @@ function discImage(id) {
   const r = Number(m[2]) * 2;
   const side = Math.ceil(2 * r + 24);
   const data = new Uint8ClampedArray(side * side * 4);
-  // Rounded-square distance (half-size r, corner radius r*0.38) for commuter rail; circle otherwise.
-  const corner = r * 0.38;
+  // Rounded square for commuter rail, circle otherwise. The square is set to the
+  // circle's area (half-size r*sqrt(pi)/2) so the two shapes read as one size in a
+  // row of chips; at the circle's radius its corners reached a quarter wider. The
+  // antialias edge is the square's own half, not r, so the smaller square is what
+  // is drawn (the rim follows the same alpha).
+  const half = square ? r * Math.sqrt(Math.PI) / 2 : r;
+  const edge = half;
+  const corner = half * 0.38;
   for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
     const px = Math.abs(x + 0.5 - side / 2), py = Math.abs(y + 0.5 - side / 2);
     let d;
     if (!square) d = Math.hypot(px, py);
     else {
-      const qx = px - (r - corner), qy = py - (r - corner);
-      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) + (r - corner);
+      const qx = px - (half - corner), qy = py - (half - corner);
+      d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) + (half - corner);
     }
     const i = (y * side + x) * 4;
-    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (r - d) * 16))], i);
+    data.set([255, 255, 255, Math.max(0, Math.min(255, 192 + (edge - d) * 16))], i);
   }
   return { width: side, height: side, data };
 }

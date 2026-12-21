@@ -1,5 +1,6 @@
-// Capture a phone view of a deployed build, for pinning a fault a person saw
-// to a place on the ground (qa/recall/README.md, finds.json).
+// Capture a phone view of the current sheet map, for pinning a fault a person
+// saw to a place on the ground (qa/recall/README.md, finds.json). Classic is
+// archive-only and is refused (qa/lib/where.mjs sheetPath), never substituted.
 //
 //   node qa/recall/capture.mjs --url <site> --view <zoom>/<lat>/<lon> --theme dark|light --out <file.png> [--grid]
 //
@@ -11,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { toLonLat, toWorld } from '../drawn/mercator.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
-import { mapPath } from '../lib/where.mjs';
+import { sheetPath } from '../lib/where.mjs';
 
 const arg = (name) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -46,24 +47,19 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, colorScheme: theme });
   const page = await ctx.newPage();
   await stubAnalytics(page);
-  await page.route('**/js/main.js', async (route) => {
-    const res = await route.fetch();
-    const body = (await res.text()).replace('loadWhenNeeded(map);', 'window.__map=map;loadWhenNeeded(map);');
-    await route.fulfill({ response: res, body });
-  });
   await page.addInitScript(() => { try { localStorage.setItem('live', 'off'); } catch {} });
-  await page.goto(`${url}${await mapPath(url)}#${zoom}/${lat}/${lon}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-  await page.waitForFunction(() => window.__map && window.__map.loaded(), null, { timeout: 90_000 });
+  await page.goto(`${url}${await sheetPath(url)}#${zoom}/${lat}/${lon}`, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+  await page.waitForFunction(() => window.sheetsReady && window.sheetsMap && window.sheetsMap.loaded(), null, { timeout: 90_000 });
   for (let i = 0; i < 4; i++) {
     const busy = await page.evaluate(() => new Promise((r) => {
       const t = setTimeout(() => r(true), 3000);
-      window.__map.once('idle', () => { clearTimeout(t); r(false); });
+      window.sheetsMap.once('idle', () => { clearTimeout(t); r(false); });
     }));
     if (!busy) break;
   }
   await page.waitForTimeout(1500);
   const view = await page.evaluate(() => {
-    const m = window.__map, c = m.getCenter(), r = m.getCanvas().getBoundingClientRect();
+    const m = window.sheetsMap, c = m.getCenter(), r = m.getCanvas().getBoundingClientRect();
     return { zoom: m.getZoom(), lat: c.lat, lon: c.lng, width: r.width, height: r.height, left: r.left, top: r.top, bearing: m.getBearing(), pitch: m.getPitch() };
   });
   if (arg('grid') !== null && process.argv.includes('--grid')) {
