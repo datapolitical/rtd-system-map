@@ -5,7 +5,7 @@ files. Do not edit by hand: `npm test` and `npm run check:operate` fail when
 this page and the checks disagree. The entry point and runbook are
 [README.md](README.md).
 
-Evidence fingerprint: `9d66ef24c6588c75`. Each number below is read from
+Evidence fingerprint: `c76916c35fc83a90`. Each number below is read from
 the committed pins, plants, baselines and registry, not from a live run.
 
 ## What this page is, and is not
@@ -27,7 +27,7 @@ the committed pins, plants, baselines and registry, not from a live run.
 | Rules with only a quiet control | 3 |
 | Rules with a check but no recall evidence | 28 |
 | Rules with no check yet | 3 |
-| Screen pins / data pins / browser plants | 27 / 24 / 15 |
+| Screen pins / data pins / browser plants | 27 / 25 / 15 |
 | Data-family baseline faults (2026-12-15) | 72 |
 | Historical Classic find:fixture pairs scored / caught at own places | 34 / 18 |
 | Historical Classic planted kinds with any catch (of 12) | 12 |
@@ -78,7 +78,7 @@ the split's threshold is not separately proven by it.
 
 | Rule | Level | Check | Evidence | State |
 |---|---|---|---|---|
-| `shape-direction` A bus line runs along the direction of the streets its routes really take. | hard | `qa/screen/detect/shape-direction.mjs` | pins d01-downtown-direction-1, d02-downtown-direction-1.5; control d03-downtown-direction-not-in-finer | proven-fires |
+| `shape-direction` A bus line runs along the direction of the streets its routes really take. | hard | `qa/screen/detect/shape-direction.mjs` | pins d25-planted-wrong-street-direction; control d01-downtown-direction-1, d02-downtown-direction-1.5, d03-downtown-direction-not-in-finer | proven-fires |
 | `shape-off` A bus line is drawn near a street its route really uses. | hard | `qa/screen/detect/shape-direction.mjs` | - | unproven |
 | `shape-side` A station or stop is drawn on the side of its line where it really is. | hard | `qa/screen/detect/shape-join.mjs` | - | unproven |
 | `shape-join` Lines meet on the drawing only where their routes really meet, and routes that meet are drawn meeting. | soft | `qa/screen/detect/shape-join.mjs` | - | unproven |

@@ -39,6 +39,10 @@ await json('route-stops.geojson');
 await json('route-ends.json');
 // What a stop's or a station's card loads for its next departures (scripts/lib/departures.mjs).
 await json('departures/index.json');
+// The ground's place-name plan (scripts/basenames.mjs), which tiles.mjs bakes
+// into the ground tiles before cutting them: without it every place name is
+// drawn at its centre and the planned names never reach the live map (#1025).
+const basenames = await json('basenames.json');
 const drawn = {};
 for (const sheet of DRAWINGS) drawn[sheet.id] = await json(`sheet-${sheet.id}.geojson`);
 
@@ -107,6 +111,12 @@ if (wantSketch && drawnSketch !== wantSketch) {
 const pack = await readPack();
 if (!pack) problems.push('basemap/ has no ground tiles: run `npm run build:basemap` and commit basemap/');
 else {
+  if (basenames && basenames.source?.planet !== pack.planet) {
+    problems.push(`public/data/basenames.json was planned on another ground (${basenames.source?.planet ?? 'unknown'}, basemap/ is ${pack.planet}): run \`npm run build:basenames\`, then \`node scripts/tiles.mjs\`, then \`npm run deploy\``);
+  }
+  if (basenames && !basenames.names?.length) {
+    problems.push('public/data/basenames.json places no names: run `npm run build:basenames`, then `node scripts/tiles.mjs`, then `npm run deploy`');
+  }
   for (const [layer, fields] of Object.entries(groundNeeds())) {
     const missing = fields.filter((f) => !pack.layers?.[layer]?.includes(f));
     if (!pack.layers?.[layer] || missing.length) problems.push(`the style reads the ground's ${layer}${missing.length ? ` (${missing.join(', ')})` : ''}, which basemap/ left out: run \`npm run build:basemap\` and commit basemap/`);

@@ -16,8 +16,9 @@
 //   16 evidence         { source, confidence, ... } how the guess was made
 // Columns 1 and 2 (route, trip) are never changed.
 
+import { DERIVED_COLUMNS, delayFor, makeGarageFlagger, routeTable } from './derived.mjs';
 import {
-  INFER_BLOCK_MEMORY_MS, INFER_WINDOW_MS, annotateInferredTrips, prepareInferenceIndex, serviceDateString,
+  INFER_BLOCK_MEMORY_MS, INFER_WINDOW_MS, annotateInferredTrips, prepareInferenceIndex, serviceDateString, serviceDayMidnightMs,
 } from './inference.mjs';
 
 export const INFERRED_COLUMNS = ['inferredRouteId', 'inferredHeadsign', 'evidence'];
@@ -42,7 +43,8 @@ export function withInference(state, inferred) {
   return { ...state, vehicles: { ...state.vehicles, list } };
 }
 
-const confidenceOf = (source, info) => (source === 'gtfs-rt-tripupdate' ? 'high' : source === 'movement' && info.alternativeRoutes > 0 ? 'low' : 'medium');
+const KNOWN_SOURCES = { 'gtfs-rt-vehicleposition': 'vehicle-position', 'gtfs-rt-tripupdate': 'trip-update' };
+const confidenceOf = (source, info) => (source in KNOWN_SOURCES ? 'high' : source === 'movement' && info.alternativeRoutes > 0 ? 'low' : 'medium');
 
 // Short, page-readable evidence: what Next Ride's card line is made from.
 function evidenceOf(info) {
@@ -50,7 +52,7 @@ function evidenceOf(info) {
   if (info.source === 'movement') {
     e.followedKm = info.followedKm; e.deviationMin = info.deviationMin; e.tripHasNoVehicle = info.tripHasNoVehicle;
     if (info.corroboratedByTripUpdate) e.corroborated = true;
-  } else if (info.source === 'gtfs-rt-tripupdate') {
+  } else if (info.source in KNOWN_SOURCES) {
     e.fleet = info.fleet; e.startsInMin = Math.round(info.startsInMin);
   } else {
     e.startsInMin = Math.round(info.startsInMin); e.previousRouteId = info.previousRouteId;
@@ -59,13 +61,19 @@ function evidenceOf(info) {
   return e;
 }
 
-export function makeInferenceService({ loadIndex, fetchTripUpdates, now = Date.now, budgetMs = 2500, log = () => {} }) {
+// A pass's answer: the Map of inferred rows (id -> [route, headsign, evidence, trip the row had]) with `known`
+// (id -> the trip RTD's feeds name) on it.
+const emptyResult = () => Object.assign(new Map(), { known: new Map() });
+
+export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehiclePositions = null, now = Date.now, budgetMs = 2500, log = () => {} }) {
   const history = new Map(); // fleet number -> [{ t, lat, lng }]
   const lastTrip = new Map(); // fleet number -> { tripId, at }
   const state = new Map(); // matcher hysteresis
   let index; // undefined: not loaded yet; null: unavailable
   let updates = { at: 0, labels: new Map() };
   let stats = null;
+  let routes = null; // the route table (derived.mjs), from the GTFS the index was built from
+  let positions = { at: 0, labels: new Map() };
 
   async function ensureIndex() {
     if (index !== undefined) return index;
@@ -75,6 +83,7 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, now = Date.n
       if (!index) throw new Error('unrecognised index format');
       if (index.feedEnd && serviceDateString(new Date(now())) > index.feedEnd) throw new Error(`index feed ended ${index.feedEnd}`);
       index.published = new Set(raw.routes ?? []);
+      routes = routeTable(raw.gtfsRoutes);
       // The bundled module keeps `raw` alive for the life of the object; the matcher holds its own copies (typed arrays, a trip map), so drop the rest (a Durable Object has 128 MB).
       raw.shapes = raw.profiles = raw.trips = raw.calendar = raw.calendarDates = null;
       log(`route inference index: ${index.shapes.size} shapes, ${index.trips.size} trips`);
@@ -100,6 +109,23 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, now = Date.n
     return updates;
   }
 
+  // VehiclePosition: the trip each fleet number reports. Only vehicle.label is an identity ("0"/empty is none;
+  // vehicle.id is never used on its own).
+  async function ensurePositions() {
+    const t = now();
+    if (!fetchVehiclePositions || t - positions.at < TRIP_UPDATE_REFRESH_MS) return positions;
+    try {
+      const labels = new Map();
+      for (const e of (await fetchVehiclePositions())?.entities ?? []) {
+        const v = e.vehicle;
+        const label = String(v?.vehicle?.label ?? '').trim();
+        if (v?.trip?.trip && label && label !== '0') labels.set(String(v.trip.trip), label);
+      }
+      positions = { at: t, labels };
+    } catch { /* keep the last read, below */ }
+    return positions;
+  }
+
   const isCandidate = (row) => {
     if (!row[2] || !row[1]) return true;
     if (index.trips.has(String(row[2])) || index.published.has(row[1])) return false;
@@ -111,7 +137,7 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, now = Date.n
     const startedAt = now();
     const idx = await ensureIndex();
     if (idx && idx.feedEnd && serviceDateString(new Date(startedAt)) > idx.feedEnd) { log(`route inference off: index feed ended ${idx.feedEnd}`); index = null; }
-    if (!index) { stats = { skipped: 'no-index' }; return new Map(); }
+    if (!index) { stats = { skipped: 'no-index' }; return emptyResult(); }
     const noFix = new Set(uncertain);
     const vehicles = [];
     let candidates = 0;
@@ -134,12 +160,13 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, now = Date.n
       if (!h.length) history.delete(id);
     }
     for (const [id, last] of lastTrip) if (startedAt - last.at > INFER_BLOCK_MEMORY_MS) lastTrip.delete(id);
-    if (!candidates) { stats = { candidates: 0, at: startedAt }; return new Map(); }
+    if (!candidates) { stats = { candidates: 0, at: startedAt }; return emptyResult(); }
 
     // Without a recent TripUpdate nobody knows which trips already have a bus, and guessing
     // would paint a second bus onto a covered trip.
     const tu = await ensureTripUpdates();
-    if (startedAt - tu.at > TRIP_UPDATE_MAX_AGE_MS) { stats = { skipped: 'stale-trip-update', candidates, at: startedAt }; return new Map(); }
+    if (startedAt - tu.at > TRIP_UPDATE_MAX_AGE_MS) { stats = { skipped: 'stale-trip-update', candidates, at: startedAt }; return emptyResult(); }
+    const vp = await ensurePositions();
     const covered = new Set(tu.labels.keys());
     for (const v of vehicles) if (v.tripId) covered.add(v.tripId);
 
@@ -148,6 +175,7 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, now = Date.n
       nowMs: startedAt,
       coveredTripIds: covered,
       tripUpdateLabelsByTrip: tu.labels,
+      vehiclePositionLabelsByTrip: startedAt - vp.at <= TRIP_UPDATE_MAX_AGE_MS ? vp.labels : new Map(),
       state,
       deadlineMs: Date.now() + budgetMs, // wall clock, whatever `now` says
       getSamples: (v) => history.get(v.id) ?? [],
@@ -156,12 +184,59 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, now = Date.n
         return last && startedAt - last.at <= INFER_BLOCK_MEMORY_MS ? last.tripId : null;
       },
     });
-    const out = new Map();
+    const out = emptyResult();
     const tripOf = new Map(rows.map((r) => [String(r[0]), r[2] ?? null]));
-    for (const v of result.vehicles) if (v.inferredRouteId) out.set(v.id, [v.inferredRouteId, v.inferredHeadsign ?? null, evidenceOf(v.inference), tripOf.get(v.id)]);
+    for (const v of result.vehicles) {
+      if (!v.inferredRouteId) continue;
+      const known = KNOWN_SOURCES[v.inference.source];
+      // A trip RTD's own feed names for this bus is known: the row takes it as its own, saying which feed.
+      if (known) out.known.set(v.id, { route: v.inferredRouteId, trip: v.inferredTripId, headsign: v.inferredHeadsign ?? null, source: known, evidence: evidenceOf(v.inference), tripHad: tripOf.get(v.id) });
+      else out.set(v.id, [v.inferredRouteId, v.inferredHeadsign ?? null, evidenceOf(v.inference), tripOf.get(v.id)]);
+    }
     stats = { ...result.stats, ms: now() - startedAt, at: startedAt };
     return out;
   }
 
-  return { run, stats: () => stats };
+  /** A call's scheduled time (ms) from the index: the trip's start plus the stop's offset (GTFS stop_sequence runs 1..N, RTD's does). Null when unknown. */
+  function scheduledAt(tripId, sequence, startDate) {
+    const trip = index?.trips?.get(String(tripId));
+    const offset = trip && Number.isInteger(sequence) ? trip.profile.offsets[sequence - 1] : undefined;
+    if (offset === undefined) return null;
+    const d = /^\d{8}$/.test(startDate ?? '') ? new Date(Date.UTC(+startDate.slice(0, 4), +startDate.slice(4, 6) - 1, +startDate.slice(6, 8), 19)) : new Date(now());
+    return serviceDayMidnightMs(d) + (trip.startSec + offset) * 1000;
+  }
+
+  return { run, stats: () => stats, routes: () => routes, scheduledAt };
 }
+
+/**
+ * Every column a `?all=1` page draws from, on every vehicle row (DESIGN.md, "Live data"). `bundle`:
+ *   inferred   id -> [route, headsign, evidence, trip the row had]   (run()'s Map)
+ *   known      id -> { route, trip, headsign, source }               (run().known)
+ *   delays     trip -> { sec, label }                                (derived.delaysByTrip)
+ *   freeRide   id -> "union" | "civic"                               (the FreeRide tracker)
+ *   uncertain  ids whose position has no fix time
+ * Rows come out 23 wide: the page's fourteen (columns 1, 2, 12 changed only for a known trip), the three
+ * inference columns, then DERIVED_COLUMNS.
+ */
+const flagGarage = makeGarageFlagger();
+export function annotateRows(state, { inferred, known, delays, freeRide, uncertain } = {}) {
+  const list = state.vehicles?.list;
+  if (!list?.length) return state;
+  const noFix = new Set(uncertain ?? []);
+  const out = list.map((raw) => {
+    const id = String(raw[0]);
+    const guess = inferred?.get(id);
+    // Only a row still showing the trip it was guessed for (see withInference).
+    const row = withInferredColumns(raw, guess && (raw[2] ?? null) === (guess[3] ?? null) ? guess : [null, null, null]);
+    let source = null;
+    const k = known?.get(id);
+    if (k && !row[2]) { row[1] = k.route; row[2] = k.trip; if (!row[12] && k.headsign) row[12] = k.headsign; source = k.source; }
+    const [garage, garageName] = flagGarage(row);
+    const delay = delayFor(delays, id, row[2]);
+    return [...row.slice(0, INFERRED_ROW_WIDTH), source, garage, garageName, freeRide?.get(id) ?? null, delay, noFix.has(id)];
+  });
+  return { ...state, vehicles: { ...state.vehicles, list: out } };
+}
+const INFERRED_ROW_WIDTH = ROW_WIDTH + INFERRED_COLUMNS.length;
+export const ALL_COLUMNS = [...['id', 'route', 'trip', 'direction', 'lon', 'lat', 'bearing', 'at', 'occupancy', 'stop', 'status', 'stopSequence', 'headsign', 'directionName'], ...INFERRED_COLUMNS, ...DERIVED_COLUMNS];

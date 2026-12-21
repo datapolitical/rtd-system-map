@@ -112,7 +112,7 @@ test('inference columns ride after the fourteen, change neither route nor trip, 
 test('index builder: realtime route ids, headsigns, blocks and the published-route list come from the GTFS', () => {
   const csv = (...lines) => lines.join('\n');
   const text = {
-    'routes.txt': csv('route_id,route_short_name', '101E,E', 'BOND,Bound', '15,15'),
+    'routes.txt': csv('route_id,route_short_name,route_long_name,route_type', '101E,E,E Line,0', 'BOND,Bound,Boulder to Longmont,3', '15,15,East Colfax,3'),
     'trips.txt': csv('route_id,service_id,trip_id,trip_headsign,direction_id,block_id,shape_id', '101E,WK,T1,Union Station,0,B1,S1', 'BOND,WK,T2,Boulder,1,B2,S1'),
     'shapes.txt': csv('shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence,shape_dist_traveled', 'S1,39.7,-105.0,1,0', 'S1,39.71,-105.0,2,1100'),
     'stop_times.txt': csv('trip_id,arrival_time,departure_time,stop_id,stop_sequence,shape_dist_traveled', 'T1,25:00:00,25:00:00,a,1,0', 'T1,25:05:00,25:05:00,b,2,1100', 'T2,08:00:00,08:00:00,a,1,0', 'T2,08:05:00,08:05:00,b,2,1100'),
@@ -126,6 +126,7 @@ test('index builder: realtime route ids, headsigns, blocks and the published-rou
   assert.equal(index.trips.T1[5], 'Union Station');
   assert.equal(index.trips.T1[7], 'B1');
   assert.deepEqual(new Set(index.routes), new Set(['101E', 'E', 'BOND', 'Bound', '15']));
+  assert.deepEqual(index.gtfsRoutes, [['E', 'E', 'E Line', 0], ['BOND', 'Bound', 'Boulder to Longmont', 3], ['15', '15', 'East Colfax', 3]]);
   assert.equal(index.feedEnd, '20271231');
   assert.deepEqual(index.calendarDates, [{ service_id: 'WK', date: '20261225', exception_type: '2' }]);
   assert.ok(prepareInferenceIndex(index), 'the matcher accepts what the builder writes');
