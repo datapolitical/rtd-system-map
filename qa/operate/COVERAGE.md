@@ -5,7 +5,7 @@ files. Do not edit by hand: `npm test` and `npm run check:operate` fail when
 this page and the checks disagree. The entry point and runbook are
 [README.md](README.md).
 
-Evidence fingerprint: `9d66ef24c6588c75`. Each number below is read from
+Evidence fingerprint: `ed9dc2bce1b2d36b`. Each number below is read from
 the committed pins, plants, baselines and registry, not from a live run.
 
 ## What this page is, and is not

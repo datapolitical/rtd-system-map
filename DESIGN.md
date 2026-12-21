@@ -270,7 +270,7 @@ every hour   timer on our machine (refresh/watch.mjs)
    changed?  ──yes──> one phone alert; nothing is rebuilt
 
 when we choose   npm run build:data on our machine (download, checks, sheets,
-                 loading pictures) ─> look at it ─> npm run deploy
+                 place names, loading pictures) ─> look at it ─> npm run deploy
                    └─> publish check, then wrangler uploads public/ to
                        Cloudflare Pages (from main: the live site)
 ```
@@ -4385,9 +4385,10 @@ RTD GTFS ──────────────────────┼�
   body to browsers that accept brotli: on Fast 4G the wait before the page's
   own code runs is this file's transfer, so its bytes are the lever (#587,
   docs/decisions/2026-12-15-fast4g-vendor-brotli.md).
-- `npm run build:data` discovers, fetches, checks, and writes the data and
-  takes the loading pictures; `npm run build:sheets` redraws the sheets and
-  pictures from the data on disk; `npm run build`
+- `npm run build:data` discovers, fetches, checks, and writes the data,
+  plans the ground's place names and takes the loading pictures;
+  `npm run build:sheets` redraws the sheets, plans the place names and takes
+  the pictures from the data on disk; `npm run build`
   checks the built site; `npm run deploy` checks it and uploads it to
   Cloudflare Pages; `npm run
   dev` runs the site locally with `wrangler pages dev`, and `npm run
