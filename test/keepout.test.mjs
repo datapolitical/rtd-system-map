@@ -205,8 +205,11 @@ test('main.js drops covered station names (and their letters) off the map contro
   assert.doesNotMatch(main, /2 \*\* \(map\.getZoom\(\) - activeDrawing\(\)\.zoom\)/, 'no ground-spread scale (screen-checks 2026-12-14)');
   assert.match(main, /#live-button/, 'the Live button is chrome a station name must keep off');
   assert.match(main, /map\.on\('moveend', namesOffChrome\)/);
-  // Every drawing with a name layer is judged, not only the active one and its neighbours.
-  assert.match(main, /for \(const drawing of DRAWINGS\) if \(map\.getLayer\(`name-\$\{drawing\.id\}`\)\) namesOffChromeFor/);
+  // Every drawing the handoff keeps drawn is judged, not only the active one: the
+  // outgoing drawing's names are still on screen during a handoff (and querying the
+  // other drawings' sources was most of the settling cost, #979).
+  assert.match(main, /const ids = \[\.\.\.new Set\(\[activeDrawing\(\)\.id, \.\.\.handoff\.needed\(\)\]\)\]/);
+  assert.match(main, /enqueueSettle\(\(\) => namesOffChromeFor\(drawing, rects, box\)\)/);
   assert.match(main, /map\.on\('idle', namesOffChrome\)/);
   assert.ok(main.includes('`name-${n}`'), 'the station-name layer is filtered');
   assert.ok(main.includes(`['get', 'nid']`), 'the clause matches the build nid');
