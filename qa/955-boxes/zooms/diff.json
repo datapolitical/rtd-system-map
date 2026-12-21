@@ -1,0 +1,610 @@
+[
+  {
+    "file": "belleview-z13-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "belleview-z13-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "belleview-z14-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "belleview-z14-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "belleview-z15-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "belleview-z15-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "belleview-z16-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "belleview-z16-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "broadway-z13-dark.png",
+    "pixels": 329160,
+    "changed": 48,
+    "changedShare": 0.00015,
+    "mean": 0.013,
+    "worst": 196
+  },
+  {
+    "file": "broadway-z13-light.png",
+    "pixels": 329160,
+    "changed": 50,
+    "changedShare": 0.00015,
+    "mean": 0.012,
+    "worst": 181
+  },
+  {
+    "file": "broadway-z14-dark.png",
+    "pixels": 329160,
+    "changed": 694,
+    "changedShare": 0.00211,
+    "mean": 0.125,
+    "worst": 196
+  },
+  {
+    "file": "broadway-z14-light.png",
+    "pixels": 329160,
+    "changed": 719,
+    "changedShare": 0.00218,
+    "mean": 0.121,
+    "worst": 181
+  },
+  {
+    "file": "broadway-z15-dark.png",
+    "pixels": 329160,
+    "changed": 363,
+    "changedShare": 0.0011,
+    "mean": 0.038,
+    "worst": 161
+  },
+  {
+    "file": "broadway-z15-light.png",
+    "pixels": 329160,
+    "changed": 392,
+    "changedShare": 0.00119,
+    "mean": 0.041,
+    "worst": 160
+  },
+  {
+    "file": "broadway-z16-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "broadway-z16-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "dir-broomfield-1-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "dir-broomfield-1-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "dir-broomfield-1.5-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "dir-broomfield-1.5-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "dir-commerce-1-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "dir-commerce-1-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "dir-downtown-1-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "dir-downtown-1-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "dir-downtown-1.5a-dark.png",
+    "pixels": 329160,
+    "changed": 377,
+    "changedShare": 0.00115,
+    "mean": 0.048,
+    "worst": 196
+  },
+  {
+    "file": "dir-downtown-1.5a-light.png",
+    "pixels": 329160,
+    "changed": 361,
+    "changedShare": 0.0011,
+    "mean": 0.045,
+    "worst": 181
+  },
+  {
+    "file": "dir-downtown-1.5b-dark.png",
+    "pixels": 329160,
+    "changed": 343,
+    "changedShare": 0.00104,
+    "mean": 0.044,
+    "worst": 196
+  },
+  {
+    "file": "dir-downtown-1.5b-light.png",
+    "pixels": 329160,
+    "changed": 340,
+    "changedShare": 0.00103,
+    "mean": 0.041,
+    "worst": 181
+  },
+  {
+    "file": "du-z13-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "du-z13-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "du-z14-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 1
+  },
+  {
+    "file": "du-z14-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 1
+  },
+  {
+    "file": "du-z15-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "du-z15-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "du-z16-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "du-z16-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "eastlake-z13-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "eastlake-z13-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "eastlake-z14-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "eastlake-z14-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "eastlake-z15-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "eastlake-z15-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "eastlake-z16-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "eastlake-z16-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "federal-z13-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "federal-z13-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "federal-z14-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "federal-z14-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "federal-z15-dark.png",
+    "pixels": 329160,
+    "changed": 1468,
+    "changedShare": 0.00446,
+    "mean": 0.162,
+    "worst": 161
+  },
+  {
+    "file": "federal-z15-light.png",
+    "pixels": 329160,
+    "changed": 1546,
+    "changedShare": 0.0047,
+    "mean": 0.164,
+    "worst": 160
+  },
+  {
+    "file": "federal-z16-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "federal-z16-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "ninemile-z13-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "ninemile-z13-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "ninemile-z14-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "ninemile-z14-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "ninemile-z15-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "ninemile-z15-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "ninemile-z16-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "ninemile-z16-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "perry-z13-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "perry-z13-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "perry-z14-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "perry-z14-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "perry-z15-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "perry-z15-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "perry-z16-dark.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "perry-z16-light.png",
+    "pixels": 329160,
+    "changed": 0,
+    "changedShare": 0,
+    "mean": 0,
+    "worst": 0
+  },
+  {
+    "file": "union-z13-dark.png",
+    "pixels": 329160,
+    "changed": 1256,
+    "changedShare": 0.00382,
+    "mean": 0.255,
+    "worst": 195
+  },
+  {
+    "file": "union-z13-light.png",
+    "pixels": 329160,
+    "changed": 1272,
+    "changedShare": 0.00386,
+    "mean": 0.241,
+    "worst": 180
+  },
+  {
+    "file": "union-z14-dark.png",
+    "pixels": 329160,
+    "changed": 2770,
+    "changedShare": 0.00842,
+    "mean": 0.397,
+    "worst": 196
+  },
+  {
+    "file": "union-z14-light.png",
+    "pixels": 329160,
+    "changed": 2758,
+    "changedShare": 0.00838,
+    "mean": 0.386,
+    "worst": 181
+  },
+  {
+    "file": "union-z15-dark.png",
+    "pixels": 329160,
+    "changed": 1876,
+    "changedShare": 0.0057,
+    "mean": 0.396,
+    "worst": 196
+  },
+  {
+    "file": "union-z15-light.png",
+    "pixels": 329160,
+    "changed": 1873,
+    "changedShare": 0.00569,
+    "mean": 0.373,
+    "worst": 181
+  },
+  {
+    "file": "union-z16-dark.png",
+    "pixels": 329160,
+    "changed": 6856,
+    "changedShare": 0.02083,
+    "mean": 1.453,
+    "worst": 226
+  },
+  {
+    "file": "union-z16-light.png",
+    "pixels": 329160,
+    "changed": 6949,
+    "changedShare": 0.02111,
+    "mean": 1.45,
+    "worst": 221
+  }
+]
