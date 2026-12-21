@@ -1,0 +1,266 @@
+{
+ "measured": "2026-12-21T13:46:04.939Z",
+ "url": "<RTD_SITE_URL>",
+ "duration": 6000,
+ "cpu": 4,
+ "results": {
+  "slow4g-light": {
+   "frames": 200,
+   "moveEndS": 6.07,
+   "windowS": 6.07,
+   "stopReason": "caught-up",
+   "activeTakeovers": {
+    "1": 0.07,
+    "4": 5.03
+   },
+   "firstLoaded": {
+    "g-0": 0.07,
+    "s-0": 0.07,
+    "g-1": 0.07,
+    "s-1": 0.07,
+    "g-1.5": 1.01,
+    "s-1.5": 1.25,
+    "g-4": 2.89,
+    "s-4": 2.89,
+    "g-3.5": 5.29
+   },
+   "usedFrames": {
+    "g-0": 200,
+    "s-0": 200,
+    "g-1": 175,
+    "s-1": 175,
+    "g-1.5": 47,
+    "s-1.5": 47,
+    "g-4": 153,
+    "s-4": 153,
+    "g-3.5": 16,
+    "s-3.5": 16,
+    "g-3": 5,
+    "s-3": 5
+   },
+   "finalActive": 4,
+   "finalTilesLoaded": false,
+   "archives": {
+    "sheet-1.5-overview-ed4660ec1102.pmtiles": {
+     "requests": 5,
+     "bytes": 173206,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 1248,
+     "last": 2624,
+     "dup": 0
+    },
+    "ground-overview-a7a9bd6a8b5d.pmtiles": {
+     "requests": 4,
+     "bytes": 48277,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 4,
+     "first": 1248,
+     "last": 2046,
+     "dup": 0
+    },
+    "0-255.pbf": {
+     "requests": 3,
+     "bytes": 48049,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 1659,
+     "last": 3868,
+     "dup": 2
+    },
+    "sheet-4-street-d040663f36e6.pmtiles": {
+     "requests": 2,
+     "bytes": 35455,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 2,
+     "first": 2687,
+     "last": 3382,
+     "dup": 0
+    },
+    "ground-street-sw-0ec4b34df499.pmtiles": {
+     "requests": 5,
+     "bytes": 126615,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 2715,
+     "last": 5790,
+     "dup": 0
+    },
+    "ground-mid-43b1a06ac1c8.pmtiles": {
+     "requests": 11,
+     "bytes": 253593,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 11,
+     "first": 3184,
+     "last": 4865,
+     "dup": 0
+    },
+    "8192-8447.pbf": {
+     "requests": 1,
+     "bytes": 3301,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 3461,
+     "last": 3689,
+     "dup": 0
+    },
+    "sheet-3.5-street-4cb759023d67.pmtiles": {
+     "requests": 3,
+     "bytes": 57303,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 3,
+     "first": 6260,
+     "last": 7051,
+     "dup": 0
+    },
+    "sheet-3-mid-0c0d716b7957.pmtiles": {
+     "requests": 2,
+     "bytes": 17000,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 2,
+     "first": 6691,
+     "last": 7069,
+     "dup": 0
+    }
+   }
+  },
+  "slow4g-dark": {
+   "frames": 216,
+   "moveEndS": 6.06,
+   "windowS": 6.06,
+   "stopReason": "caught-up",
+   "activeTakeovers": {
+    "1": 0.04,
+    "4": 5.05
+   },
+   "firstLoaded": {
+    "g-0": 0.04,
+    "s-0": 0.04,
+    "g-1": 0.04,
+    "s-1": 0.04,
+    "g-1.5": 1,
+    "s-1.5": 1.25,
+    "g-4": 2.89,
+    "s-4": 2.89,
+    "g-3.5": 5.28
+   },
+   "usedFrames": {
+    "g-0": 216,
+    "s-0": 216,
+    "g-1": 188,
+    "s-1": 188,
+    "g-1.5": 51,
+    "s-1.5": 51,
+    "g-4": 165,
+    "s-4": 165,
+    "g-3.5": 17,
+    "s-3.5": 17,
+    "g-3": 5,
+    "s-3": 5
+   },
+   "finalActive": 4,
+   "finalTilesLoaded": false,
+   "archives": {
+    "sheet-1.5-overview-ed4660ec1102.pmtiles": {
+     "requests": 5,
+     "bytes": 173208,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 1216,
+     "last": 2680,
+     "dup": 0
+    },
+    "ground-overview-a7a9bd6a8b5d.pmtiles": {
+     "requests": 4,
+     "bytes": 48281,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 4,
+     "first": 1217,
+     "last": 2023,
+     "dup": 0
+    },
+    "0-255.pbf": {
+     "requests": 3,
+     "bytes": 48049,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 1614,
+     "last": 3843,
+     "dup": 2
+    },
+    "sheet-4-street-d040663f36e6.pmtiles": {
+     "requests": 2,
+     "bytes": 35454,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 2,
+     "first": 2646,
+     "last": 3373,
+     "dup": 0
+    },
+    "ground-street-sw-0ec4b34df499.pmtiles": {
+     "requests": 5,
+     "bytes": 126617,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 5,
+     "first": 2669,
+     "last": 5901,
+     "dup": 0
+    },
+    "ground-mid-43b1a06ac1c8.pmtiles": {
+     "requests": 11,
+     "bytes": 253596,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 11,
+     "first": 3143,
+     "last": 4863,
+     "dup": 0
+    },
+    "8192-8447.pbf": {
+     "requests": 1,
+     "bytes": 3301,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 1,
+     "first": 3441,
+     "last": 3666,
+     "dup": 0
+    },
+    "sheet-3.5-street-4cb759023d67.pmtiles": {
+     "requests": 3,
+     "bytes": 57302,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 3,
+     "first": 6242,
+     "last": 7026,
+     "dup": 0
+    },
+    "sheet-3-mid-0c0d716b7957.pmtiles": {
+     "requests": 2,
+     "bytes": 17000,
+     "canceled": 0,
+     "failed": 0,
+     "ranges": 2,
+     "first": 6664,
+     "last": 7064,
+     "dup": 0
+    }
+   }
+  }
+ }
+}
