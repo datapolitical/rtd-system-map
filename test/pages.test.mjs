@@ -96,7 +96,8 @@ test('every sheet and its route lines are tiles cut when the site is published; 
     const style = sheetStyle('dark', [], [], { routeLines });
     for (const [i, s] of SHEETS.entries()) {
       for (const set of ['sheet', 'routes']) {
-        assert.deepEqual(style.sources[`${set}-${s.id}`], { type: 'vector', tiles: [tilesUrl(`${set}-${s.id}`)], ...tileZooms(i) });
+        // The sheet's features carry their station placing as the feature id, for feature-state (#1076).
+        assert.deepEqual(style.sources[`${set}-${s.id}`], { type: 'vector', tiles: [tilesUrl(`${set}-${s.id}`)], ...(set === 'sheet' ? { promoteId: 'nid' } : {}), ...tileZooms(i) });
         const layers = style.layers.filter((l) => l.source === `${set}-${s.id}`);
         assert.ok(layers.length && layers.every((l) => l['source-layer'] === TILE_LAYER), `${set}-${s.id}'s layers read its tiles`);
         if (set === 'routes') assert.ok(layers.every((l) => l.layout.visibility === (routeLines ? 'visible' : 'none')), `routes-${s.id} only for a pick`);

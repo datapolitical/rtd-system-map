@@ -26,6 +26,10 @@ export function evaluate(expr, { zoom = 0, props = {}, state = {} } = {}) {
       return Object.hasOwn(props, args[0]);
     case 'global-state':
       return state[args[0]] ?? null;
+    // Per-feature state, as a name layer reads it to stay off the controls (#1076).
+    // Tests hand it the same object they give global state.
+    case 'feature-state':
+      return state[args[0]] ?? null;
     case 'coalesce':
       for (const a of args) {
         const v = ev(a);

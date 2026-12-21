@@ -7,7 +7,7 @@
 //   - ms inside the namesOffChrome handler itself, for the moveend pass and the idle
 //     pass after it (the idle one is usually skipped by its own view guard);
 //   - ms in its queued steps: the source-feature query (namesOf), the per-drawing
-//     filter pass (namesOffChromeFor) and each map.setFilter it runs;
+//     filter pass (namesOffChromeFor) and each feature-state update it runs;
 //   - placement passes and map renders in each gesture's window, and frames over
 //     50 ms, compared against a control arm where namesOffChrome returns at once
 //     (window.__n1065.off): the difference is what the step costs the map.
@@ -73,8 +73,8 @@ function namesOffChromeForBody(drawing, rects, box) {`,
 map.on('idle', () => { if (window.__n1065) window.__n1065.ev = 'idle'; namesOffChrome(); });`,
     },
     {
-      from: 'enqueueSettle(() => map.setFilter(id, filter));',
-      to: `enqueueSettle(() => { const __t = performance.now(); try { map.setFilter(id, filter); } finally { window.__n1065?.filter.push({ ms: performance.now() - __t, id, gesture: window.__n1065?.gesture }); } });`,
+      from: 'if (changes.length) enqueueSettle(() => applyNameChromeState(n, changes));',
+      to: `if (changes.length) enqueueSettle(() => { const __t = performance.now(); try { applyNameChromeState(n, changes); } finally { window.__n1065?.filter.push({ ms: performance.now() - __t, id: \`state-\${n}\`, n: changes.length, gesture: window.__n1065?.gesture }); } });`,
     },
     {
       from: 'enqueueSettle(() => namesOf(drawing));',

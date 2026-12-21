@@ -90,6 +90,34 @@ export function coveredLabels(features, rects, project, scale = 1, of = 'bx') {
   return covered;
 }
 
+/**
+ * What each station's name, letters, chips and arrow keep out of, keyed by `nid` (#1076).
+ * The same boxes `main.js` judged before, gathered once: a name's words (`tx`) for the name
+ * itself (#947), its whole box (`bx`) for its letters, and the controls (`rects`) or the
+ * screen's edges for each. Returns a Map `nid -> { name, letter, chip, pointer }`, each a
+ * boolean: true means that part is held off and must be hidden. The page turns these into
+ * feature-state, so one state change hides every layer that reads it, instead of a filter
+ * (and a tile reload) per layer. A feature with no `nid` or no measured box is left alone.
+ */
+export function nameChromeHeld(features, rects, { width, height } = {}, project, scale = 1) {
+  const covered = new Set(coveredLabels(features, rects, project, scale));
+  const coveredText = new Set(coveredLabels(features, rects, project, scale, 'tx'));
+  const off = new Set(edgeLabels(features, { width, height }, project, scale));
+  const offText = new Set(edgeLabels(features, { width, height }, project, scale, 'tx'));
+  const held = new Map();
+  for (const f of features) {
+    const nid = f.properties?.nid;
+    if (nid == null || f.geometry?.type !== 'Point') continue;
+    held.set(nid, {
+      name: coveredText.has(nid) || offText.has(nid),
+      letter: covered.has(nid) || off.has(nid),
+      chip: covered.has(nid),
+      pointer: covered.has(nid) || off.has(nid),
+    });
+  }
+  return held;
+}
+
 /** A feature's measured box on screen (its `bx` from its point, with halo air), or null.
  * `of` names another measured box the feature carries: a station name's `tx` is its words
  * alone, without the row of letters under them (#947). */
