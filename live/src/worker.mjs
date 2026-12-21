@@ -40,6 +40,8 @@ const INFERENCE_TIMEOUT_MS = 4_000;
 const gzipped = async (text) =>
   new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
 const WIRE_GZIP_MIN = 512;
+// /snapshot answers 404 for a state older than this (nobody has been watching; the socket path refreshes it).
+const SNAPSHOT_MAX_AGE_MS = 60_000;
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -111,6 +113,7 @@ export class LiveRoom extends DurableObject {
   async fetch(request) {
     const { pathname } = new URL(request.url);
     if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') { const q = new URL(request.url).searchParams; return this.connect(q.get('for') === 'card', q.get('gz') === '1', q.get('all') === '1'); }
+    if (pathname === '/snapshot' && request.method === 'GET') return this.snapshot(new URL(request.url));
     if (pathname === '/state') return json(message(await this.state(), 'snapshot'));
     if (pathname === '/faults' && request.method === 'POST') return this.fault(request);
     if (pathname === '/faults' && request.method === 'GET') return json({ reports: (await this.faultState()).reports });
@@ -165,25 +168,42 @@ export class LiveRoom extends DurableObject {
     this.ctx.acceptWebSocket(server, [card ? 'card' : 'viewer']);
     const state = await this.state();
     if (!card) server.serializeAttachment({ gz, all, seq: state.seq }); // last seq this socket was given (#555 race guard)
-    if (!card) {
-      let text;
-      if (all) {
-        const noTrip = await this.noTrip();
-        // The first page since the object started: the inference is worked out now, so its first snapshot already has it.
-        if (!this._derivedReady) {
-          const rows = [...(state.vehicles?.list ?? []), ...noTrip];
-          this._freeRide = this.freeRideTracker.update(rows);
-          await this.refreshDerived(rows, this.bundle(state.vehicles?.uncertain).uncertain, 3_000);
-        }
-        text = JSON.stringify({ ...message(annotateRows(withVehicles(state, noTrip), this.bundle(state.vehicles?.uncertain)), 'snapshot'), ...this.routesField() });
-      } else text = JSON.stringify(message(state, 'snapshot'));
-      server.send(gz && text.length > WIRE_GZIP_MIN ? await gzipped(text) : text);
-    }
+    if (!card) server.send(await this.snapshotFrame(state, gz, all));
     // Polling stops when the last viewer leaves (see alarm). It restarts here,
     // now, so the first viewer isn't shown minutes-old positions for long.
     const alarm = await this.ctx.storage.getAlarm();
     if (alarm === null || Date.now() - state.at > POLL_MS) await this.ctx.storage.setAlarm(Date.now());
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // The full snapshot as a socket's first message is sent: JSON text, or one gzip frame when the page
+  // can gunzip (`gz`) and it is large; with `all`, the no-trip vehicles, route guesses and route table.
+  async snapshotFrame(state, gz, all) {
+    let text;
+    if (all) {
+      const noTrip = await this.noTrip();
+      // The first page since the object started: the inference is worked out now, so its first snapshot already has it.
+      if (!this._derivedReady) {
+        const rows = [...(state.vehicles?.list ?? []), ...noTrip];
+        this._freeRide = this.freeRideTracker.update(rows);
+        await this.refreshDerived(rows, this.bundle(state.vehicles?.uncertain).uncertain, 3_000);
+      }
+      text = JSON.stringify({ ...message(annotateRows(withVehicles(state, noTrip), this.bundle(state.vehicles?.uncertain)), 'snapshot'), ...this.routesField() });
+    } else text = JSON.stringify(message(state, 'snapshot'));
+    return gz && text.length > WIRE_GZIP_MIN ? await gzipped(text) : text;
+  }
+
+  // GET /snapshot: the same bytes a new socket's first message carries, for a page that wants vehicles
+  // on screen before its WebSocket has finished connecting (it fetches this and the socket together and
+  // drops whichever is older; the frame's own seq and at say which). Read-only: it starts no polling, so
+  // a state too old to be worth drawing (no viewer for a while) is a 404 and the page waits for the socket.
+  async snapshot(url) {
+    const q = url.searchParams;
+    const gz = q.get('gz') === '1';
+    const state = await this.state();
+    if (!state.seq || Date.now() - state.at > SNAPSHOT_MAX_AGE_MS) return json({ error: 'No current snapshot' }, 404);
+    const frame = await this.snapshotFrame(state, gz, q.get('all') === '1');
+    return new Response(frame, { headers: { 'content-type': typeof frame === 'string' ? 'application/json; charset=utf-8' : 'application/octet-stream', 'cache-control': 'no-store', 'x-snapshot-seq': String(state.seq), 'x-snapshot-at': String(state.at) } });
   }
 
   // The stops each card's page is watching, kept on its socket so it survives hibernation.
