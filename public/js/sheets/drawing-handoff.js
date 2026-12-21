@@ -84,15 +84,20 @@ export function installDrawingLayersSoon(map, specs, { budget = 10, afterSlice =
   });
 }
 
-function warm(needed, target, active, moving) {
+function warm(needed, target, active, moving, targetReady) {
   const index = DRAWINGS.indexOf(target);
   // Only the band and the one above it: a drawing warmed at its own zoom from a
   // wide camera covers a huge area, and those requests clog the queue for the
   // drawing the camera is about to reach. The handoff keeps the outgoing drawing
   // drawn until the incoming one is ready, so a reversal re-warms as it arrives.
   needed.add(target);
+  // The step above is only staged once the band itself is on screen (or is
+  // the drawing shown): before that it competes with it, and on a phone
+  // network the archive it starts can hold the link past the whole zoom
+  // (#1067: ground-mid, 6.1 MB, began just before the switch and ignored the
+  // later abort). A fast link covers the band at once and stages it as before.
   const next = DRAWINGS[index + 1];
-  if (next) needed.add(next);
+  if (next && (targetReady || target === active)) needed.add(next);
   const previous = DRAWINGS[index - 1];
   if (!moving && previous) needed.add(previous);
   // Keep coarse cover through every move, not only a jump of more than one band:
@@ -108,8 +113,8 @@ function warm(needed, target, active, moving) {
 // Start before the boundary, while limiting how much closer detail a wide view requests.
 const canCover = (drawing, zoom) => drawing.whole || zoom >= drawing.zoom - 1.75;
 
-function coversViewport(manager) {
-  if (!manager.used) return false;
+function coversViewport(manager, requireUsed = true) {
+  if (!manager || (requireUsed && !manager.used)) return false;
   // MapLibre can hold tiles for symbol fade after they leave the viewport.
   const tiles = manager.getIds().map((id) => manager.getTileByID(id)).filter((tile) => !tile.holdingForSymbolFade());
   return tiles.length > 0 && tiles.every((tile) => tile.hasData());
@@ -127,7 +132,7 @@ export const SETTLE_MS = 180;
 const SETTLE_HIDE_MS = SETTLE_MS + 50;
 const FADE_PAINT = ['text-opacity', 'icon-opacity'];
 
-export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
+export function drawingHandoff(map, initial, { canWarm, routesVisible, now = () => performance.now() }) {
   let active = initial;
   let layers = new Map();
   let hidden = new Set();
@@ -167,6 +172,19 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
   // (its tiles were dropped, or an errored tile never arrives) the wide
   // fallback is kept requested even at rest, so the map cannot stay empty.
   let activeCovered = true;
+  // Where a programmatic zoom (easeTo/flyTo) will land, while it runs (#1067).
+  // Fetching that drawing from the start, instead of every band the camera
+  // passes through, spends a phone network's bytes on the view the rider ends
+  // on. Null for a gesture (a pinch has no announced end); then bands are
+  // warmed as before. Cleared at moveend and when the rider reverses.
+  let landingZoom = null;
+  let landingMax = null;
+  // How long the band under the camera has been waiting without arriving. A
+  // fast link covers it in a frame or two and keeps the band-by-band handoff;
+  // when it does not, the link is the limit and the landing gets the bytes.
+  let targetSince = null;
+  let seenTarget = null;
+  const SLOW_BAND_MS = 600;
 
   function cancelSettle() {
     if (settleTimer !== null) { clearTimeout(settleTimer); settleTimer = null; }
@@ -306,8 +324,20 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
 
   map.on('moveend', () => {
     resting = true;
+    landingZoom = null;
+    targetSince = null;
     if (!map.isMoving()) settleOn(active);
   });
+  // A programmatic zoom announces its end zoom when it starts. Recording it is
+  // all this needs from the camera; the drawing is chosen in updateFrame.
+  for (const method of ['easeTo', 'flyTo']) {
+    const original = map[method]?.bind(map);
+    if (!original) continue;
+    map[method] = (options, ...rest) => {
+      if (options && typeof options.zoom === 'number') { landingZoom = options.zoom; landingMax = lastZoom; }
+      return original(options, ...rest);
+    };
+  }
   map.on('idle', () => { resting = false; });
   // The gates show() recorded during a frame are written once it has been drawn,
   // so the next frame places and uploads the newly shown layers first (#992).
@@ -379,17 +409,48 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       const zoomed = previousZoom === null || camera.zoom !== previousZoom;
       if (zoomed && map.isMoving() && (restFor !== null || restSettled)) fadeAgain();
       const target = drawingAt(camera.zoom);
-      const needed = new Set([active, target]);
+      const routes = routesVisible();
+      const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
+        coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
+      // Whether a drawing's tiles are all in, without asking whether it is used
+      // this frame: warm() runs before this frame's `used` flags are set.
+      const hasTiles = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`], false) &&
+        coversViewport(managers[`sheet-${id}`], false) && (!routes || coversViewport(managers[`routes-${id}`], false));
+      const clock = now();
+      if (target !== seenTarget) { seenTarget = target; targetSince = clock; }
+      if (landingZoom !== null && camera.zoom < landingZoom) {
+        landingMax = Math.max(landingMax ?? camera.zoom, camera.zoom);
+        // Zooming back out is a change of mind: stop fetching the old landing.
+        if (landingMax - camera.zoom > 0.75) landingZoom = null;
+      }
+      const landing = landingZoom !== null && camera.zoom < landingZoom - 0.05 ? drawingAt(landingZoom) : null;
+      // The landing is ahead and the band under the camera has not arrived
+      // (it has been waiting, or the camera is already more than a band past
+      // the drawing on screen): the bands between are only passed through, so
+      // do not spend the link on them. A fast link covers each band at once
+      // and never gets here.
+      const waiting = targetSince === null ? 0 : clock - targetSince;
+      const deep = landing !== null && landing.zoom > target.zoom && !covered(target)
+        && (waiting >= SLOW_BAND_MS || camera.zoom - active.zoom >= 1.5);
+      const needed = new Set(deep ? [active, landing] : [active, target]);
       // The wide fallback stays requested while the camera moves, until the
       // map is idle after it, and whenever the active drawing cannot draw:
       // the landing drawing's tiles can still be arriving.
       if (map.isMoving() || resting || !activeCovered) needed.add(DRAWINGS[0]);
       // Inside a drawing edge's fade window (#331) the neighbouring drawing's fading layers
       // show beside the active drawing's, so its tiles must load too, on both sides of the edge.
-      const atEdge = DRAWINGS.some((d) => Math.abs(camera.zoom - d.zoom) < LETTER_FADE
-        && (needed.has(d) || needed.has(DRAWINGS[DRAWINGS.indexOf(d) - 1])));
+      // Only the edge the active drawing shares with its neighbour fades: its
+      // layers are the ones on screen. A boundary elsewhere on the camera's way
+      // (a band being passed through) must not pull in more archives (#1067).
+      const activeIndex = DRAWINGS.indexOf(active);
+      const edgeDrawings = [];
+      for (const i of [activeIndex - 1, activeIndex + 1]) {
+        const d = DRAWINGS[i];
+        if (d && Math.abs(camera.zoom - DRAWINGS[Math.max(i, activeIndex)].zoom) < LETTER_FADE) edgeDrawings.push(d);
+      }
+      const atEdge = !deep && edgeDrawings.length > 0;
       if (atEdge) {
-        for (const d of DRAWINGS) if (Math.abs(camera.zoom - d.zoom) < LETTER_FADE) {
+        for (const d of edgeDrawings) {
           needed.add(d);
           const prev = DRAWINGS[DRAWINGS.indexOf(d) - 1];
           if (prev) needed.add(prev);
@@ -401,11 +462,10 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       // Installing hidden layers after load must not download future views.
       // Keep pre-boundary preparation and fallback coverage during a move/handoff.
       const moving = map.isMoving() || active !== target;
-      if (canWarm() && moving) warm(needed, target, active, moving);
-      const routes = routesVisible();
+      if (!deep && canWarm() && moving) warm(needed, target, active, moving, hasTiles(target));
       for (const drawing of DRAWINGS) {
         const { id } = drawing;
-        const used = needed.has(drawing) && layers.has(id) && canCover(drawing, camera.zoom);
+        const used = needed.has(drawing) && layers.has(id) && (canCover(drawing, camera.zoom) || drawing === landing);
         managers[`ground-${id}`].used = used;
         managers[`sheet-${id}`].used = used;
         managers[`routes-${id}`].used = used && routes;
@@ -420,11 +480,9 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       // throttled cold pinch: every transit layer hidden for a frame).
       if (atEdge) show(active, camera.zoom);
       updateSources(camera, coordinates);
-      debugState = { atEdge, active: active.id, target: target.id, zoom: camera.zoom, needed: [...needed].map((d) => d.id),
+      debugState = { atEdge, active: active.id, target: target.id, landing: landing?.id ?? null, zoom: camera.zoom, needed: [...needed].map((d) => d.id),
         rest: restSettled ? restFor : null, settling: restFor !== null && !restSettled ? restFor : null };
 
-      const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
-        coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
       if (target === active && covered(active)) {
         // No switch to make, but entering the fade window must unhide the neighbour's
         // fading layers (and leaving it must hide them again); their own gates then
@@ -442,6 +500,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible }) {
       // shown although 1.5 was ready).
       const targetIndex = DRAWINGS.indexOf(target);
       const eligible = [...needed].filter((drawing) => drawing.zoom <= target.zoom
+        || (drawing === landing && camera.zoom >= landing.zoom - 1)
         || (atEdge && Math.abs(DRAWINGS.indexOf(drawing) - targetIndex) === 1));
       // The band's drawing wins as soon as it can draw. Only while it cannot is the
       // adjacent drawing (on screen anyway inside the fade window) allowed above it.

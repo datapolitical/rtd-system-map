@@ -237,6 +237,24 @@ test('loader treats a whole-file answer that starts past EOF as 416 (#694 review
   } finally { globalThis.fetch = realFetch; }
 });
 
+test('a whole-file answer is kept and later ranges are sliced from it (#1067)', async () => {
+  // Cloudflare Pages (and a dev server) answers a range request with the whole
+  // archive. Re-downloading it for the header, each directory and each tile
+  // saturates a phone network; the first answer must serve every later range.
+  const realFetch = globalThis.fetch;
+  const body = new Uint8Array(Array.from({ length: 100 }, (_, i) => i));
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response(body); };
+  try {
+    const source = warmedFetchSource('https://example.test/tiles/g.pmtiles', new Map());
+    const header = await source.getBytes(0, 16);
+    const tile = await source.getBytes(40, 8);
+    assert.equal(calls, 1, 'one whole-file download serves every later range');
+    assert.deepEqual([...new Uint8Array(header.data)], [...body.slice(0, 16)]);
+    assert.deepEqual([...new Uint8Array(tile.data)], [...body.slice(40, 48)]);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 test('map protocol hands opening tiles to the map without a second archive read (towncrier: early reuse)', async () => {
   // The protocol handler must prefer a warmed opening promise (window.early[path])
   // over starting a new archive read, exactly as loose tiles do — otherwise the
