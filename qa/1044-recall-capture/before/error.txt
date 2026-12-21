@@ -1,0 +1,10 @@
+file:///home/runner/work/rtd-system-map/rtd-system-map/qa/lib/where.mjs:27
+  throw new Error(`No Classic map at ${base}. Select a classic-archive server with CHECK_URL; use npm run check for the current sheet map.`);
+        ^
+
+Error: No Classic map at http://127.0.0.1:8788. Select a classic-archive server with CHECK_URL; use npm run check for the current sheet map.
+    at mapPath (file:///home/runner/work/rtd-system-map/rtd-system-map/qa/lib/where.mjs:27:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/rtd-system-map/rtd-system-map/qa/recall/.capture-before.mjs:55:28
+
+Node.js v22.23.5

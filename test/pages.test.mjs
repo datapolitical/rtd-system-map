@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mapPath } from '../qa/lib/where.mjs';
+import { mapPath, sheetPath } from '../qa/lib/where.mjs';
 
 // Only the sheet map is deployed. Classic is preserved on classic-archive.
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
@@ -172,6 +172,29 @@ test('Classic-only checks accept archived maps and reject the current sheet map'
   assert.equal(await mapPath('http://old'), '/', 'a host that answers a missing page with its front page');
   await assert.rejects(mapPath('http://current'), /Classic map/);
   await assert.rejects(mapPath('http://down'), /Classic map/);
+});
+
+test('current-map tools resolve the sheet map and never silently substitute Classic', async (t) => {
+  const classic = '<script type="module" src="../js/main.js"></script>';
+  const sheets = '<link rel="modulepreload" href="/js/sheets/first.js">';
+  const sites = {
+    'http://archive-sheet': { '/': sheets, '/classic/': classic },
+    'http://sheet-only': { '/': sheets, '/classic/': sheets },
+    'http://classic-only': { '/': classic, '/classic/': classic },
+    'http://classic-root': { '/': classic },
+  };
+  t.mock.method(globalThis, 'fetch', async (u) => {
+    const { origin, pathname } = new URL(u);
+    if (!sites[origin]) throw new Error('unreachable');
+    const body = sites[origin][pathname];
+    return { ok: body !== undefined, text: async () => body };
+  });
+  assert.equal(await sheetPath('http://archive-sheet'), '/', 'the sheet map stays at the root beside the archive');
+  assert.equal(await sheetPath('http://sheet-only'), '/');
+  await assert.rejects(sheetPath('http://classic-only'), /current sheet map/, 'Classic is not a fallback');
+  await assert.rejects(sheetPath('http://classic-root'), /current sheet map/, 'nor is a Classic-only build');
+  await assert.rejects(sheetPath('http://down'), /current sheet map/);
+  assert.equal(await mapPath('http://archive-sheet'), '/classic/', 'Classic stays explicit on archive servers');
 });
 
 test("the checks' in-page helpers ask for the site's files from its root, wherever the map's page is", () => {
