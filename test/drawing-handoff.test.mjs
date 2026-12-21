@@ -175,6 +175,7 @@ function fakeMap(zoom, initial, { moving = true, covered = null, from = null } =
       else { layer.paint[prop] = value; paintWrites.push([id, prop, value]); }
     },
     getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => state.moving,
+    easeTo: (options) => { state.eased = options; },
   };
   const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false });
   handlers['style.load']();
@@ -209,6 +210,44 @@ test('on a fast zoom the band and the next drawing are requested before the boun
   // drawn until the incoming one is ready, and a reversal makes the old drawing
   // the next one again, so one step of look-ahead covers both directions.
   assert.ok(!used.includes(fourth), 'no speculative drawing further ahead');
+});
+
+test('a programmatic zoom fetches the landing drawing, not every band it passes (#1067)', () => {
+  // On a phone network each band's archives compete with the landing drawing's.
+  // easeTo announces its end zoom, so the handoff can request that drawing from
+  // the start and leave the bands between alone; the overview stays as cover.
+  const end = DRAWINGS.at(-1);
+  const { managers, update, map } = fakeMap(first.zoom, first, { moving: true });
+  map.easeTo({ zoom: end.zoom });
+  for (const zoom of [first.zoom + 0.4, second.zoom + 0.4, third.zoom + 0.4, DRAWINGS[5].zoom + 0.4]) update(zoom);
+  const used = sheetUsed(managers);
+  assert.ok(used.includes(first), 'the drawing on screen stays requested as cover');
+  assert.ok(used.includes(end), 'the announced landing is requested from the start');
+  assert.ok(!used.includes(third), 'the first band passed through is not downloaded');
+  assert.ok(!used.includes(fourth), 'nor a later one');
+});
+
+test('a zoom that reverses stops fetching its old landing (#1067)', () => {
+  const end = DRAWINGS.at(-1);
+  const { managers, update, map } = fakeMap(first.zoom, first, { moving: true });
+  map.easeTo({ zoom: end.zoom });
+  update(12.5);
+  update(11.5); // more than 0.75 back from the furthest point
+  assert.ok(!sheetUsed(managers).includes(end), 'the abandoned landing is dropped');
+});
+
+test('the landing is forgotten at moveend, so a short zoom loads its own band (#1067)', () => {
+  const end = DRAWINGS.at(-1);
+  const { managers, update, map, setMoving, fire } = fakeMap(first.zoom, first, { moving: true });
+  map.easeTo({ zoom: end.zoom });
+  update(11.4);
+  assert.ok(sheetUsed(managers).includes(end), 'fetching the announced landing mid-move');
+  setMoving(false);
+  fire('moveend');
+  update(11.4);
+  const used = sheetUsed(managers);
+  assert.ok(!used.includes(end), 'the landing is not kept once the camera stopped short');
+  assert.ok(used.includes(DRAWINGS.find((d) => d.zoom === 11)), 'the band under the camera is requested');
 });
 
 test('during a move the whole-district drawing keeps its first local drawing', () => {
