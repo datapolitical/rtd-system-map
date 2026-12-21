@@ -105,7 +105,7 @@ async function openPage(theme, { throttle = true } = {}) {
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 120000 });
   let transit = await page.evaluate(countTransitFeatures);
   for (let tries = 0; transit < 1 && tries < 10; tries++) {
-    await page.evaluate(() => window.sheetsMap.triggerRepaint());
+    await page.evaluate(() => { window.sheetsMap.triggerRepaint(); });
     await wait(1000);
     transit = await page.evaluate(countTransitFeatures);
   }
