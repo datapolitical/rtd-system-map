@@ -39,3 +39,14 @@ asks for the same exact ranges as before.
 tile still gets its own bytes; a repeat visit keeps exact ranges). Red on the
 old head, green on this one. The before/after Mac measurement and the live
 re-measurement are on #1113.
+
+Measured on GitHub's macOS runner (Apple GPU through ANGLE Metal, typical 4G,
+5 runs x both themes, local build served with byte ranges; the two builds differ
+only in `public/index.html`): first-visit ready 3,614 / 3,845 -> 3,135 / 3,267 ms,
+map-made -> ready 1,941 / 2,021 -> 1,357 / 1,493 ms, opening tile reads after
+map-made 14 -> 4/6. Strict 4G is unchanged (stage ~2,000 ms both), the return
+visit stays at 0 KB, and the slow-4G zoom keeps zero post-gesture tail and no
+duplicate range reads. Absolute times there are higher than the maintainer's
+Mac (a paravirtual GPU and a slower runner), so this does not by itself confirm
+the 2 s floor; it confirms the stage the change targets falls by ~0.5 s with no
+regression on the other measured paths.
