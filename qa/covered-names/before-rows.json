@@ -1,0 +1,1734 @@
+[
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-9.7",
+  "cls": "name",
+  "text": "Lincoln",
+  "box": [
+   211.7,
+   798,
+   37.7,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.036
+   }
+  ],
+  "hidden": 0,
+  "nid": "1.0",
+  "picture": "before/dark/pin-p05-9.7-01-lincoln.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-9.7",
+  "cls": "letter-chip",
+  "text": "C",
+  "box": [
+   45,
+   778.3,
+   3.7,
+   5
+  ],
+  "under": [
+   {
+    "sel": "#steps",
+    "share": 1
+   }
+  ],
+  "hidden": 0.987,
+  "nid": "3.0",
+  "picture": "before/dark/pin-p05-9.7-02-c.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-9.7",
+  "cls": "letter-chip",
+  "text": "T",
+  "box": [
+   228.3,
+   831,
+   3.7,
+   5.3
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.943
+   }
+  ],
+  "hidden": 0.958,
+  "nid": "1.0",
+  "picture": "before/dark/pin-p05-9.7-03-t.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Commerce City /\n72nd Ave",
+  "box": [
+   262.7,
+   83.3,
+   69,
+   16.7
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "61.0",
+  "picture": "before/dark/pin-p05-cc-01-commerce-city-72nd-ave.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Westminster",
+  "box": [
+   0,
+   100.7,
+   64.3,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 0.813
+   }
+  ],
+  "hidden": 0,
+  "nid": "9.0",
+  "picture": "before/dark/pin-p05-cc-02-westminster.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Englewood",
+  "box": [
+   96,
+   780.7,
+   57,
+   10.7
+  ],
+  "under": [
+   {
+    "sel": "#locate-wrap",
+    "share": 0.018
+   },
+   {
+    "sel": "#steps",
+    "share": 0.842
+   }
+  ],
+  "hidden": 0,
+  "nid": "33.0",
+  "picture": "before/dark/pin-p05-cc-03-englewood.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Oxford-City of Sheridan",
+  "box": [
+   48.3,
+   824,
+   97,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "36.0",
+  "picture": "before/dark/pin-p05-cc-04-oxford-city-of-sheridan.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Southmoor",
+  "box": [
+   358.3,
+   824.7,
+   30.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "20.0",
+  "picture": "before/dark/pin-p05-cc-05-southmoor.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-cc",
+  "cls": "letter",
+  "text": "N",
+  "box": [
+   317.7,
+   24.7,
+   6.7,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 1
+   }
+  ],
+  "hidden": 1,
+  "nid": null,
+  "picture": "before/dark/pin-p05-cc-06-n.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-eng",
+  "cls": "name",
+  "text": "Englewood",
+  "box": [
+   96,
+   833.7,
+   57,
+   10.3
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.223
+   }
+  ],
+  "hidden": 0,
+  "nid": "33.0",
+  "picture": "before/dark/pin-p05-eng-01-englewood.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-eng",
+  "cls": "letter",
+  "text": "N",
+  "box": [
+   317.7,
+   77.3,
+   6.7,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": null,
+  "picture": "before/dark/pin-p05-eng-02-n.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-eng",
+  "cls": "letter",
+  "text": "T",
+  "box": [
+   371,
+   761,
+   6.3,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#theme-toggle",
+    "share": 1
+   }
+  ],
+  "hidden": 0.048,
+  "nid": null,
+  "picture": "before/dark/pin-p05-eng-03-t.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-eng",
+  "cls": "letter",
+  "text": "C",
+  "box": [
+   173,
+   788.7,
+   6,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#locate-wrap",
+    "share": 1
+   }
+  ],
+  "hidden": 0.841,
+  "nid": null,
+  "picture": "before/dark/pin-p05-eng-04-c.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-osage",
+  "cls": "name",
+  "text": "48th Ave / Brighton Blvd\nNat'l Western Ctr",
+  "box": [
+   371,
+   90,
+   19,
+   9
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 0.368
+   }
+  ],
+  "hidden": 0,
+  "nid": "62.0",
+  "picture": "before/dark/pin-p05-osage-01-48th-ave-brighton-blvd-nat-l-western-ctr.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-osage",
+  "cls": "name",
+  "text": "Decatur-Federal",
+  "box": [
+   0.3,
+   781.7,
+   26,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#steps",
+    "share": 0.55
+   }
+  ],
+  "hidden": 0,
+  "nid": "38.0",
+  "picture": "before/dark/pin-p05-osage-02-decatur-federal.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-osage",
+  "cls": "name",
+  "text": "10th /\nOsage",
+  "box": [
+   82,
+   827,
+   33.7,
+   17
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.529
+   }
+  ],
+  "hidden": 0,
+  "nid": "21.0",
+  "picture": "before/dark/pin-p05-osage-03-10th-osage.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-osage",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   220,
+   48,
+   7.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.92
+   }
+  ],
+  "hidden": 0.899,
+  "nid": null,
+  "picture": "before/dark/pin-p05-osage-04-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-osage",
+  "cls": "letter",
+  "text": "W",
+  "box": [
+   37.7,
+   754,
+   9.7,
+   9
+  ],
+  "under": [
+   {
+    "sel": "#steps",
+    "share": 0.333
+   }
+  ],
+  "hidden": 0.26,
+  "nid": null,
+  "picture": "before/dark/pin-p05-osage-05-w.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-osage",
+  "cls": "letter",
+  "text": "E",
+  "box": [
+   115.3,
+   793.3,
+   6.7,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#steps",
+    "share": 1
+   }
+  ],
+  "hidden": 0.916,
+  "nid": null,
+  "picture": "before/dark/pin-p05-osage-06-e.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-wm",
+  "cls": "name",
+  "text": "Commerce City /\n72nd Ave",
+  "box": [
+   262.7,
+   10.3,
+   69,
+   16.3
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.896
+   }
+  ],
+  "hidden": 0,
+  "nid": "61.0",
+  "picture": "before/dark/pin-p05-wm-01-commerce-city-72nd-ave.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-wm",
+  "cls": "name",
+  "text": "Westminster",
+  "box": [
+   0,
+   27.3,
+   64.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.813
+   }
+  ],
+  "hidden": 0,
+  "nid": "9.0",
+  "picture": "before/dark/pin-p05-wm-02-westminster.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-wm",
+  "cls": "name",
+  "text": "Clear Creek /\nFederal",
+  "box": [
+   33.3,
+   85,
+   53.7,
+   16.7
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "50.0",
+  "picture": "before/dark/pin-p05-wm-03-clear-creek-federal.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-wm",
+  "cls": "name",
+  "text": "Southmoor",
+  "box": [
+   358.3,
+   751.7,
+   30.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#theme-toggle",
+    "share": 0.03
+   }
+  ],
+  "hidden": 0,
+  "nid": "20.0",
+  "picture": "before/dark/pin-p05-wm-04-southmoor.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   93.7,
+   49.3,
+   6.7,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.87
+   }
+  ],
+  "hidden": 0.811,
+  "nid": null,
+  "picture": "before/dark/pin-p05-wm-05-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   126,
+   80.7,
+   6.3,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0.878,
+  "nid": null,
+  "picture": "before/dark/pin-p05-wm-06-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "N",
+  "box": [
+   317,
+   82.7,
+   6.3,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": null,
+  "picture": "before/dark/pin-p05-wm-07-n.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "G",
+  "box": [
+   47.7,
+   105.3,
+   6.3,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 1,
+  "nid": null,
+  "picture": "before/dark/pin-p05-wm-08-g.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "C",
+  "box": [
+   131,
+   822.3,
+   6,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0.771,
+  "nid": null,
+  "picture": "before/dark/pin-p05-wm-09-c.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "Clear Creek /\nFederal",
+  "box": [
+   5.7,
+   39,
+   67.3,
+   21
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.734
+   }
+  ],
+  "hidden": 0,
+  "nid": "50.0",
+  "picture": "before/dark/pin-p06-11.9-01-clear-creek-federal.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "Pecos Jct",
+  "box": [
+   189.7,
+   81,
+   49,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "26.0",
+  "picture": "before/dark/pin-p06-11.9-02-pecos-jct.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "60th /\nSheridan-Arvada Gold Strike",
+  "box": [
+   1.3,
+   103,
+   11,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 0.027
+   }
+  ],
+  "hidden": 0,
+  "nid": "49.0",
+  "picture": "before/dark/pin-p06-11.9-03-60th-sheridan-arvada-gold-strike.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "I-25 /\nBroadway",
+  "box": [
+   191,
+   810,
+   52,
+   23.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "13.0",
+  "picture": "before/dark/pin-p06-11.9-04-i-25-broadway.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "Louisiana /\nPearl",
+  "box": [
+   344.3,
+   812,
+   45.7,
+   20.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "24.0",
+  "picture": "before/dark/pin-p06-11.9-05-louisiana-pearl.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-11.9",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   140,
+   24,
+   6.7,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 1
+   }
+  ],
+  "hidden": 0.868,
+  "nid": null,
+  "picture": "before/dark/pin-p06-11.9-06-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-11.9",
+  "cls": "letter",
+  "text": "G",
+  "box": [
+   211.3,
+   107,
+   6.3,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": null,
+  "picture": "before/dark/pin-p06-11.9-07-g.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-11.9",
+  "cls": "letter",
+  "text": "E",
+  "box": [
+   295,
+   817,
+   6.3,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0.824,
+  "nid": null,
+  "picture": "before/dark/pin-p06-11.9-08-e.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-12.85",
+  "cls": "bus-number",
+  "text": null,
+  "box": [
+   87,
+   804,
+   74,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.77
+   }
+  ],
+  "hidden": 0.693,
+  "nid": null,
+  "picture": "before/dark/pin-p06-12.85-01-label.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-12.85",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   249.7,
+   43.3,
+   7.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 1
+   }
+  ],
+  "hidden": 0.973,
+  "nid": null,
+  "picture": "before/dark/pin-p06-12.85-02-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "dark",
+  "view": "pin-p06-12.85",
+  "cls": "letter",
+  "text": "C",
+  "box": [
+   176,
+   803.3,
+   6.7,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#locate-wrap",
+    "share": 0.084
+   },
+   {
+    "sel": "#credit",
+    "share": 0.675
+   }
+  ],
+  "hidden": 0.693,
+  "nid": null,
+  "picture": "before/dark/pin-p06-12.85-03-c.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-9.7",
+  "cls": "name",
+  "text": "Lincoln",
+  "box": [
+   211.7,
+   798,
+   37.7,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.036
+   }
+  ],
+  "hidden": 0,
+  "nid": "1.0",
+  "picture": "before/light/pin-p05-9.7-01-lincoln.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-9.7",
+  "cls": "letter-chip",
+  "text": "C",
+  "box": [
+   45,
+   778.3,
+   4,
+   5
+  ],
+  "under": [
+   {
+    "sel": "#steps",
+    "share": 1
+   }
+  ],
+  "hidden": 1,
+  "nid": "3.0",
+  "picture": "before/light/pin-p05-9.7-02-c.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-9.7",
+  "cls": "letter-chip",
+  "text": "T",
+  "box": [
+   228,
+   831,
+   4.3,
+   5.3
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.943
+   }
+  ],
+  "hidden": 0.949,
+  "nid": "1.0",
+  "picture": "before/light/pin-p05-9.7-03-t.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Commerce City /\n72nd Ave",
+  "box": [
+   262.7,
+   83.3,
+   69,
+   16.7
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "61.0",
+  "picture": "before/light/pin-p05-cc-01-commerce-city-72nd-ave.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Westminster",
+  "box": [
+   0,
+   100.7,
+   64.3,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 0.813
+   }
+  ],
+  "hidden": 0,
+  "nid": "9.0",
+  "picture": "before/light/pin-p05-cc-02-westminster.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Englewood",
+  "box": [
+   96,
+   780.7,
+   57,
+   10.7
+  ],
+  "under": [
+   {
+    "sel": "#locate-wrap",
+    "share": 0.018
+   },
+   {
+    "sel": "#steps",
+    "share": 0.842
+   }
+  ],
+  "hidden": 0,
+  "nid": "33.0",
+  "picture": "before/light/pin-p05-cc-03-englewood.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Oxford-City of Sheridan",
+  "box": [
+   48.3,
+   824,
+   97,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "36.0",
+  "picture": "before/light/pin-p05-cc-04-oxford-city-of-sheridan.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-cc",
+  "cls": "name",
+  "text": "Southmoor",
+  "box": [
+   358.3,
+   824.7,
+   30.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "20.0",
+  "picture": "before/light/pin-p05-cc-05-southmoor.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-cc",
+  "cls": "letter",
+  "text": "N",
+  "box": [
+   317.7,
+   24.7,
+   6.7,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 1
+   }
+  ],
+  "hidden": 0.994,
+  "nid": null,
+  "picture": "before/light/pin-p05-cc-06-n.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-eng",
+  "cls": "name",
+  "text": "Englewood",
+  "box": [
+   96,
+   833.7,
+   57,
+   10.3
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.223
+   }
+  ],
+  "hidden": 0,
+  "nid": "33.0",
+  "picture": "before/light/pin-p05-eng-01-englewood.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-eng",
+  "cls": "letter",
+  "text": "N",
+  "box": [
+   317.7,
+   77.3,
+   6.7,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": null,
+  "picture": "before/light/pin-p05-eng-02-n.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-eng",
+  "cls": "letter",
+  "text": "T",
+  "box": [
+   371,
+   761,
+   6.3,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#theme-toggle",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": null,
+  "picture": "before/light/pin-p05-eng-03-t.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-eng",
+  "cls": "letter",
+  "text": "C",
+  "box": [
+   173,
+   788.7,
+   6,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#locate-wrap",
+    "share": 1
+   }
+  ],
+  "hidden": 0.841,
+  "nid": null,
+  "picture": "before/light/pin-p05-eng-04-c.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-osage",
+  "cls": "name",
+  "text": "48th Ave / Brighton Blvd\nNat'l Western Ctr",
+  "box": [
+   371,
+   90,
+   19,
+   9
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 0.368
+   }
+  ],
+  "hidden": 0,
+  "nid": "62.0",
+  "picture": "before/light/pin-p05-osage-01-48th-ave-brighton-blvd-nat-l-western-ctr.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-osage",
+  "cls": "name",
+  "text": "Decatur-Federal",
+  "box": [
+   0.3,
+   781.7,
+   26,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#steps",
+    "share": 0.55
+   }
+  ],
+  "hidden": 0,
+  "nid": "38.0",
+  "picture": "before/light/pin-p05-osage-02-decatur-federal.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-osage",
+  "cls": "name",
+  "text": "10th /\nOsage",
+  "box": [
+   82,
+   827,
+   33.7,
+   17
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.529
+   }
+  ],
+  "hidden": 0,
+  "nid": "21.0",
+  "picture": "before/light/pin-p05-osage-03-10th-osage.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-osage",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   220,
+   48,
+   7.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.92
+   }
+  ],
+  "hidden": 0.908,
+  "nid": null,
+  "picture": "before/light/pin-p05-osage-04-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-osage",
+  "cls": "letter",
+  "text": "W",
+  "box": [
+   37.7,
+   754,
+   9.7,
+   9
+  ],
+  "under": [
+   {
+    "sel": "#steps",
+    "share": 0.333
+   }
+  ],
+  "hidden": 0.26,
+  "nid": null,
+  "picture": "before/light/pin-p05-osage-05-w.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-osage",
+  "cls": "letter",
+  "text": "E",
+  "box": [
+   115.3,
+   793.3,
+   6.7,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#steps",
+    "share": 1
+   }
+  ],
+  "hidden": 1,
+  "nid": null,
+  "picture": "before/light/pin-p05-osage-06-e.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-wm",
+  "cls": "name",
+  "text": "Commerce City /\n72nd Ave",
+  "box": [
+   262.7,
+   10.3,
+   69,
+   16.3
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.896
+   }
+  ],
+  "hidden": 0,
+  "nid": "61.0",
+  "picture": "before/light/pin-p05-wm-01-commerce-city-72nd-ave.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-wm",
+  "cls": "name",
+  "text": "Westminster",
+  "box": [
+   0,
+   27.3,
+   64.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.813
+   }
+  ],
+  "hidden": 0,
+  "nid": "9.0",
+  "picture": "before/light/pin-p05-wm-02-westminster.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-wm",
+  "cls": "name",
+  "text": "Clear Creek /\nFederal",
+  "box": [
+   33.3,
+   85,
+   53.7,
+   16.7
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "50.0",
+  "picture": "before/light/pin-p05-wm-03-clear-creek-federal.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-wm",
+  "cls": "name",
+  "text": "Southmoor",
+  "box": [
+   358.3,
+   751.7,
+   30.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#theme-toggle",
+    "share": 0.03
+   }
+  ],
+  "hidden": 0,
+  "nid": "20.0",
+  "picture": "before/light/pin-p05-wm-04-southmoor.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   93.7,
+   49.3,
+   6.7,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.87
+   }
+  ],
+  "hidden": 0.814,
+  "nid": null,
+  "picture": "before/light/pin-p05-wm-05-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   126,
+   80.7,
+   6.3,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0.908,
+  "nid": null,
+  "picture": "before/light/pin-p05-wm-06-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "N",
+  "box": [
+   317,
+   82.7,
+   6.3,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": null,
+  "picture": "before/light/pin-p05-wm-07-n.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "G",
+  "box": [
+   47.7,
+   105.3,
+   6.3,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0.806,
+  "nid": null,
+  "picture": "before/light/pin-p05-wm-08-g.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p05-wm",
+  "cls": "letter",
+  "text": "C",
+  "box": [
+   131,
+   822.3,
+   6,
+   7.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0.78,
+  "nid": null,
+  "picture": "before/light/pin-p05-wm-09-c.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "Clear Creek /\nFederal",
+  "box": [
+   5.7,
+   39,
+   67.3,
+   21
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 0.734
+   }
+  ],
+  "hidden": 0,
+  "nid": "50.0",
+  "picture": "before/light/pin-p06-11.9-01-clear-creek-federal.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "Pecos Jct",
+  "box": [
+   189.7,
+   81,
+   49,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "26.0",
+  "picture": "before/light/pin-p06-11.9-02-pecos-jct.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "60th /\nSheridan-Arvada Gold Strike",
+  "box": [
+   1.3,
+   103,
+   11,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 0.027
+   }
+  ],
+  "hidden": 0,
+  "nid": "49.0",
+  "picture": "before/light/pin-p06-11.9-03-60th-sheridan-arvada-gold-strike.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "I-25 /\nBroadway",
+  "box": [
+   191,
+   810,
+   52,
+   23.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "13.0",
+  "picture": "before/light/pin-p06-11.9-04-i-25-broadway.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-11.9",
+  "cls": "name",
+  "text": "Louisiana /\nPearl",
+  "box": [
+   344.3,
+   812,
+   45.7,
+   20.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": "24.0",
+  "picture": "before/light/pin-p06-11.9-05-louisiana-pearl.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-11.9",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   140,
+   24,
+   6.7,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 1
+   }
+  ],
+  "hidden": 0.886,
+  "nid": null,
+  "picture": "before/light/pin-p06-11.9-06-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-11.9",
+  "cls": "letter",
+  "text": "G",
+  "box": [
+   211.3,
+   107,
+   6.3,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#live-controls",
+    "share": 1
+   }
+  ],
+  "hidden": 0,
+  "nid": null,
+  "picture": "before/light/pin-p06-11.9-07-g.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-11.9",
+  "cls": "letter",
+  "text": "E",
+  "box": [
+   295,
+   817.3,
+   6,
+   8
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 1
+   }
+  ],
+  "hidden": 0.857,
+  "nid": null,
+  "picture": "before/light/pin-p06-11.9-08-e.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-12.85",
+  "cls": "bus-number",
+  "text": null,
+  "box": [
+   87,
+   804,
+   74,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#credit",
+    "share": 0.77
+   }
+  ],
+  "hidden": 0.68,
+  "nid": null,
+  "picture": "before/light/pin-p06-12.85-01-label.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-12.85",
+  "cls": "letter",
+  "text": "B",
+  "box": [
+   249.7,
+   43.3,
+   7.3,
+   8.7
+  ],
+  "under": [
+   {
+    "sel": "#finder",
+    "share": 1
+   }
+  ],
+  "hidden": 0.982,
+  "nid": null,
+  "picture": "before/light/pin-p06-12.85-02-b.png"
+ },
+ {
+  "phase": "before",
+  "theme": "light",
+  "view": "pin-p06-12.85",
+  "cls": "letter",
+  "text": "C",
+  "box": [
+   176,
+   803.3,
+   6.7,
+   8.3
+  ],
+  "under": [
+   {
+    "sel": "#locate-wrap",
+    "share": 0.084
+   },
+   {
+    "sel": "#credit",
+    "share": 0.675
+   }
+  ],
+  "hidden": 0.617,
+  "nid": null,
+  "picture": "before/light/pin-p06-12.85-03-c.png"
+ }
+]

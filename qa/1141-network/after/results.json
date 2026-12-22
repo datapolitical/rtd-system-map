@@ -1,0 +1,66 @@
+{
+ "ranAt": "2026-12-22T05:48:05.379Z",
+ "site": "",
+ "results": [
+  {
+   "label": "after",
+   "scenario": "normal",
+   "ms": [
+    493,
+    510,
+    513
+   ],
+   "median": 510
+  },
+  {
+   "label": "after",
+   "scenario": "blocked",
+   "theme": "light",
+   "blocked": "after/blocked-light.png",
+   "restored": "after/restored-light.png",
+   "blockedState": {
+    "sheetsReady": false,
+    "notice": "The map can’t load right now. Retrying…",
+    "noticeShown": true,
+    "poster": "settled"
+   },
+   "restoredState": {
+    "sheetsReady": true,
+    "notice": "",
+    "noticeShown": false,
+    "poster": ""
+   },
+   "blockedTiles": 1,
+   "firstTileMs": 3663,
+   "sheetsReadyMs": 3959,
+   "restoredAlike": 100,
+   "restoredTiles": 23,
+   "errors": []
+  },
+  {
+   "label": "after",
+   "scenario": "blocked",
+   "theme": "dark",
+   "blocked": "after/blocked-dark.png",
+   "restored": "after/restored-dark.png",
+   "blockedState": {
+    "sheetsReady": false,
+    "notice": "The map can’t load right now. Retrying…",
+    "noticeShown": true,
+    "poster": "settled"
+   },
+   "restoredState": {
+    "sheetsReady": true,
+    "notice": "",
+    "noticeShown": false,
+    "poster": ""
+   },
+   "blockedTiles": 1,
+   "firstTileMs": 3766,
+   "sheetsReadyMs": 3939,
+   "restoredAlike": 100,
+   "restoredTiles": 23,
+   "errors": []
+  }
+ ]
+}

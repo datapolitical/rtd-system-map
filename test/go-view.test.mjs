@@ -38,7 +38,7 @@ const rig = (loadStops, vehicles = [], opts = {}) => {
   const project = (at) => ({ x: 187, y: 333 - (at[1] - here[1]) * 111195 / 10 });
   const map = { getZoom: () => opts.zoom ?? 15, getCenter: () => ({ toArray: () => here }), on: (n, f) => { calls.push(`on:${n}`); handlers[n] = f; }, off: (n) => { calls.push(`off:${n}`); delete handlers[n]; }, easeTo: (o) => { calls.push('ease'); eases.push(o); }, setPadding: (p) => pads.push(p),
     getContainer: () => ({ getBoundingClientRect: () => ({ top: 0, bottom: 667, height: 667, width: 375 }) }), project, unproject: ([x, y]) => ({ lng: x, lat: y }) };
-  const live = { go: { version: () => version, onRefresh: (fn) => { hooks.push(fn); return () => { hooks = hooks.filter((x) => x !== fn); }; }, fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => { if (opts.breaks?.()) throw new Error('style swapping'); return vehicles; }, alerts: () => [], feedAt: () => (typeof opts.feedAt === 'function' ? opts.feedAt() : opts.feedAt === undefined ? Math.floor(Date.now() / 1000) : opts.feedAt) } };
+  const live = { go: { version: () => version, onRefresh: (fn) => { hooks.push(fn); return () => { hooks = hooks.filter((x) => x !== fn); }; }, fade: (v) => calls.push(`fade:${v}`), quiet: (v) => calls.push(`quiet:${v}`), clear: () => calls.push('clear'), draw: (d) => drawn.push(d), fill: () => '#123456', vehicles: () => { if (opts.breaks?.()) throw new Error('style swapping'); return vehicles; }, alerts: () => [], feedAt: () => (typeof opts.feedAt === 'function' ? opts.feedAt() : opts.feedAt === undefined ? Math.floor(Date.now() / 1000) : opts.feedAt), trouble: () => (typeof opts.trouble === 'function' ? opts.trouble() : !!opts.trouble) } };
   const starts = [];
   const locate = { active: false, lastCentre: null, denied: opts.grants === false, start: (x) => { calls.push(x.hold ? 'locate' : 'locate-centre'); starts.push(x); if (opts.grants && x.hold) { locate.active = true; locate.lastCentre = here; } }, off: () => { calls.push('locate-off'); locate.active = false; } };
   const liveCode = { watcher: () => { calls.push('watcher'); return { watch() {}, state: () => null }; }, fresh: () => false, liveFor: () => null };
@@ -317,6 +317,25 @@ test('after the feed drops Go ages its last positions: markers stay put and fade
       assert.deepEqual(f.geometry.coordinates, vs.find((v) => v.id === f.properties.id).at, 'at its true last position');
     }
   } finally { Date.now = realNow; r.go.exit(); }
+});
+
+test('a feed that drops right after a snapshot stops Go’s count at once, not after the stale grace (#1142)', async () => {
+  const started = Math.floor(Date.now() / 1000);
+  let trouble = false;
+  const r = rig(async () => ({ features: [] }), [bus('a', '15', 400)], { feedAt: () => started, trouble: () => trouble, grants: false });
+  await r.go.enter();
+  assert.match(r.els.line.textContent, /1 heading this way/, 'a current snapshot is counted');
+  assert.ok(r.drawn.at(-1).features.every((f) => f.properties.stale === false));
+  trouble = true;
+  r.refresh(); // the socket closed: Live's refresh, the snapshot still fresh by its timestamp
+  assert.match(r.els.line.textContent, /aren’t loading\. Showing the last positions/);
+  assert.doesNotMatch(r.els.line.textContent, /heading this way/);
+  assert.equal(r.els.line.classList.contains('sr'), false, 'said on the screen, not only announced');
+  assert.ok(r.drawn.at(-1).features.every((f) => f.properties.stale === true), 'markers read as stale');
+  trouble = false;
+  r.feed(); // a new snapshot arrived
+  assert.match(r.els.line.textContent, /1 heading this way/, 'a current feed counts again');
+  r.go.exit();
 });
 
 test('a stale feed without the list shows the age line on screen (#1019)', async () => {

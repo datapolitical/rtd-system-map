@@ -3,6 +3,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readView, writeView, drawsRoute } from '../public/js/sheets/address.js';
 
+test('a station in the address reads back, alone and with a picked route (#1162)', () => {
+  const view = { zoom: 14, center: [-105, 39.7], station: '89' };
+  assert.equal(writeView(view), '#14/39.70000/-105.00000/station/89');
+  assert.deepEqual(readView(writeView(view)), { zoom: 14, center: [-105, 39.7], pick: null, station: '89', mode: 'network', time: 'weekday' });
+  const both = { ...view, pick: { mode: 'bus', route: '15' } };
+  assert.equal(writeView(both), '#14/39.70000/-105.00000/station/89/bus/15');
+  const back = readView(writeView(both));
+  assert.equal(back.station, '89');
+  assert.deepEqual(back.pick, { mode: 'bus', route: '15' });
+  // The route-only address is unchanged, and a bad station keeps the view and any pick.
+  assert.equal(writeView({ zoom: 14, center: [-105, 39.7], pick: { mode: 'bus', route: '15' } }), '#14/39.70000/-105.00000/bus/15');
+  assert.equal(readView('#12/39.7/-105/station/89/bus/15').station, '89');
+  assert.equal(readView('#12/39.7/-105/station/89/tram/15').station, '89');
+  assert.equal(readView('#12/39.7/-105/station/89/tram/15').pick, null);
+  for (const bad of ['#12/39.7/-105/station/', '#12/39.7/-105/station/%3Cb%3E', '#12/91/-105/station/89']) {
+    assert.equal(readView(bad).station, null, bad);
+  }
+  assert.equal(writeView({ ...view, station: '<b>' }), '#14/39.70000/-105.00000', 'only an id-shaped station is written');
+});
+
 test('a view written to the address reads back the same, its centre to within half a pixel', () => {
   for (const zoom of [10, 12, 14, 16]) {
     const view = { zoom, center: [-104.987654321, 39.743219876], pick: { mode: 'bus', route: '15L' } };
@@ -20,8 +40,8 @@ test('a view written to the address reads back the same, its centre to within ha
 });
 
 test("the address MapLibre wrote before still opens its view, and a bad one opens the page's own", () => {
-  assert.deepEqual(readView('#10/39.7192/-105.0018'), { zoom: 10, center: [-105.0018, 39.7192], pick: null, mode: 'network', time: 'weekday' });
-  assert.deepEqual(readView('#14.3'), { zoom: 14.3, center: null, pick: null, mode: 'network', time: 'weekday' }, 'the zoom alone, as the page read it');
+  assert.deepEqual(readView('#10/39.7192/-105.0018'), { zoom: 10, center: [-105.0018, 39.7192], pick: null, station: null, mode: 'network', time: 'weekday' });
+  assert.deepEqual(readView('#14.3'), { zoom: 14.3, center: null, pick: null, station: null, mode: 'network', time: 'weekday' }, 'the zoom alone, as the page read it');
   for (const bad of ['', '#', '#abc', '#1e3/1/1', '#99/39.7/-105', '#-3/39.7/-105', '#route=15', '#14x/39/-105']) {
     assert.equal(readView(bad), null, bad);
   }
