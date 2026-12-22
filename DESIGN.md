@@ -3343,7 +3343,10 @@ How it is built:
   closed shape. Where two ways between the same corners enclose a strip
   under six pixels wide, the quietest side is not drawn and the sides drawn
   beside it carry its routes: a route that leaves a street and rejoins it a
-  block later is no longer a notch. A short side that only crosses the strip
+  block later is no longer a notch. A route is carried only where its own
+  RTD line runs beside the kept side too: one that came onto the strip from
+  an earlier merge and never runs there is not carried on (#1213). A short
+  side that only crosses the strip
   runs beside none, so its routes go on from its corners and are never drawn
   round the strip. A short stretch takes the weight of the busier longer
   street it runs into, not merely the longer one.
