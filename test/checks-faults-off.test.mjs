@@ -24,6 +24,15 @@ const LIVE_CHECKS = [
   'qa/1082-station-names-edge/live-probe.mjs',
   'qa/perf/load.mjs',
   'qa/perf/interaction.mjs',
+  'qa/948-contrast/capture.mjs',
+  'qa/checks/review-captures.mjs',
+  'qa/928-number-stack/capture.mjs',
+  'qa/959-smooth/measure.mjs',
+  'qa/fade-review/capture.mjs',
+  'qa/975-contrast/capture.mjs',
+  'qa/journeys/prototype.mjs',
+  'qa/scorecard-1218/capture.mjs',
+  'qa/scorecard-fixes/capture.mjs',
 ];
 
 test('the shared helper sets the flag the page reads', () => {

@@ -9,6 +9,7 @@
 // Writes qa/975-contrast/<phase>/{results.json,*.png}. Station is derived from
 // the build's sheets.json, never named here.
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -343,6 +344,7 @@ const cropShot = async (page, rect, name, pad = 6) => {
 for (const theme of ['light', 'dark']) {
   const context = await browser.newContext({ ...phone, colorScheme: theme, hasTouch: true, isMobile: true });
   const page = await context.newPage();
+  await quietFaults(page);
   await page.addInitScript(pageHelpers);
   await page.route(/^https:\/\/static\.cloudflareinsights\.com\//, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   await page.route(/^https:\/\/cloudflareinsights\.com\//, (r) => r.fulfill({ status: 204, body: '' }));
