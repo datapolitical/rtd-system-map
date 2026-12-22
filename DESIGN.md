@@ -698,6 +698,10 @@ Base: `https://services5.arcgis.com/1fZoXlzLW6FCIUcE/arcgis/rest/services/`
 Where RTD's web map applies a filter to a layer, the build reads and applies
 that filter instead of copying it into our code.
 
+The stops layer is not complete: a stop the timetable calls at that it leaves
+out is added from GTFS, at the feed's position, with the drawn lines that call
+there (#1203, `qa/1203-missing-stops/REPORT.md`).
+
 The boundary layer RTD's map shows is a mask: a large rectangle with the
 district cut out of it. ArcGIS's GeoJSON output lists that cut-out as a
 separate polygon, so the build rebuilds polygon nesting from the geometry
