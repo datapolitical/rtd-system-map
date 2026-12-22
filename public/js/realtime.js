@@ -156,6 +156,11 @@ export function watchList(text) {
   return [...new Set(asked.filter((id) => typeof id === 'string' && STOP_ID.test(id)))].slice(0, WATCH_MOST);
 }
 
+/** Whether a card's page said it wants no alerts (`{"watch": [...], "alerts": false}`): the map's arrival minutes need only the predictions, and the alerts ride along otherwise (about 27 KB a message). Absent means as before: alerts are sent. */
+export function declinesAlerts(text) {
+  try { return JSON.parse(text)?.alerts === false; } catch { return false; }
+}
+
 /** Whether a card's page also asked for alerts (`{"watch": [...], "alerts": true}`, #13): a route card has no stops to watch. */
 export function wantsAlerts(text) {
   try { return JSON.parse(text)?.alerts === true; } catch { return false; }
