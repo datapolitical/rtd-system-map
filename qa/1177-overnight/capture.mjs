@@ -51,7 +51,7 @@ async function open(browser, { at, theme }) {
   await page.waitForFunction(() => !document.querySelector('#poster'), null, { timeout: 120_000 });
   await page.waitForFunction(() => window.sheetsLive && window.sheetsLive.on, null, { timeout: 60_000 });
   // The empty state, once the departures are in: the feed alone would say the plain line first.
-  await page.waitForFunction(() => /^No vehicles running right now\. Next line starts /.test(document.querySelector('#live-status')?.textContent ?? ''), null, { timeout: 90_000 });
+  await page.waitForFunction(() => /^No live vehicles right now\. Next line starts /.test(document.querySelector('#live-status')?.textContent ?? ''), null, { timeout: 90_000 });
   await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
   await page.waitForTimeout(400);
   const read = await page.evaluate(() => {
@@ -82,7 +82,7 @@ const summary = { viewport: VIEWPORT, camera: CAMERA, feed: 'empty snapshot', st
 await writeFile(path.join(OUT, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
 let bad = 0;
 for (const r of results) {
-  const ok = /^No vehicles running right now\. Next line starts /.test(r.line) && r.transit > 0 && !r.errors.length;
+  const ok = /^No live vehicles right now\. Next line starts /.test(r.line) && r.transit > 0 && !r.errors.length;
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${r.at} ${r.theme}: transit ${r.transit}, line "${r.line}"${r.errors.length ? ` errors ${r.errors.join(' | ')}` : ''}${r.file ? ` -> ${r.file}` : ''}`);
 }

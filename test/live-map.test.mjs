@@ -75,7 +75,7 @@ test('loading, transport, feed and protocol failures are plain and retain the la
 });
 
 test('an empty feed at night says no vehicles run and when the next line starts, unless the feed is down', () => {
-  assert.match(statusAt(10, { latest: snapshot([]), nextLine: '3:33am' }).line, /^No vehicles running right now\. Next line starts 3:33am\.$/);
+  assert.match(statusAt(10, { latest: snapshot([]), nextLine: '3:33am' }).line, /^No live vehicles right now\. Next line starts 3:33am\.$/);
   assert.match(statusAt(10, { latest: snapshot([]) }).line, /No live positions/, 'no known next trip: the plain line stays');
   const down = statusAt(10, { latest: snapshot([], { problem: { feeds: ['vehicles'] } }), nextLine: '3:33am' }).line;
   assert.match(down, /aren’t loading/, 'a feed problem is said instead');

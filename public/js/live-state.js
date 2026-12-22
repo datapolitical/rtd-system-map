@@ -55,7 +55,7 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
   else if (alertsProblem && latest.alerts?.list?.length) line = 'Live alerts aren’t loading right now. Positions are unaffected.';
   // An empty feed at night is not a load failure: say no vehicle runs and when a line next
   // starts (#1177). A feed problem above still says that instead, never this.
-  else if (!latest.vehicles.list.length) line = nextLine ? `No vehicles running right now. Next line starts ${nextLine}.` : 'No live positions reported right now.';
+  else if (!latest.vehicles.list.length) line = nextLine ? `No live vehicles right now. Next line starts ${nextLine}.` : 'No live positions reported right now.';
   return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable && !preparing && !offline, text: pillText(age) };
 }
 
