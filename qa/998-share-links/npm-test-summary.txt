@@ -1,0 +1,16 @@
+$ npm test   (node --test, this checkout at 348f8457 plus only qa/998-share-links/)
+
+1..2332
+# tests 2332
+# suites 0
+# pass 2329
+# fail 1
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 111933.354998
+
+The one failure, pre-existing at HEAD (no production file changed on this branch):
+not ok 1103 - the first-frame bundle is fresh, keeps deferred imports dynamic, and leaves maplibre external (#587)
+  test/load-speed.test.mjs:210: first.js is the current bundle of the sources (run node scripts/bundle-first.mjs)
+  `node scripts/bundle-first.mjs --check` says the same on a clean checkout of this commit.
