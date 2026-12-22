@@ -180,17 +180,22 @@ try {
         if (!deep) {
           deep = true;
           const before = programs.size;
-          const deepest = await page.evaluate(() => Math.max(...window.sheetsZooms.ids));
           await page.evaluate(() => {
             const map = window.sheetsMap;
             map.jumpTo({ center: map.getCenter(), zoom: map.getMaxZoom() });
           });
-          await page.waitForFunction((deepest) => {
+          // The handoff's `active` only settles once the camera has stopped and the tiles are
+          // in, which on a software-GL runner can take longer than a fixed two minutes; when
+          // it did, every deploy failed here (the poster is the deploy's build step). Wait on
+          // the map being idle at max zoom instead, which is the state the handoff settles to
+          // (only the deepest drawing is gated in there), and treat the program linking as the
+          // supplement it is (#885): a warning, never a failed build, when it does not settle.
+          await page.waitForFunction(() => {
             const map = window.sheetsMap;
-            return map && !map.isMoving() && window.__handoffDebug?.().active === deepest;
-          }, deepest, { timeout: 120_000, polling: 'raf' });
-          await waitDrawn(page, 'the deepest drawing');
-          const linked = await page.evaluate(() => window.linkedPrograms);
+            return map && !map.isMoving() && map.isStyleLoaded() && (map.areTilesLoaded ? map.areTilesLoaded() : map.loaded());
+          }, null, { timeout: 300_000, polling: 'raf' });
+          await waitDrawn(page, 'the deepest drawing').catch((err) => console.log(`poster: WARNING the deepest drawing did not draw (${String(err).slice(0, 120)}); linking what is there`));
+          const linked = await page.evaluate(() => window.linkedPrograms ?? []);
           for (const p of linked) if (p.vertex && p.fragment) programs.set(`${p.vertex}\0${p.fragment}`, p);
           console.log(`poster: deepest drawing recorded (${linked.length} programs linked on that page, ${programs.size - before} new)`);
         }
