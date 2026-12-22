@@ -33,8 +33,12 @@ for (const theme of ['light', 'dark']) {
     const page = await ctx.newPage();
     await page.goto(`${base}/?theme=${theme}#${spot.z}/${spot.lat}/${spot.lon}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.sheetsReady, null, { timeout: 60000 });
+    await page.waitForFunction(() => window.sheetsMap?.areTilesLoaded?.(), null, { timeout: 60000 }).catch(() => {});
     await page.waitForTimeout(1500);
-    const at = await page.evaluate(([layer, stopName]) => {
+    // The drawing for this zoom loads with the tiles: ask again until the feature is drawn.
+    let at = null;
+    for (let tries = 0; tries < 30 && !at; tries++) {
+      at = await page.evaluate(([layer, stopName]) => {
       const m = window.sheetsMap;
       const f = m.queryRenderedFeatures({ layers: [layer] }).find((f) => !stopName || f.properties.name === stopName);
       if (!f) return null;
@@ -50,8 +54,10 @@ for (const theme of ['light', 'dark']) {
       }
       const p = m.project(c);
       return { x: p.x, y: p.y };
-    }, [spot.layer, spot.stopName ?? null]);
-    if (!at) { console.log(`${spot.name} ${theme}: no target`); await ctx.close(); continue; }
+      }, [spot.layer, spot.stopName ?? null]);
+      if (!at) await page.waitForTimeout(500);
+    }
+    if (!at) { console.log(`${spot.name} ${theme}: no target`); fails.push(`${spot.name} ${theme}: no target drawn`); await ctx.close(); continue; }
     await page.touchscreen.tap(at.x, at.y);
     await page.waitForTimeout(1200);
     await page.evaluate(() => window.sheetsMap?.triggerRepaint?.());
