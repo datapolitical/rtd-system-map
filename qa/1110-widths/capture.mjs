@@ -58,7 +58,7 @@ const WIDTHS = [
   { name: '820x1180', width: 820, height: 1180, dpr: 1, wide: true },
   { name: '390x844', width: 390, height: 844, dpr: 2, wide: false },
 ];
-const VIEWS = ['opening', 'whole', 'key', 'search', 'card'];
+const VIEWS = ['opening', 'whole', 'whole-key', 'key', 'search', 'card'];
 
 await mkdir(out, { recursive: true });
 const manifest = { url: 'local public/', at: new Date().toISOString(), shots: [] };
@@ -105,6 +105,11 @@ try {
         await page.waitForFunction(() => !document.querySelector('#poster'), null, { timeout: 120_000 });
         await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.isStyleLoaded() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
         if (view === 'whole') {
+          await page.click('#whole');
+          await page.waitForFunction(() => !window.sheetsMap.isMoving(), null, { timeout: 30_000 });
+        } else if (view === 'whole-key') {
+          await page.click('#key-toggle');
+          await page.waitForSelector('#key-panel:not([hidden])');
           await page.click('#whole');
           await page.waitForFunction(() => !window.sheetsMap.isMoving(), null, { timeout: 30_000 });
         } else if (view === 'key') {

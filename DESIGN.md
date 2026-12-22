@@ -3610,9 +3610,13 @@ Live is off. Where the map opens is the first of these that applies:
    Denver and west Aurora, about Wadsworth to Peoria, at about zoom 10: close
    enough to tell stations apart and read their names. It is framed between
    the search bar and key above and the buttons below.
-4. **Wider screens open on the whole network** drawn at full strength (rail
-   and buses every 30 minutes or better), beside the open key, at about zoom
-   9.4, where stations and signs already read.
+4. **Wider screens open on the opening view, fitted to the screen.** The
+   same opening drawing a phone gets, zoomed out only as far as a short
+   screen needs so the network's southern end clears the bottom controls
+   (never further out than the whole network). The Key stays one tap away
+   on its button rather than opening with the map. A phone keeps the
+   opening sheet's zoom unchanged. Why not the whole network at about 9.4:
+   [docs/decisions/2026-12-22-1110-opening-widths.md](docs/decisions/2026-12-22-1110-opening-widths.md).
 
 **Whole network** is one tap from any of these. On a phone it frames the
 full-strength network with 36 px of room each side for the names of the
