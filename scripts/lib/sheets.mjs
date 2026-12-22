@@ -4803,10 +4803,16 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       const short = out.length === before && shorter ? shorter(run.list) : run.list;
       if (short !== run.list) place({ ...run, list: short });
     };
-    // The list naming the most routes claims its place first: a short piece of a long list
-    // must not give way to a one-route run that can slide elsewhere (#1100).
-    const busier = (a, b) => b.list.split(' ').filter(Boolean).length - a.list.split(' ').filter(Boolean).length || b.len - a.len;
-    for (const run of [...runs].sort(busier)) setRun(run);
+    // A street's split pieces claim their places first, the one naming the most routes ahead
+    // of the rest: a short piece of a long list must not give way to a one-route run that can
+    // slide elsewhere (#1100). Everything else keeps the longest-first order (#321).
+    const routesIn = (r) => r.list.split(' ').filter(Boolean).length;
+    const priority = (a, b) => {
+      const [ap, bp] = [routesIn(a) > MAX_LIST, routesIn(b) > MAX_LIST];
+      if (ap !== bp) return ap ? -1 : 1;
+      return ap ? routesIn(b) - routesIn(a) || b.len - a.len : b.len - a.len;
+    };
+    for (const run of [...runs].sort(priority)) setRun(run);
     // Where routes join and leave a street block by block (downtown's one-way pairs), no run of
     // one list may hold it. There a label runs on across runs and lists every route on the
     // stretch it is lettered along, grown from the longest unlabelled run a run at a time,
