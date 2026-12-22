@@ -1,0 +1,7910 @@
+{
+ "version": 1,
+ "made": "2026-12-22T17:28:22.320Z",
+ "url": "http://127.0.0.1:8788",
+ "commit": null,
+ "replay": {
+  "recorded": true,
+  "capturedAt": "2026-12-14T09:58:59.952Z",
+  "vehicles": 8,
+  "alerts": 49
+ },
+ "viewport": {
+  "w": 390,
+  "h": 844,
+  "dpr": 3
+ },
+ "summary": [
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "vehicles": 12,
+   "unsettledViews": 0,
+   "srcOffset": {
+    "n": 12,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 11,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.2,
+    "mean": 0.25
+   },
+   "shared": 0,
+   "noBlob": 1,
+   "pointerVsDrawn": {
+    "n": 11,
+    "max": 1.64,
+    "p95": 1.64,
+    "median": 1.02,
+    "mean": 0.98
+   },
+   "pointerVsFeed": {
+    "n": 11,
+    "max": 176.79,
+    "p95": 176.79,
+    "median": 23.67,
+    "mean": 75.61
+   },
+   "feedVsDrawn": {
+    "n": 12,
+    "max": 176,
+    "p95": 176,
+    "median": 23,
+    "mean": 69
+   }
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "vehicles": 12,
+   "unsettledViews": 0,
+   "srcOffset": {
+    "n": 12,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 11,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.3,
+    "mean": 0.27
+   },
+   "shared": 0,
+   "noBlob": 1,
+   "pointerVsDrawn": {
+    "n": 11,
+    "max": 1.64,
+    "p95": 1.64,
+    "median": 1.02,
+    "mean": 0.98
+   },
+   "pointerVsFeed": {
+    "n": 11,
+    "max": 176.79,
+    "p95": 176.79,
+    "median": 23.67,
+    "mean": 75.61
+   },
+   "feedVsDrawn": {
+    "n": 12,
+    "max": 176,
+    "p95": 176,
+    "median": 23,
+    "mean": 69
+   }
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "vehicles": 8,
+   "unsettledViews": 2,
+   "srcOffset": {
+    "n": 8,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 8,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.2,
+    "mean": 0.21
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 8,
+    "max": 0.95,
+    "p95": 0.95,
+    "median": 0.84,
+    "mean": 0.63
+   },
+   "pointerVsFeed": {
+    "n": 8,
+    "max": 176.95,
+    "p95": 176.95,
+    "median": 23.42,
+    "mean": 69.28
+   },
+   "feedVsDrawn": {
+    "n": 8,
+    "max": 176,
+    "p95": 176,
+    "median": 23,
+    "mean": 68.75
+   }
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "vehicles": 9,
+   "unsettledViews": 1,
+   "srcOffset": {
+    "n": 9,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 9,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.2,
+    "mean": 0.22
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 9,
+    "max": 1.19,
+    "p95": 1.19,
+    "median": 0.84,
+    "mean": 0.69
+   },
+   "pointerVsFeed": {
+    "n": 9,
+    "max": 176.95,
+    "p95": 176.95,
+    "median": 23.42,
+    "mean": 76.89
+   },
+   "feedVsDrawn": {
+    "n": 9,
+    "max": 176,
+    "p95": 176,
+    "median": 23,
+    "mean": 76.56
+   }
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "vehicles": 9,
+   "unsettledViews": 1,
+   "srcOffset": {
+    "n": 9,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 9,
+    "max": 0.4,
+    "p95": 0.4,
+    "median": 0.2,
+    "mean": 0.24
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 9,
+    "max": 0.94,
+    "p95": 0.94,
+    "median": 0.82,
+    "mean": 0.63
+   },
+   "pointerVsFeed": {
+    "n": 9,
+    "max": 176.82,
+    "p95": 176.82,
+    "median": 23.46,
+    "mean": 76.98
+   },
+   "feedVsDrawn": {
+    "n": 9,
+    "max": 176,
+    "p95": 176,
+    "median": 23,
+    "mean": 76.56
+   }
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "vehicles": 9,
+   "unsettledViews": 1,
+   "srcOffset": {
+    "n": 9,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 9,
+    "max": 0.4,
+    "p95": 0.4,
+    "median": 0.2,
+    "mean": 0.26
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 9,
+    "max": 0.94,
+    "p95": 0.94,
+    "median": 0.82,
+    "mean": 0.63
+   },
+   "pointerVsFeed": {
+    "n": 9,
+    "max": 176.82,
+    "p95": 176.82,
+    "median": 23.46,
+    "mean": 76.98
+   },
+   "feedVsDrawn": {
+    "n": 9,
+    "max": 176,
+    "p95": 176,
+    "median": 23,
+    "mean": 76.56
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "vehicles": 12,
+   "unsettledViews": 1,
+   "srcOffset": {
+    "n": 12,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 11,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.2,
+    "mean": 0.25
+   },
+   "shared": 0,
+   "noBlob": 1,
+   "pointerVsDrawn": {
+    "n": 11,
+    "max": 1.67,
+    "p95": 1.67,
+    "median": 1.06,
+    "mean": 1
+   },
+   "pointerVsFeed": {
+    "n": 11,
+    "max": 176.84,
+    "p95": 176.84,
+    "median": 4.63,
+    "mean": 63.27
+   },
+   "feedVsDrawn": {
+    "n": 12,
+    "max": 176,
+    "p95": 176,
+    "median": 5,
+    "mean": 57.83
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "vehicles": 13,
+   "unsettledViews": 0,
+   "srcOffset": {
+    "n": 13,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 12,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.3,
+    "mean": 0.26
+   },
+   "shared": 0,
+   "noBlob": 1,
+   "pointerVsDrawn": {
+    "n": 12,
+    "max": 1.58,
+    "p95": 1.58,
+    "median": 1.08,
+    "mean": 0.99
+   },
+   "pointerVsFeed": {
+    "n": 12,
+    "max": 176.95,
+    "p95": 176.95,
+    "median": 23.72,
+    "mean": 69.39
+   },
+   "feedVsDrawn": {
+    "n": 13,
+    "max": 176,
+    "p95": 176,
+    "median": 5,
+    "mean": 64.08
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "vehicles": 10,
+   "unsettledViews": 0,
+   "srcOffset": {
+    "n": 10,
+    "max": 0.1,
+    "p95": 0.1,
+    "median": 0,
+    "mean": 0.01
+   },
+   "inkOffset": {
+    "n": 10,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.3,
+    "mean": 0.25
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 10,
+    "max": 1.9,
+    "p95": 1.9,
+    "median": 0.94,
+    "mean": 0.93
+   },
+   "pointerVsFeed": {
+    "n": 10,
+    "max": 176.58,
+    "p95": 176.58,
+    "median": 137.1,
+    "mean": 82.88
+   },
+   "feedVsDrawn": {
+    "n": 10,
+    "max": 176,
+    "p95": 176,
+    "median": 139,
+    "mean": 82.8
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "vehicles": 10,
+   "unsettledViews": 0,
+   "srcOffset": {
+    "n": 10,
+    "max": 0.1,
+    "p95": 0.1,
+    "median": 0,
+    "mean": 0.01
+   },
+   "inkOffset": {
+    "n": 10,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.3,
+    "mean": 0.26
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 10,
+    "max": 1.9,
+    "p95": 1.9,
+    "median": 0.94,
+    "mean": 0.93
+   },
+   "pointerVsFeed": {
+    "n": 10,
+    "max": 176.58,
+    "p95": 176.58,
+    "median": 137.1,
+    "mean": 82.88
+   },
+   "feedVsDrawn": {
+    "n": 10,
+    "max": 176,
+    "p95": 176,
+    "median": 139,
+    "mean": 82.8
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "vehicles": 9,
+   "unsettledViews": 1,
+   "srcOffset": {
+    "n": 9,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 9,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.2,
+    "mean": 0.21
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 9,
+    "max": 1.09,
+    "p95": 1.09,
+    "median": 0.74,
+    "mean": 0.71
+   },
+   "pointerVsFeed": {
+    "n": 9,
+    "max": 177.01,
+    "p95": 177.01,
+    "median": 23.5,
+    "mean": 76.95
+   },
+   "feedVsDrawn": {
+    "n": 9,
+    "max": 176,
+    "p95": 176,
+    "median": 23,
+    "mean": 76.56
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "vehicles": 9,
+   "unsettledViews": 1,
+   "srcOffset": {
+    "n": 9,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 9,
+    "max": 0.3,
+    "p95": 0.3,
+    "median": 0.2,
+    "mean": 0.23
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 9,
+    "max": 1.09,
+    "p95": 1.09,
+    "median": 0.74,
+    "mean": 0.71
+   },
+   "pointerVsFeed": {
+    "n": 9,
+    "max": 177.01,
+    "p95": 177.01,
+    "median": 23.5,
+    "mean": 76.95
+   },
+   "feedVsDrawn": {
+    "n": 9,
+    "max": 176,
+    "p95": 176,
+    "median": 23,
+    "mean": 76.56
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "vehicles": 10,
+   "unsettledViews": 0,
+   "srcOffset": {
+    "n": 10,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 10,
+    "max": 0.4,
+    "p95": 0.4,
+    "median": 0.2,
+    "mean": 0.25
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 10,
+    "max": 1.13,
+    "p95": 1.13,
+    "median": 0.85,
+    "mean": 0.72
+   },
+   "pointerVsFeed": {
+    "n": 10,
+    "max": 176.95,
+    "p95": 176.95,
+    "median": 137.92,
+    "mean": 83.07
+   },
+   "feedVsDrawn": {
+    "n": 10,
+    "max": 176,
+    "p95": 176,
+    "median": 139,
+    "mean": 82.8
+   }
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "vehicles": 9,
+   "unsettledViews": 1,
+   "srcOffset": {
+    "n": 9,
+    "max": 0,
+    "p95": 0,
+    "median": 0,
+    "mean": 0
+   },
+   "inkOffset": {
+    "n": 9,
+    "max": 0.4,
+    "p95": 0.4,
+    "median": 0.2,
+    "mean": 0.26
+   },
+   "shared": 0,
+   "noBlob": 0,
+   "pointerVsDrawn": {
+    "n": 9,
+    "max": 1.13,
+    "p95": 1.13,
+    "median": 0.71,
+    "mean": 0.69
+   },
+   "pointerVsFeed": {
+    "n": 9,
+    "max": 176.95,
+    "p95": 176.95,
+    "median": 23.42,
+    "mean": 76.96
+   },
+   "feedVsDrawn": {
+    "n": 9,
+    "max": 176,
+    "p95": 176,
+    "median": 23,
+    "mean": 76.56
+   }
+  }
+ ],
+ "worst": [
+  {
+   "id": "3602",
+   "route": "AB1",
+   "inkOffset": 0.4,
+   "srcOffset": 0,
+   "pointerVsDrawn": 0.9,
+   "view": {
+    "mode": "live",
+    "zoom": 16,
+    "theme": "light",
+    "area": "suburb",
+    "shot": "live-16-light-suburb.png"
+   },
+   "at": [
+    197.8,
+    426.9
+   ]
+  },
+  {
+   "id": "20261214_A_A_1",
+   "route": "A",
+   "inkOffset": 0.3,
+   "srcOffset": 0,
+   "pointerVsDrawn": 1.6,
+   "view": {
+    "mode": "live",
+    "zoom": 12,
+    "theme": "light",
+    "area": "downtown",
+    "shot": "live-12-light-downtown.png"
+   },
+   "at": [
+    194.8,
+    417.5
+   ]
+  },
+  {
+   "id": "3624",
+   "route": "ATA",
+   "inkOffset": 0.3,
+   "srcOffset": 0,
+   "pointerVsDrawn": 1,
+   "view": {
+    "mode": "live",
+    "zoom": 12,
+    "theme": "light",
+    "area": "vehicle-3624",
+    "shot": "live-12-light-vehicle-3624.png"
+   },
+   "at": [
+    195,
+    422
+   ]
+  },
+  {
+   "id": "6073",
+   "route": "45",
+   "inkOffset": 0.3,
+   "srcOffset": 0,
+   "pointerVsDrawn": 0.4,
+   "view": {
+    "mode": "live",
+    "zoom": 12,
+    "theme": "light",
+    "area": "vehicle-6073",
+    "shot": "live-12-light-vehicle-6073.png"
+   },
+   "at": [
+    195,
+    422
+   ]
+  },
+  {
+   "id": "6547",
+   "route": "45",
+   "inkOffset": 0.3,
+   "srcOffset": 0,
+   "pointerVsDrawn": 0.7,
+   "view": {
+    "mode": "live",
+    "zoom": 12,
+    "theme": "light",
+    "area": "vehicle-6547",
+    "shot": "live-12-light-vehicle-6547.png"
+   },
+   "at": [
+    195,
+    422
+   ]
+  }
+ ],
+ "views": [
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-2",
+     "at": [
+      194.8,
+      417.5
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.58360715589632,
+      "cy": 417.33698430083973,
+      "px": 1826,
+      "box": [
+       186.7,
+       409.7,
+       16.3,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 9.365596750588624,
+      "bearing": 222.636336395943,
+      "px": 341
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-light-downtown.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195.2,
+      422.3
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195,
+      "cy": 422.15451815451814,
+      "px": 2442,
+      "box": [
+       184.3,
+       415,
+       21.7,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.55756929915664,
+      "bearing": 174.03787455122858,
+      "px": 309
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-light-suburb.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8210797862539,
+      "cy": 421.812050856827,
+      "px": 1809,
+      "box": [
+       187,
+       414.3,
+       16,
+       15.3
+      ]
+     },
+     "pointer": {
+      "dist": 9.356562229128148,
+      "bearing": 222.53581920339005,
+      "px": 341
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-light-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 421.809055704498,
+      "px": 2238,
+      "box": [
+       185,
+       414.7,
+       20,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.917235847721933,
+      "bearing": 358.9887551449778,
+      "px": 305
+     }
+    },
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-2",
+     "at": [
+      58.5,
+      678.3
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 58.333333333333336,
+      "cy": 678.153883613343,
+      "px": 2738,
+      "box": [
+       46.7,
+       671,
+       23.7,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.823525475105729,
+      "bearing": 0.5269305481832589,
+      "px": 306
+     }
+    }
+   ],
+   "blobs": 11,
+   "tips": 11,
+   "shot": "live-12-light-vehicle-3624.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82203262984584,
+      "cy": 421.8214339170783,
+      "px": 2227,
+      "box": [
+       185,
+       414.7,
+       20,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.533860377776001,
+      "bearing": 122.62164636724265,
+      "px": 305
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-light-vehicle-6073.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82654051431345,
+      "cy": 421.82993692382337,
+      "px": 2748,
+      "box": [
+       183,
+       414.7,
+       24,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.295693438657983,
+      "bearing": 315.01523013773607,
+      "px": 314
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-light-vehicle-6097.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-2",
+     "at": [
+      331.5,
+      165.7
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": null,
+     "shared": false,
+     "noBlob": true,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 149.33333333333334,
+      "px": 166962,
+      "box": [
+       12,
+       124,
+       366,
+       51
+      ]
+     },
+     "pointer": null
+    },
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82126834000243,
+      "cy": 421.845640839093,
+      "px": 2749,
+      "box": [
+       183,
+       414.7,
+       24,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.825858622863745,
+      "bearing": 0.9823611803135464,
+      "px": 304
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-light-vehicle-6307.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.85657642876674,
+      "cy": 421.8230790265245,
+      "px": 2438,
+      "box": [
+       184.3,
+       414.7,
+       21.3,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.52807165850486,
+      "bearing": 174.79427001864622,
+      "px": 305
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-light-vehicle-6329.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82906367041198,
+      "cy": 421.81677902621726,
+      "px": 2225,
+      "box": [
+       185,
+       414.7,
+       20,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.421533690596485,
+      "bearing": 286.6726372578763,
+      "px": 307
+     }
+    }
+   ],
+   "blobs": 10,
+   "tips": 10,
+   "shot": "live-12-light-vehicle-6547.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.84196820175438,
+      "cy": 421.82990679824564,
+      "px": 2432,
+      "box": [
+       184.3,
+       414.7,
+       21.3,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.544207416834661,
+      "bearing": 174.24143446016092,
+      "px": 306
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-light-vehicle-3602.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": false,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-3",
+     "at": [
+      194.1,
+      404.1
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 193.87538290169869,
+      "cy": 403.9852408799777,
+      "px": 2394,
+      "box": [
+       184.7,
+       395.3,
+       18.7,
+       17.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.852012313733512,
+      "bearing": 222.11929332053217,
+      "px": 455
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 10,
+   "shot": "live-14-light-downtown.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195.7,
+      423.2
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195.52727784027,
+      "cy": 423.02493438320215,
+      "px": 3556,
+      "box": [
+       182.7,
+       414.3,
+       26,
+       17.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.433874938793867,
+      "bearing": 173.83970782084896,
+      "px": 456
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-light-suburb.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": false,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.84467496542186,
+      "cy": 421.86362378976486,
+      "px": 2410,
+      "box": [
+       185.7,
+       413,
+       18.7,
+       18
+      ]
+     },
+     "pointer": {
+      "dist": 10.873555118190756,
+      "bearing": 222.1893704807981,
+      "px": 454
+     }
+    }
+   ],
+   "blobs": 10,
+   "tips": 10,
+   "shot": "live-14-light-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.84209460143825,
+      "cy": 421.81221513217866,
+      "px": 3291,
+      "box": [
+       183,
+       413,
+       24,
+       18
+      ]
+     },
+     "pointer": {
+      "dist": 10.780399577786431,
+      "bearing": 359.16305381210384,
+      "px": 453
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-light-vehicle-3624.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.85170483460558,
+      "cy": 421.83307888040713,
+      "px": 3275,
+      "box": [
+       183,
+       413,
+       24,
+       18
+      ]
+     },
+     "pointer": {
+      "dist": 12.86946385218465,
+      "bearing": 122.61047148540678,
+      "px": 456
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-light-vehicle-6073.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 421.82485596707824,
+      "px": 4050,
+      "box": [
+       180.7,
+       413,
+       28.7,
+       18
+      ]
+     },
+     "pointer": {
+      "dist": 13.723226034222403,
+      "bearing": 315.0463592083196,
+      "px": 467
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-light-vehicle-6097.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8580140090647,
+      "cy": 421.82925422332096,
+      "px": 4045,
+      "box": [
+       180.7,
+       413,
+       28.7,
+       18
+      ]
+     },
+     "pointer": {
+      "dist": 10.74041080674665,
+      "bearing": 1.1348462523629337,
+      "px": 456
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-light-vehicle-6307.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82541886513005,
+      "cy": 421.8440248079237,
+      "px": 3601,
+      "box": [
+       182,
+       413,
+       26,
+       18
+      ]
+     },
+     "pointer": {
+      "dist": 10.45538394566751,
+      "bearing": 174.95200853975643,
+      "px": 454
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-light-vehicle-6329.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8244810744811,
+      "cy": 421.83404558404555,
+      "px": 3276,
+      "box": [
+       183,
+       413,
+       24,
+       18
+      ]
+     },
+     "pointer": {
+      "dist": 13.840228682488483,
+      "bearing": 286.41738936687113,
+      "px": 453
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-light-vehicle-6547.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8444382750324,
+      "cy": 421.83453636868404,
+      "px": 3602,
+      "box": [
+       182,
+       413,
+       26,
+       18
+      ]
+     },
+     "pointer": {
+      "dist": 10.457906122228515,
+      "bearing": 173.66955952021203,
+      "px": 455
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-light-vehicle-3602.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": false,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-4",
+     "at": [
+      191.3,
+      350.5
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 191.16876725483135,
+      "cy": 350.33141279558276,
+      "px": 2777,
+      "box": [
+       181.3,
+       341,
+       20,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 11.71426518776557,
+      "bearing": 222.1429973695287,
+      "px": 532
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-downtown.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-4",
+     "at": [
+      197.8,
+      426.9
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.4,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 197.5,
+      "cy": 426.6673101673102,
+      "px": 4144,
+      "box": [
+       183.7,
+       417.3,
+       28,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 11.369580899969652,
+      "bearing": 173.86831832478163,
+      "px": 533
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-suburb.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83539239910579,
+      "cy": 421.8273914578186,
+      "px": 2833,
+      "box": [
+       185,
+       412.3,
+       20,
+       19.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.72462788583589,
+      "bearing": 221.93557985672314,
+      "px": 537
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 421.86148531951636,
+      "px": 3860,
+      "box": [
+       182,
+       412.3,
+       26,
+       19.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.689260977035817,
+      "bearing": 359.2327471475878,
+      "px": 526
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-vehicle-3624.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83531379279995,
+      "cy": 421.99947187747557,
+      "px": 3787,
+      "box": [
+       182,
+       412.7,
+       26,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 13.976556571220593,
+      "bearing": 123.02629401539411,
+      "px": 543
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-vehicle-6073.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.66666666666666,
+      "cy": 422.00057261470187,
+      "px": 4657,
+      "box": [
+       179.3,
+       412.7,
+       31,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 14.876701426457013,
+      "bearing": 314.9295255219947,
+      "px": 541
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-vehicle-6097.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.66666666666666,
+      "cy": 422.00057261470187,
+      "px": 4657,
+      "box": [
+       179.3,
+       412.7,
+       31,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 11.603450488575687,
+      "bearing": 1.116849284651778,
+      "px": 535
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-vehicle-6307.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 422.0006435006435,
+      "px": 4144,
+      "box": [
+       181,
+       412.7,
+       28,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 11.35353317970364,
+      "bearing": 174.81726428362902,
+      "px": 534
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-vehicle-6329.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83531379279995,
+      "cy": 421.99947187747557,
+      "px": 3787,
+      "box": [
+       182,
+       412.7,
+       26,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 14.967130361859573,
+      "bearing": 286.45640757862765,
+      "px": 532
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-vehicle-6547.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 422.0006435006435,
+      "px": 4144,
+      "box": [
+       181,
+       412.7,
+       28,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 11.37459598545258,
+      "bearing": 173.87468894853362,
+      "px": 535
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-light-vehicle-3602.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": false,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-2",
+     "at": [
+      194.8,
+      452.5
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.59465020576133,
+      "cy": 452.3040695016004,
+      "px": 1458,
+      "box": [
+       187,
+       445,
+       15.7,
+       15
+      ]
+     },
+     "pointer": {
+      "dist": 9.289369662136513,
+      "bearing": 222.69074914037768,
+      "px": 306
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-light-downtown.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195.2,
+      457.3
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195.0152329749104,
+      "cy": 457.13470728793305,
+      "px": 2232,
+      "box": [
+       184.7,
+       450.3,
+       21,
+       14
+      ]
+     },
+     "pointer": {
+      "dist": 8.475558135029065,
+      "bearing": 174.0595916604011,
+      "px": 276
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-light-suburb.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.81384685923888,
+      "cy": 456.77028885832186,
+      "px": 1454,
+      "box": [
+       187,
+       449.7,
+       15.7,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 9.303223121390507,
+      "bearing": 222.63039418991818,
+      "px": 307
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-light-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.80653594771246,
+      "px": 2040,
+      "box": [
+       185.3,
+       450,
+       19.3,
+       14
+      ]
+     },
+     "pointer": {
+      "dist": 8.78335599619837,
+      "bearing": 358.912731108931,
+      "px": 278
+     }
+    },
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-2",
+     "at": [
+      58.5,
+      713.3
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 58.33082706766917,
+      "cy": 713.1431209602955,
+      "px": 2527,
+      "box": [
+       47,
+       706.3,
+       23,
+       14
+      ]
+     },
+     "pointer": {
+      "dist": 8.748841398090839,
+      "bearing": 0.5587038258497046,
+      "px": 277
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "go-12-light-vehicle-3624.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.81077884777835,
+      "cy": 456.7641493495523,
+      "px": 1973,
+      "box": [
+       185.3,
+       450,
+       19,
+       13.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.443640541067884,
+      "bearing": 122.63364862879348,
+      "px": 278
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 8,
+   "shot": "go-12-light-vehicle-6073.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.83082209886334,
+      "px": 2522,
+      "box": [
+       183.3,
+       450,
+       23.3,
+       14
+      ]
+     },
+     "pointer": {
+      "dist": 11.39516442720969,
+      "bearing": 315,
+      "px": 272
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-light-vehicle-6097.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-2",
+     "at": [
+      331.5,
+      200.7
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 331.3214227443302,
+      "cy": 200.54609234785445,
+      "px": 2043,
+      "box": [
+       321.7,
+       193.7,
+       19.7,
+       14
+      ]
+     },
+     "pointer": {
+      "dist": 8.825194377435034,
+      "bearing": 358.98514038018146,
+      "px": 271
+     }
+    },
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      90.4,
+      60.4
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": null,
+     "shared": false,
+     "noBlob": true,
+     "bodyBlob": {
+      "cx": 162.45183483349584,
+      "cy": 36.97650879062468,
+      "px": 132319,
+      "box": [
+       12,
+       12,
+       302,
+       55
+      ]
+     },
+     "pointer": null
+    },
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82593766508185,
+      "cy": 456.86819862651873,
+      "px": 2524,
+      "box": [
+       183.3,
+       450,
+       23.3,
+       14
+      ]
+     },
+     "pointer": {
+      "dist": 8.777920529551913,
+      "bearing": 0.32676331775184053,
+      "px": 273
+     }
+    }
+   ],
+   "blobs": 8,
+   "tips": 8,
+   "shot": "go-12-light-vehicle-6307.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8530770376993,
+      "cy": 456.8088213381016,
+      "px": 2237,
+      "box": [
+       184.7,
+       450,
+       20.7,
+       14
+      ]
+     },
+     "pointer": {
+      "dist": 8.44234859344879,
+      "bearing": 174.83644368872308,
+      "px": 272
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-light-vehicle-6329.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.81908615747764,
+      "cy": 456.7536671724836,
+      "px": 1977,
+      "box": [
+       185.3,
+       450,
+       19,
+       13.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.33059136881468,
+      "bearing": 286.73363230541946,
+      "px": 277
+     }
+    }
+   ],
+   "blobs": 8,
+   "tips": 8,
+   "shot": "go-12-light-vehicle-6547.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "light",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.8385744234801,
+      "px": 2226,
+      "box": [
+       184.7,
+       450,
+       20.7,
+       14
+      ]
+     },
+     "pointer": {
+      "dist": 8.498956600564888,
+      "bearing": 174.11117334493633,
+      "px": 276
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-light-vehicle-3602.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      194.7,
+      450.7
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.4796472184532,
+      "cy": 450.4303482587065,
+      "px": 1474,
+      "box": [
+       186.7,
+       443,
+       16,
+       15
+      ]
+     },
+     "pointer": {
+      "dist": 9.33687624240682,
+      "bearing": 222.89619115352806,
+      "px": 311
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-light-downtown.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195.2,
+      457.4
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195.08303393213575,
+      "cy": 457.3013972055888,
+      "px": 2505,
+      "box": [
+       184.3,
+       450,
+       22,
+       15
+      ]
+     },
+     "pointer": {
+      "dist": 8.964135152315283,
+      "bearing": 173.66290669042405,
+      "px": 317
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-light-suburb.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.81602172437204,
+      "cy": 456.7594478388776,
+      "px": 1473,
+      "box": [
+       187,
+       449.3,
+       16,
+       15
+      ]
+     },
+     "pointer": {
+      "dist": 9.312827974585055,
+      "bearing": 222.75917488578983,
+      "px": 312
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-light-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82900718580436,
+      "cy": 456.810089455932,
+      "px": 2273,
+      "box": [
+       184.7,
+       449.7,
+       20.7,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 9.301583748879638,
+      "bearing": 359.0553252476405,
+      "px": 313
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 8,
+   "shot": "go-12.5-light-vehicle-3624.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8212842388864,
+      "cy": 456.8114054782218,
+      "px": 2227,
+      "box": [
+       185,
+       449.7,
+       20,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.983213622159248,
+      "bearing": 122.41661316084634,
+      "px": 303
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-light-vehicle-6073.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.8333333333333,
+      "px": 2812,
+      "box": [
+       182.7,
+       449.7,
+       24.7,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.966896462367172,
+      "bearing": 315.0000000003189,
+      "px": 306
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-light-vehicle-6097.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8194640338505,
+      "cy": 456.93276915843916,
+      "px": 2836,
+      "box": [
+       182.7,
+       449.7,
+       24.7,
+       15
+      ]
+     },
+     "pointer": {
+      "dist": 9.231630074215516,
+      "bearing": 0.7824631563660205,
+      "px": 312
+     }
+    }
+   ],
+   "blobs": 8,
+   "tips": 8,
+   "shot": "go-12.5-light-vehicle-6307.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0.1,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.89740502942752,
+      "cy": 456.8020331728197,
+      "px": 2492,
+      "box": [
+       184,
+       449.7,
+       22,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.935655576090403,
+      "bearing": 174.57960512026534,
+      "px": 310
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-light-vehicle-6329.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82525433871933,
+      "cy": 456.78216636744463,
+      "px": 2228,
+      "box": [
+       185,
+       449.7,
+       20,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.952538361007814,
+      "bearing": 286.62981024829617,
+      "px": 313
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-light-vehicle-6547.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "light",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.8333333333333,
+      "px": 2488,
+      "box": [
+       184,
+       449.7,
+       22,
+       14.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.98202202365106,
+      "bearing": 173.97918446484528,
+      "px": 311
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-light-vehicle-3602.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": false,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      194.1,
+      439.1
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 193.9332992152849,
+      "cy": 438.9077106789492,
+      "px": 1954,
+      "box": [
+       185,
+       430.7,
+       18,
+       17
+      ]
+     },
+     "pointer": {
+      "dist": 10.774396370339455,
+      "bearing": 221.95383337661534,
+      "px": 417
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-downtown.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195.7,
+      458.2
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195.54188190013167,
+      "cy": 458.0580370707992,
+      "px": 3291,
+      "box": [
+       183,
+       449.7,
+       25.3,
+       17
+      ]
+     },
+     "pointer": {
+      "dist": 10.399551102585683,
+      "bearing": 173.722690362006,
+      "px": 415
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-suburb.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83827539195636,
+      "cy": 456.8181663258351,
+      "px": 1956,
+      "box": [
+       186,
+       448.3,
+       18,
+       17.3
+      ]
+     },
+     "pointer": {
+      "dist": 10.779129541718502,
+      "bearing": 222.01336300803715,
+      "px": 418
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.86697398748765,
+      "cy": 456.8174733838218,
+      "px": 3037,
+      "box": [
+       183.3,
+       448.3,
+       23.3,
+       17.3
+      ]
+     },
+     "pointer": {
+      "dist": 10.666381562328738,
+      "bearing": 359.1046930812428,
+      "px": 420
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-vehicle-3624.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8795413260672,
+      "cy": 456.83787465940054,
+      "px": 2936,
+      "box": [
+       183.3,
+       448.7,
+       23.3,
+       16.7
+      ]
+     },
+     "pointer": {
+      "dist": 12.79676336787943,
+      "bearing": 122.58150106706177,
+      "px": 413
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-vehicle-6073.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.85510330761727,
+      "cy": 456.837013390086,
+      "px": 3759,
+      "box": [
+       181,
+       448.3,
+       28,
+       17.3
+      ]
+     },
+     "pointer": {
+      "dist": 13.733124627477679,
+      "bearing": 315.0289226525222,
+      "px": 408
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-vehicle-6097.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8775474038632,
+      "cy": 456.83377636009214,
+      "px": 3762,
+      "box": [
+       181,
+       448.3,
+       28,
+       17.3
+      ]
+     },
+     "pointer": {
+      "dist": 10.676875032693045,
+      "bearing": 0.9117119767233817,
+      "px": 414
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-vehicle-6307.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82913165266106,
+      "cy": 456.8422368947579,
+      "px": 3332,
+      "box": [
+       182.3,
+       448.3,
+       25.3,
+       17.3
+      ]
+     },
+     "pointer": {
+      "dist": 10.38142847053643,
+      "bearing": 175.0141688803036,
+      "px": 416
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-vehicle-6329.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.79246139872842,
+      "cy": 456.84241598546777,
+      "px": 2936,
+      "box": [
+       183.3,
+       448.7,
+       23.3,
+       16.7
+      ]
+     },
+     "pointer": {
+      "dist": 13.766931904307457,
+      "bearing": 286.50008789832646,
+      "px": 415
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-vehicle-6547.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "light",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.84291303039421,
+      "cy": 456.83779717123076,
+      "px": 3323,
+      "box": [
+       182.3,
+       448.3,
+       25.3,
+       17.3
+      ]
+     },
+     "pointer": {
+      "dist": 10.388910706207804,
+      "bearing": 173.73710007897864,
+      "px": 415
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-light-vehicle-3602.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      191.3,
+      385.5
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 191.17098445595855,
+      "cy": 385.27705814622914,
+      "px": 2316,
+      "box": [
+       181.3,
+       376,
+       20,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 11.658317509635385,
+      "bearing": 222.0010865422797,
+      "px": 488
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-downtown.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      197.8,
+      461.9
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.4,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 197.5,
+      "cy": 461.67258794845003,
+      "px": 3828,
+      "box": [
+       184,
+       452.7,
+       27.3,
+       18.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.319415432929603,
+      "bearing": 173.84648034458291,
+      "px": 488
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-suburb.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8375742154368,
+      "cy": 456.7739609838846,
+      "px": 2358,
+      "box": [
+       185,
+       447.3,
+       20,
+       19.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.654857526268694,
+      "bearing": 222.08056093656435,
+      "px": 488
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.87105855855856,
+      "px": 3552,
+      "box": [
+       182.3,
+       447.7,
+       25.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.55438053798644,
+      "bearing": 359.2968951610085,
+      "px": 489
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-vehicle-3624.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 457,
+      "px": 3448,
+      "box": [
+       182.3,
+       448,
+       25.3,
+       18.3
+      ]
+     },
+     "pointer": {
+      "dist": 13.85835638280236,
+      "bearing": 122.80000700762298,
+      "px": 487
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-vehicle-6073.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.66666666666666,
+      "cy": 457.00878612716764,
+      "px": 4325,
+      "box": [
+       179.7,
+       448,
+       30.3,
+       18.3
+      ]
+     },
+     "pointer": {
+      "dist": 14.894773690390279,
+      "bearing": 314.8232262685401,
+      "px": 477
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-vehicle-6097.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.66666666666666,
+      "cy": 457.00878612716764,
+      "px": 4325,
+      "box": [
+       179.7,
+       448,
+       30.3,
+       18.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.529620048359579,
+      "bearing": 0.8706174326975429,
+      "px": 489
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-vehicle-6307.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 457.0099216710183,
+      "px": 3830,
+      "box": [
+       181.3,
+       448,
+       27.3,
+       18.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.263482325359666,
+      "bearing": 174.94812021444022,
+      "px": 490
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-vehicle-6329.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 457,
+      "px": 3448,
+      "box": [
+       182.3,
+       448,
+       25.3,
+       18.3
+      ]
+     },
+     "pointer": {
+      "dist": 14.896604139916338,
+      "bearing": 286.4240786388915,
+      "px": 486
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-vehicle-6547.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "light",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 457.0059212817834,
+      "px": 3828,
+      "box": [
+       181.3,
+       448,
+       27.3,
+       18.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.281936123670766,
+      "bearing": 173.7110361854883,
+      "px": 489
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-light-vehicle-3602.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-2",
+     "at": [
+      194.8,
+      417.5
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.58489943949886,
+      "cy": 417.3211341905704,
+      "px": 2022,
+      "box": [
+       186,
+       409.3,
+       17.3,
+       16.3
+      ]
+     },
+     "pointer": {
+      "dist": 9.365596750588624,
+      "bearing": 222.636336395943,
+      "px": 341
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-dark-downtown.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195.2,
+      422.3
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195.0119225037258,
+      "cy": 422.0865623447591,
+      "px": 2684,
+      "box": [
+       184,
+       414.3,
+       22.3,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.55756929915664,
+      "bearing": 174.03787455122858,
+      "px": 309
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-dark-suburb.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.81824146981626,
+      "cy": 421.7892060367454,
+      "px": 2032,
+      "box": [
+       186.3,
+       413.7,
+       17.3,
+       16.7
+      ]
+     },
+     "pointer": {
+      "dist": 9.356562229128148,
+      "bearing": 222.53581920339005,
+      "px": 341
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-dark-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 421.75331708637964,
+      "px": 2462,
+      "box": [
+       184.7,
+       414,
+       20.7,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.917235847721933,
+      "bearing": 358.9887551449778,
+      "px": 305
+     }
+    },
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-2",
+     "at": [
+      58.5,
+      678.3
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 58.329238601150955,
+      "cy": 678.0550022133688,
+      "px": 3012,
+      "box": [
+       46,
+       670.3,
+       25,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.823525475105729,
+      "bearing": 0.5269305481832589,
+      "px": 306
+     }
+    }
+   ],
+   "blobs": 11,
+   "tips": 11,
+   "shot": "live-12-dark-vehicle-3624.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82764227642278,
+      "cy": 421.7647696476965,
+      "px": 2460,
+      "box": [
+       184.7,
+       414,
+       20.7,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.533860377776001,
+      "bearing": 122.62164636724265,
+      "px": 305
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-dark-vehicle-6073.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.829243697479,
+      "cy": 421.8287955182073,
+      "px": 2975,
+      "box": [
+       182.7,
+       414.3,
+       24.7,
+       15.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.295693438657983,
+      "bearing": 315.01523013773607,
+      "px": 314
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-dark-vehicle-6097.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-2",
+     "at": [
+      331.5,
+      165.7
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": null,
+     "shared": false,
+     "noBlob": true,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 149.33333333333334,
+      "px": 166870,
+      "box": [
+       12,
+       124,
+       366,
+       51
+      ]
+     },
+     "pointer": null
+    },
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82544970019987,
+      "cy": 421.9132800355319,
+      "px": 3002,
+      "box": [
+       182.7,
+       414.3,
+       24.7,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.825858622863745,
+      "bearing": 0.9823611803135464,
+      "px": 304
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-dark-vehicle-6307.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.865200646043,
+      "cy": 421.74083737110203,
+      "px": 2683,
+      "box": [
+       183.7,
+       414,
+       22.7,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.52807165850486,
+      "bearing": 174.79427001864622,
+      "px": 305
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-dark-vehicle-6329.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83191230207066,
+      "cy": 421.75016917038846,
+      "px": 2463,
+      "box": [
+       184.7,
+       414,
+       20.7,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.421533690596485,
+      "bearing": 286.6726372578763,
+      "px": 307
+     }
+    }
+   ],
+   "blobs": 10,
+   "tips": 10,
+   "shot": "live-12-dark-vehicle-6547.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8364069752854,
+      "cy": 421.8247396813449,
+      "px": 2657,
+      "box": [
+       183.7,
+       414.3,
+       22.7,
+       15.3
+      ]
+     },
+     "pointer": {
+      "dist": 8.544207416834661,
+      "bearing": 174.24143446016092,
+      "px": 306
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-12-dark-vehicle-3602.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": false,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-3",
+     "at": [
+      194.1,
+      404.1
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 193.8879750778816,
+      "cy": 403.9648598130841,
+      "px": 2675,
+      "box": [
+       184,
+       394.7,
+       20,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 10.852012313733512,
+      "bearing": 222.11929332053217,
+      "px": 455
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 10,
+   "shot": "live-14-dark-downtown.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195.7,
+      423.2
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195.5313874788494,
+      "cy": 423.00862944162435,
+      "px": 3940,
+      "box": [
+       182,
+       413.7,
+       27.3,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 10.433874938793867,
+      "bearing": 173.83970782084896,
+      "px": 456
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-dark-suburb.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83656957928804,
+      "cy": 421.85424446104054,
+      "px": 2678,
+      "box": [
+       185,
+       412.7,
+       20,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 10.873555118190756,
+      "bearing": 222.1893704807981,
+      "px": 454
+     }
+    }
+   ],
+   "blobs": 10,
+   "tips": 10,
+   "shot": "live-14-dark-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8363484553298,
+      "cy": 421.8074032841637,
+      "px": 3593,
+      "box": [
+       182.3,
+       412.7,
+       25.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.780399577786431,
+      "bearing": 359.16305381210384,
+      "px": 453
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-dark-vehicle-3624.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.84904086738948,
+      "cy": 421.8343990362339,
+      "px": 3597,
+      "box": [
+       182.3,
+       412.7,
+       25.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 12.86946385218465,
+      "bearing": 122.61047148540678,
+      "px": 456
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-dark-vehicle-6073.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83626935102572,
+      "cy": 421.8159841378784,
+      "px": 4371,
+      "box": [
+       180,
+       412.7,
+       30,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 13.723226034222403,
+      "bearing": 315.0463592083196,
+      "px": 467
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-dark-vehicle-6097.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.84221764661024,
+      "cy": 421.8160603980782,
+      "px": 4371,
+      "box": [
+       180,
+       412.7,
+       30,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.74041080674665,
+      "bearing": 1.1348462523629337,
+      "px": 456
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-dark-vehicle-6307.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82418050234142,
+      "cy": 421.8343976160068,
+      "px": 3915,
+      "box": [
+       181.3,
+       412.7,
+       27.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.45538394566751,
+      "bearing": 174.95200853975643,
+      "px": 454
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-dark-vehicle-6329.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8273047672046,
+      "cy": 421.8333333333333,
+      "px": 3594,
+      "box": [
+       182.3,
+       412.7,
+       25.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 13.840228682488483,
+      "bearing": 286.41738936687113,
+      "px": 453
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-dark-vehicle-6547.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-3",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.84440470107305,
+      "cy": 421.8321410321921,
+      "px": 3914,
+      "box": [
+       181.3,
+       412.7,
+       27.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.457906122228515,
+      "bearing": 173.66955952021203,
+      "px": 455
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-14-dark-vehicle-3602.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": false,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-4",
+     "at": [
+      191.3,
+      350.5
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 191.163289374933,
+      "cy": 350.31060362388763,
+      "px": 3109,
+      "box": [
+       180.7,
+       340.3,
+       21.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.71426518776557,
+      "bearing": 222.1429973695287,
+      "px": 532
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-downtown.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-4",
+     "at": [
+      197.8,
+      426.9
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.4,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 197.49682921495733,
+      "cy": 426.6512136453094,
+      "px": 4573,
+      "box": [
+       183,
+       416.7,
+       29.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.369580899969652,
+      "bearing": 173.86831832478163,
+      "px": 533
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-suburb.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83001998527402,
+      "cy": 421.8074050699485,
+      "px": 3169,
+      "box": [
+       184.3,
+       411.7,
+       21.3,
+       20.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.72462788583589,
+      "bearing": 221.93557985672314,
+      "px": 537
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8301724810739,
+      "cy": 421.83750878014513,
+      "px": 4271,
+      "box": [
+       181.3,
+       411.7,
+       27.3,
+       20.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.689260977035817,
+      "bearing": 359.2327471475878,
+      "px": 526
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-vehicle-3624.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8301243958482,
+      "cy": 421.9832025988432,
+      "px": 4207,
+      "box": [
+       181.3,
+       412,
+       27.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 13.976556571220593,
+      "bearing": 123.02629401539411,
+      "px": 543
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-vehicle-6073.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.66354288689317,
+      "cy": 421.9862033060003,
+      "px": 5122,
+      "box": [
+       178.7,
+       412,
+       32.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 14.876701426457013,
+      "bearing": 314.9295255219947,
+      "px": 541
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-vehicle-6097.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.66354288689317,
+      "cy": 421.9862033060003,
+      "px": 5122,
+      "box": [
+       178.7,
+       412,
+       32.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.603450488575687,
+      "bearing": 1.116849284651778,
+      "px": 535
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-vehicle-6307.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83016254829067,
+      "cy": 421.98454697864275,
+      "px": 4573,
+      "box": [
+       180.3,
+       412,
+       29.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.35353317970364,
+      "bearing": 174.81726428362902,
+      "px": 534
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-vehicle-6329.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8301243958482,
+      "cy": 421.9832025988432,
+      "px": 4207,
+      "box": [
+       181.3,
+       412,
+       27.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 14.967130361859573,
+      "bearing": 286.45640757862765,
+      "px": 532
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-vehicle-6547.png"
+  },
+  {
+   "mode": "live",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-4",
+     "at": [
+      195,
+      422
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83016254829067,
+      "cy": 421.98454697864275,
+      "px": 4573,
+      "box": [
+       180.3,
+       412,
+       29.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.37459598545258,
+      "bearing": 173.87468894853362,
+      "px": 535
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "live-16-dark-vehicle-3602.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-2",
+     "at": [
+      194.8,
+      452.5
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.58446251129178,
+      "cy": 452.29467028003614,
+      "px": 1845,
+      "box": [
+       186,
+       444.3,
+       17.3,
+       16.3
+      ]
+     },
+     "pointer": {
+      "dist": 9.342456914339214,
+      "bearing": 222.47903642489442,
+      "px": 332
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-dark-downtown.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195.2,
+      457.3
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195,
+      "cy": 457.0859813084112,
+      "px": 2675,
+      "box": [
+       184,
+       449.3,
+       22.3,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.543496635312987,
+      "bearing": 173.75801146731214,
+      "px": 299
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-dark-suburb.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-train-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82188570398412,
+      "cy": 456.76834324860283,
+      "px": 1849,
+      "box": [
+       186.3,
+       448.7,
+       17.3,
+       16.7
+      ]
+     },
+     "pointer": {
+      "dist": 9.333412455385826,
+      "bearing": 222.53120846859048,
+      "px": 333
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-dark-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.77171552660155,
+      "px": 2456,
+      "box": [
+       184.7,
+       449,
+       20.7,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.865512336574499,
+      "bearing": 358.9228079781349,
+      "px": 294
+     }
+    },
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-2",
+     "at": [
+      58.5,
+      713.3
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 58.333333333333336,
+      "cy": 713.0520173391131,
+      "px": 2999,
+      "box": [
+       46,
+       705.3,
+       25,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.822412856910773,
+      "bearing": 0.4234235038426277,
+      "px": 300
+     }
+    }
+   ],
+   "blobs": 9,
+   "tips": 9,
+   "shot": "go-12-dark-vehicle-3624.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82163862672687,
+      "cy": 456.82492135138835,
+      "px": 2437,
+      "box": [
+       184.7,
+       449.3,
+       20.7,
+       15.3
+      ]
+     },
+     "pointer": {
+      "dist": 10.464962289401933,
+      "bearing": 122.41414914989019,
+      "px": 292
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 8,
+   "shot": "go-12-dark-vehicle-6073.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82441377762817,
+      "cy": 456.8273308650286,
+      "px": 2971,
+      "box": [
+       182.7,
+       449.3,
+       24.7,
+       15.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.275068784165839,
+      "bearing": 315.0000000000002,
+      "px": 305
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-dark-vehicle-6097.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-bus-tips-2",
+     "at": [
+      331.5,
+      200.7
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 331.32698284015675,
+      "cy": 200.5728955546548,
+      "px": 2467,
+      "box": [
+       321,
+       193,
+       21,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.914954477911534,
+      "bearing": 358.832247771572,
+      "px": 289
+     }
+    },
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      90.4,
+      60.4
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": null,
+     "shared": false,
+     "noBlob": true,
+     "bodyBlob": {
+      "cx": 162.3349276150754,
+      "cy": 37.023251831031324,
+      "px": 132348,
+      "box": [
+       12,
+       12,
+       302,
+       56
+      ]
+     },
+     "pointer": null
+    },
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82237793348904,
+      "cy": 456.91246802357915,
+      "px": 2997,
+      "box": [
+       182.7,
+       449.3,
+       24.7,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.808401126871027,
+      "bearing": 0.8497408422074955,
+      "px": 296
+     }
+    }
+   ],
+   "blobs": 8,
+   "tips": 8,
+   "shot": "go-12-dark-vehicle-6307.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8656939768051,
+      "cy": 456.7467265245043,
+      "px": 2673,
+      "box": [
+       183.7,
+       449,
+       22.7,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.507964169118397,
+      "bearing": 174.94831065629353,
+      "px": 299
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-dark-vehicle-6329.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82505428881652,
+      "cy": 456.76533659066234,
+      "px": 2456,
+      "box": [
+       184.7,
+       449,
+       20.7,
+       15.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.385747294978453,
+      "bearing": 286.72449957703736,
+      "px": 299
+     }
+    }
+   ],
+   "blobs": 8,
+   "tips": 8,
+   "shot": "go-12-dark-vehicle-6547.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12,
+   "theme": "dark",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-bus-tips-2",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83729410285426,
+      "cy": 456.8234628442097,
+      "px": 2651,
+      "box": [
+       183.7,
+       449.3,
+       22.7,
+       15.3
+      ]
+     },
+     "pointer": {
+      "dist": 8.545105089421337,
+      "bearing": 173.8268220865068,
+      "px": 300
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12-dark-vehicle-3602.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      194.7,
+      450.7
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.4927697441602,
+      "cy": 450.39543937708567,
+      "px": 1798,
+      "box": [
+       186,
+       442.3,
+       17.3,
+       16.3
+      ]
+     },
+     "pointer": {
+      "dist": 9.33687624240682,
+      "bearing": 222.89619115352806,
+      "px": 311
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-dark-downtown.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195.2,
+      457.4
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195.08674863387978,
+      "cy": 457.2816484517304,
+      "px": 2928,
+      "box": [
+       183.3,
+       449.3,
+       23.7,
+       16.3
+      ]
+     },
+     "pointer": {
+      "dist": 8.964135152315283,
+      "bearing": 173.66290669042405,
+      "px": 317
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-dark-suburb.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.81840103876831,
+      "cy": 456.7219439807086,
+      "px": 1797,
+      "box": [
+       186.3,
+       448.7,
+       17.3,
+       16.3
+      ]
+     },
+     "pointer": {
+      "dist": 9.312827974585055,
+      "bearing": 222.75917488578983,
+      "px": 312
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-dark-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.7464091134225,
+      "px": 2692,
+      "box": [
+       184,
+       448.7,
+       22,
+       16.3
+      ]
+     },
+     "pointer": {
+      "dist": 9.301583748879638,
+      "bearing": 359.0553252476405,
+      "px": 313
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 8,
+   "shot": "go-12.5-dark-vehicle-3624.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8135155096012,
+      "cy": 456.80317577548004,
+      "px": 2708,
+      "box": [
+       184,
+       448.7,
+       22,
+       16.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.983213622159248,
+      "bearing": 122.41661316084634,
+      "px": 303
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-dark-vehicle-6073.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8370101742722,
+      "cy": 456.82663443134885,
+      "px": 3309,
+      "box": [
+       182,
+       448.7,
+       26,
+       16.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.966896462367172,
+      "bearing": 315.0000000003189,
+      "px": 306
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-dark-vehicle-6097.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8134267722933,
+      "cy": 456.9199674994922,
+      "px": 3282,
+      "box": [
+       182,
+       449,
+       26,
+       16.3
+      ]
+     },
+     "pointer": {
+      "dist": 9.231630074215516,
+      "bearing": 0.7824631563660205,
+      "px": 312
+     }
+    }
+   ],
+   "blobs": 8,
+   "tips": 8,
+   "shot": "go-12.5-dark-vehicle-6307.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0.1,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.87474402730376,
+      "cy": 456.72901023890785,
+      "px": 2930,
+      "box": [
+       183.3,
+       448.7,
+       23.3,
+       16.3
+      ]
+     },
+     "pointer": {
+      "dist": 8.935655576090403,
+      "bearing": 174.57960512026534,
+      "px": 310
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-dark-vehicle-6329.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.81817056566408,
+      "cy": 456.73028840203,
+      "px": 2693,
+      "box": [
+       184,
+       448.7,
+       22,
+       16.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.952538361007814,
+      "bearing": 286.62981024829617,
+      "px": 313
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-dark-vehicle-6547.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 12.5,
+   "theme": "dark",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.82802259887006,
+      "px": 2950,
+      "box": [
+       183.3,
+       448.7,
+       23.3,
+       16.7
+      ]
+     },
+     "pointer": {
+      "dist": 8.98202202365106,
+      "bearing": 173.97918446484528,
+      "px": 311
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-12.5-dark-vehicle-3602.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": false,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      194.1,
+      439.1
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 193.90378438765535,
+      "cy": 438.92333472978635,
+      "px": 2387,
+      "box": [
+       184.3,
+       429.7,
+       19.7,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 10.774396370339455,
+      "bearing": 221.95383337661534,
+      "px": 417
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-downtown.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195.7,
+      458.2
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 195.5382176520994,
+      "cy": 458.02202227934873,
+      "px": 3890,
+      "box": [
+       182.3,
+       448.7,
+       27,
+       19
+      ]
+     },
+     "pointer": {
+      "dist": 10.399551102585683,
+      "bearing": 173.722690362006,
+      "px": 415
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-suburb.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.85116799552384,
+      "cy": 456.80808504685973,
+      "px": 2383,
+      "box": [
+       185,
+       447.7,
+       20,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.779129541718502,
+      "bearing": 222.01336300803715,
+      "px": 418
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83941947565543,
+      "cy": 456.7958801498127,
+      "px": 3560,
+      "box": [
+       182.3,
+       447.7,
+       25.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.666381562328738,
+      "bearing": 359.1046930812428,
+      "px": 420
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-vehicle-3624.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.859392575928,
+      "cy": 456.81580427446573,
+      "px": 3556,
+      "box": [
+       182.3,
+       447.7,
+       25.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 12.79676336787943,
+      "bearing": 122.58150106706177,
+      "px": 413
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-vehicle-6073.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8454139735303,
+      "cy": 456.8086334256695,
+      "px": 4332,
+      "box": [
+       180,
+       447.7,
+       30,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 13.733124627477679,
+      "bearing": 315.0289226525222,
+      "px": 408
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-vehicle-6097.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8574946137273,
+      "cy": 456.81263465681747,
+      "px": 4332,
+      "box": [
+       180,
+       447.7,
+       30,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.676875032693045,
+      "bearing": 0.9117119767233817,
+      "px": 414
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-vehicle-6307.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.82457049123715,
+      "cy": 456.8378658378658,
+      "px": 3861,
+      "box": [
+       181.3,
+       447.7,
+       27.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.38142847053643,
+      "bearing": 175.0141688803036,
+      "px": 416
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-vehicle-6329.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.8251381474197,
+      "cy": 456.80856045705724,
+      "px": 3559,
+      "box": [
+       182.3,
+       447.7,
+       25.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 13.766931904307457,
+      "bearing": 286.50008789832646,
+      "px": 415
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-vehicle-6547.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 14,
+   "theme": "dark",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.85322288376906,
+      "cy": 456.82595564759686,
+      "px": 3863,
+      "box": [
+       181.3,
+       447.7,
+       27.3,
+       18.7
+      ]
+     },
+     "pointer": {
+      "dist": 10.388910706207804,
+      "bearing": 173.73710007897864,
+      "px": 415
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-14-dark-vehicle-3602.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "downtown",
+   "centre": [
+    39.7536,
+    -104.9996
+   ],
+   "settled": false,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      191.3,
+      385.5
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 191.1702819956616,
+      "cy": 385.26452157146304,
+      "px": 2766,
+      "box": [
+       180.7,
+       375.3,
+       21.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.658317509635385,
+      "bearing": 222.0010865422797,
+      "px": 488
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-downtown.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "suburb",
+   "centre": [
+    40.0163,
+    -105.2777
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      197.8,
+      461.9
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.4,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 197.5,
+      "cy": 461.6544840745633,
+      "px": 4542,
+      "box": [
+       183,
+       451.7,
+       29.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.319415432929603,
+      "bearing": 173.84648034458291,
+      "px": 488
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-suburb.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-20261214_A_A_1",
+   "centre": [
+    39.75419,
+    -104.99964
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "20261214_A_A_1",
+     "route": "A",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 221,
+     "tip": 1,
+     "tipOffY": -12.820531996053,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83688699360343,
+      "cy": 456.76297085998584,
+      "px": 2814,
+      "box": [
+       184.3,
+       446.7,
+       21.3,
+       20.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.654857526268694,
+      "bearing": 222.08056093656435,
+      "px": 488
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-vehicle-20261214_A_A_1.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-3624",
+   "centre": [
+    39.76986,
+    -104.78645
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3624",
+     "route": "ATA",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 0,
+     "tip": 1,
+     "tipOffY": -12.5,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.84395154947305,
+      "px": 4238,
+      "box": [
+       181.3,
+       446.7,
+       27.3,
+       20.7
+      ]
+     },
+     "pointer": {
+      "dist": 11.55438053798644,
+      "bearing": 359.2968951610085,
+      "px": 489
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-vehicle-3624.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6073",
+   "centre": [
+    39.78838,
+    -104.82784
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6073",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 118,
+     "drawnBearing": 123,
+     "tip": 1,
+     "tipOffY": -15.242132788440653,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.98674968071515,
+      "px": 4176,
+      "box": [
+       181.3,
+       447,
+       27.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 13.85835638280236,
+      "bearing": 122.80000700762298,
+      "px": 487
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-vehicle-6073.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6097",
+   "centre": [
+    39.74992,
+    -104.88699
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6097",
+     "route": "105",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 315,
+     "drawnBearing": 315,
+     "tip": 1,
+     "tipOffY": -15.742640687119286,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.66666666666666,
+      "cy": 456.9891311464676,
+      "px": 5091,
+      "box": [
+       178.7,
+       447,
+       32.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 14.894773690390279,
+      "bearing": 314.8232262685401,
+      "px": 477
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-vehicle-6097.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6307",
+   "centre": [
+    39.73604,
+    -104.80988
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6307",
+     "route": "153",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 2,
+     "drawnBearing": 2,
+     "tip": 1,
+     "tipOffY": -12.505790670838806,
+     "srcOffset": 0,
+     "inkOffset": 0.3,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.66666666666666,
+      "cy": 456.9891311464676,
+      "px": 5091,
+      "box": [
+       178.7,
+       447,
+       32.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.529620048359579,
+      "bearing": 0.8706174326975429,
+      "px": 489
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-vehicle-6307.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6329",
+   "centre": [
+    39.66605,
+    -104.84718
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6329",
+     "route": "121",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 358,
+     "drawnBearing": 174,
+     "tip": 1,
+     "tipOffY": -12.552328655853406,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.98781740789667,
+      "px": 4542,
+      "box": [
+       180.3,
+       447,
+       29.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.263482325359666,
+      "bearing": 174.94812021444022,
+      "px": 490
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-vehicle-6329.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-6547",
+   "centre": [
+    39.79555,
+    -104.75555
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "6547",
+     "route": "45",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 263,
+     "drawnBearing": 286,
+     "tip": 1,
+     "tipOffY": -15.815304496599872,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.98674968071515,
+      "px": 4176,
+      "box": [
+       181.3,
+       447,
+       27.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 14.896604139916338,
+      "bearing": 286.4240786388915,
+      "px": 486
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-vehicle-6547.png"
+  },
+  {
+   "mode": "go",
+   "zoom": 16,
+   "theme": "dark",
+   "area": "vehicle-3602",
+   "centre": [
+    40.01626,
+    -105.27767
+   ],
+   "settled": true,
+   "rows": [
+    {
+     "id": "3602",
+     "route": "AB1",
+     "layer": "live-go-tip",
+     "at": [
+      195,
+      457
+     ],
+     "feedBearing": 0,
+     "drawnBearing": 173,
+     "tip": 1,
+     "tipOffY": -12.57134334185906,
+     "srcOffset": 0,
+     "inkOffset": 0.2,
+     "shared": false,
+     "noBlob": false,
+     "bodyBlob": {
+      "cx": 194.83333333333334,
+      "cy": 456.98781740789667,
+      "px": 4542,
+      "box": [
+       180.3,
+       447,
+       29.3,
+       20.3
+      ]
+     },
+     "pointer": {
+      "dist": 11.281936123670766,
+      "bearing": 173.7110361854883,
+      "px": 489
+     }
+    }
+   ],
+   "blobs": 7,
+   "tips": 7,
+   "shot": "go-16-dark-vehicle-3602.png"
+  }
+ ],
+ "crops": [
+  "worst-1-live-z16-light-3602-0.4px.png",
+  "worst-2-live-z12-light-20261214_A_A_1-0.3px.png",
+  "worst-3-live-z12-light-3624-0.3px.png",
+  "worst-4-live-z12-light-6073-0.3px.png",
+  "worst-5-live-z12-light-6547-0.3px.png"
+ ]
+}
