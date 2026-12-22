@@ -1,0 +1,122 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "camera": "#14.5/39.7536/-105.0007",
+  "feed": "empty snapshot",
+  "states": [
+    {
+      "line": "No live vehicles right now. Next line starts 3:33am.",
+      "transit": 2248,
+      "statusBox": {
+        "x": 12,
+        "y": 124,
+        "w": 314,
+        "h": 34
+      },
+      "theme": "light",
+      "at": "2026-12-22T09:30:00Z",
+      "file": "live-empty-0230-light.png",
+      "errors": []
+    },
+    {
+      "line": "No live vehicles right now. Next line starts 3:33am.",
+      "transit": 2070,
+      "statusBox": {
+        "x": 12,
+        "y": 124,
+        "w": 314,
+        "h": 34
+      },
+      "theme": "dark",
+      "at": "2026-12-22T09:30:00Z",
+      "file": "live-empty-0230-dark.png",
+      "errors": []
+    },
+    {
+      "line": "No live vehicles right now. Next line starts 5:32am.",
+      "transit": 2252,
+      "statusBox": {
+        "x": 12,
+        "y": 124,
+        "w": 314,
+        "h": 34
+      },
+      "theme": "light",
+      "at": "2026-12-22T11:30:00Z",
+      "file": "live-empty-0430-light.png",
+      "errors": []
+    },
+    {
+      "line": "No live vehicles right now. Next line starts 5:32am.",
+      "transit": 2074,
+      "statusBox": {
+        "x": 12,
+        "y": 124,
+        "w": 314,
+        "h": 34
+      },
+      "theme": "dark",
+      "at": "2026-12-22T11:30:00Z",
+      "file": "live-empty-0430-dark.png",
+      "errors": []
+    },
+    {
+      "line": "No live vehicles right now. Next line starts 3:38am.",
+      "transit": 2248,
+      "statusBox": {
+        "x": 12,
+        "y": 124,
+        "w": 314,
+        "h": 34
+      },
+      "theme": "light",
+      "at": "2026-12-25T09:30:00Z",
+      "file": null,
+      "errors": []
+    },
+    {
+      "line": "No live vehicles right now. Next line starts 3:38am.",
+      "transit": 2070,
+      "statusBox": {
+        "x": 12,
+        "y": 124,
+        "w": 314,
+        "h": 34
+      },
+      "theme": "dark",
+      "at": "2026-12-25T09:30:00Z",
+      "file": null,
+      "errors": []
+    },
+    {
+      "line": "No live vehicles right now. Next line starts 5:30am.",
+      "transit": 2252,
+      "statusBox": {
+        "x": 12,
+        "y": 124,
+        "w": 314,
+        "h": 34
+      },
+      "theme": "light",
+      "at": "2026-12-25T11:30:00Z",
+      "file": null,
+      "errors": []
+    },
+    {
+      "line": "No live vehicles right now. Next line starts 5:30am.",
+      "transit": 2074,
+      "statusBox": {
+        "x": 12,
+        "y": 124,
+        "w": 314,
+        "h": 34
+      },
+      "theme": "dark",
+      "at": "2026-12-25T11:30:00Z",
+      "file": null,
+      "errors": []
+    }
+  ]
+}
