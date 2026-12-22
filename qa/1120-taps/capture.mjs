@@ -24,8 +24,8 @@ const browser = await chromium.launch({ headless: true, args: gl });
 const base = `http://127.0.0.1:${port}`;
 const fails = [];
 const spots = [
-  { name: 'civic-hall-z13', z: 13, lat: 39.74106, lon: -104.9868, layer: 'hall-2.5' },
-  { name: 'arapahoe-stop-z14', z: 14, lat: 39.75308, lon: -105.00055, layer: 'group-stop-3', stopName: '17th St & Arapahoe St' },
+  { name: 'civic-hall-z13', z: 13, lat: 39.74106, lon: -104.9868, layer: 'hall-' },
+  { name: 'arapahoe-stop-z14', z: 14, lat: 39.75308, lon: -105.00055, layer: 'group-stop-', stopName: '17th St & Arapahoe St' },
 ];
 for (const theme of ['light', 'dark']) {
   for (const spot of spots) {
@@ -40,7 +40,7 @@ for (const theme of ['light', 'dark']) {
     for (let tries = 0; tries < 30 && !at; tries++) {
       at = await page.evaluate(([layer, stopName]) => {
       const m = window.sheetsMap;
-      const f = m.queryRenderedFeatures({ layers: [layer] }).find((f) => !stopName || f.properties.name === stopName);
+      const f = m.queryRenderedFeatures().find((f) => f.layer.id.startsWith(layer) && !f.layer.id.startsWith(`${layer}edge`) && !f.layer.id.startsWith(`${layer}label`) && (!stopName || f.properties.name === stopName));
       if (!f) return null;
       const g = f.geometry;
       let c;
