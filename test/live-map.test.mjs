@@ -249,7 +249,7 @@ test('vehicle layers validate in both themes and carry every drawing threshold',
     assert.deepEqual(busHeadings.layout['icon-rotate'], ['case', ['has', 'dotHeading'], ['get', 'bearing'], 0]);
     assert.equal(busHeadings.layout['icon-rotation-alignment'], 'map');
     assert.equal(busHeadings.layout['icon-allow-overlap'], true, 'every vehicle stays at its reported position');
-    assert.equal(busHeadings.layout['icon-ignore-placement'], false, 'names can yield to the joined silhouette');
+    assert.equal(busHeadings.layout['icon-ignore-placement'], true, 'a vehicle never reserves name space; names draw over it (Chris 2026-12-11)');
     assert.equal(busHeadings.layout['text-field'], undefined);
     assert.deepEqual(busHeadings.paint['icon-opacity'], busDots.paint['icon-opacity'], 'heading dots are never additionally faded');
     assert.equal(layers.find((l) => l.id === 'live-bus-numbers'), undefined, 'a number lives in its capsule, not beside it');
