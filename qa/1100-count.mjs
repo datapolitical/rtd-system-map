@@ -162,14 +162,23 @@ try {
         const at = await session.page.evaluate(async ({ lat, lon, zoom, expectId }) => {
           const map = window.sheetsMap;
           const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-          location.hash = `#${zoom}/${lat}/${lon}`;
+          const target = `#${zoom}/${lat}/${lon}`;
+          location.hash = target;
           const t0 = performance.now();
+          let asked = t0;
           for (;;) {
             await frames();
             const c = map.getCenter();
             const there = Math.abs(map.getZoom() - zoom) < 0.01 && Math.abs(c.lat - lat) < 1e-4 && Math.abs(c.lng - lon) < 1e-4;
             if (there && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && map.loaded()) break;
-            if (performance.now() - t0 > 60000) break;
+            const now = performance.now();
+            if (now - t0 > 60000) break;
+            // The page's hashchange listener is attached after sheetsReady: a hash set in that
+            // first moment is lost. Ask again every two seconds until the view arrives.
+            if (now - asked > 2000) {
+              asked = now;
+              window.dispatchEvent(new HashChangeEvent('hashchange', { newURL: `${location.origin}${location.pathname}${target}` }));
+            }
             await new Promise((ok) => setTimeout(ok, 50));
           }
           await new Promise((ok) => { const t = setTimeout(ok, 4000); map.once('idle', () => { clearTimeout(t); ok(); }); map.triggerRepaint(); });
