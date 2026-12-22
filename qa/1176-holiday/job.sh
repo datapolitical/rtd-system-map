@@ -17,6 +17,7 @@ if ! curl -sf -o /dev/null "$BASE/"; then echo "server failed to start"; tail -4
 node qa/1176-holiday/capture.mjs --url "$BASE"
 RC=$?
 kill "$SERVER" 2>/dev/null
+rm -f server.log
 git add -A qa/1176-holiday/captures qa/1176-holiday/capture.mjs qa/1176-holiday/job.sh
 git -c user.name="mac-job" -c user.email="mac-job@localhost" commit -m "qa(1176): holiday and weekday captures, English and Spanish, both themes" || true
 exit "$RC"
