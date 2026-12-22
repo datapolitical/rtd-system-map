@@ -1,0 +1,14 @@
+serve /: WARNING stale tile stamp: #poster stamp names 24 archive files but public/tiles/archives.json lists 24; not on disk: ground-overview-824c4947abbe.pmtiles, ground-mid-4c13a6bc7ac8.pmtiles, ground-street-nw-3ac165de0d36.pmtiles and 21 more; not stamped: ground-overview-8675ae169b66.pmtiles, ground-mid-5941ce27898d.pmtiles, ground-street-nw-210addab78f6.pmtiles and 21 more; stripping data-archives/data-ranges/data-early so the page uses this build's archives.json
+serve /: WARNING stale tile stamp: #poster stamp names 24 archive files but public/tiles/archives.json lists 24; not on disk: ground-overview-824c4947abbe.pmtiles, ground-mid-4c13a6bc7ac8.pmtiles, ground-street-nw-3ac165de0d36.pmtiles and 21 more; not stamped: ground-overview-8675ae169b66.pmtiles, ground-mid-5941ce27898d.pmtiles, ground-street-nw-210addab78f6.pmtiles and 21 more; stripping data-archives/data-ranges/data-early so the page uses this build's archives.json
+serve /: WARNING stale tile stamp: #poster stamp names 24 archive files but public/tiles/archives.json lists 24; not on disk: ground-overview-824c4947abbe.pmtiles, ground-mid-4c13a6bc7ac8.pmtiles, ground-street-nw-3ac165de0d36.pmtiles and 21 more; not stamped: ground-overview-8675ae169b66.pmtiles, ground-mid-5941ce27898d.pmtiles, ground-street-nw-210addab78f6.pmtiles and 21 more; stripping data-archives/data-ranges/data-early so the page uses this build's archives.json
+interaction check, CPU x4, 583 recorded vehicles, theme: light
+  live    z14.5 frame gap p95 466.6 ms, worst 500.1 ms; long tasks 410 (ours 2, longest 419 ms); off-screen missing 0/47; moved in pan 583/583
+    dump live z14.5 pan2 +26324 ms: task 289 ms; first overlapping frame 37 ms ours, largest 37 ms (/js/sheets/first.js i)
+    dump live z14.5 zoomIn +5147 ms: task 372 ms; first overlapping frame 32 ms ours, largest 32 ms (/js/sheets/first.js i)
+  live refresh (message + timers, 2.5 s after a push): median 13.5 ms, p90 19.6 ms, max 20 ms, 4.2 redraws per update
+FAILED (3):
+  - live z14.5: pan2: 1 long task(s) from our scripts, longest 289 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live z14.5: zoomIn: 1 long task(s) from our scripts, longest 372 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live refresh: p90 19.6 ms of main-thread time in handlers and timers (budget 16 ms), median 13.5 ms
+result: /home/runner/work/rtd-system-map/rtd-system-map/qa/.scratch/1085/after-light.json
+EXIT:1

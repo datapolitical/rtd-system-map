@@ -1,0 +1,12 @@
+serve /: WARNING stale tile stamp: #poster stamp names 24 archive files but public/tiles/archives.json lists 24; not on disk: ground-overview-824c4947abbe.pmtiles, ground-mid-4c13a6bc7ac8.pmtiles, ground-street-nw-3ac165de0d36.pmtiles and 21 more; not stamped: ground-overview-8675ae169b66.pmtiles, ground-mid-5941ce27898d.pmtiles, ground-street-nw-210addab78f6.pmtiles and 21 more; stripping data-archives/data-ranges/data-early so the page uses this build's archives.json
+serve /: WARNING stale tile stamp: #poster stamp names 24 archive files but public/tiles/archives.json lists 24; not on disk: ground-overview-824c4947abbe.pmtiles, ground-mid-4c13a6bc7ac8.pmtiles, ground-street-nw-3ac165de0d36.pmtiles and 21 more; not stamped: ground-overview-8675ae169b66.pmtiles, ground-mid-5941ce27898d.pmtiles, ground-street-nw-210addab78f6.pmtiles and 21 more; stripping data-archives/data-ranges/data-early so the page uses this build's archives.json
+serve /: WARNING stale tile stamp: #poster stamp names 24 archive files but public/tiles/archives.json lists 24; not on disk: ground-overview-824c4947abbe.pmtiles, ground-mid-4c13a6bc7ac8.pmtiles, ground-street-nw-3ac165de0d36.pmtiles and 21 more; not stamped: ground-overview-8675ae169b66.pmtiles, ground-mid-5941ce27898d.pmtiles, ground-street-nw-210addab78f6.pmtiles and 21 more; stripping data-archives/data-ranges/data-early so the page uses this build's archives.json
+interaction check, CPU x4, 583 recorded vehicles, theme: dark
+  live    z14.5 frame gap p95 416.7 ms, worst 516.7 ms; long tasks 411 (ours 1, longest 392 ms); off-screen missing 0/47; moved in pan 583/583
+    dump live z14.5 zoomIn +4528 ms: task 321 ms; first overlapping frame 36 ms ours, largest 36 ms (/js/live.js run; /js/sheets/first.js i)
+  live refresh (message + timers, 2.5 s after a push): median 12.3 ms, p90 18.8 ms, max 18.8 ms, 4.1 redraws per update
+FAILED (2):
+  - live z14.5: zoomIn: 1 long task(s) from our scripts, longest 321 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live refresh: p90 18.8 ms of main-thread time in handlers and timers (budget 16 ms), median 12.3 ms
+result: /home/runner/work/rtd-system-map/rtd-system-map/qa/.scratch/1085/after-dark.json
+EXIT:1
