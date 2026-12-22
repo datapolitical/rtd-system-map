@@ -4584,12 +4584,12 @@ const boxesTouch = (a, b) => {
   }
   return true;
 };
+const boxSpan = (box) => {
+  const cs = labelCorners(box), xs = cs.map((p) => p[0]), ys = cs.map((p) => p[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+};
 const boxesGap = (a, b) => {
-  const span = (box) => {
-    const cs = labelCorners(box), xs = cs.map((p) => p[0]), ys = cs.map((p) => p[1]);
-    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  };
-  const [A, B] = [span(a), span(b)];
+  const [A, B] = [boxSpan(a), boxSpan(b)];
   return Math.hypot(Math.max(B[0] - A[2], 0, A[0] - B[2]), Math.max(B[1] - A[3], 0, A[1] - B[3]));
 };
 
@@ -4613,7 +4613,25 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
   const out = [];
   // Every route list set, with its screen box, so no two different lists sit nearer than
   // `gap` and no list lands on a station name (the page draws these labels at their places).
-  const placed = [];
+  // The set boxes in a screen grid, so a list is checked against the few near it, not all of them.
+  const CELL = 96;
+  const cellsOf = (box, pad = 0) => {
+    const [x0, y0, x1, y1] = boxSpan(box);
+    const out = [];
+    for (let gx = Math.floor((x0 - pad) / CELL); gx <= Math.floor((x1 + pad) / CELL); gx++)
+      for (let gy = Math.floor((y0 - pad) / CELL); gy <= Math.floor((y1 + pad) / CELL); gy++) out.push(`${gx},${gy}`);
+    return out;
+  };
+  const placedGrid = new Map();
+  const keepPlaced = (box, list) => {
+    const o = { box, list };
+    for (const k of cellsOf(box)) placedGrid.set(k, [...(placedGrid.get(k) ?? []), o]);
+  };
+  const nearPlaced = (box, pad) => {
+    const seen = new Set();
+    for (const k of cellsOf(box, pad)) for (const o of placedGrid.get(k) ?? []) seen.add(o);
+    return seen;
+  };
   // A route list reads at a glance up to this many numbers; a street carrying more is
   // lettered in pieces along it (place, below) instead of one wall of digits.
   const MAX_LIST = 6;
@@ -4656,7 +4674,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       const rowsFor = (list) => [1, 2].filter((r) => run.len >= width({ ...top, routes: list }, r));
       // One try at setting `list` in `rows` rows, as near `want` along the run as it fits.
       // True once it is set; every later try keeps off it (set, placed, glyphs below).
-      const attempt = (list, rows, want) => {
+      const attempt = (list, rows, want, most = Infinity) => {
         const label = { ...top, routes: list };
         const need = width(label, rows);
         // A little slack past the figures, so the page's own measure of them still fits.
@@ -4692,6 +4710,9 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           const along = (from, to) => { const xs = []; for (let x = from; x <= to + 1e-6; x += SIZES.labelSlide) xs.push(x); if (xs.at(-1) < to - 1e-6) xs.push(to); return xs; };
           const near = (xs) => xs.sort((x, y) => Math.abs(x - want) - Math.abs(y - want));
           tries.push(...near(blocks.flatMap((q) => along(q.from + span / 2, q.from + q.len - span / 2))), ...near(along(span / 2, run.len - span / 2)));
+          // A retry after the main pass keeps only the positions nearest where it wants to be:
+          // the whole run is thousands of tries and a short leftover gains little from the far ones.
+          if (tries.length > most) tries.length = most;
         }
         for (const mid of tries) {
           const at = run.at + mid;
@@ -4729,7 +4750,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
             box = measure(path, rows, list, need);
             if (avoid?.some((a) => boxesTouch(box, a))) { why ??= 'name'; continue; }
             if (gap > 0) {
-              const hit = placed.find((o) => (o.list === list ? boxesTouch(box, o.box) : boxesTouch(box, o.box) || boxesGap(box, o.box) < gap));
+              const hit = [...nearPlaced(box, gap)].find((o) => (o.list === list ? boxesTouch(box, o.box) : boxesTouch(box, o.box) || boxesGap(box, o.box) < gap));
               if (hit) { why ??= `box:${hit.list}`; continue; }
             }
           }
@@ -4744,7 +4765,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
             named.push({ at: here, tokens });
           }
           set.push({ at, span, need, list, runKey });
-          if (box) placed.push({ box, list });
+          if (box) keepPlaced(box, list);
           glyphs.push([at - span / 2, at + span / 2]);
           out.push({ path, rows, routes: list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), ...(split ? { full: whole.length } : {}), run: { path: run.path, pieces: run.pieces, mid } });
           return true;
@@ -4763,11 +4784,13 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       // all of them) is tried again in shorter pieces, down to one number: a route is left
       // nameless only where nothing fits it anywhere on its street.
       let left = split ? whole.filter((r) => !placedRoutes.has(r)) : [];
-      while (left.length) {
+      // A few short retries only: enough to pick up a blocked piece's routes beside the ones
+      // that placed, without sliding the whole run once per route of a long list.
+      for (let round = 0; left.length && round < 8; round++) {
         let took = 0;
         for (let take = Math.min(MAX_LIST, left.length); take >= 1 && !took; take--) {
           const list = left.slice(0, take).join(' ');
-          if (rowsFor(list).some((rows) => attempt(list, rows, run.len / 2))) took = take;
+          if (rowsFor(list).some((rows) => attempt(list, rows, run.len / 2, 240))) took = take;
         }
         if (took) { for (const t of left.slice(0, took)) placedRoutes.add(t); left = left.slice(took); }
         else left = left.slice(1);
