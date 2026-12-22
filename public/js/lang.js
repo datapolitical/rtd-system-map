@@ -294,6 +294,11 @@ export const spanishStrings = SPANISH;
 // Full sentences whose facts (a route, a stop, a number, a time) must survive the
 // translation. Each is anchored, and its captured facts are translated no further,
 // except a nested age or frequency that is itself interface wording.
+const MONTH_ES = { January: 'enero', February: 'febrero', March: 'marzo', April: 'abril', May: 'mayo', June: 'junio', July: 'julio', August: 'agosto', September: 'septiembre', October: 'octubre', November: 'noviembre', December: 'diciembre' };
+const dateEs = (text) => {
+  const m = /^([A-Za-z]+) (\d{1,2}), (\d{4})$/.exec(String(text));
+  return m ? `${m[2]} de ${MONTH_ES[m[1]] ?? m[1]} de ${m[3]}` : text;
+};
 const PATTERNS = [
   [/^Every (\d+) min now$/, (m) => `Cada ${m[1]} min ahora`],
   [/^Every (\d+) min or better$/, (m) => `Cada ${m[1]} min o menos`],
@@ -359,6 +364,7 @@ const PATTERNS = [
   [/^(\d{1,2}(?::\d{2})?(?:[ap]m)?) to (\d{1,2}(?::\d{2})?[ap]m)$/, (m) => `${m[1]} a ${m[2]}`],
   [/^First trip (.+), last (.+) on weekdays$/, (m) => `Primer viaje ${m[1]}, último ${m[2]} entre semana`],
   [/^No departures in the next (\d+) hours$/, (m) => `No hay salidas en las próximas ${m[1]} horas`],
+  [/^The schedule may be out of date: this map’s timetable runs through (.+)\. Check RTD’s site for current times\.?$/, (m) => `El horario puede estar desactualizado: el horario de este mapa llega hasta el ${dateEs(m[1])}. Consulta los horarios actuales en el sitio de RTD.`],
   [/^and (\d+) more (?:route|routes) in the next (\d+) hours$/, (m) => `y ${m[1]} ${Number(m[1]) === 1 ? 'ruta más' : 'rutas más'} en las próximas ${m[2]} horas`],
   [/^Next departures( · (.+))?, (live|scheduled)$/, (m) => `Próximas salidas${m[1] ? ` · ${m[2]}` : ''}, ${translateCore(m[3])}`],
   [/^(\d+) heading this way$/, (m) => `${m[1]} ${Number(m[1]) === 1 ? 'viene' : 'vienen'} hacia aquí`],

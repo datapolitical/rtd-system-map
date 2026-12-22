@@ -33,6 +33,7 @@ test('sentences with RTD numbers or names keep the facts', () => {
   assert.equal(translateString('es', 'Stop 12345'), 'Parada 12345');
   assert.equal(translateString('es', 'Bus stop 12345 · Eastbound'), 'Parada de autobús 12345 · Hacia el este');
   assert.equal(translateString('es', 'No departures in the next 3 hours'), 'No hay salidas en las próximas 3 horas');
+  assert.equal(translateString('es', 'The schedule may be out of date: this map’s timetable runs through March 27, 2027. Check RTD’s site for current times.'), 'El horario puede estar desactualizado: el horario de este mapa llega hasta el 27 de marzo de 2027. Consulta los horarios actuales en el sitio de RTD.');
   assert.equal(translateString('es', 'C Line, Union Station to Mineral, Every 15 min'), 'Línea C, Union Station a Mineral, Cada 15 min');
   assert.equal(translateString('es', 'Union Station to Mineral · Every 15 min'), 'Union Station a Mineral · Cada 15 min');
   assert.equal(translateString('es', 'weekdays, 9am to 3pm'), 'Entre semana, 9am a 3pm');
