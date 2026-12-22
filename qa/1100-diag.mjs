@@ -2,8 +2,8 @@
 // labels the carry audit calls unrecorded. Working material; not part of the fix.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { toPx } from './lib/sheets.mjs';
-import { carryFaults, overlapFaults, planReport } from './lib/lettering-plan.mjs';
+import { toPx } from '../scripts/lib/sheets.mjs';
+import { carryFaults, overlapFaults, planReport } from '../scripts/lib/lettering-plan.mjs';
 
 const dir = path.resolve('public/data');
 const stopsFile = JSON.parse(await readFile(path.join(dir, 'route-stops.geojson'), 'utf8'));

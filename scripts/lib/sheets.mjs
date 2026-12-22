@@ -339,6 +339,9 @@ export const SIZES = {
   // A list this close along one street to another list is read with it: if it leaves out routes
   // that one names, it says `+N` rather than read as the street's whole list.
   busLabelNear: 40,
+  // The clear screen space between two different route lists, and between a list and a station
+  // name (the measured minimum on the live map before #1100's split, and none may overlap).
+  busLabelGap: 17,
   // A list too long for its stretch in one row is stacked in two, this far apart (in ems).
   busRowHeight: 1.15,
   // A bus station's hall is drawn where it is at least this wide; a street that ends this near its wall ends on it.
@@ -4560,6 +4563,36 @@ export function through(streets) {
  * keyed the same way `labelRuns` keys its run (`inOrder` of its words), so a copy matches. */
 const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[\s,]+/).filter(Boolean)).join(' ');
 
+// A label's box as the page draws it, for the route-list gap and station-name checks below
+// (the same geometry qa/1100-count.mjs measures: a box `w` by `h` turned `angle` radians).
+const labelCorners = ({ x, y, w, h, angle }) => {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]
+    .map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]);
+};
+const boxAxis = (pts, [ax, ay]) => pts.map(([x, y]) => x * ax + y * ay);
+const boxesTouch = (a, b) => {
+  const [ca, cb] = [labelCorners(a), labelCorners(b)];
+  for (const pts of [ca, cb]) {
+    for (let i = 0; i < 4; i++) {
+      const [p, q] = [pts[i], pts[(i + 1) % 4]];
+      const ax = [-(q[1] - p[1]), q[0] - p[0]];
+      const [a0, a1] = [Math.min(...boxAxis(ca, ax)), Math.max(...boxAxis(ca, ax))];
+      const [b0, b1] = [Math.min(...boxAxis(cb, ax)), Math.max(...boxAxis(cb, ax))];
+      if (a1 <= b0 + 1e-9 || b1 <= a0 + 1e-9) return false;
+    }
+  }
+  return true;
+};
+const boxesGap = (a, b) => {
+  const span = (box) => {
+    const cs = labelCorners(box), xs = cs.map((p) => p[0]), ys = cs.map((p) => p[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+  const [A, B] = [span(a), span(b)];
+  return Math.hypot(Math.max(B[0] - A[2], 0, A[0] - B[2]), Math.max(B[1] - A[3], 0, A[1] - B[3]));
+};
+
 /**
  * Where streets carry their label, each a stretch of street for the label to run along. A
  * label is the street's whole list of routes, never part of one. Pieces that carry straight on
@@ -4576,8 +4609,11 @@ const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[
  * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
  * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, expand = null, clear = () => true, repeats = null, prior = null } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, expand = null, clear = () => true, repeats = null, prior = null, gap = 0, measure = null, avoid = null } = {}) {
   const out = [];
+  // Every route list set, with its screen box, so no two different lists sit nearer than
+  // `gap` and no list lands on a station name (the page draws these labels at their places).
+  const placed = [];
   // A route list reads at a glance up to this many numbers; a street carrying more is
   // lettered in pieces along it (place, below) instead of one wall of digits.
   const MAX_LIST = 6;
@@ -4654,7 +4690,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
         // nearest first, then anywhere along the run.
         const tries = snap == null ? [first] : [snap, first];
         if (slide || split) {
-          const along = (from, to) => { const xs = []; for (let x = from; x <= to + 1e-6; x += SIZES.labelSlide) xs.push(x); return xs; };
+          const along = (from, to) => { const xs = []; for (let x = from; x <= to + 1e-6; x += SIZES.labelSlide) xs.push(x); if (xs.at(-1) < to - 1e-6) xs.push(to); return xs; };
           const near = (xs) => xs.sort((x, y) => Math.abs(x - want) - Math.abs(y - want));
           tries.push(...near(blocks.flatMap((q) => along(q.from + span / 2, q.from + q.len - span / 2))), ...near(along(span / 2, run.len - span / 2)));
         }
@@ -4672,8 +4708,9 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
             if (String(covered ?? run.list).split(' ').some((r) => !seen.has(r))) continue;
           } else {
             const blocker = set.find((o) => (o.runKey === runKey
-              // Pieces of one street may sit closer than a repeat: their ink only must not touch.
-              ? Math.abs(o.at - at) < (o.span + span) / 2 + 6
+              // Pieces of one street may sit closer than a repeat: their boxes must not touch,
+              // and at least `gap` apart where the caller measures them.
+              ? Math.abs(o.at - at) < (o.need + need) / 2 + gap
               : Math.abs(o.at - at) < every));
             if (blocker) { why = `clash:${blocker.list}`; continue; }
           }
@@ -4686,6 +4723,17 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           if (rows > 1 && path.some((q) => toSegment(q, path[0], path.at(-1)).d > 2)) { why ??= 'bend'; continue; }
           if (!ok(path, rows, run)) { why ??= 'street'; continue; }
           if (coverage && !clear(path, rows)) { why ??= 'coverage-clear'; continue; }
+          // Measured on screen where the page will draw it: a list keeps off every station
+          // name and `gap` from every different list, whatever street each is on.
+          let box = null;
+          if (measure) {
+            box = measure(path, rows, list, need);
+            if (avoid?.some((a) => boxesTouch(box, a))) { why ??= 'name'; continue; }
+            if (gap > 0) {
+              const hit = placed.find((o) => (o.list === list ? boxesTouch(box, o.box) : boxesTouch(box, o.box) || boxesGap(box, o.box) < gap));
+              if (hit) { why ??= `box:${hit.list}`; continue; }
+            }
+          }
           // The same numbers do not repeat within sight of each other: where every route
           // this list names is already named by a label nearby, it is left off (repeats).
           if (repeats) {
@@ -4696,7 +4744,8 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
             if (tokens.length && tokens.filter((t) => near.has(t)).length / tokens.length >= (repeats.share ?? 1)) { why ??= 'repeat'; continue; }
             named.push({ at: here, tokens });
           }
-          set.push({ at, span, list, runKey });
+          set.push({ at, span, need, list, runKey });
+          if (box) placed.push({ box, list });
           glyphs.push([at - span / 2, at + span / 2]);
           out.push({ path, rows, routes: list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), ...(split ? { full: whole.length } : {}), run: { path: run.path, pieces: run.pieces, mid } });
           break;
@@ -4711,7 +4760,10 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       const short = out.length === before && shorter ? shorter(run.list) : run.list;
       if (short !== run.list) place({ ...run, list: short });
     };
-    for (const run of [...runs].sort((a, b) => b.len - a.len)) setRun(run);
+    // The list naming the most routes claims its place first: a short piece of a long list
+    // must not give way to a one-route run that can slide elsewhere (#1100).
+    const busier = (a, b) => b.list.split(' ').filter(Boolean).length - a.list.split(' ').filter(Boolean).length || b.len - a.len;
+    for (const run of [...runs].sort(busier)) setRun(run);
     // Where routes join and leave a street block by block (downtown's one-way pairs), no run of
     // one list may hold it. There a label runs on across runs and lists every route on the
     // stretch it is lettered along, grown from the longest unlabelled run a run at a time,
@@ -4748,7 +4800,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       }
       return false;
     };
-    for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
+    for (const seed of [...runs].sort(busier)) {
       if (set.some((o) => Math.abs(o.at - (seed.at + seed.len / 2)) < every)) continue;
       grownPlace(seed);
     }
@@ -4756,7 +4808,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     // homeless (#321): the spacing leaves it nowhere, though its own stretch may
     // carry its whole list clear of the neighbour's glyph. It is set grown, with
     // coverage (place, above), only after every spaced label is placed.
-    for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
+    for (const seed of [...runs].sort(busier)) {
       if (glyphs.some(([a, b]) => a < seed.at + seed.len && seed.at < b)) continue;
       if (!set.some((o) => Math.abs(o.at - (seed.at + seed.len / 2)) < every)) continue;
       grownPlace(seed, { coverage: true });
@@ -6093,10 +6145,25 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
     return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
   };
+  // Every station name as the page measures it: the text box and the chips beside it (the
+  // same reach `bx` writes for the plan and qa/1100-count.mjs checks). A route list keeps off it.
+  const nameChip = SIZES.nameLetter[sheet.id] + SIZES.nameLetterRim;
+  const nameBoxes = stationNames.filter((n) => !n.railAlt.length).map((n) => {
+    const boxes = [n.box, ...n.letters.map((b) => [b.at[0] - nameChip, b.at[1] - nameChip, b.at[0] + nameChip, b.at[1] + nameChip])];
+    const [x0, y0, x1, y1] = [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, angle: 0 };
+  });
+  // A route list's screen box where it is set: one row along the street's chord, two stacked
+  // centred on its stretch and turned as the street runs (style.js, bus-number / bus-stack).
+  const measure = (path, rows, text, need) => {
+    const [a, b] = [path[0], path.at(-1)];
+    const [x, y] = rows > 1 ? pointAlong(path, length(path) / 2) : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    return { x, y, w: need, h: rows * size * 1.15, angle: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+  };
   // The wider drawing's anchors for route lists and street names (#331), so a shared copy
   // keeps its place across the band edge. Null on the widest drawing, which has none.
   const listPrior = wider ? listPriors(wider, sheet.zoom) : null;
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows, own) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path) && !crossesStreet(path, rows, own), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows, own) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path) && !crossesStreet(path, rows, own), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior, slide: true, gap: SIZES.busLabelGap, measure, avoid: nameBoxes })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);
