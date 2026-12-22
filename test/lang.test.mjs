@@ -18,6 +18,8 @@ test('the interface is translated, data is not', () => {
   assert.equal(translateString('es', 'Key'), 'Clave');
   assert.equal(translateString('es', 'Network'), 'Red');
   assert.equal(translateString('es', 'Loading…'), 'Cargando…');
+  assert.equal(translateString('es', 'Train'), 'Tren');
+  assert.equal(translateString('es', 'Bus'), 'Autobús');
   assert.equal(translateString('es', 'Union Station'), 'Union Station');
   assert.equal(translateString('es', 'Mountain View Blvd'), 'Mountain View Blvd');
 });
