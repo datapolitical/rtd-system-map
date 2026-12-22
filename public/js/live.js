@@ -258,6 +258,18 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     setLivePhrases(Object.fromEntries([...nowTiers].map(([r, t]) => [r, nowPhrase(t)])));
   }
   const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
+  // The minute's tier restyle leaves the feed's path (#1086): it changes how often service comes once
+  // a minute, not where a vehicle is, so it runs in idle time instead of holding up the refresh. One
+  // queued restyle at a time; a refresh that arrives first still draws the vehicles.
+  let tiersQueued = false;
+  function queueTiers() {
+    if (tiersQueued) return;
+    tiersQueued = true;
+    const run = () => { tiersQueued = false; if (on) recomputeNow(); };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1000 });
+    else setTimeout(run, 0);
+  }
+
   let said = status.textContent;
   const feed = liveFeed(url.href, { changed: () => { if (on) refresh(); } });
   // One refresh, one redraw (#1086): while a refresh is being assembled its source
@@ -266,12 +278,23 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   // goes straight to the source, as before.
   let batch = null;
   const putData = (id, data) => { if (batch) batch.set(id, data); else map.getSource(id)?.setData(data); };
+  // In Go, from GO_FROM in, Live's own marks are hidden (goShape, fadeMarks): Go's markers carry
+  // every vehicle. Preparing and writing a source nobody draws would still cost a placement pass,
+  // so the write waits until the marks are shown again (leaving Go, or zooming back out).
+  const liveMarksShown = () => !goFaded || map.getZoom() < GO_FROM;
+  let positionsWritten = false; // this positions object is decorated and in the source
+  function writePositions() {
+    if (!positionsWritten) { if (routes && map.getSource('live-vehicles')) decorate(positions); positionsWritten = true; }
+    putData('live-vehicles', positions);
+  }
+  function flushPositions() { if (!positionsWritten && liveMarksShown()) writePositions(); }
   const draw = (data) => {
     positions = data;
+    positionsWritten = false;
     // getStyle serializes every layer, including Live's route expressions (#485).
     // Source readiness is all this path needs; install decorates pending data itself.
-    if (routes && map.getSource('live-vehicles')) decorate(data);
-    putData('live-vehicles', data);
+    // An empty collection always goes out (turning Live off clears the marks).
+    if (liveMarksShown() || !data.features.length) writePositions();
   };
 
   let reinstalled = false;
@@ -333,7 +356,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     nowDrawn = null; // its layers are new: the restyle is made again
     pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
     goVersion++; // and Go's markers name those images: Go draws them again at the refresh below
-    decorate(positions); map.getSource('live-vehicles')?.setData(positions);
+    decorate(positions); map.getSource('live-vehicles')?.setData(positions); positionsWritten = true;
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
     for (const layer of goLayers(goFaded)) if (!map.getLayer(layer.id)) map.addLayer(layer);
     // Drop stale per-drawing copies this install did not derive (e.g. a narrow `…-0` copy from
@@ -387,7 +410,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   function settleNow() {
     settleMarks(map, {
       positions, alertData, nameLayers: alertNames, trainsFrom: TRAINS_FROM, numbersFrom: NUMBERS_FROM, numbers: placeNumbers,
-      setVehicles: () => putData('live-vehicles', positions),
+      setVehicles: flushPositions,
       setAlerts: () => putData('live-alerts', alertData),
     });
   }
@@ -438,7 +461,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     batch = new Map();
     try {
       redraw(state.latest);
-      if (on && nowData && nowMinute !== clockIn(new Date(), nowData.index.tz).minutes) recomputeNow();
+      if (on && nowData && nowMinute !== clockIn(new Date(), nowData.index.tz).minutes) queueTiers();
       for (const fn of goHooks) fn();
       // Mid-pan the names are moving under the marks: keep that placement off the
       // gesture and let the idle step do it (#1085), so a feed update costs no more
@@ -518,7 +541,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   if (!controlled) button.addEventListener('click', toggle);
   map.on('zoom', () => { if (on) { guidance.moved(Date.now()); clearTimeout(rest); } });
   map.on('moveend', scheduleNumbers);
-  map.on('zoomend', () => { if (on) { guidance.moved(Date.now()); rest = setTimeout(refresh, REST_MS); } });
+  map.on('zoomend', () => { if (on) { guidance.moved(Date.now()); flushPositions(); rest = setTimeout(refresh, REST_MS); } });
   map.on('style.load', install);
   map.on('load', install);
   document.addEventListener('visibilitychange', () => { feed.pause(document.hidden); if (!document.hidden) { feed.check(); refresh(); } });
@@ -802,7 +825,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     // Step the network back (see quietMap): once when Go starts; install() does it again for new layers.
     quiet(on) { if (on) captureLiveNow(map); goQuiet = !!on; quietMap(); },
     // The vehicles not heading toward the rider stay as Live's small marks, faded.
-    fade(on) { goFaded = on; fadeMarks(); },
+    fade(on) { goFaded = on; fadeMarks(); if (!on) flushPositions(); },
   };
   // QA hooks ship only when the page is asked for them (?qa=1, the capture scripts);
   // a rider's page never exposes snapshot/treatment injection.
