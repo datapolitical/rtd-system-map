@@ -82,3 +82,34 @@ test('bakePlaces is a no-op without a plan or a place layer', () => {
   assert.equal(r.baked, 0);
   assert.equal(r.bytes, noPlace);
 });
+
+test('bakePlaces omits a moved place copy whose planned point is past MapLibre\'s allowed extent (#1122)', () => {
+  // OpenFreeMap places each place in the 3×3 tiles around it, carrying the
+  // point up to one tile past the tile edge (2×extent from the origin is
+  // MapLibre's limit, data/load_geometry.ts). A copy at y=8080 is inside that
+  // range; a plan moving its centre to y=8210 is not, and MapLibre would
+  // clamp it and log "Geometry exceeds allowed extent". Its own tile carries
+  // the same place in range, so the out-of-range copy is left out instead.
+  const far = [2048, 8080];
+  const moved = [2048, 8210];
+  assert.ok(far[1] <= 2 * EXTENT && moved[1] > 2 * EXTENT);
+  const bytes = Buffer.from(fromVectorTileJs({ layers: {
+    place: {
+      name: 'place', version: 2, extent: EXTENT, length: 2,
+      feature: (i) => [
+        { type: 1, id: 11, properties: { class: 'town', name: 'Sheridan', rank: 9 }, loadGeometry: () => [[{ x: far[0], y: far[1] }]] },
+        { type: 1, id: 12, properties: { class: 'city', name: 'Denver', rank: 1 }, loadGeometry: () => [[{ x: pt[0], y: pt[1] }]] },
+      ][i],
+    },
+  } }));
+  const movedPlan = { names: [
+    { cls: 'town', text: 'SHERIDAN', rank: 9, side: 'center', at: tilePointOf(moved, 14, EXTENT, tx, ty) },
+    { cls: 'city', text: 'DENVER', rank: 1, side: 'center', at: tilePointOf(pt, 14, EXTENT, tx, ty) },
+  ] };
+  const { bytes: out, baked } = bakePlaces(bytes, KEY, movedPlan);
+  const places = new VectorTile(new PbfReader(out)).layers.place;
+  assert.equal(baked, 1);
+  assert.equal(places.length, 1);
+  assert.equal(places.feature(0).properties.name, 'Denver');
+  assert.equal(places.feature(0).properties.place_moved, undefined);
+});

@@ -1,0 +1,1045 @@
+{
+  "size": "844x390",
+  "theme": "light",
+  "states": {
+    "opening": {
+      "vw": 844,
+      "vh": 390,
+      "items": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44,
+          "right": 392,
+          "bottom": 56,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 380,
+          "clientW": 380,
+          "overflowY": "visible"
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 201.5,
+          "h": 50,
+          "right": 213.5,
+          "bottom": 116,
+          "shown": true,
+          "scrollH": 50,
+          "clientH": 50,
+          "scrollW": 202,
+          "clientW": 202,
+          "overflowY": "visible"
+        },
+        "#steps": {
+          "x": 12,
+          "y": 318,
+          "w": 132,
+          "h": 44,
+          "right": 144,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 132,
+          "clientW": 132,
+          "overflowY": "visible"
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 196,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#key-toggle": {
+          "x": 704.6,
+          "y": 318,
+          "w": 75.4,
+          "h": 44,
+          "right": 780,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 75,
+          "clientW": 75,
+          "overflowY": "visible"
+        },
+        "#theme-toggle": {
+          "x": 788,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 832,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#credit": {
+          "x": 8,
+          "y": 365,
+          "w": 495.6,
+          "h": 17,
+          "right": 503.6,
+          "bottom": 382,
+          "shown": true,
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496,
+          "overflowY": "visible"
+        },
+        "#inview": {
+          "x": 11,
+          "y": 65,
+          "w": 1,
+          "h": 1,
+          "right": 12,
+          "bottom": 66,
+          "shown": true,
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1,
+          "overflowY": "hidden"
+        }
+      },
+      "overlaps": [],
+      "offscreen": [],
+      "clipped": [
+        {
+          "id": "#credit",
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496
+        },
+        {
+          "id": "#inview",
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1
+        }
+      ]
+    },
+    "whole": {
+      "vw": 844,
+      "vh": 390,
+      "items": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44,
+          "right": 392,
+          "bottom": 56,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 380,
+          "clientW": 380,
+          "overflowY": "visible"
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 201.5,
+          "h": 50,
+          "right": 213.5,
+          "bottom": 116,
+          "shown": true,
+          "scrollH": 50,
+          "clientH": 50,
+          "scrollW": 202,
+          "clientW": 202,
+          "overflowY": "visible"
+        },
+        "#steps": {
+          "x": 12,
+          "y": 318,
+          "w": 132,
+          "h": 44,
+          "right": 144,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 132,
+          "clientW": 132,
+          "overflowY": "visible"
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 196,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#key-toggle": {
+          "x": 704.6,
+          "y": 318,
+          "w": 75.4,
+          "h": 44,
+          "right": 780,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 75,
+          "clientW": 75,
+          "overflowY": "visible"
+        },
+        "#theme-toggle": {
+          "x": 788,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 832,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#credit": {
+          "x": 8,
+          "y": 365,
+          "w": 495.6,
+          "h": 17,
+          "right": 503.6,
+          "bottom": 382,
+          "shown": true,
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496,
+          "overflowY": "visible"
+        },
+        "#inview": {
+          "x": 11,
+          "y": 65,
+          "w": 1,
+          "h": 1,
+          "right": 12,
+          "bottom": 66,
+          "shown": true,
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1,
+          "overflowY": "hidden"
+        }
+      },
+      "overlaps": [],
+      "offscreen": [],
+      "clipped": [
+        {
+          "id": "#credit",
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496
+        },
+        {
+          "id": "#inview",
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1
+        }
+      ]
+    },
+    "search": {
+      "vw": 844,
+      "vh": 390,
+      "items": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44,
+          "right": 392,
+          "bottom": 56,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 380,
+          "clientW": 380,
+          "overflowY": "visible"
+        },
+        "#finder .pop": {
+          "x": 12,
+          "y": 62,
+          "w": 380,
+          "h": 257.6,
+          "right": 392,
+          "bottom": 319.6,
+          "shown": true,
+          "scrollH": 505,
+          "clientH": 258,
+          "scrollW": 380,
+          "clientW": 380,
+          "overflowY": "auto"
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 201.5,
+          "h": 50,
+          "right": 213.5,
+          "bottom": 116,
+          "shown": true,
+          "scrollH": 50,
+          "clientH": 50,
+          "scrollW": 202,
+          "clientW": 202,
+          "overflowY": "visible"
+        },
+        "#steps": {
+          "x": 12,
+          "y": 318,
+          "w": 132,
+          "h": 44,
+          "right": 144,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 132,
+          "clientW": 132,
+          "overflowY": "visible"
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 196,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#key-toggle": {
+          "x": 704.6,
+          "y": 318,
+          "w": 75.4,
+          "h": 44,
+          "right": 780,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 75,
+          "clientW": 75,
+          "overflowY": "visible"
+        },
+        "#theme-toggle": {
+          "x": 788,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 832,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#credit": {
+          "x": 8,
+          "y": 365,
+          "w": 495.6,
+          "h": 17,
+          "right": 503.6,
+          "bottom": 382,
+          "shown": true,
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496,
+          "overflowY": "visible"
+        },
+        "#inview": {
+          "x": 11,
+          "y": 65,
+          "w": 1,
+          "h": 1,
+          "right": 12,
+          "bottom": 66,
+          "shown": true,
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1,
+          "overflowY": "hidden"
+        }
+      },
+      "overlaps": [
+        {
+          "a": "#finder .pop",
+          "b": "#mode-control",
+          "w": 201.5,
+          "h": 50,
+          "dropdown": true
+        },
+        {
+          "a": "#finder .pop",
+          "b": "#steps",
+          "w": 132,
+          "h": 1.6,
+          "dropdown": true
+        },
+        {
+          "a": "#finder .pop",
+          "b": "#locate-wrap",
+          "w": 44,
+          "h": 1.6,
+          "dropdown": true
+        }
+      ],
+      "offscreen": [],
+      "clipped": [
+        {
+          "id": "#credit",
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496
+        },
+        {
+          "id": "#inview",
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1
+        }
+      ]
+    },
+    "card": {
+      "vw": 844,
+      "vh": 390,
+      "items": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44,
+          "right": 392,
+          "bottom": 56,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 380,
+          "clientW": 380,
+          "overflowY": "visible"
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 201.5,
+          "h": 50,
+          "right": 213.5,
+          "bottom": 116,
+          "shown": true,
+          "scrollH": 50,
+          "clientH": 50,
+          "scrollW": 202,
+          "clientW": 202,
+          "overflowY": "visible"
+        },
+        "#steps": {
+          "x": 12,
+          "y": 318,
+          "w": 132,
+          "h": 44,
+          "right": 144,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 132,
+          "clientW": 132,
+          "overflowY": "visible"
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 196,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#key-toggle": {
+          "x": 704.6,
+          "y": 318,
+          "w": 75.4,
+          "h": 44,
+          "right": 780,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 75,
+          "clientW": 75,
+          "overflowY": "visible"
+        },
+        "#theme-toggle": {
+          "x": 788,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 832,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#credit": {
+          "x": 8,
+          "y": 365,
+          "w": 495.6,
+          "h": 17,
+          "right": 503.6,
+          "bottom": 382,
+          "shown": true,
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496,
+          "overflowY": "visible"
+        },
+        "#card": {
+          "x": 12,
+          "y": 10,
+          "w": 402,
+          "h": 296,
+          "right": 414,
+          "bottom": 306,
+          "shown": true,
+          "scrollH": 1327,
+          "clientH": 296,
+          "scrollW": 402,
+          "clientW": 402,
+          "overflowY": "auto"
+        },
+        "#inview": {
+          "x": 11,
+          "y": 65,
+          "w": 1,
+          "h": 1,
+          "right": 12,
+          "bottom": 66,
+          "shown": true,
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1,
+          "overflowY": "hidden"
+        }
+      },
+      "overlaps": [
+        {
+          "a": "#finder .bar",
+          "b": "#card",
+          "w": 380,
+          "h": 44
+        },
+        {
+          "a": "#mode-control",
+          "b": "#card",
+          "w": 201.5,
+          "h": 50
+        }
+      ],
+      "offscreen": [],
+      "clipped": [
+        {
+          "id": "#credit",
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496
+        },
+        {
+          "id": "#inview",
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1
+        }
+      ]
+    },
+    "key": {
+      "vw": 844,
+      "vh": 390,
+      "items": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44,
+          "right": 392,
+          "bottom": 56,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 380,
+          "clientW": 380,
+          "overflowY": "visible"
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 201.5,
+          "h": 50,
+          "right": 213.5,
+          "bottom": 116,
+          "shown": true,
+          "scrollH": 50,
+          "clientH": 50,
+          "scrollW": 202,
+          "clientW": 202,
+          "overflowY": "visible"
+        },
+        "#steps": {
+          "x": 12,
+          "y": 318,
+          "w": 132,
+          "h": 44,
+          "right": 144,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 132,
+          "clientW": 132,
+          "overflowY": "visible"
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 196,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#key-toggle": {
+          "x": 704.6,
+          "y": 318,
+          "w": 75.4,
+          "h": 44,
+          "right": 780,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 75,
+          "clientW": 75,
+          "overflowY": "visible"
+        },
+        "#key-panel": {
+          "x": 12,
+          "y": 57.8,
+          "w": 448,
+          "h": 252.2,
+          "right": 460,
+          "bottom": 310,
+          "shown": true,
+          "scrollH": 1350,
+          "clientH": 252,
+          "scrollW": 448,
+          "clientW": 448,
+          "overflowY": "auto"
+        },
+        "#theme-toggle": {
+          "x": 788,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 832,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#credit": {
+          "x": 8,
+          "y": 365,
+          "w": 495.6,
+          "h": 17,
+          "right": 503.6,
+          "bottom": 382,
+          "shown": true,
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496,
+          "overflowY": "visible"
+        },
+        "#inview": {
+          "x": 11,
+          "y": 65,
+          "w": 1,
+          "h": 1,
+          "right": 12,
+          "bottom": 66,
+          "shown": true,
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1,
+          "overflowY": "hidden"
+        }
+      },
+      "overlaps": [
+        {
+          "a": "#mode-control",
+          "b": "#key-panel",
+          "w": 201.5,
+          "h": 50
+        }
+      ],
+      "offscreen": [],
+      "clipped": [
+        {
+          "id": "#credit",
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496
+        },
+        {
+          "id": "#inview",
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1
+        }
+      ]
+    },
+    "live": {
+      "vw": 844,
+      "vh": 390,
+      "items": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44,
+          "right": 392,
+          "bottom": 56,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 380,
+          "clientW": 380,
+          "overflowY": "visible"
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 262,
+          "h": 50,
+          "right": 274,
+          "bottom": 116,
+          "shown": true,
+          "scrollH": 50,
+          "clientH": 50,
+          "scrollW": 262,
+          "clientW": 262,
+          "overflowY": "visible"
+        },
+        "#steps": {
+          "x": 12,
+          "y": 318,
+          "w": 132,
+          "h": 44,
+          "right": 144,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 132,
+          "clientW": 132,
+          "overflowY": "visible"
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 196,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#key-toggle": {
+          "x": 704.6,
+          "y": 318,
+          "w": 75.4,
+          "h": 44,
+          "right": 780,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 75,
+          "clientW": 75,
+          "overflowY": "visible"
+        },
+        "#theme-toggle": {
+          "x": 788,
+          "y": 318,
+          "w": 44,
+          "h": 44,
+          "right": 832,
+          "bottom": 362,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#credit": {
+          "x": 8,
+          "y": 365,
+          "w": 495.6,
+          "h": 17,
+          "right": 503.6,
+          "bottom": 382,
+          "shown": true,
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496,
+          "overflowY": "visible"
+        },
+        "#inview": {
+          "x": 11,
+          "y": 65,
+          "w": 1,
+          "h": 1,
+          "right": 12,
+          "bottom": 66,
+          "shown": true,
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1,
+          "overflowY": "hidden"
+        }
+      },
+      "overlaps": [],
+      "offscreen": [],
+      "clipped": [
+        {
+          "id": "#credit",
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496
+        },
+        {
+          "id": "#inview",
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1
+        }
+      ]
+    },
+    "go": {
+      "vw": 844,
+      "vh": 390,
+      "items": {
+        "#finder .bar": {
+          "x": 788,
+          "y": 12,
+          "w": 44,
+          "h": 44,
+          "right": 832,
+          "bottom": 56,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 12,
+          "w": 262,
+          "h": 50,
+          "right": 274,
+          "bottom": 62,
+          "shown": true,
+          "scrollH": 50,
+          "clientH": 50,
+          "scrollW": 262,
+          "clientW": 262,
+          "overflowY": "visible"
+        },
+        "#go-line": {
+          "x": 12,
+          "y": 70,
+          "w": 420,
+          "h": 16,
+          "right": 432,
+          "bottom": 86,
+          "shown": true,
+          "scrollH": 34,
+          "clientH": 16,
+          "scrollW": 420,
+          "clientW": 420,
+          "overflowY": "hidden"
+        },
+        "#locate-wrap": {
+          "x": 12,
+          "y": 168,
+          "w": 44,
+          "h": 44,
+          "right": 56,
+          "bottom": 212,
+          "shown": true,
+          "scrollH": 44,
+          "clientH": 44,
+          "scrollW": 44,
+          "clientW": 44,
+          "overflowY": "visible"
+        },
+        "#locate-status": {
+          "x": 12,
+          "y": 172.5,
+          "w": 321.5,
+          "h": 31.5,
+          "right": 333.5,
+          "bottom": 204,
+          "shown": true,
+          "scrollH": 32,
+          "clientH": 32,
+          "scrollW": 321,
+          "clientW": 321,
+          "overflowY": "visible"
+        },
+        "#credit": {
+          "x": 8,
+          "y": 365,
+          "w": 495.6,
+          "h": 17,
+          "right": 503.6,
+          "bottom": 382,
+          "shown": true,
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496,
+          "overflowY": "visible"
+        },
+        "#inview": {
+          "x": 11,
+          "y": 65,
+          "w": 1,
+          "h": 1,
+          "right": 12,
+          "bottom": 66,
+          "shown": true,
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1,
+          "overflowY": "hidden"
+        }
+      },
+      "overlaps": [
+        {
+          "a": "#locate-wrap",
+          "b": "#locate-status",
+          "w": 44,
+          "h": 31.5
+        }
+      ],
+      "offscreen": [],
+      "clipped": [
+        {
+          "id": "#go-line",
+          "scrollH": 34,
+          "clientH": 16,
+          "scrollW": 420,
+          "clientW": 420
+        },
+        {
+          "id": "#credit",
+          "scrollH": 21,
+          "clientH": 17,
+          "scrollW": 496,
+          "clientW": 496
+        },
+        {
+          "id": "#inview",
+          "scrollH": 17,
+          "clientH": 1,
+          "scrollW": 117,
+          "clientW": 1
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "liveMode": true,
+  "goMode": true
+}

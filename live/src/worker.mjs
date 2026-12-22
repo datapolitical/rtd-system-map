@@ -76,6 +76,11 @@ export class LiveRoom extends DurableObject {
     return { inferred: this._inferred, known: this._inferred.known, delays: this._delays, freeRide: this._freeRide, uncertain: [...(uncertain ?? []), ...(this._noTripUncertain ?? [])] };
   }
 
+  // What the FreeRide tracker needs to answer for a bus guessed to be a FreeRide (derived.mjs): the guesses, and the schedule's window for a trip.
+  freeRideGuesses() {
+    return { guesses: this._inferred, window: (tripId) => this.inferenceService.tripWindow(tripId) };
+  }
+
   // TripUpdate, decoded, read at most every 15 s and shared by the delays and route inference.
   async tripUpdateFeed() {
     if (this._tuFeed && Date.now() - this._tuFeed.read < 15_000) return this._tuFeed.feed;
@@ -189,6 +194,7 @@ export class LiveRoom extends DurableObject {
         const rows = [...(state.vehicles?.list ?? []), ...noTrip];
         this._freeRide = this.freeRideTracker.update(rows);
         await this.refreshDerived(rows, this.bundle(state.vehicles?.uncertain).uncertain, 3_000);
+        this._freeRide = this.freeRideTracker.update(rows, Date.now(), this.freeRideGuesses()); // now the guessed FreeRides can be answered
       }
       text = JSON.stringify({ ...message(annotateRows(withVehicles(state, noTrip), this.bundle(state.vehicles?.uncertain)), 'snapshot'), ...this.routesField() });
     } else text = JSON.stringify(message(state, 'snapshot'));
@@ -323,7 +329,7 @@ export class LiveRoom extends DurableObject {
     // Deltas only (#544): changed vehicles + changed alerts. A full snapshot
     // every 30 seqs (and on connect) bounds any drift; a seq gap resyncs too.
     const allRows = [...(next.vehicles?.list ?? []), ...nextNoTrip];
-    this._freeRide = this.freeRideTracker.update(allRows);
+    this._freeRide = this.freeRideTracker.update(allRows, Date.now(), this.freeRideGuesses());
     const bundle = this.bundle(next.vehicles?.uncertain), sentBundle = { ...this._sentBundle, uncertain: state.vehicles?.uncertain };
     if (next.seq !== state.seq) this._sentBundle = bundle; // a tick carries no rows: the baseline stays what the sockets last got
     let annotated = null;

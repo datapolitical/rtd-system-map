@@ -112,6 +112,10 @@ function toXY(lat, lng) {
   return [(lng - LON0) * KX, (lat - LAT0) * KY];
 }
 
+function fromXY(x, y) {
+  return { lat: y / KY + LAT0, lng: x / KX + LON0 };
+}
+
 /** Decode the JSON written by scripts/trip-inference-index.mjs. */
 export function prepareInferenceIndex(raw) {
   if (!raw || raw.version !== 1 || !raw.shapes || !raw.trips || !raw.profiles) return null;
@@ -208,6 +212,18 @@ function activeTrips(index, nowMs) {
   }
   index.activeCache = { key, byShape, byTrip };
   return index.activeCache;
+}
+
+/**
+ * When `tripId` runs on its service day and where it begins and ends, from the index alone: { startMs, endMs,
+ * start: {lat, lng}, end: {lat, lng} } (the first and last points of the trip's shape), or null when the
+ * trip is not in the index or not in service around `nowMs`.
+ */
+export function tripWindow(index, tripId, nowMs) {
+  const active = activeTrips(index, nowMs).byTrip.get(String(tripId));
+  const shape = active && index.shapes.get(active.trip.shapeId);
+  if (!shape) return null;
+  return { startMs: active.startMs, endMs: active.endMs, start: fromXY(shape.xs[0], shape.ys[0]), end: fromXY(shape.xs[shape.n - 1], shape.ys[shape.n - 1]) };
 }
 
 // Distance from (x, y) to segment k of a shape, with the position along it.

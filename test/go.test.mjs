@@ -120,6 +120,18 @@ test('the list names no arrivals while positions are not current: frozen buses a
   assert.match(goList({ order, from: 'rider', live: { state: 'stale', age: 240 } }).title, /4 min ago/);
 });
 
+test('a feed that dropped after a snapshot stops the count at once, with Live’s words (#1142)', () => {
+  const dropped = { state: 'trouble', age: 30 };
+  const line = goLine({ from: 'rider', heading: 14, alerts: 4, live: dropped });
+  assert.equal(line, 'Around you · Live positions aren’t loading. Showing the last positions');
+  assert.doesNotMatch(line, /heading this way|alerts nearby/);
+  const order = [bubbles({ vehicles: [veh('v1', '10', north(300), 180)], origin: here, predictions: null, nowS: 5 })[0]];
+  const view = goList({ order, from: 'rider', alerts: 4, live: dropped });
+  assert.deepEqual(view.rows, [], 'frozen buses make no rows');
+  assert.match(view.title, /aren’t loading\. Showing the last positions/);
+  assert.doesNotMatch(view.title, /heading this way|Nothing is heading/);
+});
+
 test('markers carry the not-current flag the map fades them by (#1019)', () => {
   const [b] = bubbles({ vehicles: [veh('v1', '15L', north(600), 180)], origin: here, predictions: null, nowS: 5 });
   assert.equal(bubbleData([b]).features[0].properties.stale, false);

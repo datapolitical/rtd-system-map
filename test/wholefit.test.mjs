@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { wholeFit, frameEdges, roomFrom, WHOLE_SIDE, WHOLE_PAD } from '../public/js/sheets/fit.js';
+import { wholeFit, frameEdges, roomFrom, openingZoomFor, WHOLE_SIDE, WHOLE_PAD } from '../public/js/sheets/fit.js';
 import { withServedStops } from '../scripts/lib/sheets.mjs';
 
 const file = new URL('../public/data/sheets.json', import.meta.url);
@@ -72,11 +72,39 @@ test('withServedStops widens only north and south, and only to stops inside the 
 test('the check and the page frame from one source', () => {
   const box = { top: 0, bottom: 800, width: 400, height: 800 };
   const room = roomFrom(box, { bottom: 100 }, { top: 700 });
-  assert.deepEqual(room, { width: 400, height: 800, top: 100, bottom: 100, side: WHOLE_SIDE, pad: WHOLE_PAD });
+  assert.deepEqual(room, { width: 400, height: 800, top: 100, bottom: 100, side: WHOLE_SIDE, pad: WHOLE_PAD, left: WHOLE_SIDE, right: WHOLE_SIDE });
   const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
   const check = fs.readFileSync(new URL('../qa/wholecheck.mjs', import.meta.url), 'utf8');
   assert.match(main, /roomFrom\(/);
   assert.match(check, /roomFrom\(/);
+});
+
+test('an open Key panel narrows the room from the left, and wholeFit keeps the frame right of it', opts, () => {
+  const box = { top: 0, left: 0, bottom: 768, width: 1024, height: 768 };
+  const closed = roomFrom(box, { bottom: 100 }, { top: 700 });
+  const open = roomFrom(box, { bottom: 100 }, { top: 700 }, { right: 460 });
+  assert.equal(closed.left, WHOLE_SIDE);
+  assert.equal(open.left, 460 + WHOLE_PAD);
+  assert.equal(open.right, WHOLE_SIDE);
+  const { zoom } = wholeFit(frame, open);
+  const [w, , e] = frame;
+  const wide = ((e - w) / 360) * 512 * 2 ** zoom;
+  const leftEdge = open.left + (open.width - open.left - open.right - wide) / 2;
+  assert.ok(leftEdge >= 460, `frame left edge ${leftEdge} clears the panel's ${460}`);
+});
+
+test('the opening zoom is the base until a short screen would cut the southern end, then it is wider', () => {
+  const south = 39.52, centre = 39.746, base = 10.25;
+  assert.equal(openingZoomFor({ height: 1080, bottom: 92 }, south, centre, base) <= base, true);
+  const tall = openingZoomFor({ height: 2000, bottom: 92 }, south, centre, base);
+  assert.equal(tall, base, 'a tall screen keeps the opening zoom');
+  const short = openingZoomFor({ height: 600, bottom: 92 }, south, centre, base);
+  assert.ok(short < base, `a short screen fits the south end (${short})`);
+  // The fitted zoom puts the south end just above the bottom controls.
+  const y = (lat) => 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
+  const at = 300 + (y(south) - y(centre)) * 512 * 2 ** short;
+  assert.ok(Math.abs(at - (600 - 92 - WHOLE_PAD)) < 0.01, `south end at ${at}, above the controls`);
+  assert.equal(openingZoomFor({ height: 600, bottom: 92 }, 40.5, centre, base), base, 'a south end already above the middle does not zoom out');
 });
 
 test('a taller screen fits the district closer; bars on it fit it farther out', opts, () => {

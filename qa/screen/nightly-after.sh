@@ -15,7 +15,13 @@ store="${RTD_SCREEN_STORE:-$HOME/rtd-screen/findings.json}"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 git --git-dir="$RTD_MAC_RESULTS" archive "refs/heads/$branch" nightly-results | tar -x -C "$work"
 out="$HOME/rtd-screen/last"; mkdir -p "$out"
-line="$(node "$(dirname "$0")/findings-list.mjs" --input "$work/nightly-results/nightly.json" --store "$store" --out "$out")"
+# The store lives here, not on the Mac, so re-summarise the collected pack with it before listing:
+# summary.json then counts quiet groups apart from new ones (#1179). Fall back to the pack as made.
+pack="$work/nightly-results"
+if node "$(dirname "$0")/nightly.mjs" --from-pack "$work/nightly-results" --store "$store" --out "$out/nightly" >"$out/nightly.log" 2>&1; then
+  pack="$out/nightly"
+fi
+line="$(node "$(dirname "$0")/findings-list.mjs" --input "$pack/nightly.json" --store "$store" --out "$out")"
 rm -rf "$out/crops"; cp -R "$work/nightly-results/crops" "$out/" 2>/dev/null || true
 echo "$line"
 case "$line" in

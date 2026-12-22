@@ -91,14 +91,86 @@ export function targetFromHeadsign(headsign) {
   return text.includes('union') ? 'union' : text.includes('civic') ? 'civic' : null;
 }
 
-/** Keeps each FREE vehicle's recent positions in the object. `update(rows, now)` -> Map id -> "union"|"civic". */
+// A bus RTD sends with no route can be guessed to be a FreeRide (infer-run.mjs, columns 14-16), and the guessed
+// trip's headsign alone is not trusted: a bus that has finished that trip and sits at a terminal can only leave
+// toward the other end. So for those rows the tracker answers in this order, and answers nothing when none holds:
+//   1. recent real movement: the same rule as above (25 m closer to one end, 10 m more than to the other, at
+//      most the last six positions), measured against the guessed trip's own two terminals, over the positions
+//      since the bus last paused for a minute, and only while the position is still changing;
+//   2. at a terminal: the other end, once the guessed trip should be over, or the bus has sat there; while the
+//      trip is under way and the bus is still arriving, the end it is arriving at;
+//   3. mid-street with no movement yet: the guessed trip's headsign, only if the schedule says that trip is under way.
+// Terminals are the first and last points of the guessed trip's shape (every FreeRide trip shares them, so nothing
+// about the route is written into the code). RTD's FreeRide stops lie up to 52 m from those points and the
+// nearest ordinary stop on the street is 125 m from the Civic end, so a bus within 90 m is at the terminal.
+export const GUESS_TERMINAL_RADIUS_M = 90;
+const GUESS_RECENT_MS = 60_000; // movement counts only while the position changed this recently; a longer pause ends the run
+const GUESS_SIT_MS = 60_000; // resting this long (within GUESS_REST_M) is "has sat there"
+const GUESS_REST_M = 15; // GPS jitter smaller than this is not movement
+
+const otherEnd = (end) => (end === 'union' ? 'civic' : 'union');
+
+function movementTarget(samples, ends) {
+  if (samples.length < 2) return null;
+  const first = samples[0], last = samples.at(-1);
+  const union = metres(first, ends.union) - metres(last, ends.union);
+  const civic = metres(first, ends.civic) - metres(last, ends.civic);
+  return Math.max(union, civic) >= 25 && Math.abs(union - civic) >= 10 ? (union > civic ? 'union' : 'civic') : null;
+}
+
+/** The end a guessed FreeRide heads for ("union" | "civic"), or null. See the order above. `state` is the bus's history. */
+function guessedTarget(state, guess, window, now) {
+  const headsignEnd = targetFromHeadsign(guess[1]);
+  const trip = window?.(guess[2]?.tripId);
+  if (!headsignEnd || !trip) return null;
+  const ends = { [headsignEnd]: trip.end, [otherEnd(headsignEnd)]: trip.start };
+  const here = state.samples.at(-1);
+  if (now - here.at < GUESS_RECENT_MS) {
+    const moved = movementTarget(state.samples, ends);
+    if (moved) return moved;
+  }
+  const started = now >= trip.startMs, over = now > trip.endMs;
+  const at = ['union', 'civic'].find((end) => metres(here, ends[end]) <= GUESS_TERMINAL_RADIUS_M);
+  if (at) {
+    const sat = now - state.rest.at >= GUESS_SIT_MS;
+    return at === headsignEnd && started && !over && !sat ? at : otherEnd(at);
+  }
+  return started && !over ? headsignEnd : null;
+}
+
+/**
+ * Keeps each FREE vehicle's recent positions in the object. `update(rows, now, { guesses, window })` -> Map id -> "union"|"civic".
+ * `guesses` is the inference's answer (id -> [route, headsign, evidence, trip the row had]) and `window(tripId)`
+ * the schedule's { startMs, endMs, start, end } for a trip: with them a row that has no route and is guessed to be
+ * a FREE gets an answer too (see guessedTarget). Rows with RTD's own FREE route are worked out as they always were.
+ */
 export function makeFreeRideTracker() {
-  const history = new Map();
+  const history = new Map(), guessed = new Map();
   return {
-    update(rows, now = Date.now()) {
-      const targets = new Map(), seen = new Set();
+    update(rows, now = Date.now(), { guesses = null, window = null } = {}) {
+      const targets = new Map(), seen = new Set(), seenGuess = new Set(), guessing = guesses?.size > 0;
       for (const row of rows) {
-        if (row[1] !== 'FREE') continue;
+        if (row[1] !== 'FREE') {
+          const guess = guessing && !row[1] && guesses.get(String(row[0]));
+          if (!guess || guess[0] !== 'FREE' || (row[2] ?? null) !== (guess[3] ?? null) || !Number.isFinite(row[5]) || !Number.isFinite(row[4])) continue;
+          const id = String(row[0]);
+          seenGuess.add(id);
+          const here = { lat: row[5], lng: row[4] };
+          const state = guessed.get(id) ?? { samples: [], rest: { at: now, ...here }, seenAt: now };
+          state.seenAt = now;
+          const last = state.samples.at(-1);
+          if (!last || last.lat !== here.lat || last.lng !== here.lng) {
+            // A pause of a minute or more ends the run: the positions since it are the movement, from where it rested.
+            if (last && now - last.at >= GUESS_RECENT_MS) state.samples = [last];
+            state.samples.push({ at: now, ...here });
+            if (state.samples.length > HISTORY_LIMIT) state.samples.shift();
+          }
+          if (metres(state.rest, here) >= GUESS_REST_M) state.rest = { at: now, ...here };
+          guessed.set(id, state);
+          const target = guessedTarget(state, guess, window, now);
+          if (target) targets.set(id, target);
+          continue;
+        }
         const id = String(row[0]);
         seen.add(id);
         const state = history.get(id) ?? { samples: [], target: null };
@@ -120,6 +192,7 @@ export function makeFreeRideTracker() {
         if (state.target) targets.set(id, state.target);
       }
       for (const [id, state] of history) if (!seen.has(id) && now - (state.samples.at(-1)?.at ?? 0) > HISTORY_TTL_MS) history.delete(id);
+      for (const [id, state] of guessed) if (!seenGuess.has(id) && now - state.seenAt > HISTORY_TTL_MS) guessed.delete(id);
       return targets;
     },
   };

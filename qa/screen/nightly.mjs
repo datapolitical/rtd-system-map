@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { badness } from './collect.mjs';
 import { SQUARED } from './decision-kinds.mjs';
+import { quietEntry } from './findings-list.mjs';
 import { NIGHTLY } from './nightly-config.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -31,8 +32,10 @@ const familyOf = (f) => f.family ?? 'browser';
 /**
  * Findings (faults only) into groups. Pure: the order of the input does not change a key or a group.
  * `baselineKeys`: the instance keys of the baseline; a group is baselined when any of its instances is in it.
+ * `store`: the findings list (findings-list.mjs), when the run has one; a group it holds quiet is marked
+ * `quiet`, with the store's reason, so the summary does not count it as new again.
  */
-export function groupFindings(findings, { baselineKeys = new Set() } = {}) {
+export function groupFindings(findings, { baselineKeys = new Set(), store = null } = {}) {
   const by = new Map();
   for (const f of findings) {
     if (f.severity !== 'fault') continue;
@@ -51,7 +54,7 @@ export function groupFindings(findings, { baselineKeys = new Set() } = {}) {
       if (!places.has(p)) places.set(p, { drawing: f.drawing ?? null, zoom: v.zoom ?? null, lat: v.lat ?? null, lon: v.lon ?? null });
     }
     const placeList = [...places.values()].sort((a, b) => String(a.drawing).localeCompare(String(b.drawing)) || (a.zoom ?? 0) - (b.zoom ?? 0) || (a.lat ?? 0) - (b.lat ?? 0));
-    groups.push({
+    const g = {
       key, id: hashOf(key), kind: worst.kind, rule: worst.sub ?? worst.rule ?? null, target: worst.target ?? null, family: familyOf(worst),
       count: list.reduce((n, f) => n + (f.count ?? 1), 0),
       drawings: [...new Set(list.map((f) => f.drawing).filter((d) => d != null))].sort((a, b) => Number(a) - Number(b) || String(a).localeCompare(String(b))),
@@ -61,9 +64,34 @@ export function groupFindings(findings, { baselineKeys = new Set() } = {}) {
       worst: { drawing: worst.drawing ?? null, theme: worst.theme ?? worst.themes?.[0] ?? null, view: worst.view ?? null, link: worst.link ?? null, level: worst.level ?? null, text: worst.text ?? '', measure: worst.measure ?? {}, threshold: worst.threshold ?? {}, crop: worst.crop ?? null },
       decision: { outcome: row?.outcome ?? null, decisions: worst.decisions ?? row?.decisions ?? [], cite: row?.outcome === 'breaks' ? row.cite : null },
       baselined: list.some((f) => baselineKeys.has(f.key)),
-    });
+    };
+    const q = quietEntry(store, g);
+    g.quiet = Boolean(q);
+    if (q?.reason) g.quietReason = q.reason;
+    groups.push(g);
   }
   return groups.sort((a, b) => a.key.localeCompare(b.key));
+}
+
+/** Mark each group quiet when the findings store holds a quiet entry for it, and keep the store's reason. */
+export function markQuiet(groups, store) {
+  for (const g of groups) {
+    const q = quietEntry(store, g);
+    g.quiet = Boolean(q);
+    if (q?.reason) g.quietReason = q.reason;
+  }
+  return groups;
+}
+
+/** The pack's counts: groups, those in the baseline, those the store holds quiet, and new ones (neither). */
+export function groupCounts(groups) {
+  return {
+    groups: groups.length,
+    baselined: groups.filter((g) => g.baselined).length,
+    quiet: groups.filter((g) => g.quiet).length,
+    notBaselined: groups.filter((g) => !g.baselined && !g.quiet).length,
+    instances: groups.reduce((n, g) => n + g.count, 0),
+  };
 }
 
 /** The most memory this process and everything it started held at once, in MB (sampled every 2 s from `ps`; Linux and macOS). */
@@ -168,26 +196,43 @@ export async function main(argv) {
   await mkdir(out, { recursive: true });
   const t0 = Date.now();
   const baselineKeys = new Set(existsSync(BASELINE_DATA) ? (await readJson(BASELINE_DATA)).keys : []);
-  const mem = await withPeakMemory(async () => {
-    const data = argv.includes('--skip-data') ? { status: 'skipped', findings: [], families: {} } : await dataStep({ site, out: path.join(out, 'data'), from: arg('--from-data') });
-    const browser = argv.includes('--skip-browser') ? { status: 'skipped', findings: [] } : await browserStep({ site, out: path.join(out, 'browser'), from: arg('--from-browser') });
-    return { data, browser };
-  });
-  const { data, browser } = mem.value;
-  const findings = [...data.findings, ...browser.findings];
-  const groups = groupFindings(findings, { baselineKeys });
+  // The findings list, when this machine has it: a group quieted there is marked quiet, not new again.
+  const storeFile = arg('--store') ?? process.env.RTD_SCREEN_STORE ?? null;
+  const store = storeFile && existsSync(storeFile) ? await readJson(storeFile) : null;
+  // --from-pack DIR re-summarises a pack already made (nightly.json and its crops) with this store, no checks run.
+  const packDir = arg('--from-pack') ? path.resolve(arg('--from-pack')) : null;
+  if (packDir && path.join(out, 'pack') === packDir) throw new Error('--out would write over the pack it reads; choose another --out');
+  const baseDoc = packDir ? await readJson(path.join(packDir, 'nightly.json')) : null;
+  let data, browser, groups, peakMB = null;
+  if (baseDoc) {
+    groups = markQuiet(baseDoc.groups.map((g) => ({ ...g })), store);
+    data = { status: 'skipped', findings: [], families: {} };
+    browser = { status: 'skipped', findings: [] };
+  } else {
+    const mem = await withPeakMemory(async () => {
+      const data = argv.includes('--skip-data') ? { status: 'skipped', findings: [], families: {} } : await dataStep({ site, out: path.join(out, 'data'), from: arg('--from-data') });
+      const browser = argv.includes('--skip-browser') ? { status: 'skipped', findings: [] } : await browserStep({ site, out: path.join(out, 'browser'), from: arg('--from-browser') });
+      return { data, browser };
+    });
+    ({ data, browser } = mem.value);
+    groups = groupFindings([...data.findings, ...browser.findings], { baselineKeys, store });
+    peakMB = mem.peakMB();
+  }
   const failed = [...(data.failed ?? []), ...(data.status === 'failed' ? ['data'] : []), ...(browser.status === 'failed' ? ['browser'] : [])];
-  const summary = {
-    seconds: Math.round((Date.now() - t0) / 1000), peakMemoryMB: mem.peakMB(), groups: groups.length, baselined: groups.filter((g) => g.baselined).length, notBaselined: groups.filter((g) => !g.baselined).length,
-    instances: groups.reduce((n, g) => n + g.count, 0), failed,
-    data: { status: data.status, error: data.error ?? null, seconds: data.seconds ?? null, families: Object.fromEntries(Object.entries(data.families ?? {}).map(([k, v]) => [k, { status: v.status, seconds: v.seconds, peakRssMB: v.peakRssMB }])) },
-    browser: { status: browser.status, error: browser.error ?? null, seconds: browser.seconds ?? null, views: browser.views ?? null, viewErrors: browser.viewErrors ?? [] },
-  };
-  const doc = { version: 1, made: new Date().toISOString(), run: runInfo(process.env, site), summary, groups };
+  const summary = baseDoc
+    ? { ...baseDoc.summary, ...groupCounts(groups) }
+    : {
+      seconds: Math.round((Date.now() - t0) / 1000), peakMemoryMB: peakMB, ...groupCounts(groups), failed,
+      data: { status: data.status, error: data.error ?? null, seconds: data.seconds ?? null, families: Object.fromEntries(Object.entries(data.families ?? {}).map(([k, v]) => [k, { status: v.status, seconds: v.seconds, peakRssMB: v.peakRssMB }])) },
+      browser: { status: browser.status, error: browser.error ?? null, seconds: browser.seconds ?? null, views: browser.views ?? null, viewErrors: browser.viewErrors ?? [] },
+    };
+  const doc = baseDoc
+    ? { ...baseDoc, summarised: new Date().toISOString(), summary, groups }
+    : { version: 1, made: new Date().toISOString(), run: runInfo(process.env, site), summary, groups };
   await writeFile(path.join(out, 'nightly.json'), JSON.stringify(doc, null, 1) + '\n');
-  const packed = await pack(doc, { out, browserDir: arg('--from-browser') ?? path.join(out, 'browser'), dataDir: arg('--from-data') ?? path.join(out, 'data') });
+  const packed = await pack(doc, { out, browserDir: packDir ?? arg('--from-browser') ?? path.join(out, 'browser'), dataDir: packDir ?? arg('--from-data') ?? path.join(out, 'data') });
   console.log(`pack: ${packed.dir} (${(packed.bytes / 1e6).toFixed(1)} MB)`);
-  console.log(`nightly: ${groups.length} groups (${summary.baselined} in the baseline), ${summary.seconds} s, peak ${summary.peakMemoryMB} MB${failed.length ? `; FAILED: ${failed.join(', ')}` : ''}`);
+  console.log(`nightly: ${groups.length} groups (${summary.baselined} in the baseline, ${summary.quiet} quiet)${baseDoc ? `, from ${path.join(packDir, 'nightly.json')}` : `, ${summary.seconds} s, peak ${summary.peakMemoryMB} MB`}${failed.length ? `; FAILED: ${failed.join(', ')}` : ''}`);
   console.log(`wrote ${path.join(out, 'nightly.json')}`);
   return data.status === 'failed' && browser.status === 'failed' ? 2 : 0;
 }

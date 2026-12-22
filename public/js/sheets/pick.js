@@ -66,6 +66,25 @@ export function pickCard({ mode, route } = {}, r = null) {
 }
 
 /**
+ * The card an address opens when it names a route this build does not draw and
+ * RTD's directory knows no new name for: say so plainly, naming it, instead of
+ * leaving a blank map. `{ title, note }`, the shape tell() draws for a plain card.
+ */
+export function unknownCard({ mode, route } = {}) {
+  const name = mode === 'rail' ? `${esc(route)} Line` : `Route ${esc(route)}`;
+  return { title: `${name} isn’t on this map`, note: 'It may have been removed or renamed. Search for what runs there now.' };
+}
+
+/**
+ * The card an address naming a station this build doesn't know opens on (#1162): say so plainly,
+ * naming the id the link carried, instead of leaving a blank map. `{ title, note }`, the shape
+ * tell() draws for a plain card.
+ */
+export function unknownStationCard(id) {
+  return { title: `Station ${esc(id)} isn’t on this map`, note: 'It may have been removed or renamed. Search for what runs there now.' };
+}
+
+/**
  * The card an address naming a family now drawn as separate routes opens on (main.js): nothing is
  * picked, and each of them is offered. `{ title, note, bus: 'list' }`.
  */
