@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate } from '../public/js/evaluate.js';
 import { SHEETS, sheetStyle, PALETTES, STATE, mix } from '../public/js/sheets/style.js';
-import { pickFrom, pickCard, routeList, busFallback, unknownCard } from '../public/js/sheets/pick.js';
+import { pickFrom, pickCard, routeList, busFallback, unknownCard, unknownStationCard } from '../public/js/sheets/pick.js';
 import fs from 'node:fs';
 import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 
@@ -281,4 +281,12 @@ test('an address naming no drawn route says so, naming it, instead of opening a 
   assert.equal(unknownCard({ mode: 'rail', route: 'Q' }).title, 'Q Line isn’t on this map');
   // The route name is text, never markup: an id that looks like a tag is escaped like any other.
   assert.doesNotMatch(unknownCard({ mode: 'bus', route: '<b>' }).title, /<b>/);
+});
+
+test('an address naming no known station says so, naming it (#1162)', () => {
+  assert.deepEqual(unknownStationCard('99999'), {
+    title: 'Station 99999 isn’t on this map',
+    note: 'It may have been removed or renamed. Search for what runs there now.',
+  });
+  assert.doesNotMatch(unknownStationCard('<b>').title, /<b>/);
 });

@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readPack } from '../scripts/lib/basemap.mjs';
-import { ALL_PLACE_CLASSES, GROUND_NAME_CONTRACT, GROUND_NAME_PRIORITY, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, groundNameAdapter, groundNameCandidates, groundNameObstacles, inwardSides, nameBox, placeBaseNames, placeId, planOf, readPlaces, intermediateFrames, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, GROUND_NAME_CONTRACT, GROUND_NAME_PRIORITY, PLACE_CLASSES, PLACE_SIDES, Room, chainPlaces, checkPlan, drawingsNeeded, groundNameAdapter, groundNameCandidates, groundNameObstacles, inwardSides, markSharedStations, nameBox, placeBaseNames, placeId, planOf, readPlaces, intermediateFrames, roomOfPlan, roomOfSheet, sideBox } from '../scripts/lib/basenames.mjs';
 import { SHEETS, toLonLat, toPx } from '../scripts/lib/sheets.mjs';
 import { PLACE_SIZE } from '../public/js/sheets/style.js';
 
@@ -459,4 +459,20 @@ test('groundNameAdapter: both sides of the contract, read-only, and no placement
   const first = place();
   groundNameAdapter({ frames, names }, plan);
   assert.deepEqual(place(), first);
+});
+
+test('a place gives its name to a station only when that station stands at it', () => {
+  const at = [-105, 39.75];
+  const place = (name) => ({ name, cls: 'town', at });
+  // One degree of latitude is about 111 km: a near station is at the place, a
+  // far namesake (the Sheridan case, #1147) is another town entirely.
+  const stationPoints = new Map([
+    ['NEAR', [[-105, 39.76]]],
+    ['FAR', [[-105, 39.85]]],
+  ]);
+  const out = markSharedStations([place('Near'), place('Far'), place('Elsewhere')], stationPoints);
+  assert.equal(out[0].sharedStation, true, 'a station 1.1 km away is at the place');
+  assert.equal(out[1].sharedStation, undefined, 'a station 11 km away is a namesake, not this place');
+  assert.equal(out[2].sharedStation, undefined, 'no station of that name');
+  assert.equal(out[1].at, at, 'the name keeps its own point');
 });

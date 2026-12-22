@@ -788,6 +788,9 @@ function keepVisible() {
 }
 function tell(what, { pick = null, announce = true } = {}) {
   shown = what;
+  // What is open is what the address shares: a station card puts its id there (a route card
+  // clears it), so a link copied now reopens this card (#1162).
+  remember();
   // A card redrawn while the keyboard is in it (a route's, when RTD's name for it arrives) keeps the focus.
   // It goes back to the same route's button when the redrawn card has one, not to the card's first.
   const held = card.contains(document.activeElement);
@@ -879,6 +882,8 @@ function close({ focus = false } = {}) {
   foundPlace = null;
   clearInterval(departuresTimer);
   if (picked) { setPick(null); say(pickSaid(null)); }
+  // Nothing is open now: the address goes back to the view alone (#1162).
+  remember();
   if (focus) (opener ?? map.getCanvas()).focus({ preventScroll: true });
 }
 card.addEventListener('click', (e) => {
@@ -1155,16 +1160,17 @@ map.on('idle', () => { if (streetView !== settleView) { streetView = settleView;
 new ResizeObserver(keepVisible).observe(card);
 // Each line's colour, as the sheets draw it (a station lists its lines by letter only).
 const colorOf = new Map();
+function readRailColours() {
+  const source = `sheet-${activeDrawing().id}`;
+  if (!map.getSource(source)) return;
+  for (const f of sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
+}
 let railView = -1;
 map.on('idle', () => {
   if (railView === settleView) return;
   railView = settleView;
   // One source query, in its own step with the names' (settle queue, #979).
-  enqueueSettle(() => {
-    const source = `sheet-${activeDrawing().id}`;
-    if (!map.getSource(source)) return;
-    for (const f of sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
-  }, 'railColors');
+  enqueueSettle(readRailColours, 'railColors');
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
@@ -2128,7 +2134,9 @@ function remember(e) {
   // sits on the blue dot must not write that centre. Pan away and the chosen
   // view is written normally again.
   if (own && Math.abs(centreNow[0] - own[0]) < 1e-4 && Math.abs(centreNow[1] - own[1]) < 1e-4) return;
-  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked, mode, time: chosenTime });
+  // A station card that is open is part of what the address shares (#1162), with any route
+  // picked on it: the link reopens the same card instead of only its view.
+  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked, station: shown?.station ?? null, mode, time: chosenTime });
   if (hash === location.hash || (!location.hash && hash === opening)) return;
   history.replaceState(history.state, '', hash);
 }
@@ -2146,7 +2154,8 @@ addEventListener('hashchange', (event) => {
   openingZoom = false;
   selectedAt = null;
   map.jumpTo({ zoom: clampZoom(v.zoom), ...(v.center ? { center: v.center } : {}) });
-  applyAddressPick(v.pick);
+  if (v.station) applyAddressStation(v.station, v.pick);
+  else applyAddressPick(v.pick);
   if (v.time && v.time !== chosenTime) setChosenTime(v.time);
   if (v.mode !== mode) setMode(v.mode, { ask: false });
 });
@@ -2284,7 +2293,32 @@ function applyAddressPick(p) {
     tell({ ...what, routes: buses(what.bus) });
   });
 }
-if (asked?.pick) map.once('load', () => applyAddressPick(asked.pick));
+// A station the address names opens its card, as a tap on it would (#1162), and the camera
+// stays where the address put it. A route the address also names is picked on that card,
+// not opened as a card of its own. An id this build doesn't know says so, like an unknown route.
+function applyAddressStation(id, pick = null) {
+  const asking = ++addresses;
+  readDirectory().then((d) => {
+    if (asking !== addresses) return;
+    const station = (d.stations ?? []).find((s) => String(s.id) === String(id)) ?? null;
+    if (!station) {
+      close();
+      setPick(null);
+      if (!pickCode) { loadPick().then(() => { if (asking === addresses) applyAddressStation(id, pick); }); return; }
+      tell(pickCode.unknownStationCard(id));
+      return;
+    }
+    close();
+    const onRoute = pick && drawsRoute(drawnRoutes, pick) ? pick : null;
+    if (onRoute) setPick(onRoute);
+    // The card's letter chips take their colours from the drawing, read now rather than
+    // waiting for the idle pass that fills them after the opening view.
+    try { readRailColours(); } catch { /* the idle pass fills them */ }
+    placeCard({ station, departureRoute: onRoute?.route ?? null });
+  });
+}
+if (asked?.station) map.once('load', () => applyAddressStation(asked.station, asked.pick));
+else if (asked?.pick) map.once('load', () => applyAddressPick(asked.pick));
 
 // --- Search (js/search/) -----------------------------------------------------------
 // Search reads RTD's data and knows nothing of the sheets. This is the part that does: it moves
