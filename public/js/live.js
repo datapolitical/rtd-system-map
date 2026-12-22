@@ -11,7 +11,7 @@ import { decorateVehicles, capsuleImage, dotImage, tipImage, readableFill, inkOn
 import { vehicle } from './realtime.js';
 import { statusLine } from './live-status.js';
 import { alertFeatures, belowLabels, belowSheetLabels, safeHttps, stoppedRoutes } from './live-alerts.js';
-import { applyLiveNow, captureLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, onStoppedAll, setStoppedAll, createTierHold } from './live-now.js';
+import { applyLiveNow, captureLiveNow, clearLiveNow, forgetLiveNow, patternTimes, routeTiers, nowPhrase, nextLineStart, onStoppedAll, setStoppedAll, createTierHold } from './live-now.js';
 import { setLivePhrases } from './live-phrases.js';
 import { clockIn } from './panel/departures.js';
 import { raiseDot } from './locate.js';
@@ -256,6 +256,9 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     const made = JSON.stringify([...nowTiers].map(([r, t]) => [r, t.running ? 1 : 0, t.cls ?? null]).sort(([a], [b]) => a.localeCompare(b)));
     if (made !== nowDrawn) { applyLiveNow(map, nowTiers, modes, routeGroups); nowDrawn = made; if (goQuiet) quietMap(); }
     setLivePhrases(Object.fromEntries([...nowTiers].map(([r, t]) => [r, nowPhrase(t)])));
+    // The status line reads the tiers too (an empty feed's next line start, #1177), so it is
+    // redrawn once they are in; a first refresh can arrive from the feed before this work.
+    refresh();
   }
   const stopListening = onStoppedAll(() => { nowData && recomputeNow(); });
   // The minute's tier restyle leaves the feed's path (#1086): it changes how often service comes once
@@ -445,7 +448,7 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   function refresh() {
     if (!on) return;
     const state = feed.state();
-    const info = liveStatus({ ...state, unavailable, preparing: !routes || !tracks || !map.getSource('live-vehicles') });
+    const info = liveStatus({ ...state, unavailable, preparing: !routes || !tracks || !map.getSource('live-vehicles'), nextLine: nowTiers ? nextLineStart(nowTiers) : null });
     label.textContent = info.text;
     button.classList.toggle('pulsing', info.pulse);
     button.classList.toggle('stale', !info.pulse);
@@ -799,6 +802,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     vehicles: () => goVehicles,
     alerts: () => alertData.features,
     feedAt: () => feed.state().latest?.vehicles?.at ?? null,
+    // #1142: whether the feed itself says the positions are not loading: its connection
+    // dropped, its message cannot be read, or RTD's vehicle feed is failing. Go then
+    // stops counting the last snapshot, even while it is younger than STALE_S.
+    trouble: () => { const s = feed.state(); return !!s.failed || !!s.incompatible || !!s.latest?.problem?.feeds?.includes('vehicles'); },
     // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
     // One setData for all of the feed's vehicles, off screen too. Which ones get the main marker is Go's business (rider and feed);
     // what changes with zoom is the layers' own zoom ranges.

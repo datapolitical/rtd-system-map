@@ -3070,8 +3070,9 @@ How it is built:
   whole-zoom redraw allows) a bus station that is not a rail
   station's (Civic Center, Downtown Boulder) is named beside its hall, as a
   station is, on whichever side has room once the route numbers are
-  placed (#578; below 13 the hall stays unnamed). A place the ground map names the same as a station
-  is not lettered twice. Places are named by rank: cities and towns on
+  placed (#578; below 13 the hall stays unnamed). A place that shares a station's name is not
+  lettered twice where that station stands at it (within 2 km); a station of the same name
+  elsewhere is another place, and the town keeps its name (#1147). Places are named by rank: cities and towns on
   sheets 1 and 2, a city's neighbourhoods on 3 and 4 (its own statistical
   neighbourhoods before smaller ones), the most important first. A place's
   name gives way to rail, line letters and station names, but not to bus
@@ -3647,9 +3648,13 @@ Live is off. Where the map opens is the first of these that applies:
    Denver and west Aurora, about Wadsworth to Peoria, at about zoom 10: close
    enough to tell stations apart and read their names. It is framed between
    the search bar and key above and the buttons below.
-4. **Wider screens open on the whole network** drawn at full strength (rail
-   and buses every 30 minutes or better), beside the open key, at about zoom
-   9.4, where stations and signs already read.
+4. **Wider screens open on the opening view, fitted to the screen.** The
+   same opening drawing a phone gets, zoomed out only as far as a short
+   screen needs so the network's southern end clears the bottom controls
+   (never further out than the whole network). The Key stays one tap away
+   on its button rather than opening with the map. A phone keeps the
+   opening sheet's zoom unchanged. Why not the whole network at about 9.4:
+   [docs/decisions/2026-12-22-1110-opening-widths.md](docs/decisions/2026-12-22-1110-opening-widths.md).
 
 **Whole network** is one tap from any of these. On a phone it frames the
 full-strength network with 36 px of room each side for the names of the
@@ -3835,10 +3840,16 @@ on today's sheets it is the address below, so any view can be
 shared or bookmarked.
 
 The address is the share link (#14). It holds the current fractional zoom,
-centre and picked route, such as `#14.35/39.72264/-104.99487/bus/ART`.
-The page rewrites it in place when movement ends or a route is picked.
-Opening it restores the same view and optional route card. Closing the card
-clears the pick. A plain visit keeps its plain address until the view changes.
+centre, open station and picked route, such as
+`#14.35/39.72264/-104.99487/bus/ART` or
+`#16/39.75360/-105.00067/station/89`. The station is named by RTD's id,
+not its name, which can change; a route picked on an open station card
+follows it (`…/station/89/bus/15`). The page rewrites it in place when
+movement ends, a card opens or closes, or a route is picked. Opening it
+restores the same view and the optional station or route card, without
+moving the view. Closing the card clears it. A plain visit keeps its plain
+address until the view changes. An id the build does not know says so on a
+card, naming it.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider

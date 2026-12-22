@@ -41,12 +41,13 @@ export async function writePack(about, tiles, dir = DIR) {
 /**
  * The place fields bakePlaces (#331) writes onto a ground tile's place features
  * at unpack (scripts/tiles.mjs), from the basenames plan. The style's planned
- * place layers (place-<n>-planned) read `side`; the baked centre is carried for
- * the plan's record. No planet tile holds these fields, so the committed pack
+ * place layers (place-<n>-planned) read `side` and `place_station` (a station
+ * of the place's name stands at it); the baked centre is carried for the
+ * plan's record. No planet tile holds these fields, so the committed pack
  * can never owe them: groundNeeds exempts them, and a tile unpacked without a
  * plan simply never matches the planned layer (the fallback draws the place).
  */
-export const BAKED_PLACE_FIELDS = ['side', 'place_lon', 'place_lat', 'place_moved'];
+export const BAKED_PLACE_FIELDS = ['side', 'place_lon', 'place_lat', 'place_moved', 'place_station'];
 
 /**
  * What the map reads of the ground, from its style in both themes: each layer of the tiles it draws
@@ -160,7 +161,9 @@ export function tileCoordsFor([lon, lat], z, extent, tx, ty) {
 /**
  * Bakes the basenames plan (#331 stage 1) into one ground tile's place
  * features: each matched place gains `side` and its planned centre
- * (`place_lon`/`place_lat`, 6dp as the plan writes them). Joining is by
+ * (`place_lon`/`place_lat`, 6dp as the plan writes them), and `place_station`
+ * when the plan found its own station at it (the place gives its name to the
+ * station, style.js). Joining is by
  * name+point: class and uppercased text must match, and the nearest plan
  * entry to the feature's own point wins (a plan centre may have moved by the
  * plan's move reach, MOVE_BY metres scaled on the wider drawings, from the
@@ -216,6 +219,7 @@ export function bakePlaces(bytes, key, plan) {
             properties.side = best.side ?? 'center';
             properties.place_lon = Math.round(best.at[0] * 1e6) / 1e6;
             properties.place_lat = Math.round(best.at[1] * 1e6) / 1e6;
+            if (best.sharedStation) properties.place_station = true;
             if (moved) {
               properties.place_moved = true;
               geometry = geom.map((ring, ri) => ri === 0 ? ring.map((q, qi) => qi === 0 ? { x: mx, y: my } : q) : ring);

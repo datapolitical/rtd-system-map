@@ -1,0 +1,465 @@
+{
+  "base": "http://127.0.0.1:8792/",
+  "old": "169e60b84b935f747ac6301a75003376359421a4",
+  "stations": [
+    {
+      "id": 1,
+      "name": "Alameda Station"
+    },
+    {
+      "id": 60,
+      "name": "Englewood Station"
+    },
+    {
+      "id": 87,
+      "name": "Ball Arena / Elitch Gardens Station"
+    },
+    {
+      "id": 126,
+      "name": "Yale Station"
+    },
+    {
+      "id": 177,
+      "name": "Perry Station"
+    },
+    {
+      "id": 210,
+      "name": "Lamar Station"
+    },
+    {
+      "id": 224,
+      "name": "60th/Sheridan-Arvada Gold Strike Station"
+    },
+    {
+      "id": 231,
+      "name": "13th Avenue Station"
+    },
+    {
+      "id": 249,
+      "name": "Lone Tree City Center Station"
+    },
+    {
+      "id": 256,
+      "name": "Eastlake / 124th Ave"
+    }
+  ],
+  "rows": [
+    {
+      "theme": "light",
+      "id": 1,
+      "name": "Alameda Station",
+      "opened": false,
+      "openTitle": "Alameda",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.708681/-104.993167",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.993167,
+          39.708681
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 60,
+      "name": "Englewood Station",
+      "opened": false,
+      "openTitle": "Englewood",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.655436/-104.999954",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.999954,
+          39.655436
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 87,
+      "name": "Ball Arena / Elitch Gardens Station",
+      "opened": false,
+      "openTitle": "Ball Arena / Elitch Gardens",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.748603/-105.009735",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -105.009735,
+          39.748603
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 126,
+      "name": "Yale Station",
+      "opened": false,
+      "openTitle": "Yale",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.668664/-104.927074",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.927074,
+          39.668664
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 177,
+      "name": "Perry Station",
+      "opened": false,
+      "openTitle": "Perry",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.734720/-105.039901",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -105.039901,
+          39.73472
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 210,
+      "name": "Lamar Station",
+      "opened": false,
+      "openTitle": "Lamar",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.736634/-105.067019",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -105.067019,
+          39.736634
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 224,
+      "name": "60th/Sheridan-Arvada Gold Strike Station",
+      "opened": false,
+      "openTitle": "60th/Sheridan-Arvada Gold Strike",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.803694/-105.049178",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -105.049178,
+          39.803694
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 231,
+      "name": "13th Avenue Station",
+      "opened": false,
+      "openTitle": "13th Avenue",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.734940/-104.823547",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.823547,
+          39.73494
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 249,
+      "name": "Lone Tree City Center Station",
+      "opened": false,
+      "openTitle": "Lone Tree City Center",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.527623/-104.864081",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.864081,
+          39.527623
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 256,
+      "name": "Eastlake / 124th Ave",
+      "opened": true,
+      "openTitle": "Eastlake / 124th Ave",
+      "link": "http://127.0.0.1:8792/?theme=light#16/39.923304/-104.962311",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.962311,
+          39.923304
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "light",
+      "id": 99999999,
+      "name": "unknown station",
+      "said": false,
+      "title": "Eastlake / 124th Ave"
+    },
+    {
+      "theme": "dark",
+      "id": 1,
+      "name": "Alameda Station",
+      "opened": false,
+      "openTitle": "Alameda",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.708681/-104.993167",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.993167,
+          39.708681
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 60,
+      "name": "Englewood Station",
+      "opened": false,
+      "openTitle": "Englewood",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.655436/-104.999954",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.999954,
+          39.655436
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 87,
+      "name": "Ball Arena / Elitch Gardens Station",
+      "opened": false,
+      "openTitle": "Ball Arena / Elitch Gardens",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.748603/-105.009735",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -105.009735,
+          39.748603
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 126,
+      "name": "Yale Station",
+      "opened": false,
+      "openTitle": "Yale",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.668664/-104.927074",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.927074,
+          39.668664
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 177,
+      "name": "Perry Station",
+      "opened": false,
+      "openTitle": "Perry",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.734720/-105.039901",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -105.039901,
+          39.73472
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 210,
+      "name": "Lamar Station",
+      "opened": false,
+      "openTitle": "Lamar",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.736634/-105.067019",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -105.067019,
+          39.736634
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 224,
+      "name": "60th/Sheridan-Arvada Gold Strike Station",
+      "opened": false,
+      "openTitle": "60th/Sheridan-Arvada Gold Strike",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.803694/-105.049178",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -105.049178,
+          39.803694
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 231,
+      "name": "13th Avenue Station",
+      "opened": false,
+      "openTitle": "13th Avenue",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.734940/-104.823547",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.823547,
+          39.73494
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 249,
+      "name": "Lone Tree City Center Station",
+      "opened": false,
+      "openTitle": "Lone Tree City Center",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.527623/-104.864081",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.864081,
+          39.527623
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 256,
+      "name": "Eastlake / 124th Ave",
+      "opened": true,
+      "openTitle": "Eastlake / 124th Ave",
+      "link": "http://127.0.0.1:8792/?theme=dark#16/39.923304/-104.962311",
+      "linkHasStation": false,
+      "coldCard": false,
+      "coldTitle": "",
+      "coldSame": false,
+      "view": {
+        "center": [
+          -104.962311,
+          39.923304
+        ],
+        "zoom": 16
+      },
+      "viewUnchanged": true
+    },
+    {
+      "theme": "dark",
+      "id": 99999999,
+      "name": "unknown station",
+      "said": false,
+      "title": "Eastlake / 124th Ave"
+    }
+  ],
+  "passed": 0,
+  "total": 20,
+  "unknownSaid": 0
+}

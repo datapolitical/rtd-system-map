@@ -37,6 +37,15 @@ test('Go reads positions as current only while the feed’s own timestamp is fre
   assert.deepEqual(positionsState(at, (at + 120) * 1000, 0, true), { state: 'offline', age: 120 });
 });
 
+test('a feed that says it stopped loading is never current, even inside the stale grace (#1142)', () => {
+  assert.deepEqual(positionsState(at, (at + 30) * 1000, 0, false, true), { state: 'trouble', age: 30 }, 'a snapshot 30 s old, but the feed dropped: not current');
+  assert.deepEqual(positionsState(at, at * 1000, 0, false, true), { state: 'trouble', age: 0 });
+  assert.deepEqual(positionsState(null, at * 1000, 0, false, true), { state: 'down', age: null }, 'no snapshot: nothing to show');
+  assert.deepEqual(positionsState(null, at * 1000, WAIT_MS - 1, false, true), { state: 'down', age: null }, 'a known failure is said at once, not after the wait');
+  assert.deepEqual(positionsState(at, (at + 30) * 1000, 0, true, true), { state: 'offline', age: 30 }, 'offline is still named first');
+  assert.deepEqual(positionsState(at, (at + STALE_S + 1) * 1000, 0, false, true), { state: 'trouble', age: STALE_S + 1 });
+});
+
 test('a failing alerts feed never outranks positions that are late, missing or still preparing, nor shows with nothing to draw', () => {
   const alertsFailing = (list = [{ id: 'a' }]) => snapshot(undefined, { problem: { feeds: ['alerts'] }, alerts: { at, list } });
   assert.match(statusAt(STALE_S + 5, { latest: alertsFailing() }).line, /2 min ago/, 'stale positions come first');
@@ -63,6 +72,14 @@ test('loading, transport, feed and protocol failures are plain and retain the la
   assert.equal(statusAt(10, { preparing: true }).pulse, false);
   assert.match(statusAt(10, { preparing: true, waited: WAIT_MS }).line, /can’t be drawn/);
   assert.match(statusAt(10, { latest: snapshot([]) }).line, /No live positions/);
+});
+
+test('an empty feed at night says no vehicles run and when the next line starts, unless the feed is down', () => {
+  assert.match(statusAt(10, { latest: snapshot([]), nextLine: '3:33am' }).line, /^No live vehicles right now\. Next line starts 3:33am\.$/);
+  assert.match(statusAt(10, { latest: snapshot([]) }).line, /No live positions/, 'no known next trip: the plain line stays');
+  const down = statusAt(10, { latest: snapshot([], { problem: { feeds: ['vehicles'] } }), nextLine: '3:33am' }).line;
+  assert.match(down, /aren’t loading/, 'a feed problem is said instead');
+  assert.doesNotMatch(down, /Next line/, 'never promise service over a feed failure');
 });
 
 test('zoom guidance never asks to zoom in to see vehicles; numbers note only below 12, once', () => {
