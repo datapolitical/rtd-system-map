@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { departureTables } from '../scripts/lib/departures.mjs';
 import { upcoming, chunkOf, departuresHtml, departuresSaid, timeText, departureSource } from '../public/js/panel/departures.js';
 import { received, fresh, alertsFresh, liveFor, watcher, QUIET_MS, ALERT_FRESH_MS } from '../public/js/panel/live.js';
-import { PREDICTIONS_STALE_S, stopsMessage, predictionsByStop, wantsAlerts, ALERTS_FRESH_MS } from '../public/js/realtime.js';
+import { PREDICTIONS_STALE_S, stopsMessage, predictionsByStop, wantsAlerts, declinesAlerts, ALERTS_FRESH_MS } from '../public/js/realtime.js';
 
 const csv = (rows) => rows.map((r) => r.join(',')).join('\n');
 // Route 9 leaves A St at 8:00, 8:30 and 9:00 (trips 1001, 1002, 1003), and the 9L at 8:15 (1004).
@@ -241,6 +241,9 @@ test('alerts ride a stops message only while the relay\'s fetch is fresh', () =>
   assert.equal(alertsOnly.problem, undefined, 'a route card asked for no predictions to fail');
   assert.deepEqual(alertsOnly.alerts, list);
   assert.equal(wantsAlerts('{"watch":[],"alerts":true}'), true);
+  assert.equal(declinesAlerts('{"watch":["1"],"alerts":false}'), true, 'a card can decline the alerts');
+  assert.equal(declinesAlerts('{"watch":["1"]}'), false, 'silence means as before: alerts are sent');
+  assert.equal(declinesAlerts('{"watch":["1"],"alerts":true}'), false);
   assert.equal(wantsAlerts('{"watch":["100"]}'), false);
   assert.equal(wantsAlerts('nonsense'), false);
 });

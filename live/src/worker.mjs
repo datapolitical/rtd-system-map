@@ -10,7 +10,7 @@
 //   npx wrangler deploy --config live/wrangler.toml
 
 import { DurableObject } from 'cloudflare:workers';
-import { ALERTS_EVERY_MS, POLL_MS, VEHICLE_POLL_MS, alertsFrom, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, withVehicles, stopsMessage, tick, watchList, wantsAlerts } from '../../public/js/realtime.js';
+import { ALERTS_EVERY_MS, POLL_MS, VEHICLE_POLL_MS, alertsFrom, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, withVehicles, stopsMessage, tick, watchList, wantsAlerts, declinesAlerts } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
 import { chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
 import { makeTripService, parseTripRequest, tripAllowed } from './trip.mjs';
@@ -244,7 +244,7 @@ export class LiveRoom extends DurableObject {
   watching() {
     return this.ctx.getWebSockets('card').map((socket) => {
       const att = socket.deserializeAttachment() ?? {};
-      return { socket, stops: att.stops ?? [], alerts: att.alerts === true };
+      return { socket, stops: att.stops ?? [], alerts: att.alerts === true, quiet: att.quiet === true };
     }).filter((w) => w.stops.length || w.alerts);
   }
 
@@ -270,9 +270,9 @@ export class LiveRoom extends DurableObject {
     const state = await this.state();
     const alertsState = { list: state.alerts?.list ?? null, alertsAt: state.alertsAt ?? 0 };
     const now = Date.now();
-    for (const { socket, stops } of watchers) {
+    for (const { socket, stops, quiet } of watchers) {
       try {
-        socket.send(JSON.stringify(stopsMessage(index, stops, now, alertsState)));
+        socket.send(JSON.stringify(stopsMessage(index, stops, now, quiet ? null : alertsState)));
       } catch {
         /* gone: its close handler tidies up */
       }
@@ -447,9 +447,10 @@ export class LiveRoom extends DurableObject {
     const stops = watchList(text);
     if (!stops) return;
     const alerts = wantsAlerts(text);
-    socket.serializeAttachment({ stops, ...(alerts ? { alerts: true } : {}) });
+    const quiet = !alerts && declinesAlerts(text); // the map's arrival minutes: predictions only
+    socket.serializeAttachment({ stops, ...(alerts ? { alerts: true } : {}), ...(quiet ? { quiet: true } : {}) });
     if (!stops.length && !alerts) return;
-    await this.sendPredictions([{ socket, stops, alerts }]);
+    await this.sendPredictions([{ socket, stops, alerts, quiet }]);
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
   }
 
