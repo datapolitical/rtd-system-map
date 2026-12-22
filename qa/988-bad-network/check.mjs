@@ -12,6 +12,7 @@
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromiumArgs } from '../perf/browser-args.mjs';
+import { quietFaults } from '../lib/faults.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   const s = a.replace(/^--/, ''), i = s.indexOf('=');
@@ -48,6 +49,7 @@ async function context(browser, theme, { serviceWorkers = 'allow', cacheOff = fa
     permissions: ['geolocation'],
   });
   const page = await ctx.newPage();
+  await quietFaults(page);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
   const cdp = await ctx.newCDPSession(page);

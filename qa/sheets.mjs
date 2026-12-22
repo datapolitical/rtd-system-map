@@ -2,6 +2,7 @@ import { checkURL } from '../scripts/lib/ports.mjs';
 // Regression checks for the sheets' launch and the issues found in its audit.
 // node qa/sheets.mjs <base-url> [out-dir]
 import { chromium } from '@playwright/test';
+import { quietFaults } from './lib/faults.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -15,6 +16,7 @@ try {
   for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ viewport: { width: 393, height: 760 }, hasTouch: true, isMobile: true, colorScheme: theme, serviceWorkers: 'block' });
     const page = await context.newPage();
+    await quietFaults(page);
     const errors = [], warnings = [];
     let visits = 0;
     page.on('pageerror', (e) => errors.push(e.message));
