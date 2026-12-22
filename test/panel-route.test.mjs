@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { routePanel, routePanelHtml, routePanelSaid, time, span } from '../public/js/panel/route.js';
+import { routePanel, routePanelHtml, routePanelSaid, time, span, outOfDateHtml } from '../public/js/panel/route.js';
 import { headwayIn, windowSummary, WINDOWS } from '../scripts/lib/gtfs.mjs';
 
 const windows = { midday: ['09:00', '15:00'], am: ['06:00', '09:00'], pm: ['15:00', '18:00'], eve: ['19:00', '22:00'] };
@@ -44,11 +44,25 @@ test('rush hours, evening, Saturday and Sunday each get a row that says when', (
 test('a window with one trip or none says so, and one-way rush service is not given as both ways', () => {
   const express = { ...bus, tier: 'peak', wk: null, sa: null, su: null, sa_trips: 0, su_trips: 0, wk_am: 30, wk_pm: 30, wk_eve: undefined, wk_eve_trips: 0, wk_one: 'am pm' };
   const p = routePanel(express, windows);
-  assert.deepEqual(p.headline, { figure: 'Rush hours only', when: '' });
+  assert.deepEqual(p.headline, { figure: 'Every 30 min at rush hours', when: '' });
   assert.deepEqual(p.rows, [{ label: 'Weekdays, 6 to 9am', value: 'Every 30 min, one direction' }, { label: 'Weekdays, 3 to 6pm', value: 'Every 30 min, one direction' }, { label: 'Weekdays, 7 to 10pm', value: 'No trips' },
     { label: 'Saturday', value: 'No service' }, { label: 'Sunday', value: 'No service' }]);
   assert.equal(routePanel({ ...bus, wk_eve: undefined, wk_eve_trips: 1 }, windows).rows[2].value, '1 trip');
   assert.deepEqual(routePanel({ ...bus, sa: null, sa_trips: 4 }, windows).rows[3], { label: 'Saturday', value: 'A few trips' });
+});
+
+test('the headline never understates a route that runs often in a period: it names that period and its frequency', () => {
+  // MetroRide: 73 weekday trips, every 10 minutes at both rush hours, but one midday trip
+  // leaves its midday interval unmeasurable, so its tier is "infrequent" (#1210).
+  const metroRide = { route: 'MetroRide', name: 'Free MetroRide', mode: 'bus', tier: 'infrequent', wk: null, sa: null, su: null,
+    wk_trips: 73, sa_trips: 0, su_trips: 0, wk_am: 10, wk_pm: 10, wk_eve_trips: 0 };
+  assert.deepEqual(routePanel(metroRide, windows).headline, { figure: 'Every 10 min at rush hours', when: '' });
+  // A morning-only route names the morning, and the figure holds in every period it names.
+  assert.deepEqual(routePanel({ ...metroRide, wk_pm: null, wk_am: 12 }, windows).headline, { figure: 'Every 12 min in the morning peak', when: '' });
+  // Differing periods give the least frequent of them, never the best.
+  assert.deepEqual(routePanel({ ...metroRide, wk_am: 10, wk_pm: 35 }, windows).headline, { figure: 'Every 35 min at rush hours', when: '' });
+  // No interval anywhere: the trip count is said, not "A few trips a day".
+  assert.deepEqual(routePanel({ ...metroRide, wk_am: null, wk_pm: null, wk_trips: 5 }, windows).headline, { figure: '5 trips a day', when: '' });
 });
 
 test('data built before the rows existed leaves them out, never guessed', () => {
@@ -56,6 +70,9 @@ test('data built before the rows existed leaves them out, never guessed', () => 
   const p = routePanel(old, {});
   assert.deepEqual(p.rows, [{ label: 'Saturday', value: 'Every 15 min' }, { label: 'Sunday', value: 'Every 15 min' }]);
   assert.deepEqual(p.headline, { figure: 'Every 10 min', when: 'weekdays' });
+  // A weekend the data does not carry is left out too, not shown as "No service".
+  const { sa, su, sa_trips, su_trips, ...noWeekend } = bus;
+  assert.deepEqual(routePanel(noWeekend, windows).rows.map((row) => row.label), ['Weekdays, 6 to 9am', 'Weekdays, 3 to 6pm', 'Weekdays, 7 to 10pm']);
 });
 
 test('a rail line is named as a line; a route with no weekday service says so', () => {
@@ -78,6 +95,18 @@ test('the HTML escapes RTD\'s text and links only to a web address', () => {
 test('what a screen reader hears: the rows as sentences', () => {
   assert.equal(routePanelSaid(routePanel(bus, windows)),
     'Every 10 min weekdays, 9am to 3pm. Weekdays, 6 to 9am: Every 10 min. Weekdays, 3 to 6pm: Every 8 min. Weekdays, 7 to 10pm: Every 15 min. Saturday, 9am to 3pm: Every 15 min. Sunday, 9am to 3pm: Every 15 min. First trip 4:22am, last 12:15am on weekdays');
+});
+
+test('a route card past the timetable’s end says the schedule may be out of date', () => {
+  const p = routePanel(bus, windows, { today: '20270105', through: '20261231' });
+  assert.equal(p.stale, '20261231');
+  assert.match(outOfDateHtml(p.stale), /<p class="out-of-date">The schedule may be out of date: this map’s timetable runs through December 31, 2026\. Check RTD’s site for current times\.<\/p>/);
+  assert.match(routePanelSaid(p), /The schedule may be out of date: this map’s timetable runs through December 31, 2026\./);
+  // On the last day itself the schedule still covers today; with no end known, nothing is claimed.
+  assert.equal(routePanel(bus, windows, { today: '20261231', through: '20261231' }).stale, null);
+  assert.equal(routePanel(bus, windows, { today: '20270105', through: null }).stale, null);
+  assert.equal(outOfDateHtml(null), '');
+  assert.doesNotMatch(routePanelHtml(routePanel(bus, windows)), /out of date/);
 });
 
 // --- The build's measures ---------------------------------------------------------------

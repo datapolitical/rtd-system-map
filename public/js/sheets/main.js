@@ -855,6 +855,10 @@ function hintFor(routes) {
 }
 // A visual separator gets its spacing from layout; speech uses punctuation (say.js).
 const detail = (text) => esc(text).replace(/\s*·\s*/g, '<span class="sep" aria-hidden="true">·</span>');
+// The rider's date and the timetable's end, for a card that says the schedule may be out of date (#1198).
+const todayYmd = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+const scheduleThrough = () => meta.sources?.gtfs?.end ?? null;
+const routePanelOf = (entry) => panelCode.routePanel(entry, timeWindows, { today: todayYmd(), through: scheduleThrough() });
 function keepVisible() {
   if (!selectedAt || card.hidden || !map.isStyleLoaded()) return;
   const box = map.getContainer().getBoundingClientRect();
@@ -898,13 +902,14 @@ function tell(what, { pick = null, announce = true } = {}) {
   if (what.kind === 'route') {
     // The route panel (js/panel/route.js): how often it runs through the week, its first and
     // last trips and RTD's timetable, folded under the card's two lines until asked for.
-    const panel = what.entry && panelCode ? panelCode.routePanel(what.entry, timeWindows) : null;
+    const panel = what.entry && panelCode ? routePanelOf(what.entry) : null;
     if (what.entry && !panelCode) loadPanel().then(() => { if (shown === what) tell(what, { announce: false }); }, () => {});
     card.classList.toggle('open', Boolean(panel) && panelOpen);
     card.innerHTML = `<div class="head"><div class="routes">${routes.map(chip).join('')}</div><b id="card-title" role="heading" aria-level="2">${esc(what.name)}</b></div>`
       + `${what.line ? `<span class="line">${detail(what.line)}</span>` : ''}`
       + '<div class="route-alerts" hidden></div><div class="route-vehicles" hidden></div>'
       + `<span class="hint" data-stop-hint>${stopHint()}</span>`
+      + (panel?.stale ? panelCode.outOfDateHtml(panel.stale) : '')
       + (panel ? `<button type="button" class="more" aria-expanded="${panelOpen}" aria-controls="route-more">Times through the week<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5.5 8 4.5 4.5L14.5 8"/></svg></button>`
         + `<div id="route-more"${panelOpen ? '' : ' hidden'}>${panelCode.routePanelHtml(panel)}</div>` : '')
       + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
@@ -986,7 +991,7 @@ card.addEventListener('click', (e) => {
     more.setAttribute('aria-expanded', String(panelOpen));
     card.querySelector('#route-more').hidden = !panelOpen;
     card.classList.toggle('open', panelOpen);
-    if (panelOpen && shown?.entry) say(panelCode.routePanelSaid(panelCode.routePanel(shown.entry, timeWindows)));
+    if (panelOpen && shown?.entry) say(panelCode.routePanelSaid(routePanelOf(shown.entry)));
     return;
   }
   // Back to where the card was opened from; not to the search box after a touch, which would raise a phone's keyboard.
@@ -1610,7 +1615,7 @@ async function showDepartures(what) {
       const heldMore = box.contains(document.activeElement) && document.activeElement.matches('button.all-departures');
       what.focusChip = null;
       // A stop's own last trip tonight (#333, C3): the next-departures rows stop three hours out, so this reads the whole day.
-      const lastTrip = what.stops?.length === 1 && records.length ? lastTripTonight(records, index, clockIn(new Date(now), index.tz)) : null;
+      const lastTrip = what.stops?.length === 1 && records.length && !next?.through ? lastTripTonight(records, index, clockIn(new Date(now), index.tz)) : null;
       box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
         + (next ? departuresHtml(next, { chip: departureChip, most, eachRoute: !what.moreDepartures }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
         + alertsSegment

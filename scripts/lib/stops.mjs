@@ -1,6 +1,8 @@
 // What a bus stop's panel says without looking anything up: the lines the
 // map draws that stop there, and which way its buses head.
 
+import { csvRows, readCsv } from './gtfs.mjs';
+
 const collator = new Intl.Collator('en', { numeric: true });
 const byNumber = (a, b) => collator.compare(a, b);
 
@@ -75,4 +77,49 @@ export function unservedStops(stops, known, called, { feedRoutes = new Set(), li
     const codes = String(stops[i].properties.routes ?? '').split(/[,\s]+/).filter(Boolean);
     return codes.some((code) => feedRoutes.has(lineOf(code)));
   }));
+}
+
+/**
+ * The stop ids the feed itself knows: `known` is every stop stops.txt lists,
+ * and `called` every stop any trip in the timetable calls at, on any service
+ * day. The whole timetable, not one day's sample: a stop a Sunday-only or a
+ * next-period trip calls at is served, and must not be dropped as unserved
+ * (#1203).
+ */
+export function timetableStopIds(text) {
+  const known = new Set(readCsv(text['stops.txt']).map((s) => s.stop_id));
+  const called = new Set();
+  const rows = csvRows(text['stop_times.txt']);
+  const header = rows.next().value;
+  const stopCol = header.indexOf('stop_id');
+  for (const row of rows) called.add(row[stopCol]);
+  return { known, called };
+}
+
+/**
+ * The stops the timetable calls at that RTD's stops layer leaves out, as stop
+ * features of the same shape as the layer's (#1203). `stops` is the built
+ * layer, `text` the feed's files, and `stopTimes` a Map of trip id to
+ * `{ stops }` for the trips the build keeps (routeFrequency). A stop is added
+ * only where a line the map draws calls there (`lineOf` names the drawn line
+ * a GTFS route belongs to), so every added stop has a line under it and a
+ * card to open; a stop called only by an undrawn route waits until that line
+ * is drawn. `routes` is those lines, in the layer's own form.
+ */
+export function stopsMissingFromLayer(stops, text, stopTimes, { lineOf = (id) => id } = {}) {
+  const listed = new Set(stops.map((f) => String(f.properties.id)));
+  const lineOfTrip = new Map(readCsv(text['trips.txt']).map((t) => [t.trip_id, lineOf(t.route_id)]));
+  const linesAt = new Map(); // stop id -> the drawn lines whose trips call there
+  for (const [trip, t] of stopTimes) {
+    const line = lineOfTrip.get(trip);
+    if (!line) continue;
+    for (const id of t.stops) (linesAt.get(id) ?? linesAt.set(id, new Set()).get(id)).add(line);
+  }
+  return readCsv(text['stops.txt'])
+    .filter((s) => (s.location_type ?? '0') === '0' && !listed.has(s.stop_id) && linesAt.has(s.stop_id))
+    .map((s) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [Number(s.stop_lon), Number(s.stop_lat)] },
+      properties: { id: s.stop_id, name: s.stop_name, routes: [...linesAt.get(s.stop_id)].join(', ') },
+    }));
 }
