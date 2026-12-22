@@ -6,7 +6,7 @@ import { STALE_S } from '../public/js/realtime.js';
 import { trackIndex } from '../public/js/track.js';
 import { liveStatus, positionAge, positionsState, vehicleFeatures, vehicleSnapshot, zoomGuidance, TRAINS_FROM, NUMBERS_FROM, REST_MS, NOTE_MS, WAIT_MS, QUIET_MS } from '../public/js/live-state.js';
 import { liveFeed } from '../public/js/live-feed.js';
-import { vehicleLayers } from '../public/js/live.js';
+import { deStackFeatures, vehicleLayers } from '../public/js/live.js';
 
 const at = 1_800_000_000;
 const row = (id, route, age = 0, lat = 40) => [id, route, 'trip', 0, -105, lat, 90, at - age];
@@ -458,4 +458,40 @@ test('offline outranks the retry wordings and stops the live pulse (#1020)', () 
   assert.doesNotMatch(s.line, /Try Live again/);
   assert.equal(s.pulse, false);
   assert.match(statusAt(10, { offline: true }).line, /last positions/i);
+});
+
+test('de-stacking works only on the marks a view can show, and the rest keep their text (#1085)', () => {
+  const view = { west: -105, south: 39.7, east: -104.99, north: 39.71 };
+  const project = ([lon, lat]) => ({ x: ((lon - view.west) / (view.east - view.west)) * 390, y: ((view.north - lat) / (view.north - view.south)) * 844 });
+  const pillOf = (route, text) => ({ name: `pill-${route}-${text}`, hw: 20, hh: 8 });
+  const tipFor = () => ({});
+  const feature = (id, lon, lat, z) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { id, route: '1', mode: 'bus', bearing: 0, pill: 'pill', text: '1', pillW: 20, pillH: 8, z } });
+  const at = -104.995, lat = 39.705;
+  const data = { type: 'FeatureCollection', features: [
+    feature('off-a', -106, 40, 5), feature('off-b', -106, 40, 4), // overlapping, but far off screen
+    feature('in-a', at, lat, 3), feature('in-b', at, lat, 2), // overlapping in the view
+  ] };
+  deStackFeatures(data, 14.5, { project, bounds: view, pillOf, tipFor });
+  const p = Object.fromEntries(data.features.map((f) => [f.properties.id, f.properties]));
+  assert.equal(p['off-a'].text, '1');
+  assert.equal(p['off-b'].text, '1', 'off-screen marks keep their text');
+  assert.equal(p['in-a'].text, '1', 'the mark drawn on top keeps its route text');
+  assert.equal(p['in-b'].text, '', 'the mark under it shows the same body with no text');
+  // What the view shows is exactly what de-stacking everything gave (the old behavior).
+  const all = { type: 'FeatureCollection', features: data.features.map((f) => ({ ...f, geometry: { ...f.geometry }, properties: { ...f.properties, pill: 'pill', text: '1' } })) };
+  deStackFeatures(all, 14.5, { project, bounds: null, pillOf, tipFor });
+  const q = Object.fromEntries(all.features.map((f) => [f.properties.id, f.properties]));
+  for (const id of ['in-a', 'in-b']) assert.deepEqual([p[id].pill, p[id].text], [q[id].pill, q[id].text]);
+  // A viewport of margin: a mark just off screen still takes part, one further away does not.
+  const boxOf = (lon) => ({ type: 'FeatureCollection', features: [feature('near', lon, lat, 3), feature('near-2', lon, lat, 2)] });
+  const near = boxOf(view.west - 0.005), far = boxOf(view.west - 0.015);
+  deStackFeatures(near, 14.5, { project, bounds: view, pillOf, tipFor });
+  deStackFeatures(far, 14.5, { project, bounds: view, pillOf, tipFor });
+  assert.equal(near.features[1].properties.text, '', 'half a viewport outside: still de-stacked');
+  assert.equal(far.features[1].properties.text, '1', 'one and a half viewports outside: left alone');
+  // A wrapped view (west of east) is not a real window: it takes every mark rather than none.
+  const wrapped = { west: 170, south: -10, east: -170, north: 10 };
+  const across = { type: 'FeatureCollection', features: [feature('w-a', 179, 0, 3), feature('w-b', 179, 0, 2)] };
+  deStackFeatures(across, 14.5, { project: () => ({ x: 0, y: 0 }), bounds: wrapped, pillOf, tipFor });
+  assert.equal(across.features[1].properties.text, '', 'a wrapped view still de-stacks');
 });

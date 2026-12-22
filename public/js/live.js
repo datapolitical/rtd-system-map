@@ -185,6 +185,78 @@ function badge(kind, ground) {
   return ctx.getImageData(0, 0, 56, 56);
 }
 
+// Text never piles (#920): every vehicle keeps its true position and its own body, but where two
+// capsules' text would overlap, the one drawn on top keeps its route text and the others show the
+// same body with no text. Nothing moves; only the text is dropped. A marker's own position,
+// heading and colour are untouched (Principle 1).
+const rampAt = (ramp, z) => {
+  if (ramp.length === 1) return ramp[0][1];
+  for (let i = 1; i < ramp.length; i++) {
+    if (z > ramp[i][0]) continue;
+    const [z0, v0] = ramp[i - 1], [z1, v1] = ramp[i];
+    return z1 === z0 ? v1 : v0 + (v1 - v0) * (z - z0) / (z1 - z0);
+  }
+  return ramp.at(-1)[1];
+};
+// Any overlap at all, in screen px.
+const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+// One cell of the overlap grid below, in px: larger than any capsule's box, so a box
+// touches at most a 3x3 neighbourhood of cells.
+const STACK_CELL = 64;
+/**
+ * De-stacks capsule text for the marks in `data` (see above): a mark whose box meets an
+ * already-kept one shows the same body with no text. `project` turns [lon, lat] into
+ * screen px; `bounds` ({ west, south, east, north }) is the view, or null for all.
+ */
+export function deStackFeatures(data, zoom, { project, bounds = null, pillOf, tipFor, numbersFrom = NUMBERS_FROM } = {}) {
+  if (zoom < numbersFrom) return;
+  // Only marks that can be on screen take part: an off-screen capsule's text
+  // overlaps nothing a rider can see, and projecting every vehicle in the
+  // network on every update was the largest first-party cost of a refresh
+  // (#1085). A viewport of margin on every side keeps the result exact for
+  // everything a pan can bring in before the next update; a mark outside
+  // keeps the text it had. A whole-world view (or a wrapped one) takes all.
+  const viewW = bounds ? bounds.east - bounds.west : 0;
+  const viewH = bounds ? bounds.north - bounds.south : 0;
+  const whole = !(viewW > 0 && viewW < 360);
+  const inReach = (f) => {
+    if (whole) return true;
+    const [lon, lat] = f.geometry.coordinates;
+    const rel = ((lon - bounds.west) % 360 + 360) % 360; // eastward from the west edge, wrapped
+    return (rel <= viewW * 2 || rel >= 360 - viewW) && lat >= bounds.south - viewH && lat <= bounds.north + viewH;
+  };
+  // Every kept box is filed in each cell it spans; a new box only meets the boxes in
+  // its own neighbourhood, instead of every box kept so far (#1086: was O(n²)).
+  const cells = new Map();
+  const features = data.features.filter((f) => f.properties.pill && inReach(f))
+    .sort((a, b) => (a.properties.rest ? 1 : 0) - (b.properties.rest ? 1 : 0) || b.properties.z - a.properties.z);
+  for (const f of features) {
+    const p = f.properties, at = project(f.geometry.coordinates);
+    const size = LIVE_TEXT[p.mode] ?? LIVE_TEXT.bus;
+    const k = rampAt(p.mode === 'rail' ? TRAIN_CAP_RAMP : BUS_CAP_RAMP, zoom);
+    const box = [at.x - p.pillW * k, at.y - p.pillH * k, at.x + p.pillW * k, at.y + p.pillH * k];
+    const x0 = Math.floor(box[0] / STACK_CELL), x1 = Math.floor(box[2] / STACK_CELL);
+    const y0 = Math.floor(box[1] / STACK_CELL), y1 = Math.floor(box[3] / STACK_CELL);
+    let stacked = false;
+    for (let cx = x0 - 1; cx <= x1 + 1 && !stacked; cx++) {
+      for (let cy = y0 - 1; cy <= y1 + 1 && !stacked; cy++) {
+        if (cells.get(cx * 100003 + cy)?.some((q) => meets(box, q))) stacked = true;
+      }
+    }
+    if (stacked) {
+      const bare = pillOf(p.route, '', size);
+      if (!bare) continue;
+      Object.assign(p, { pill: bare.name, text: '' }, tipFor('', p.bearing, size, [bare.hw, bare.hh]));
+    } else {
+      for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
+        const key = cx * 100003 + cy;
+        const list = cells.get(key);
+        if (list) list.push(box); else cells.set(key, [box]);
+      }
+    }
+  }
+}
+
 export function initLive(map, { meta, directory, theme, changed = () => {}, controlled = false, onToggle = () => {} }) {
   const button = document.querySelector('#live-button');
   const label = button.querySelector('.live-text');
@@ -354,8 +426,12 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       for (const { before, layer: copy } of belowLabels(base, layer, drawingBands)) putCopy(copy, before);
     }
     nowDrawn = null; // its layers are new: the restyle is made again
-    pillFor = new Map(); // a new style has none of the markers' images: each is made again when next drawn (pillOf)
-    goVersion++; // and Go's markers name those images: Go draws them again at the refresh below
+    // The marker-image cache is kept across installs: an image that a replaced
+    // style lost fails map.hasImage in pillOf and is made again there, while a
+    // re-install of the same style (the idle one after Live starts) must not
+    // throw away every capsule and rebuild it all in the next feed update
+    // (#1085: 161 images, tens of ms, landed in the mid-pan message).
+    goVersion++; // Go's markers name those images: Go draws them again at the refresh below
     decorate(positions); map.getSource('live-vehicles')?.setData(positions); positionsWritten = true;
     if (!map.getSource(GO_SOURCE)) map.addSource(GO_SOURCE, { type: 'geojson', data: goData });
     for (const layer of goLayers(goFaded)) if (!map.getLayer(layer.id)) map.addLayer(layer);
@@ -636,9 +712,12 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     try {
       const ratio = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
       const isRail = routes?.get(route)?.mode === 'rail';
-      const made = known?.name === name ? known : (() => { const c = capsuleImage(text, { fill, ink, theme: theme(), size, ...(gold ? { ring: '#caa116' } : {}) }, ratio); return { name, fill, ink, hw: c.hw, hh: c.hh, c,
-        dot: `dot-${isRail ? 'r' : 'b'}-${theme()}-${fill.slice(1)}`, ...(isRail ? {} : { dotHeading: `dot-heading-${theme()}-${fill.slice(1)}` }) }; })();
-      if (!map.hasImage(name)) map.addImage(name, made.c.data, { pixelRatio: made.c.pixelRatio });
+      // The pixels are handed to the map and not kept: the cached entry is what
+      // the layers need (name and measured size), and the map owns the image.
+      const c = capsuleImage(text, { fill, ink, theme: theme(), size, ...(gold ? { ring: '#caa116' } : {}) }, ratio);
+      const made = { name, fill, ink, hw: c.hw, hh: c.hh,
+        dot: `dot-${isRail ? 'r' : 'b'}-${theme()}-${fill.slice(1)}`, ...(isRail ? {} : { dotHeading: `dot-heading-${theme()}-${fill.slice(1)}` }) };
+      if (!map.hasImage(name)) map.addImage(name, c.data, { pixelRatio: c.pixelRatio });
       const r = isRail ? DOT.rail : DOT.bus, dotTheme = isRail ? 'light' : theme();
       if (!map.hasImage(made.dot)) map.addImage(made.dot, dotImage(fill, r, { theme: dotTheme }), { pixelRatio: 2 });
       if (made.dotHeading && !map.hasImage(made.dotHeading)) map.addImage(made.dotHeading, dotImage(fill, r, { theme: dotTheme, heading: true }), { pixelRatio: 2 });
@@ -647,58 +726,11 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
       return made;
     } catch { return null; } // a style still loading: the next refresh draws it
   }
-  // Text never piles (#920): every vehicle keeps its true position and its own body, but where two
-  // capsules' text would overlap, the one drawn on top keeps its route text and the others show the
-  // same body with no text. Nothing moves; only the text is dropped. A marker's own position,
-  // heading and colour are untouched (Principle 1).
-  const rampAt = (ramp, z) => {
-    if (ramp.length === 1) return ramp[0][1];
-    for (let i = 1; i < ramp.length; i++) {
-      if (z > ramp[i][0]) continue;
-      const [z0, v0] = ramp[i - 1], [z1, v1] = ramp[i];
-      return z1 === z0 ? v1 : v0 + (v1 - v0) * (z - z0) / (z1 - z0);
-    }
-    return ramp.at(-1)[1];
+  const decorate = (data) => {
+    decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
+    const b = map.getBounds?.();
+    deStackFeatures(data, map.getZoom(), { project: (c) => map.project(c), bounds: b ? { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() } : null, pillOf, tipFor });
   };
-  // Any overlap at all, in screen px.
-  const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-  // One cell of the overlap grid below, in px: larger than any capsule's box, so a box
-  // touches at most a 3x3 neighbourhood of cells.
-  const STACK_CELL = 64;
-  function deStack(data, zoom) {
-    if (zoom < NUMBERS_FROM) return;
-    // Every kept box is filed in each cell it spans; a new box only meets the boxes in
-    // its own neighbourhood, instead of every box kept so far (#1086: was O(n²)).
-    const cells = new Map();
-    const features = data.features.filter((f) => f.properties.pill)
-      .sort((a, b) => (a.properties.rest ? 1 : 0) - (b.properties.rest ? 1 : 0) || b.properties.z - a.properties.z);
-    for (const f of features) {
-      const p = f.properties, at = map.project(f.geometry.coordinates);
-      const size = LIVE_TEXT[p.mode] ?? LIVE_TEXT.bus;
-      const k = rampAt(p.mode === 'rail' ? TRAIN_CAP_RAMP : BUS_CAP_RAMP, zoom);
-      const box = [at.x - p.pillW * k, at.y - p.pillH * k, at.x + p.pillW * k, at.y + p.pillH * k];
-      const x0 = Math.floor(box[0] / STACK_CELL), x1 = Math.floor(box[2] / STACK_CELL);
-      const y0 = Math.floor(box[1] / STACK_CELL), y1 = Math.floor(box[3] / STACK_CELL);
-      let stacked = false;
-      for (let cx = x0 - 1; cx <= x1 + 1 && !stacked; cx++) {
-        for (let cy = y0 - 1; cy <= y1 + 1 && !stacked; cy++) {
-          if (cells.get(`${cx}:${cy}`)?.some((b) => meets(box, b))) stacked = true;
-        }
-      }
-      if (stacked) {
-        const bare = pillOf(p.route, '', size);
-        if (!bare) continue;
-        Object.assign(p, { pill: bare.name, text: '' }, tipFor('', p.bearing, size, [bare.hw, bare.hh]));
-      } else {
-        for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) {
-          const key = `${cx}:${cy}`;
-          const list = cells.get(key);
-          if (list) list.push(box); else cells.set(key, [box]);
-        }
-      }
-    }
-  }
-  const decorate = (data) => { decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor); deStack(data, map.getZoom()); };
   // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and lettered stops step back so
   // the vehicles heading their way are what the eye lands on. Paint only. It is applied when Go starts and again by install()
   // (a drawing or a style was added: its layers are new), never on a refresh; leaving Go puts each value back.
