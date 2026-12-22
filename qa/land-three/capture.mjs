@@ -3,8 +3,8 @@
 //
 //   node qa/land-three/capture.mjs http://127.0.0.1:8788 [outDir]
 //
-// It captures the station card, a route card whose out-of-date notice is forced
-// by a fixed clock past the feed's end, and Go's status line; asserts each view
+// Captures the station card, a route card whose out-of-date notice is forced by
+// a fixed clock past the feed's end, and Go's status line; asserts each view
 // actually drew transit; and prints any Live console errors (the #1198 job saw
 // some from live-badges.js `letter-*` zoom expressions).
 import { chromium } from '@playwright/test';
@@ -28,6 +28,8 @@ console.log(`station ${station.id} ${station.label}; route ${route.mode}:${route
 const FIXED = '2030-01-01T12:00:00Z'; // past any timetable in the feed
 const size = { width: 390, height: 844 };
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const browser = await chromium.launch({ args, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
+let failures = 0;
 
 const drawn = (page) => page.evaluate(() => {
   const m = globalThis.sheetsMap;
@@ -37,29 +39,31 @@ const drawn = (page) => page.evaluate(() => {
   return { features: transit, map: true };
 });
 
-const browser = await chromium.launch({ args, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
-let failures = 0;
-
-async function run(theme) {
-  const context = await browser.newContext({ viewport: size, deviceScaleFactor: 2, colorScheme: theme, hasTouch: true, isMobile: true, locale: 'es-US' });
-  await context.addInitScript((iso) => {
-    const fixed = new Date(iso).getTime();
-    const Real = Date;
-    function Fake(...a) {
-      if (!new.target) return new Real(fixed).toString();
-      return a.length ? new Real(...a) : new Real(fixed);
-    }
-    Fake.now = () => fixed;
-    Fake.parse = Real.parse;
-    Fake.UTC = Real.UTC;
-    Fake.prototype = Real.prototype;
-    globalThis.Date = Fake;
-  }, FIXED);
+// A page in its own context; `clock` fixes the date when given.
+async function withPage(theme, { clock = null } = {}, fn) {
+  const opts = { viewport: size, deviceScaleFactor: 2, colorScheme: theme, hasTouch: true, isMobile: true, locale: 'es-US' };
+  if (clock) opts.geolocation = { latitude: 39.742, longitude: -104.99 };
+  const context = await browser.newContext(opts);
+  if (clock) {
+    await context.grantPermissions(['geolocation']);
+    await context.addInitScript((iso) => {
+      const fixed = new Date(iso).getTime();
+      const Real = Date;
+      function Fake(...a) {
+        if (!new.target) return new Real(fixed).toString();
+        return a.length ? new Real(...a) : new Real(fixed);
+      }
+      Fake.now = () => fixed;
+      Fake.parse = Real.parse;
+      Fake.UTC = Real.UTC;
+      Fake.prototype = Real.prototype;
+      globalThis.Date = Fake;
+    }, clock);
+  }
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-
   const open = async (hash, wait) => {
     await page.goto(`${base}/?theme=${theme}&lang=es${hash}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.sheetsReady, null, { timeout: 90000 });
@@ -73,46 +77,53 @@ async function run(theme) {
     const d = await drawn(page);
     console.log(`${path.basename(file)}: transit features ${d.features}`);
     if (!d.features) { failures++; console.log('  FAIL: no transit drawn'); }
-    return file;
   };
-
-  // Station card.
-  await open(`#14/${lat.toFixed(5)}/${lon.toFixed(5)}/station/${station.id}`, '#card .departures');
-  await save('station-card');
-  const stationText = await page.evaluate(() => document.querySelector('#card')?.innerText.replace(/\s+/g, ' ').trim() ?? '');
-  console.log(`  station card: ${stationText.slice(0, 240)}`);
-
-  // Route card, with the out-of-date notice forced by the fixed clock.
-  await open(`#13/${lat.toFixed(5)}/${lon.toFixed(5)}/${route.mode === 'rail' ? 'rail' : 'bus'}/${encodeURIComponent(route.route)}`, '#card');
-  await save('route-card');
-  const notice = await page.evaluate(() => document.querySelector('#card .out-of-date')?.innerText.replace(/\s+/g, ' ').trim() ?? '');
-  console.log(`  out-of-date notice: ${notice || '(none)'}`);
-  if (!/desactualizado/.test(notice)) { failures++; console.log('  FAIL: no Spanish out-of-date notice'); }
-
-  // Go's status line, with location granted.
-  await context.grantPermissions(['geolocation']);
-  await context.setGeolocation({ latitude: 39.742, longitude: -104.99 });
-  await open('', '#go-button');
-  await page.locator('#go-button').click();
-  await page.waitForTimeout(6000);
-  const goLine = await page.evaluate(() => {
-    const e = document.querySelector('#go-line');
-    return e && !e.hidden ? e.innerText.replace(/\s+/g, ' ').trim() : '';
-  });
-  console.log(`  go line: ${goLine || '(empty)'}`);
-  await save('go-line', '#go-line').catch(() => save('go-line'));
-  if (!goLine) { failures++; console.log('  FAIL: Go status line empty'); }
-
-  // Live console errors (the #1198 job's report about live-badges.js letter-*).
-  errors.length = 0;
-  await open('#13/' + lat.toFixed(5) + '/' + lon.toFixed(5) + '/bus/' + encodeURIComponent(route.route) + '?mode=live', '#card');
-  await page.waitForTimeout(2500);
-  console.log(`  live console errors (${theme}): ${errors.length ? errors.slice(0, 6).join(' | ') : 'none'}`);
-
-  await context.close();
+  try { await fn({ page, open, save, errors }); } finally { await context.close(); }
 }
 
-for (const theme of ['light', 'dark']) await run(theme);
+for (const theme of ['light', 'dark']) {
+  // Station card: the normal clock, so its departures show.
+  await withPage(theme, {}, async ({ open, save, page }) => {
+    await open(`#14/${lat.toFixed(5)}/${lon.toFixed(5)}/station/${station.id}`, '#card .departures');
+    await save('station-card');
+    const text = await page.evaluate(() => document.querySelector('#card')?.innerText.replace(/\s+/g, ' ').trim() ?? '');
+    console.log(`  station card: ${text.slice(0, 240)}`);
+  });
+
+  // Route card: the clock is fixed past the feed's end, so the notice is forced.
+  await withPage(theme, { clock: FIXED }, async ({ open, save, page }) => {
+    await open(`#13/${lat.toFixed(5)}/${lon.toFixed(5)}/${route.mode === 'rail' ? 'rail' : 'bus'}/${encodeURIComponent(route.route)}`, '#card .out-of-date');
+    await save('route-card');
+    const notice = await page.evaluate(() => document.querySelector('#card .out-of-date')?.innerText.replace(/\s+/g, ' ').trim() ?? '');
+    console.log(`  out-of-date notice: ${notice || '(none)'}`);
+    if (!/desactualizado/.test(notice)) { failures++; console.log('  FAIL: no Spanish out-of-date notice'); }
+  });
+
+  // Go's status line, with location granted.
+  await withPage(theme, { clock: null }, async ({ page, open, save }) => {
+    await page.context().grantPermissions(['geolocation']);
+    await page.context().setGeolocation({ latitude: 39.742, longitude: -104.99 });
+    await open('', '#go-button');
+    await page.locator('#go-button').click();
+    await page.waitForSelector('#go-line:not([hidden])', { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const goLine = await page.evaluate(() => {
+      const e = document.querySelector('#go-line');
+      return e && !e.hidden ? e.innerText.replace(/\s+/g, ' ').trim() : '';
+    });
+    console.log(`  go line: ${goLine || '(empty)'}`);
+    await save('go-line', '#go-line').catch(() => save('go-line'));
+    if (!goLine) { failures++; console.log('  FAIL: Go status line empty'); }
+  });
+
+  // Live console errors (the #1198 job's report about live-badges.js letter-*).
+  await withPage(theme, {}, async ({ page, open, errors }) => {
+    await open(`#13/${lat.toFixed(5)}/${lon.toFixed(5)}/bus/${encodeURIComponent(route.route)}?mode=live`, '#card');
+    await page.waitForTimeout(2500);
+    console.log(`  live console errors (${theme}): ${errors.length ? errors.slice(0, 6).join(' | ') : 'none'}`);
+  });
+}
+
 await browser.close();
 console.log(failures ? `FAILURES: ${failures}` : 'all captures passed');
 process.exit(failures ? 1 : 0);

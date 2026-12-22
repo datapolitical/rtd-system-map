@@ -5,8 +5,14 @@
 # the job's branch carries them back.
 set -euo pipefail
 npm ci --no-audit --no-fund
-# The map's data, minus the poster step (it installs its own browser).
-timeout 1500 bash -c 'node scripts/build-data.mjs && node scripts/vendor.mjs && node scripts/basenames.mjs && node scripts/tiles.mjs && node scripts/live-tiles.mjs && node scripts/pack-tiles.mjs --remove-loose'
+# The runner unpacks the live build into public/ before the job; reuse it. Only
+# build the map data (minus the poster step, which installs its own browser)
+# when it is not there.
+if [ -f public/data/directory.json ] && [ -f public/tiles/archives.json ]; then
+  echo "reusing the build already in public/"
+else
+  timeout 1500 bash -c 'node scripts/build-data.mjs && node scripts/vendor.mjs && node scripts/basenames.mjs && node scripts/tiles.mjs && node scripts/live-tiles.mjs && node scripts/pack-tiles.mjs --remove-loose'
+fi
 # Playwright's own Chromium may have no build for this runner image; fall back
 # to the runner's Chrome.
 if ! timeout 300 npx playwright install --with-deps chromium; then
