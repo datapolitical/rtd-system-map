@@ -149,11 +149,14 @@ try {
   for (const theme of ['light', 'dark']) {
     const session = await openPage(browser, { url, theme, viewport: 'phone' });
     await session.page.waitForFunction(() => window.sheetsReady && Boolean(window.sheetsMap), null, { timeout: 120_000 });
-    // One throwaway move before measuring: drawings and their label layers install on demand,
-    // and the very first move after ready can draw its lines before its labels are there
-    // (which would count every route on that view as unnamed).
-    await session.page.evaluate(({ lat, lon }) => { location.hash = `#15/${lat}/${lon}`; }, PLACES[0]);
-    await session.page.waitForTimeout(4000);
+    // Throwaway moves over the first two views before measuring: drawings and their label
+    // layers install on demand, and the first visit to a drawing after ready can draw its
+    // lines before its labels are there (which would count every route on that view as
+    // unnamed). Visiting z15 and then z14 leaves the first two views warm.
+    for (const zoom of [15, 14]) {
+      await session.page.evaluate(({ lat, lon, zoom }) => { location.hash = `#${zoom}/${lat}/${lon}`; }, { ...PLACES[0], zoom });
+      await session.page.waitForTimeout(4000);
+    }
     const bs = bands(session.zooms, session.zooms.max);
     const sizes = await session.page.evaluate(layerSizes);
     const views = {};
