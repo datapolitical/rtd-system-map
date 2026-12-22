@@ -21,6 +21,15 @@ export function span(window) {
   return from.slice(-2) === to.slice(-2) ? `${from.slice(0, -2)} to ${to}` : `${from} to ${to}`;
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** A 'YYYYMMDD' date as a rider reads it: "March 27, 2027". Empty when it is not a date. */
+export function dateText(ymd) {
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(ymd ?? ''));
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return '';
+  return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`;
+}
+
 /** An end as a panel says it: "Olde Town Arvada Station" -> "Olde Town Arvada"; Union Station keeps its name. */
 const end = (name) => (/union/i.test(name) ? String(name) : String(name).replace(/\s+Station$/i, ''));
 
@@ -38,10 +47,13 @@ function often(minutes, trips, none) {
  * may be missing in data built before a row existed: its row is then left out, never guessed.
  *
  * Returns `{ title, goes, headline: { figure, when }, rows: [{ label, value }], trips,
- * link: { href, text } | null }`. Every row says the hours its figure is for.
+ * link: { href, text } | null, stale }`. Every row says the hours its figure is for.
+ * `today` ('YYYYMMDD') and `through` (the timetable's last date, 'YYYYMMDD') say when the
+ * schedule has ended: `stale` is then that last date, and the card says it may be out of date.
  */
-export function routePanel(r, windows = {}) {
+export function routePanel(r, windows = {}, { today = null, through = null } = {}) {
   const rail = r.mode === 'rail';
+  const stale = today && through && today > through ? through : null;
   const midday = span(windows.midday);
   // The headline is the midday figure, with the time it is measured in beside it, never a span of service.
   const figure = r.tier === 'none' || r.tier === 'unknown' ? 'No weekday service'
@@ -67,8 +79,12 @@ export function routePanel(r, windows = {}) {
     trips: r.wk_trips && r.wk_first && r.wk_last ? `First trip ${time(r.wk_first)}, last ${time(r.wk_last)} on weekdays` : '',
     operator: r.operator ? `${r.agency ?? 'Another agency'} service, operated by ${r.operator} — not RTD` : '',
     link: /^https?:\/\//.test(r.url ?? '') ? { href: r.url, text: r.urlText || 'Timetable on RTD’s site' } : null,
+    stale,
   };
 }
+
+/** The notice for a card whose schedule has ended: the date the timetable runs to. */
+export const outOfDateHtml = (stale) => (stale ? `<p class="out-of-date">The schedule may be out of date: this map’s timetable runs through ${esc(dateText(stale))}. Check RTD’s site for current times.</p>` : '');
 
 /** The panel's rows as HTML, for the page to put under the route's name. */
 export function routePanelHtml(p) {
@@ -83,5 +99,5 @@ export function routePanelHtml(p) {
 /** What a screen reader hears when the panel opens: the rows as sentences. */
 export function routePanelSaid(p) {
   const rows = p.rows.map((row) => `${row.label}: ${row.value}`);
-  return [[p.headline.figure, p.headline.when].filter(Boolean).join(' '), ...rows, p.trips].filter(Boolean).join('. ');
+  return [[p.headline.figure, p.headline.when].filter(Boolean).join(' '), ...rows, p.trips, p.stale ? `The schedule may be out of date: this map’s timetable runs through ${dateText(p.stale)}. Check RTD’s site for current times` : null].filter(Boolean).join('. ');
 }
