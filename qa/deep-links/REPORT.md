@@ -1,6 +1,6 @@
 # Deep links on the live site
 
-Run 2026-12-22T05:12:46.199Z on a GitHub command job, against the live site (its address is supplied at run time, not kept in the repo).
+Run 2026-12-22T05:25:48.204Z on a GitHub command job, against the live site (its address is supplied at run time, not kept in the repo).
 
 - Build whose data chose the sample: `860d5892b07c9dca7b7dfdc66cec42ffa6d5001c34775de4f0affa61e429c2f2` (`public/data`, the live build the job checked out).
 - Phone profile: Chromium, 390 x 844 CSS px at 2x, touch, light and dark, service workers blocked.
@@ -9,7 +9,7 @@ Run 2026-12-22T05:12:46.199Z on a GitHub command job, against the live site (its
 
 ## Summary
 
-54 of 58 link checks passed (29 links x 2 themes). 4 failed; see the rows marked ❌ and the faults below.
+56 of 58 link checks passed (29 links x 2 themes). 2 failed; see the rows marked ❌ and the faults below.
 
 ## Stations
 
@@ -30,7 +30,7 @@ A station link is the address of the view (`#zoom/lat/lon`): the address has no 
 | `#16/39.82634/-104.94303` | Commerce City / 72nd Ave (N) | ✅ [pic](captures/station-Commerce_City_72nd_Ave-light.png) | ✅ [pic](captures/station-Commerce_City_72nd_Ave-dark.png) | no card | mark 0 px from centre; view link: the address carries no station id, so no panel is expected |
 | `#16/39.64315/-104.87771` | Dayton Station (R) | ✅ [pic](captures/station-Dayton_Station-light.png) | ✅ [pic](captures/station-Dayton_Station-dark.png) | no card | mark 1 px from centre; view link: the address carries no station id, so no panel is expected |
 | `#16/39.67966/-104.93768` | Colorado Station (T) | ✅ [pic](captures/station-Colorado_Station-light.png) | ✅ [pic](captures/station-Colorado_Station-dark.png) | no card | mark 0 px from centre; view link: the address carries no station id, so no panel is expected |
-| `#16/39.75360/-105.00067` | Union Station Transit Center (A B C) | ❌ [pic](captures/station-Union_Station_Transit_Center-light.png) | ❌ [pic](captures/station-Union_Station_Transit_Center-dark.png) | no card | the station’s drawn mark was not on screen; no mark; view link: the address carries no station id, so no panel is expected |
+| `#16/39.75360/-105.00067` | Union Station Transit Center (A B C) | ✅ [pic](captures/station-Union_Station_Transit_Center-light.png) | ✅ [pic](captures/station-Union_Station_Transit_Center-dark.png) | no card | mark 23 px from centre; view link: the address carries no station id, so no panel is expected |
 | `#16/39.80369/-105.04918` | 60th/Sheridan-Arvada Gold Strike Station (G) | ✅ [pic](captures/station-60th_Sheridan-Arvada_Gold_Strike_Station-light.png) | ✅ [pic](captures/station-60th_Sheridan-Arvada_Gold_Strike_Station-dark.png) | no card | mark 0 px from centre; view link: the address carries no station id, so no panel is expected |
 
 ## Bus routes
@@ -69,8 +69,6 @@ A route the build does not draw: the page must say so, clearly, instead of showi
 | `#14/39.75430/-105.00178/bus/NOPE99` | NOPE99 | ❌ [pic](captures/unknown-NOPE99-light.png) | ❌ [pic](captures/unknown-NOPE99-dark.png) | no card | no message: the card stayed shut; the message does not name NOPE99 |
 
 ## Faults
-
-- station Union Station Transit Center: the station’s drawn mark was not on screen (light capture: captures/station-Union_Station_Transit_Center-light.png)
 
 - unknown NOPE99: no message: the card stayed shut (light capture: captures/unknown-NOPE99-light.png)
 
