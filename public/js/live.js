@@ -775,6 +775,10 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
     vehicles: () => goVehicles,
     alerts: () => alertData.features,
     feedAt: () => feed.state().latest?.vehicles?.at ?? null,
+    // #1142: whether the feed itself says the positions are not loading: its connection
+    // dropped, its message cannot be read, or RTD's vehicle feed is failing. Go then
+    // stops counting the last snapshot, even while it is younger than STALE_S.
+    trouble: () => { const s = feed.state(); return !!s.failed || !!s.incompatible || !!s.latest?.problem?.feeds?.includes('vehicles'); },
     // `data` is go.js's bubbleData; each point takes its pill from its route (rail's own colour, a bus's tier).
     // One setData for all of the feed's vehicles, off screen too. Which ones get the main marker is Go's business (rider and feed);
     // what changes with zoom is the layers' own zoom ranges.
