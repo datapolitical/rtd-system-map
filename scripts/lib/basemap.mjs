@@ -204,11 +204,19 @@ export function bakePlaces(bytes, key, plan) {
             if (d < bestD) { bestD = d; best = n; }
           }
           if (best) {
+            const [mx, my] = tileCoordsFor(best.at, z, layer.extent, tx, ty);
+            const moved = mx !== p.x || my !== p.y;
+            // The planet's tiles carry each place in the 3×3 tiles around it,
+            // with points up to one tile past the edge. A moved centre there
+            // can fall past MapLibre's allowed tile extent (±2×extent,
+            // maplibre-gl load_geometry.ts), which clamps the point and warns
+            // "Geometry exceeds allowed extent" (#1122). The place's own tile
+            // emits the moved centre in range, so omit this out-of-range copy.
+            if (moved && (Math.abs(mx) > 2 * layer.extent || Math.abs(my) > 2 * layer.extent)) continue;
             properties.side = best.side ?? 'center';
             properties.place_lon = Math.round(best.at[0] * 1e6) / 1e6;
             properties.place_lat = Math.round(best.at[1] * 1e6) / 1e6;
-            const [mx, my] = tileCoordsFor(best.at, z, layer.extent, tx, ty);
-            if (mx !== p.x || my !== p.y) {
+            if (moved) {
               properties.place_moved = true;
               geometry = geom.map((ring, ri) => ri === 0 ? ring.map((q, qi) => qi === 0 ? { x: mx, y: my } : q) : ring);
             }
@@ -218,6 +226,7 @@ export function bakePlaces(bytes, key, plan) {
       }
       features.push({ type: f.type, id: f.id, properties, loadGeometry: () => geometry ?? f.loadGeometry() });
     }
+    if (!features.length) continue;
     layers[name] = { name, version: 2, extent: layer.extent, length: features.length, feature: (i) => features[i] };
   }
   if (!baked) return { bytes, baked: 0 };

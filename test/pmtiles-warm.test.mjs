@@ -25,9 +25,10 @@ function headScript() {
   assert.ok(s, 'head opening-tile warm-up script exists');
   return s;
 }
-function runHead({ search = '', hash = '', fetchImpl, early = '{"ground":10,"sheet-1":9}', ranges = null, view = '10/39.747/-104.98', width = 390, height = 664 }) {
+function runHead({ search = '', hash = '', fetchImpl, early = '{"ground":10,"sheet-1":9}', ranges = null, view = '10/39.747/-104.98', width = 390, height = 664, controlled = false }) {
   const calls = [];
   const context = {
+    navigator: controlled ? { serviceWorker: { controller: {} } } : {},
     URLSearchParams, location: { search, hash }, window: {}, innerWidth: width, innerHeight: height,
     document: { getElementById: () => ({ dataset: { view, early, archives: JSON.stringify([{ family: 'ground', file: 'g.pmtiles', minZoom: 10, maxZoom: 10 }]), ...(ranges ? { ranges: JSON.stringify(ranges) } : {}) } }) },
     fetch: (url, opts) => { calls.push({ url: String(url), opts }); return fetchImpl(url, opts); },
@@ -96,11 +97,11 @@ test('head warm-up covers the staged opening drawing zoom, not only the fraction
   const paths = openingPaths(early, 10, lat, lon, 390, 844);
   assert.ok(paths.some(([, p]) => p.includes('/10/212/388.pbf')), 'fixture has the staged-only column');
   const ranges = {};
-  const wanted = new Set();
+  const wanted = [];
   for (const [i, [name, path]] of paths.entries()) {
     const start = 100 + i * 2;
     ranges[path] = [`${name}.pmtiles`, start, start + 1, 0];
-    wanted.add(`/tiles/${name}.pmtiles|bytes=${start}-${start + 1}`);
+    wanted.push({ url: `/tiles/${name}.pmtiles`, start, end: start + 1 });
   }
   const { calls, window } = runHead({
     view: `10.25/${lat}/${lon}`, width: 390, height: 844,
@@ -110,8 +111,14 @@ test('head warm-up covers the staged opening drawing zoom, not only the fraction
   await new Promise((r) => setTimeout(r, 10));
   window.__startEarlyTiles?.();
   await new Promise((r) => setTimeout(r, 50));
-  const started = new Set(calls.map((c) => `${c.url}|${c.opts?.headers?.range}`).filter((k) => wanted.has(k)));
-  assert.deepEqual([...started].sort(), [...wanted].sort(), 'every staged opening tile range starts, including the staged-only column');
+  // A first visit reads contiguous runs, so a tile's range is covered by a run rather
+  // than requested as its own key: every staged tile range must lie inside one read
+  // of its archive, including the staged-only column.
+  const reads = calls.map((c) => {
+    const m = /bytes=(\d+)-(\d+)/.exec(c.opts?.headers?.range ?? '');
+    return m ? { url: c.url, start: Number(m[1]), end: Number(m[2]) } : null;
+  }).filter(Boolean);
+  for (const w of wanted) assert.ok(reads.some((r) => r.url === w.url && r.start <= w.start && r.end >= w.end), `staged tile range ${w.url} ${w.start}-${w.end} is read: ${JSON.stringify(reads)}`);
   assert.ok(!calls.some((c) => /bytes=0-16383/.test(c.opts?.headers?.range ?? '')), 'no archive header reads when every staged opening tile is stamped: ' + calls.map((c) => c.url + ' ' + c.opts?.headers?.range).join(', '));
 });
 
@@ -124,6 +131,53 @@ test('opening range stamp covers the staged drawing zoom the head warms (#968)',
   for (const path of phone) assert.ok(stamped.has(path), `stamped ranges cover the phone's staged tile ${path}`);
   assert.ok(stamped.has('/tiles/ground/10/212/387.pbf') && stamped.has('/tiles/sheet-1/10/213/389.pbf'), 'both columns stamped');
   assert.ok(phone.has('/tiles/sheet-1/10/212/388.pbf'), 'the staged-only column is in the phone warm set');
+});
+
+test('a first visit reads each contiguous run of opening bytes once, not once per tile (#1113)', async () => {
+  const view = '10/39.747/-104.98', width = 480, height = 960, early = { ground: 10 };
+  const tiles = openingPaths(early, 10, 39.747, -104.98, width, height).map(([, path]) => path);
+  assert.ok(tiles.length >= 4, 'fixture has several opening tiles: ' + tiles.length);
+  // Two adjacent tiles, then the rest separated: one run of two plus one run each.
+  const body = new Uint8Array(2000).map((_, i) => i % 251);
+  const ranges = {};
+  tiles.forEach((path, i) => {
+    const start = i === 0 ? 100 : i === 1 ? 150 : 300 + (i - 2) * 100;
+    ranges[path] = ['g.pmtiles', start, start + 49, 0];
+  });
+  const reads = [];
+  const { window } = runHead({
+    view, width, height, early: JSON.stringify(early), ranges,
+    fetchImpl: async (url, opts) => {
+      const m = /bytes=(\d+)-(\d+)/.exec(opts.headers.range);
+      reads.push(opts.headers.range);
+      return new Response(body.slice(Number(m[1]), Number(m[2]) + 1), { status: 206 });
+    },
+  });
+  await new Promise((r) => setTimeout(r, 10));
+  window.__startEarlyTiles();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(reads.length, tiles.length - 1, `one read per run, not per tile: ${reads.join(', ')}`);
+  assert.deepEqual(reads.slice(0, 2), ['bytes=100-199', 'bytes=300-349'], 'adjacent ranges merge; a gap is not read: ' + reads.join(', '));
+  for (const [i, path] of tiles.entries()) {
+    const start = ranges[path][1];
+    assert.deepEqual([...new Uint8Array(await window.__pmtilesEarly[path])], [...body.slice(start, start + 50)], `tile ${i} gets its own bytes from the run`);
+  }
+});
+
+test('a repeat visit keeps the exact per-tile ranges its worker range cache holds (#1113)', async () => {
+  const view = '10/39.747/-104.98', width = 480, height = 960, early = { ground: 10 };
+  const tiles = openingPaths(early, 10, 39.747, -104.98, width, height).map(([, path]) => path);
+  const ranges = {};
+  tiles.forEach((path, i) => { ranges[path] = ['g.pmtiles', 100 + i * 100, 100 + i * 100 + 49, 0]; });
+  const reads = [];
+  const { window } = runHead({
+    view, width, height, early: JSON.stringify(early), ranges, controlled: true,
+    fetchImpl: async (url, opts) => { reads.push(opts.headers.range); return new Response(new Uint8Array(50), { status: 206 }); },
+  });
+  await new Promise((r) => setTimeout(r, 10));
+  window.__startEarlyTiles();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.deepEqual(reads.sort(), tiles.map((path) => `bytes=${ranges[path][1]}-${ranges[path][2]}`).sort(), 'the same exact ranges the worker cached, so a repeat visit stays at zero bytes');
 });
 
 test('head script does not warm PMTiles ranges in loose mode', async () => {

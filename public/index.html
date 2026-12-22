@@ -794,13 +794,53 @@
     // and at 'high' this early they took the pipe from the modules main.js still
     // needs before the map exists (+0.9 s to map-made for a 1.2 s shorter sheet
     // chain). At map-made every module has run, so they go first for free.
+    // A repeat visit keeps the exact per-tile ranges: its worker's range cache was
+    // filled by the ranges the loader asked for, so asking the same ones again costs
+    // no bytes (#297, sw.js). A first visit has no worker yet, so nothing is cached
+    // for it and it may read the opening bytes in runs (below).
+    const controlled = typeof navigator !== 'undefined' && !!navigator.serviceWorker?.controller;
     const startDirect = () => {
-      for (const [path, [file, start, end, tc]] of Object.entries(stampedRanges)) {
+      // One read per contiguous run of an archive's opening bytes, not one per tile
+      // (#1113). The opening view's six tiles per archive are only two runs of adjacent
+      // bytes, and on a high-latency link each separate range read costs a round trip
+      // before the sheet can draw: the live typical-4G waterfall's tile TTFBs step up
+      // by ~170 ms per request (182, 388, 528, 746, 889, 1067) with only ~274 ms of
+      // bytes in the window. Reading a run once starts every tile of it at the same
+      // time, and merges only ranges that already touch, so the bytes read are the
+      // same set, never an extra gap.
+      const byFile = new Map();
+      for (const [path, range] of Object.entries(stampedRanges)) {
         if (!paths.includes(path)) continue;
-        window.__pmtilesEarly[path] = rangeFetch(`/tiles/${file}`, `bytes=${start}-${end}`, 'high').then(async (buf) => {
-          if (!buf) return new ArrayBuffer(0);
-          return infl(buf, tc ?? 0); // decompress exactly as the discovery chain below does
-        });
+        const [file, start, end, tc] = range;
+        if (controlled) {
+          window.__pmtilesEarly[path] = rangeFetch(`/tiles/${file}`, `bytes=${start}-${end}`, 'high').then(async (buf) => {
+            if (!buf) return new ArrayBuffer(0);
+            return infl(buf, tc ?? 0); // decompress exactly as the discovery chain below does
+          });
+          continue;
+        }
+        if (!byFile.has(file)) byFile.set(file, []);
+        byFile.get(file).push({ path, start, end, tc });
+      }
+      for (const [file, list] of byFile) {
+        list.sort((a, b) => a.start - b.start);
+        const runs = [];
+        for (const tile of list) {
+          const last = runs[runs.length - 1];
+          if (last && tile.start <= last.end + 1) {
+            last.end = Math.max(last.end, tile.end);
+            last.tiles.push(tile);
+          } else runs.push({ start: tile.start, end: tile.end, tiles: [tile] });
+        }
+        for (const run of runs) {
+          const bytes = rangeFetch(`/tiles/${file}`, `bytes=${run.start}-${run.end}`, 'high');
+          for (const tile of run.tiles) {
+            window.__pmtilesEarly[tile.path] = bytes.then(async (buf) => {
+              if (!buf) return new ArrayBuffer(0);
+              return infl(buf.slice(tile.start - run.start, tile.end - run.start + 1), tile.tc ?? 0);
+            });
+          }
+        }
       }
     };
     window.__startEarlyTiles = startDirect;

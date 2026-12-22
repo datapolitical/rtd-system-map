@@ -33,20 +33,21 @@ const row = (id, route, trip, t, step, { headsign = '', direction = 'Unknown' } 
   return [id, route, trip, null, Math.round(lng * 1e5) / 1e5, Math.round(lat * 1e5) / 1e5, step, t / 1000, 1, '22022', null, null, headsign, direction];
 };
 
-async function drive(rows, { trips, ticks = 9, flagGarage } = {}) {
+async function drive(rows, { trips, ticks = 9, flagGarage, shared, log } = {}) {
   const clock = { t: NOW - 240_000 };
   const service = makeInferenceService({
-    loadIndex: async () => raw(trips),
+    loadIndex: async () => shared ?? raw(trips),
     fetchTripUpdates: async () => ({ entities: [] }),
     now: () => clock.t,
     ...(flagGarage ? { flagGarage } : {}),
+    ...(log ? { log } : {}),
   });
   let out = new Map();
   for (let i = 0; i < ticks; i += 1) {
     out = await service.run(rows(clock.t));
     clock.t += 30_000;
   }
-  return { out, service };
+  return { out, service, clock };
 }
 
 test('a Loop Extra bus (route MLX, a trip no feed knows) is matched to the live route it is running', async () => {
@@ -156,4 +157,80 @@ test('the real garage flagger: a no-route bus inside a yard gets no inference; a
   assert.equal(out.has('7001'), false);
   assert.equal(makeGarageFlagger()(at('7001', '', 'Unknown', NOW))[0], true);
   assert.equal(makeGarageFlagger()(at('7002', 'MLX', 'South', NOW))[0], false);
+});
+
+// The bundled index module outlives a Durable Object, so a second LiveRoom in the same isolate is handed the very
+// same `raw` the first one emptied. (A Node reproduction: the second logged "unrecognised index format" for good.)
+test('two services given one raw index both infer and have the route table and schedule; the raw data is dropped once', async () => {
+  const shared = { ...raw({ E1: tripAgo('E', 600, 'Union Station') }), gtfsRoutes: [['E', 'E', 'E Line', 0]] };
+  const logs = [];
+  const rows = (t) => [row('6322', 'MLX', '116052861', t, 90)];
+  const first = await drive(rows, { shared, log: (m) => logs.push(m) });
+  assert.deepEqual([shared.shapes, shared.profiles, shared.trips, shared.calendar, shared.calendarDates], [null, null, null, null, null], 'the raw arrays are dropped');
+  const second = await drive(rows, { shared, log: (m) => logs.push(m) });
+  for (const { out, service } of [first, second]) {
+    assert.equal(out.get('6322')?.[0], 'E', 'infers from the shared index');
+    assert.ok(service.routes().rows.some((r) => r[0] === 'E'), 'has the route table');
+    assert.equal(service.scheduledAt('E1', 2), NOW - 500_000, 'has the schedule: the trip started 600 s before NOW, stop 2 is 100 s in');
+  }
+  assert.equal(second.service.routes(), first.service.routes(), 'one route table, not a second copy');
+  assert.equal(logs.filter((m) => m.startsWith('route inference index:')).length, 2, 'each service reports its index');
+  assert.ok(!logs.some((m) => m.includes('route inference off')), logs.join('\n'));
+});
+
+test('a service that starts while another is still loading shares the index too', async () => {
+  const shared = { ...raw({ E1: tripAgo('E', 600, 'Union Station') }), gtfsRoutes: [['E', 'E', 'E Line', 0]] };
+  const make = () => makeInferenceService({ loadIndex: async () => shared, fetchTripUpdates: async () => ({ entities: [] }), now: () => NOW, log: () => {} });
+  const [a, b] = [make(), make()];
+  await Promise.all([a.run([row('6322', 'MLX', null, NOW, 90)]), b.run([row('6322', 'MLX', null, NOW, 90)])]);
+  for (const service of [a, b]) {
+    assert.notEqual(service.stats().skipped, 'no-index');
+    assert.ok(service.routes());
+  }
+  assert.equal(a.routes(), b.routes());
+});
+
+test('history, last trip and matcher state stay with each service: a new one starts with no history', async () => {
+  const shared = raw({ E1: tripAgo('E', 600, 'Union Station') });
+  const rows = (t) => [row('6322', 'MLX', '116052861', t, 90)];
+  const first = await drive(rows, { shared });
+  assert.equal(first.out.get('6322')?.[0], 'E');
+  const fresh = makeInferenceService({ loadIndex: async () => shared, fetchTripUpdates: async () => ({ entities: [] }), now: () => first.clock.t, log: () => {} });
+  assert.equal((await fresh.run(rows(first.clock.t))).size, 0, 'one fix is no movement: the first service\'s positions are not borrowed');
+  assert.equal((await first.service.run(rows(first.clock.t))).get('6322')?.[0], 'E', 'and the first service still has its own');
+});
+
+test('an expired feed turns inference off in each service, including one that reuses the prepared index', async () => {
+  const shared = { ...raw({ E1: tripAgo('E', 600, 'Union Station') }), feedEnd: '20261203', gtfsRoutes: [['E', 'E', 'E Line', 0]] };
+  const AFTER = Date.parse('2026-12-05T19:00:00Z');
+  const make = (clock, logs) => makeInferenceService({ loadIndex: async () => shared, fetchTripUpdates: async () => ({ entities: [] }), now: () => clock.t, log: (m) => logs.push(m) });
+  const rows = (t) => [row('6322', 'MLX', null, t, 90)];
+  const [clockA, logsA, clockB, logsB, clockC, logsC] = [{ t: NOW }, [], { t: NOW }, [], { t: AFTER }, []];
+  const a = make(clockA, logsA);
+  await a.run(rows(NOW)); // prepares the index and empties the raw
+  assert.equal(shared.trips, null);
+  assert.notEqual(a.stats().skipped, 'no-index');
+  assert.ok(a.routes());
+  // B starts on the same raw, still inside the feed: it works.
+  const b = make(clockB, logsB);
+  await b.run(rows(NOW));
+  assert.notEqual(b.stats().skipped, 'no-index');
+  assert.equal(b.scheduledAt('E1', 2), NOW - 500_000);
+  // C starts on the same raw after the feed's last day: off, with the reason, and no route table or schedule.
+  const c = make(clockC, logsC);
+  await c.run(rows(AFTER));
+  assert.equal(c.stats().skipped, 'no-index');
+  assert.match(logsC.join('\n'), /route inference off: index feed ended 20261203/);
+  assert.equal(c.routes(), null);
+  assert.equal(c.scheduledAt('E1', 2), null);
+  // A is still inside the feed and keeps working; once its own clock passes the end, only A turns off. B is unaffected.
+  await a.run(rows(NOW));
+  assert.notEqual(a.stats().skipped, 'no-index');
+  clockA.t = AFTER;
+  await a.run(rows(AFTER));
+  assert.equal(a.stats().skipped, 'no-index');
+  assert.match(logsA.join('\n'), /route inference off: index feed ended 20261203/);
+  await b.run(rows(NOW));
+  assert.notEqual(b.stats().skipped, 'no-index');
+  assert.equal(logsB.some((m) => m.includes('route inference off')), false);
 });

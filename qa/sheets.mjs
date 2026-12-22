@@ -65,10 +65,12 @@ try {
       assert.equal(await page.evaluate(() => window.sheetsPick), null);
       assert.ok(await page.locator('#card').isHidden());
     });
-    await check('#138 an invalid in-place route is dropped', async () => {
+    await check('#138 #1118 an invalid in-place route is dropped from the address and said on a card', async () => {
       await page.evaluate(() => { location.hash = '#14/39.7530/-105.0000/bus/NOPE99'; });
       await page.waitForFunction(() => !window.sheetsPick && !location.hash.includes('NOPE99'));
-      assert.ok(await page.locator('#card').isHidden());
+      await page.waitForFunction(() => !document.querySelector('#card').hidden && /NOPE99/.test(document.querySelector('#card').textContent));
+      assert.match(await page.locator('#card-title').textContent(), /NOPE99/);
+      assert.match(await page.locator('#card').textContent(), /isn’t on this map/);
     });
     await check('#139 route hints describe highlighting without promising a fitted view', async () => {
       await visit('#14/39.7407/-104.9660');

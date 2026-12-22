@@ -14,6 +14,7 @@ import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHel
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
 import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
+import { createSettleQueue } from './settle-queue.js';
 
 installLanguage();
 
@@ -1050,29 +1051,26 @@ function flushNameChrome() {
   pendingNameChrome = [];
   for (const [n, changes] of all) for (const [nid, state] of changes) map.setFeatureState({ source: `sheet-${n}`, sourceLayer: TILE_LAYER, id: nid }, state);
 }
-// --- Settling work, one step a frame (#979) -------------------------------------
+// --- Settling work, one step an idle callback (#979, #1084) ----------------------
 // Work that follows every gesture (names off the controls, the key's corner, rail
 // colours, street names) asks the map for source or rendered features. One gesture
 // used to run it all in a few tasks, each holding several queries: 0.8-1.7 s of
 // first-party map work after every pan, pinch and fling on a phone (#959). Steps now
-// run one per animation frame from a shared queue, so a tap is answered between
-// them, and a step whose view has gone is dropped. A view is the camera, style,
-// size and theme since the last change; source data has its own epoch, so tiles
-// arriving never throw the work away (they only make the answers worth asking
-// again, which the next settling does).
+// run one per idle callback from a shared queue, so a tap is answered between them,
+// and a step whose view has gone is dropped. An idle callback, not an animation
+// frame: a frame's task also holds MapLibre's render, and our query beside it made
+// a long task of ours (#1084). A view is the camera, style, size and theme since the
+// last change; source data has its own epoch, so tiles arriving never throw the work
+// away (they only make the answers worth asking again, which the next settling does).
 let settleView = 0;
 let settleEpoch = 0;
-const settleQueue = [];
-let settlePlanned = false;
-const planSettle = () => { if (settlePlanned) return; settlePlanned = true; requestAnimationFrame(settlePump); };
-function settlePump() {
-  settlePlanned = false;
-  const step = settleQueue.shift();
-  if (step?.view === settleView) step.run();
-  if (settleQueue.length) planSettle();
-}
-const enqueueSettle = (run) => { settleQueue.push({ view: settleView, run }); planSettle(); };
-const settleNewView = () => { settleView++; settleQueue.length = 0; };
+// One step a frame at most: an idle callback in the gap after a frame, but never two
+// in one frame's worth of time, or the long-animation-frame entry adds them together
+// and a settling of 10 ms steps reads as one long task of ours (#1084).
+const settleIdle = (fn) => requestAnimationFrame(() => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 0)));
+const settleQueue = createSettleQueue({ schedule: settleIdle, view: () => settleView });
+const enqueueSettle = (run, label) => settleQueue.enqueue(run, label);
+const settleNewView = () => { settleView++; settleQueue.clear(); };
 // The keepout source is redrawn by the map's own moveend handler; it is not a
 // name, mark or line any of this scores, so it does not count as new data.
 // Vehicle and Go marker updates cannot change what the key scores (key-slot.js asks only
@@ -1101,8 +1099,8 @@ function namesOffChrome() {
     const drawing = DRAWINGS.find((d) => d.id === id);
     if (!drawing || !map.getLayer(`name-${drawing.id}`)) continue;
     // The query is one step and the name work the next: a step holds one map query.
-    enqueueSettle(() => namesOf(drawing));
-    enqueueSettle(() => namesOffChromeFor(drawing, rects, box));
+    enqueueSettle(() => namesOf(drawing), `namesOf:${drawing.id}`);
+    enqueueSettle(() => namesOffChromeFor(drawing, rects, box), `namesOff:${drawing.id}`);
   }
   // After every drawing's pass, one frame applies all their changes (the passes above
   // only gather them), so one placement serves the whole gesture.
@@ -1125,12 +1123,20 @@ function streetsOnScreen() {
   if (!map.getLayer(id)) return;
   if (!streetBase.has(id)) streetBase.set(id, map.getFilter(id));
   const ours = ['bus-street', 'picked-street', 'bus-number', 'picked-number'].map((l) => `${l}-${n}`).filter((l) => map.getLayer(l));
+  // One rendered query per layer, a step each: all four in one query was 37-62
+  // ms of ours in one task (#1084). The names are the same union either way.
+  if (!ours.length) return applyStreetNames(id, []);
   const names = new Set();
-  for (const f of map.queryRenderedFeatures({ layers: ours })) {
-    const name = f.properties.kind === 'bus-street' ? f.properties.label : f.properties.street;
-    if (name) names.add(bareStreet(name));
-  }
-  const list = [...names].sort();
+  let left = ours.length;
+  for (const layer of ours) enqueueSettle(() => {
+    for (const f of map.queryRenderedFeatures({ layers: [layer] })) {
+      const name = f.properties.kind === 'bus-street' ? f.properties.label : f.properties.street;
+      if (name) names.add(bareStreet(name));
+    }
+    if (--left === 0) applyStreetNames(id, [...names].sort());
+  }, `streetNames:${layer}`);
+}
+function applyStreetNames(id, list) {
   const filter = list.length ? ['all', streetBase.get(id), ['!', ['in', groundStreet, ['literal', list]]]] : streetBase.get(id);
   // (A new style, on a change of theme, comes with the layer's own filter again.)
   const key = JSON.stringify(filter);
@@ -1139,7 +1145,7 @@ function streetsOnScreen() {
   map.setFilter(id, filter);
 }
 let streetView = -1;
-map.on('idle', () => { if (streetView !== settleView) { streetView = settleView; enqueueSettle(streetsOnScreen); } });
+map.on('idle', () => { if (streetView !== settleView) { streetView = settleView; enqueueSettle(streetsOnScreen, 'streets'); } });
 new ResizeObserver(keepVisible).observe(card);
 // Each line's colour, as the sheets draw it (a station lists its lines by letter only).
 const colorOf = new Map();
@@ -1152,7 +1158,7 @@ map.on('idle', () => {
     const source = `sheet-${activeDrawing().id}`;
     if (!map.getSource(source)) return;
     for (const f of sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
-  });
+  }, 'railColors');
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
@@ -1657,26 +1663,56 @@ function slotSourceEntries() {
   const routes = routeEntries(sourceFeatures(queries.routes.source, queries.routes.opts), project, numberSize, liftFor);
   return { station, place, hall, landmark, routes };
 }
-function slotScores(source = slotSourceEntries()) {
-  if (!keySlotCode) return Object.fromEntries(SLOTS.map((slot) => [slot, { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 0 }]));
-  const { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds, distinctCount, countLetters, countShields, countRouteLists, nameIdentity, boxesIntersect } = keySlotCode;
+/** For each corner, the source entries whose box it covers. One pass over the
+ * entries answers all four corners: a pass per corner was most of a corner's
+ * 51 ms step at z16 (#1084). */
+function slotSourceNames(source = slotSourceEntries()) {
+  const names = Object.fromEntries(SLOTS.map((slot) => [slot, new Set()]));
+  if (!keySlotCode) return names;
+  const { boxesIntersect } = keySlotCode;
+  const rects = Object.fromEntries(SLOTS.map((slot) => [slot, slotRect(slot)]));
+  for (const e of [...source.station, ...source.place, ...source.hall, ...source.landmark]) {
+    for (const slot of SLOTS) if (boxesIntersect(e.box, rects[slot])) names[slot].add(e.id);
+  }
+  return names;
+}
+/** The layers a scoring asks about, read once: map.getStyle() serializes the
+ * whole style, and asking it from every corner step was most of a corner's
+ * 48 ms at z16 (#1084). */
+function slotScoreContext() {
+  if (!keySlotCode) return null;
+  const { keyNameLayerIds, keyAlertLayerIds, keyRouteLayerIds, keyLetterLayerIds, keyShieldLayerIds } = keySlotCode;
   const n = activeDrawing().id;
-  const layers = map.getStyle().layers;
+  // The style's layers as the key's predicates read them (id, type, source,
+  // visibility, zoom band), built from the public layer order: map.getStyle()
+  // serializes the whole style, ~30 ms at z16 (#1084).
+  const layers = map.getLayersOrder().map((id) => {
+    const l = map.getLayer(id);
+    return { id, type: l.type, source: l.source, layout: { visibility: map.getLayoutProperty(id, 'visibility') ?? 'visible' }, minzoom: l.minzoom, maxzoom: l.maxzoom };
+  });
   const present = (ids) => ids.filter((id) => !map.getLayer || map.getLayer(id));
-  const nameIds = present(keyNameLayerIds(layers));
-  const alertIds = present(keyAlertLayerIds(layers));
-  const routeIds = present(keyRouteLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
-  const letterIds = present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
-  const shieldIds = present(keyShieldLayerIds(layers)).filter((id) => id.endsWith(`-${n}`));
-  const networkIds = layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id);
+  return {
+    nameIds: present(keyNameLayerIds(layers)),
+    alertIds: present(keyAlertLayerIds(layers)),
+    routeIds: present(keyRouteLayerIds(layers)).filter((id) => id.endsWith(`-${n}`)),
+    letterIds: present(keyLetterLayerIds(layers)).filter((id) => id.endsWith(`-${n}`)),
+    shieldIds: present(keyShieldLayerIds(layers)).filter((id) => id.endsWith(`-${n}`)),
+    networkIds: layers.filter((l) => l.source?.startsWith('sheet-') && l.type !== 'symbol').map((l) => l.id),
+  };
+}
+function slotScores(source = slotSourceEntries(), slots = SLOTS, sourceNames = null, ctx = slotScoreContext()) {
+  if (!keySlotCode) return Object.fromEntries(slots.map((slot) => [slot, { names: 0, marks: 0, letters: 0, shields: 0, routes: 0, network: 0 }]));
+  const { distinctCount, countLetters, countShields, countRouteLists, nameIdentity, boxesIntersect } = keySlotCode;
+  const { nameIds, alertIds, routeIds, letterIds, shieldIds, networkIds } = ctx;
   const sourceRoutes = routeIds.length ? source.routes : [];
   const scores = {};
-  for (const slot of SLOTS) {
+  for (const slot of slots) {
     const r = slotRect(slot);
     const box = [[r.left, r.top], [r.right, r.bottom]];
     const names = new Set();
     if (nameIds.length) for (const f of map.queryRenderedFeatures(box, { layers: nameIds })) names.add(nameIdentity(f));
-    for (const e of [...source.station, ...source.place, ...source.hall, ...source.landmark]) if (boxesIntersect(e.box, r)) names.add(e.id);
+    if (sourceNames) for (const id of sourceNames[slot]) names.add(id);
+    else for (const e of [...source.station, ...source.place, ...source.hall, ...source.landmark]) if (boxesIntersect(e.box, r)) names.add(e.id);
     scores[slot] = {
       names: names.size,
       marks: alertIds.length ? distinctCount(map.queryRenderedFeatures(box, { layers: alertIds })) : 0,
@@ -1809,16 +1845,20 @@ function planKey() {
 // GPU), never a settling's whole set.
 function startKeyScore() {
   const queries = slotQueries(activeDrawing().id);
-  const run = { view: settleView, epoch: settleEpoch, source: null, scores: null };
+  const run = { view: settleView, epoch: settleEpoch, source: null, names: null, ctx: null, scores: {} };
   keyRun = run;
-  for (const q of Object.values(queries)) if (q) enqueueSettle(() => sourceFeatures(q.source, q.opts));
-  enqueueSettle(() => { run.source = slotSourceEntries(); });
-  enqueueSettle(() => { run.scores = slotScores(run.source); });
+  for (const q of Object.values(queries)) if (q) enqueueSettle(() => sourceFeatures(q.source, q.opts), `keySource:${q.source}`);
+  enqueueSettle(() => { run.source = slotSourceEntries(); }, 'keyEntries');
+  enqueueSettle(() => { run.names = slotSourceNames(run.source); }, 'keySourceNames');
+  enqueueSettle(() => { run.ctx = slotScoreContext(); }, 'keyContext');
+  // One corner a step: the four corners' rendered queries were 64 ms in one task
+  // at z16 (#1084), and each corner is independent.
+  for (const slot of SLOTS) enqueueSettle(() => { run.scores[slot] = slotScores(run.source, [slot], run.names, run.ctx)[slot]; }, `keyScore:${slot}`);
   enqueueSettle(() => {
     if (keyRun === run) keyRun = null;
     keyScores = { view: run.view, epoch: run.epoch, scores: run.scores };
     if (run.view === settleView) keyApply(run.scores);
-  });
+  }, 'keyApply');
 }
 if (keyBox) {
   keyShown(false);
@@ -2229,8 +2269,10 @@ function applyAddressPick(p) {
     if (asking !== addresses || picked || !card.hidden) return;
     const names = renamedRoutes(d.routes, drawnRoutes, p);
     if (names.length === 1) return open({ mode: p.mode, route: names[0] });
-    if (!names.length) return;
     if (!pickCode) { loadPick().then(() => { if (asking === addresses) applyAddressPick(p); }); return; }
+    // A route the sheets do not draw and the directory knows no new name for: say
+    // so on a card, naming it, instead of leaving a blank map (#1118).
+    if (!names.length) { tell(pickCode.unknownCard(p)); return; }
     const what = pickCode.familyCard(p.route, names);
     selectedAt = null;
     tell({ ...what, routes: buses(what.bus) });
