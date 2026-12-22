@@ -185,6 +185,45 @@ export function controlRects(elements, box) {
 }
 
 /**
+ * The part of the keepout a layer belongs to (#1137), or null. Station names, their letters,
+ * chips and arrows read the four states of their `nid`; route numbers and a rail letter with no
+ * station read a held state on the feature id the build gives every feature (`fid`), because
+ * they allow overlap and so ignore the unseen keepout marks.
+ */
+export function heldLabelPart(layerId) {
+  if (/^letter(?:-|$)/.test(layerId)) return 'letter';
+  if (/^(?:bus-number|bus-stack|picked-number|picked-stack)(?:-|$)/.test(layerId)) return 'label';
+  return null;
+}
+
+/** What a held part switches off while a control covers it. One key for every allow-overlap
+ * label, so this pass never writes the states the station-name pass owns (#1076). */
+export const HELD_LABEL_STATE = {
+  letter: { offLabel: true },
+  label: { offLabel: true },
+};
+
+/** The features a control's box query returned, as held-label entries keyed by source, part
+ * and feature id. Layers with no held part, and features with no id, are left out. */
+export function heldLabelEntries(features) {
+  const out = new Map();
+  for (const f of features) {
+    const part = heldLabelPart(f.layer?.id ?? '');
+    if (!part || f.id == null || !f.source) continue;
+    out.set(`${f.source}\u0000${part}\u0000${f.id}`, { source: f.source, sourceLayer: f.sourceLayer, id: f.id, part, geometry: f.geometry });
+  }
+  return out;
+}
+
+/** The feature-state writes that take `was` to `now`: a new entry is held, a gone one cleared. */
+export function heldLabelChanges(was, now) {
+  const set = [], clear = [];
+  for (const [k, v] of now) if (!was.has(k)) set.push([{ source: v.source, sourceLayer: v.sourceLayer, id: v.id }, HELD_LABEL_STATE[v.part]]);
+  for (const [k, v] of was) if (!now.has(k)) clear.push([{ source: v.source, sourceLayer: v.sourceLayer, id: v.id }, Object.fromEntries(Object.keys(HELD_LABEL_STATE[v.part]).map((key) => [key, false]))]);
+  return { set, clear };
+}
+
+/**
  * The screen's own edge, as four thin rectangles just inside the map's box (#954). A word that
  * runs past the edge is cut, so it is kept whole on the screen or not placed at all: covering
  * the edge with the same unseen marks as a control makes a label that would cross it give way,
