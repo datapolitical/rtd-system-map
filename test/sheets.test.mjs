@@ -1811,6 +1811,19 @@ test('a long hall says what it is down its length; a place that shares a station
   assert.ok(ids.indexOf('hall-name-4') > ids.indexOf('street-name-4'), 'placed before street names, which give way');
 });
 
+test('a station elsewhere does not hide a baked place of the same name (#1147)', async () => {
+  const { sheetStyle } = await import('../public/js/sheets/style.js');
+  const { filterOf } = await import('../qa/drawn/expressions.mjs');
+  const layers = sheetStyle('dark', ['Union Station', 'Sheridan'], []).layers;
+  const planned = filterOf(layers.find((l) => l.id === 'place-4-planned'));
+  const fallback = filterOf(layers.find((l) => l.id === 'place-4'));
+  const feature = (p) => ({ class: 'neighbourhood', ...p });
+  assert.equal(planned(14, feature({ name: 'SHERIDAN', side: 'center' })), true, 'the baked place stands; its station is 10 km away');
+  assert.equal(planned(14, feature({ name: 'SHERIDAN', side: 'center', place_station: true })), false, 'a station at the place says it instead');
+  assert.equal(planned(14, feature({ name: 'UNION STATION', side: 'center' })), true, 'a baked place is judged by the station baked at it, not by its name');
+  assert.equal(fallback(14, feature({ name: 'UNION STATION' })), false, 'an unbaked tile keeps the name-only rule');
+});
+
 test('lines that end over a hall end at its wall; a corner beside a wall sits on it; a street carrying all of a neighbour\'s routes is no lighter', async () => {
   const { onWalls, gathered } = await import('../scripts/lib/sheets.mjs');
   // A hall 200 wide and 40 deep; A and B come down from the north and stop in the middle of it.

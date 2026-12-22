@@ -1187,7 +1187,8 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
 - **Back-off.** After a 401/403 or a bad reply (a rotated key), GraphQL is skipped
   for 5 minutes, doubling to 30 while it keeps failing, and the public feed serves
   meanwhile (log: `reason=backoff`). The first 401/403 aborts the other tiles'
-  requests. The wait is in memory, so a restarted object tries once straight away.
+  requests. This is the vehicles' back-off: a bad reply to a trip request holds
+  only that trip (Trip stops, below). The wait is in memory, so a restarted object tries once straight away.
 - The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
   so one vehicle with a bogus future time can't date the whole snapshot. The
   `uncertain` list is sent but nothing in the page reads it yet.
@@ -1226,10 +1227,19 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   If RTD's schema refuses the departure fields the query is retried without them
   (departures null). A failure that is neither the key's (401/403) nor a timeout
   is retried once, 250 ms later, inside the same request (decided 2026-12-20,
-  #1047); a 401/403, or a bad reply that survives the retry, starts the
-  vehicles' key back-off (5 minutes, doubling to 30). Every refusal is logged
-  with its reason (`no-key`, `backoff wait=Ns`, or the failure detail), so an
-  `unavailable` reply is never silent. One shared cache per trip for 15 seconds
+  #1047). A 401/403 starts the vehicles' key back-off for every trip at once
+  (5 minutes, doubling to 30). A bad reply that survives the retry holds only
+  that trip for 60 seconds (a repeat tap gets `unavailable` without a call to
+  RTD; the memory is size-capped like the cache); three different trips in a
+  row ending in a bad reply, with no success between, start a short wait for
+  every trip, 30 seconds doubling to 5 minutes, and any success resets the
+  count and the wait. A call's outcome counts once however many sockets waited
+  on it. Every refusal is logged with its reason (`no-key`, `backoff wait=Ns`,
+  `held wait=Ns trip=ID`, or the failure detail), so an `unavailable` reply is
+  never silent; a bad reply's line also names its kind (`not json`, `graphql
+  errors`, `no data`, `times not a list`) and the trip id, and a GraphQL error's
+  code or type only when it is a short identifier (never RTD's message or
+  anything that could carry the key). One shared cache per trip for 15 seconds
   (`at` is when RTD was asked), at most 200 trips, and one in-flight call per
   trip however many sockets ask, retry included. Each socket may ask for a trip
   once every 2 seconds. A GraphQL vehicle row also carries its headsign as
@@ -1296,8 +1306,12 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   is built from the GTFS `build:data` already downloads, or alone with
   `node scripts/trip-inference-index.mjs` (`npm run deploy:live` does that and deploys the relay); it holds shapes (3 m simplified),
   per-trip timing profiles, block ids, calendars and the published route
-  names. It is bundled into the relay and loaded once, on first use, so
-  rebuild it and redeploy the relay (`npx wrangler deploy --config
+  names. It is bundled into the relay and loaded once, on first use, and
+  prepared once per isolate: the bundled module outlives a Durable Object, so
+  each object the isolate starts shares the one prepared index and route
+  table, and the raw arrays are dropped once it is prepared (128 MB). History,
+  last trips and matcher state stay per object, and each object checks the
+  feed's last day on its own. Rebuild it and redeploy the relay (`npx wrangler deploy --config
   live/wrangler.toml`) when RTD publishes a new schedule; past its last
   service date inference turns itself off. The relay has no garage list, so
   a parked bus is excluded only by the not-moving rule.
@@ -1325,7 +1339,7 @@ that does not know them ignores.
 | 17 | tripSource | null = the trip (or absence of one) is as RTD's vehicle feed gave it; `"vehicle-position"` or `"trip-update"` = the row had no trip and the named feed says which running trip this fleet number has. The row's route and trip (columns 1, 2) are then that trip's, and it is **known, not inferred**: no "?" |
 | 18 | atGarage | true when the bus is at a facility (below) |
 | 19 | garageName | `"Platte"` for the Platte yard (the page draws one count), else null |
-| 20 | freeRideTarget | `"union"` or `"civic"` for a FREE vehicle, else null |
+| 20 | freeRideTarget | `"union"` or `"civic"`: the end a FreeRide is heading for. For a FREE vehicle RTD gave the route for, and for a bus with no route that is *guessed* to be a FreeRide (column 14 is `FREE`) once the relay is fairly sure; else null |
 | 21 | delaySec | seconds late (negative: early) for the bus's own trip, else null |
 | 22 | positionUncertain | true when the position carries no real fix time (the row is dated to the snapshot) |
 
@@ -1359,6 +1373,29 @@ stays on the map; there is no density rule.
 from the bus's last six positions (kept in the object, five minutes after it
 leaves): the end it moved at least 25 m closer to, by at least 10 m more than the
 other. Kept while the bus sits.
+
+A bus RTD sends with no route can be guessed to be a FreeRide (columns 14-16), but
+the guessed trip's headsign alone is not trusted: a bus that has finished that trip
+and sits at a terminal can only leave toward the other end. For such a row column 20
+is filled only when the relay is fairly sure, in this order, and is null when none holds:
+
+1. *Recent real movement.* The rule above, measured against the guessed trip's own
+   two terminals (the first and last points of its shape in the schedule index, so
+   no stop is named in code), over the positions since the bus last paused for a
+   minute, and only while its position is still changing (changed within the last
+   minute). Movement beats the guess.
+2. *At a terminal* (within 90 m of a terminal point: RTD's terminal stops lie up to
+   52 m from it, and the nearest ordinary stop on the street is 125 m from the Civic
+   end). The other end, once the guessed trip should be over by the schedule, or has
+   not begun, or the bus has sat there (within 15 m for a minute); while the trip is
+   under way and the bus is still arriving at that trip's end, the end it is
+   arriving at.
+3. *Mid-street, no movement yet.* The guessed trip's headsign, only if the schedule
+   index says that trip is under way now.
+
+Rows with RTD's own `FREE` route are worked out exactly as before. The answer costs
+about ten microseconds a cycle and no new request (the schedule index and the
+guesses are already in the object).
 
 **Delay (21).** RTD's TripUpdate gives predicted times and no delay figures
 (0 of 421 trips on 2026-12-21), so the delay is the prediction at the first call
@@ -3036,8 +3073,9 @@ How it is built:
   whole-zoom redraw allows) a bus station that is not a rail
   station's (Civic Center, Downtown Boulder) is named beside its hall, as a
   station is, on whichever side has room once the route numbers are
-  placed (#578; below 13 the hall stays unnamed). A place the ground map names the same as a station
-  is not lettered twice. Places are named by rank: cities and towns on
+  placed (#578; below 13 the hall stays unnamed). A place that shares a station's name is not
+  lettered twice where that station stands at it (within 2 km); a station of the same name
+  elsewhere is another place, and the town keeps its name (#1147). Places are named by rank: cities and towns on
   sheets 1 and 2, a city's neighbourhoods on 3 and 4 (its own statistical
   neighbourhoods before smaller ones), the most important first. A place's
   name gives way to rail, line letters and station names, but not to bus
@@ -3613,9 +3651,13 @@ Live is off. Where the map opens is the first of these that applies:
    Denver and west Aurora, about Wadsworth to Peoria, at about zoom 10: close
    enough to tell stations apart and read their names. It is framed between
    the search bar and key above and the buttons below.
-4. **Wider screens open on the whole network** drawn at full strength (rail
-   and buses every 30 minutes or better), beside the open key, at about zoom
-   9.4, where stations and signs already read.
+4. **Wider screens open on the opening view, fitted to the screen.** The
+   same opening drawing a phone gets, zoomed out only as far as a short
+   screen needs so the network's southern end clears the bottom controls
+   (never further out than the whole network). The Key stays one tap away
+   on its button rather than opening with the map. A phone keeps the
+   opening sheet's zoom unchanged. Why not the whole network at about 9.4:
+   [docs/decisions/2026-12-22-1110-opening-widths.md](docs/decisions/2026-12-22-1110-opening-widths.md).
 
 **Whole network** is one tap from any of these. On a phone it frames the
 full-strength network with 36 px of room each side for the names of the
@@ -3801,10 +3843,16 @@ on today's sheets it is the address below, so any view can be
 shared or bookmarked.
 
 The address is the share link (#14). It holds the current fractional zoom,
-centre and picked route, such as `#14.35/39.72264/-104.99487/bus/ART`.
-The page rewrites it in place when movement ends or a route is picked.
-Opening it restores the same view and optional route card. Closing the card
-clears the pick. A plain visit keeps its plain address until the view changes.
+centre, open station and picked route, such as
+`#14.35/39.72264/-104.99487/bus/ART` or
+`#16/39.75360/-105.00067/station/89`. The station is named by RTD's id,
+not its name, which can change; a route picked on an open station card
+follows it (`…/station/89/bus/15`). The page rewrites it in place when
+movement ends, a card opens or closes, or a route is picked. Opening it
+restores the same view and the optional station or route card, without
+moving the view. Closing the card clears it. A plain visit keeps its plain
+address until the view changes. An id the build does not know says so on a
+card, naming it.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider
