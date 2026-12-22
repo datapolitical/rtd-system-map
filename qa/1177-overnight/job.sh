@@ -5,7 +5,7 @@ set -euo pipefail
 npm ci
 node scripts/bundle-first.mjs
 npm test
-npm run dev -- --port 8788 > /tmp/1177-dev.log 2>&1 &
+npm run dev > /tmp/1177-dev.log 2>&1 &
 DEV=$!
 trap 'kill "$DEV" 2>/dev/null || true' EXIT
 for _ in $(seq 1 90); do curl -sf http://127.0.0.1:8788/ >/dev/null 2>&1 && break; sleep 2; done
