@@ -37,6 +37,15 @@ test('Go reads positions as current only while the feed’s own timestamp is fre
   assert.deepEqual(positionsState(at, (at + 120) * 1000, 0, true), { state: 'offline', age: 120 });
 });
 
+test('a feed that says it stopped loading is never current, even inside the stale grace (#1142)', () => {
+  assert.deepEqual(positionsState(at, (at + 30) * 1000, 0, false, true), { state: 'trouble', age: 30 }, 'a snapshot 30 s old, but the feed dropped: not current');
+  assert.deepEqual(positionsState(at, at * 1000, 0, false, true), { state: 'trouble', age: 0 });
+  assert.deepEqual(positionsState(null, at * 1000, 0, false, true), { state: 'down', age: null }, 'no snapshot: nothing to show');
+  assert.deepEqual(positionsState(null, at * 1000, WAIT_MS - 1, false, true), { state: 'down', age: null }, 'a known failure is said at once, not after the wait');
+  assert.deepEqual(positionsState(at, (at + 30) * 1000, 0, true, true), { state: 'offline', age: 30 }, 'offline is still named first');
+  assert.deepEqual(positionsState(at, (at + STALE_S + 1) * 1000, 0, false, true), { state: 'trouble', age: STALE_S + 1 });
+});
+
 test('a failing alerts feed never outranks positions that are late, missing or still preparing, nor shows with nothing to draw', () => {
   const alertsFailing = (list = [{ id: 'a' }]) => snapshot(undefined, { problem: { feeds: ['alerts'] }, alerts: { at, list } });
   assert.match(statusAt(STALE_S + 5, { latest: alertsFailing() }).line, /2 min ago/, 'stale positions come first');
