@@ -4,6 +4,7 @@
 // #947 fix reaches riders. Station `id` is the stable key: nids are per-build.
 //   node qa/1082-station-names-edge/live-probe.mjs
 import { chromium } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const OUT = 'qa/1082-station-names-edge/live';
@@ -17,6 +18,7 @@ const all = [];
 for (const theme of ['dark', 'light']) {
   const ctx = await browser.newContext({ viewport: { ...VIEW }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block' });
   const page = await ctx.newPage();
+  await quietFaults(page);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${SITE}/#${CAMERA.zoom}/${CAMERA.lat}/${CAMERA.lon}`, { waitUntil: 'domcontentloaded' });

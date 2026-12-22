@@ -2,6 +2,7 @@ import { checkURL } from '../../scripts/lib/ports.mjs';
 // One cold load of the live site as a mid-range phone on a fast-3G/slow-4G link,
 // then a scripted pan + pinch-ish zoom, counting frames. Prints JSON.
 import { chromium, devices } from 'playwright';
+import { quietFaults } from '../lib/faults.mjs';
 // Browser: CHROMIUM=/path/to/chrome to pick one; SOFTWARE_GL=1 for machines
 // with no GPU (WebGL in SwiftShader: timings then run high).
 const BROWSER = { executablePath: process.env.CHROMIUM || undefined, args: process.env.SOFTWARE_GL ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [] };
@@ -10,6 +11,7 @@ const cpu = Number(process.argv[3] || 4);
 const browser = await chromium.launch(BROWSER);
 const ctx = await browser.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" });
 const page = await ctx.newPage();
+await quietFaults(page);
 const cdp = await ctx.newCDPSession(page);
 await cdp.send('Network.enable');
 await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 170, downloadThroughput: 9e6 / 8, uploadThroughput: 750e3 / 8 });

@@ -15,6 +15,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -269,6 +270,7 @@ for (const [name, g] of Object.entries(ACTS)) {
       if (prior) { result.gestures[name].runs.push(prior); continue; }
       const context = await browser.newContext({ ...phone, viewport: PHONE, colorScheme: theme, deviceScaleFactor: phone.deviceScaleFactor });
       const page = await context.newPage();
+      await quietFaults(page);
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.route(/^https:\/\/(static\.)?cloudflareinsights\.com\//, (r) => r.fulfill({ status: 204, body: '' }));

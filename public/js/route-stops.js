@@ -61,6 +61,20 @@ export function nearestStop(features, point, project, reach = 22) {
   return best;
 }
 
+/** The nearest of the features a tap box returned, by the middle of each drawn mark:
+ * a crowded corner can put several stops, station names or letters in one 18 px box,
+ * and the first the renderer lists is not the one under the finger. */
+export function nearestMark(features, point, project, centre = markCenter) {
+  let best = null;
+  let distance = Infinity;
+  for (const f of features) {
+    const at = project(centre(f));
+    const d = Math.hypot(at.x - point.x, at.y - point.y);
+    if (d < distance) { best = f; distance = d; }
+  }
+  return best;
+}
+
 /** The middle of the actual drawn mark, including a station's bar. */
 export function markCenter(feature) {
   const values = feature.geometry.coordinates.flat(Infinity);

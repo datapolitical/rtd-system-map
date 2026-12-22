@@ -4,7 +4,7 @@
 // in-memory copy only when no relay is bound, local dev and tests).
 
 export const MAX_BYTES = 4096;
-export const KINDS = ['transit-gap', 'tile-failed', 'tile-slow', 'js-error', 'stall'];
+export const KINDS = ['transit-gap', 'tile-failed', 'tile-slow', 'data-failed', 'js-error', 'stall'];
 export const RETAIN_MS = 14 * 24 * 3600_000;
 export const MAX_REPORTS = 200;
 export const BURST_AT = 8;
@@ -60,7 +60,7 @@ export function validateReport(input) {
 
 export const faultAlert = (report, count) => ({
   title: `RTD map: ${report.kind} reported`,
-  message: `${count} fault report(s) in the last 10 minutes. Latest: ${report.kind} at zoom ${report.zoom} (${report.theme ?? 'theme?'}, build ${report.commit ?? 'unknown'}, ${report.browser}).`,
+  message: `${count} fault report(s) in the last 10 minutes. Latest: ${report.kind}${report.detail ? ` (${report.detail})` : ''} at zoom ${report.zoom} (${report.theme ?? 'theme?'}, build ${report.commit ?? 'unknown'}, ${report.browser}).`,
 });
 
 /**

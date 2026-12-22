@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
-import { selectableStops, stopsFor, routeStopSource, nearestStop, markCenter, routeStopLayers } from '../public/js/route-stops.js';
+import { selectableStops, stopsFor, routeStopSource, nearestStop, markCenter, routeStopLayers, nearestMark } from '../public/js/route-stops.js';
 
 const point = (id, coordinates, properties) => ({ type: 'Feature', geometry: { type: 'Point', coordinates }, properties: { id, ...properties } });
 const drawing = { features: [
@@ -82,3 +82,15 @@ test('selected stops remain drawn between drawing bands in either theme', () => 
     assert.ok(layers.every((l) => l.minzoom === undefined && l.maxzoom === undefined && !l.metadata));
   }
 });
+
+test('a crowded tap box resolves to the nearest mark, not the first listed', () => {
+  const project = ([x, y]) => ({ x, y });
+  const a = point('a', [10, 10], {});
+  const b = point('b', [14, 12], {});
+  const bar = { geometry: { coordinates: [[0, 10], [20, 10]] } };
+  assert.equal(nearestMark([a, b], { x: 13, y: 11 }, project).properties.id, 'b');
+  assert.equal(nearestMark([b, a], { x: 13, y: 11 }, project).properties.id, 'b', 'tile order does not matter');
+  assert.equal(nearestMark([bar, b], { x: 9, y: 12 }, project), bar, 'a station bar is measured at its middle');
+  assert.equal(nearestMark([], { x: 0, y: 0 }, project), null);
+});
+
