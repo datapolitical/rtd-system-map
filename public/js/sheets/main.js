@@ -2248,8 +2248,10 @@ function applyAddressPick(p) {
     if (asking !== addresses || picked || !card.hidden) return;
     const names = renamedRoutes(d.routes, drawnRoutes, p);
     if (names.length === 1) return open({ mode: p.mode, route: names[0] });
-    if (!names.length) return;
     if (!pickCode) { loadPick().then(() => { if (asking === addresses) applyAddressPick(p); }); return; }
+    // A route the sheets do not draw and the directory knows no new name for: say
+    // so on a card, naming it, instead of leaving a blank map (#1118).
+    if (!names.length) { tell(pickCode.unknownCard(p)); return; }
     const what = pickCode.familyCard(p.route, names);
     selectedAt = null;
     tell({ ...what, routes: buses(what.bus) });
