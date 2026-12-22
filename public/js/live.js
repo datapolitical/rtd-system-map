@@ -729,7 +729,8 @@ export function initLive(map, { meta, directory, theme, changed = () => {}, cont
   const decorate = (data) => {
     decorateVehicles(data, (route, text, size) => pillOf(route, text, size), tipFor);
     const b = map.getBounds?.();
-    deStackFeatures(data, map.getZoom(), { project: (c) => map.project(c), bounds: b ? { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() } : null, pillOf, tipFor });
+    const bounds = b ? { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() } : null;
+    deStackFeatures(data, map.getZoom(), { project: (c) => map.project(c), bounds, pillOf, tipFor });
   };
   // Go's quiet map: while the rider is catching a bus the network's lines, stop rings and lettered stops step back so
   // the vehicles heading their way are what the eye lands on. Paint only. It is applied when Go starts and again by install()
