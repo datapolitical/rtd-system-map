@@ -37,7 +37,7 @@ const drawn = (page) => page.evaluate(() => {
   return { features: transit, map: true };
 });
 
-const browser = await chromium.launch({ args });
+const browser = await chromium.launch({ args, ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 let failures = 0;
 
 async function run(theme) {

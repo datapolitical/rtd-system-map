@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Runs the Spanish captures for the merged #1197/#1198/#1212 branch on a machine
-# with the built map data and a browser: prepares data, starts the dev server,
-# captures, and commits the PNGs so the job's branch carries them back.
+# Runs the Spanish captures for the merged #1197/#1198/#1212 branch in a
+# GitHub command job: builds the map data (skipping the poster, which needs a
+# browser install), starts the dev server, captures, and commits the PNGs so
+# the job's branch carries them back.
 set -euo pipefail
-[ -d node_modules ] || npm ci --no-audit --no-fund
-bash scripts/job-prepare.sh
+npm ci --no-audit --no-fund
+# The map's data, minus the poster step (it installs its own browser).
+timeout 1500 bash -c 'node scripts/build-data.mjs && node scripts/vendor.mjs && node scripts/basenames.mjs && node scripts/tiles.mjs && node scripts/live-tiles.mjs && node scripts/pack-tiles.mjs --remove-loose'
+# Playwright's own Chromium may have no build for this runner image; fall back
+# to the runner's Chrome.
+if ! timeout 300 npx playwright install --with-deps chromium; then
+  echo "playwright chromium install failed; using the runner's Chrome"
+  export PW_CHANNEL=chrome
+fi
 npm run dev > /tmp/land-three-dev.log 2>&1 &
 DEV=$!
 trap 'kill $DEV 2>/dev/null || true' EXIT
