@@ -1435,18 +1435,25 @@ page was.
 
 The continuous map watches itself while it moves and posts at most one
 report per kind per page load (`public/js/sheets/faults.js`, beside the
-map in `main.js`; `?faults=off` in the address turns it off entirely, and
-the map is then exactly as it was). The kinds are `transit-gap` (the
+map in `main.js`; `?faults=off` in the address, or the `__rtdFaultsOff`
+flag set before the page loads, turns it off entirely, and the map is then
+exactly as it was). Scripted checks that open the live or preview site set
+that flag through `qa/lib/faults.mjs`, so a test browser's failed request
+never pages Chris (#1183); checks of fault reporting itself keep it on
+against the local stub. The kinds are `transit-gap` (the
 #304 rule: base map drawn, no `rail-*`/`bus-*` transit, sampled on render
 frames while the camera moves, sustained over 3 frames), `tile-failed` and `tile-slow` (a tile
-request that fails or takes over 3 s), `js-error` (a JavaScript error or
+request that fails or takes over 3 s), `data-failed` (a data file's request
+fails: the report names the file, such as `data/departures/index.json`),
+`js-error` (a JavaScript error or
 unhandled rejection; only the error's name is sent), and `stall` (the
 camera moved but no frame arrived for 5 s). A report carries only: the
 kind, zoom, centre (rounded to 3 decimals), the drawing, tiles loaded
 and pending, theme, viewport size, the browser family (Chrome, Safari,
 Firefox, Edge, Samsung, Opera or other — never the full user agent), the
-build commit from `/deploy-manifest.json`, and for tile kinds a short
-detail (the tile's last path parts) and duration. No personal data, no
+build commit from `/deploy-manifest.json`, and for tile and data kinds a short
+detail (the file's last path parts) and duration; the alert text names that
+file. No personal data, no
 IP address (the collector buckets its rate limit by a hash of the
 address and never stores it), no cookies, no message text.
 
@@ -3845,11 +3852,13 @@ centre, open station and picked route, such as
 `#16/39.75360/-105.00067/station/89`. The station is named by RTD's id,
 not its name, which can change; a route picked on an open station card
 follows it (`…/station/89/bus/15`). The page rewrites it in place when
-movement ends, a card opens or closes, or a route is picked. Opening it
-restores the same view and the optional station or route card, without
-moving the view. Closing the card clears it. A plain visit keeps its plain
-address until the view changes. An id the build does not know says so on a
-card, naming it.
+movement ends, a card opens or closes, or a route is picked. What the rider
+opens over the map (a card, the search results, the Key, Go or Live) is one
+history entry, so Back closes it and keeps the view; with nothing open, Back
+leaves the page as before (#1139). Opening it restores the same view and the
+optional station or route card, without moving the view. Closing the card
+clears it. A plain visit keeps its plain address until the view changes. An
+id the build does not know says so on a card, naming it.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider

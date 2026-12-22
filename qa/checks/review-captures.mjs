@@ -13,6 +13,7 @@ import { checkURL } from '../../scripts/lib/ports.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { sheetPath } from '../lib/where.mjs';
@@ -47,6 +48,7 @@ try {
   for (const theme of ['light', 'dark']) {
     const context = await browser.newContext({ ...phone, colorScheme: theme });
     const page = await context.newPage();
+    await quietFaults(page);
     await stubAnalytics(page);
     await page.addInitScript(() => { try { localStorage.setItem('live', 'off'); } catch {} });
     for (const v of views) {

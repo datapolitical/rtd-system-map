@@ -52,5 +52,5 @@ test('Escape in Go search folds the field away once the list and the text are go
 
 test('the page hands the search Go\'s dismiss, so the box can fold the field (#976)', () => {
   const main = fs.readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
-  assert.match(main, /initSearch\(\{ root: finder, open: goTo, dismiss: \(\) => goView\?\.dismissSearch\(\) \}\)/);
+  assert.match(main, /initSearch\(\{ root: finder, open: goTo, dismiss: \(\) => goView\?\.dismissSearch\(\), onOpenChange: syncOverlays \}\)/);
 });

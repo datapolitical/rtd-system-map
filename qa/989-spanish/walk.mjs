@@ -8,6 +8,7 @@
 // Live site only: RTD_SITE_URL or the public site; no local build/dev server.
 import { mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 
 const BASE = (process.env.RTD_SITE_URL || 'https://map.chrisfnicholson.com').replace(/\/$/, '');
 const HERE = new URL('./', import.meta.url);
@@ -63,10 +64,14 @@ const STARTUP_ENGLISH = [
   'The map couldn’t load. Reload the page to try again.',
 ];
 
-const mkContext = (browser, theme, extra = {}) => browser.newContext({
-  browserName: 'chromium', viewport: VIEWPORT, deviceScaleFactor: 2,
-  isMobile: true, hasTouch: true, colorScheme: theme, userAgent: UA, ...extra,
-});
+const mkContext = async (browser, theme, extra = {}) => {
+  const context = await browser.newContext({
+    browserName: 'chromium', viewport: VIEWPORT, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true, colorScheme: theme, userAgent: UA, ...extra,
+  });
+  await quietFaults(context);
+  return context;
+};
 
 async function ready(page) {
   await page.waitForFunction(() => Boolean(window.sheetsReady), null, { timeout: 90_000 });
