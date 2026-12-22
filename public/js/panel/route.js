@@ -42,6 +42,29 @@ function often(minutes, trips, none) {
 }
 
 /**
+ * The headline and the hours it is for. The midday interval, when there is one, is what a rider
+ * plans around, so it leads. Without one, the route is described by the periods it actually
+ * runs in (rush hours, the evening), at the least frequent of them: a figure that holds in each
+ * period, and never "A few trips a day" for a route that runs every 10 minutes at rush hour.
+ * Only a route with no measurable interval anywhere falls back to its trip count or tier.
+ */
+function headline(r, midday) {
+  if (r.tier === 'none' || r.tier === 'unknown') return { figure: 'No weekday service', when: '' };
+  if (r.wk) return { figure: `Every ${r.wk} min`, when: `weekdays${midday ? `, ${midday}` : ''}` };
+  const runs = [['am', 'in the morning peak'], ['pm', 'in the afternoon peak'], ['eve', 'in the evening']]
+    .filter(([key]) => r[`wk_${key}`] != null)
+    .map(([key, label]) => ({ label, headway: r[`wk_${key}`] }));
+  if (runs.length) {
+    const worst = runs.reduce((a, b) => (b.headway > a.headway ? b : a));
+    const bothRushes = r.wk_am != null && r.wk_pm != null;
+    const label = bothRushes ? 'at rush hours' : runs.map((x) => x.label).join(' and ');
+    return { figure: `Every ${worst.headway} min ${label}`, when: '' };
+  }
+  if (r.wk_trips > 1) return { figure: `${r.wk_trips} trips a day`, when: '' };
+  return { figure: r.tier === 'peak' ? 'Rush hours only' : 'A few trips a day', when: '' };
+}
+
+/**
  * What the panel says about a route. `r` is its directory entry; `windows` the build's measuring
  * windows (directory.json, `windows`: midday, am, pm, eve, each ["HH:MM", "HH:MM"]), any of which
  * may be missing in data built before a row existed: its row is then left out, never guessed.
@@ -55,12 +78,12 @@ export function routePanel(r, windows = {}, { today = null, through = null } = {
   const rail = r.mode === 'rail';
   const stale = today && through && today > through ? through : null;
   const midday = span(windows.midday);
-  // The headline is the midday figure, with the time it is measured in beside it, never a span of service.
-  const figure = r.tier === 'none' || r.tier === 'unknown' ? 'No weekday service'
-    : r.tier === 'peak' ? 'Rush hours only'
-      : r.tier === 'limited' || !r.wk ? 'A few trips a day'
-        : `Every ${r.wk} min`;
-  const when = r.wk && !['none', 'unknown', 'peak', 'limited'].includes(r.tier) ? `weekdays${midday ? `, ${midday}` : ''}` : '';
+  // The headline is the interval a rider can rely on, never a span of service. The midday figure
+  // comes first, with the time it is measured in beside it; with no midday interval the headline
+  // comes from the periods the route mainly runs, at the least frequent of them, so it never
+  // understates a route that runs often in a rush hour just because one midday trip makes its
+  // midday interval unmeasurable (#1210, MetroRide: 73 trips, "A few trips a day").
+  const { figure, when } = headline(r, midday);
   const one = new Set(String(r.wk_one ?? '').split(' ').filter(Boolean));
   const weekday = [['am', 'wk_am'], ['pm', 'wk_pm'], ['eve', 'wk_eve']]
     .filter(([name, key]) => windows[name] && (key in r || `${key}_trips` in r))
@@ -69,8 +92,10 @@ export function routePanel(r, windows = {}, { today = null, through = null } = {
       value: `${often(r[key], r[`${key}_trips`] ?? (r[key] ? 2 : 0), 'No trips')}${r[key] && one.has(name) ? ', one direction' : ''}`,
     }));
   // Saturday and Sunday are measured in the same hours as the headline, and say so where they give a frequency.
-  const weekend = [['Saturday', r.sa, r.sa_trips], ['Sunday', r.su, r.su_trips]]
-    .map(([day, minutes, trips]) => ({ label: minutes && midday ? `${day}, ${midday}` : day, value: often(minutes, trips ?? 0, 'No service') }));
+  // A day the data does not carry at all is left out, never shown as "No service".
+  const weekend = [['Saturday', 'sa', 'sa_trips'], ['Sunday', 'su', 'su_trips']]
+    .filter(([, key, trips]) => key in r || trips in r)
+    .map(([day, key, trips]) => ({ label: r[key] && midday ? `${day}, ${midday}` : day, value: often(r[key], r[trips] ?? 0, 'No service') }));
   return {
     title: rail ? `${r.route} Line` : String(r.name || `Route ${r.route}`),
     goes: (r.goes ?? []).map((g) => end(g.name)).join(' – '),

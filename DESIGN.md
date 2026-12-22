@@ -832,7 +832,9 @@ service. The peak rows are RTD's own periods, 6 to 9am and 3 to 6pm, and the
 evening row is 7 to 10pm (`WINDOWS` in `scripts/lib/gtfs.mjs`; #22). Each is
 measured as midday is (the typical gap, the bunching rule, the less frequent
 direction), at the stop with the most departures in that window, since a
-route's rush-hour trips may not pass its busiest midday stop. Rush-hour
+route's rush-hour trips may not pass its busiest midday stop; where several
+stops tie for busiest, the least frequent of them sets the figure, so the
+stated frequency holds at every one (#1210). Rush-hour
 service often runs one way only, in to the city in the morning and out in
 the afternoon. Where only one direction comes twice or more in a window, the
 row gives that direction's frequency and says "one direction"; a window with
@@ -3803,6 +3805,11 @@ describes.
 ### Route panel wording
 
 The headline is the midday figure with "weekdays, 9am to 3pm" beside it.
+Where there is no midday interval, it comes from the periods the route
+actually runs in, at the least frequent of them ("Every 10 min at rush
+hours", "Every 12 min in the morning peak"), and a route with no interval
+anywhere gives its trip count rather than "A few trips a day": the headline
+never understates a route that runs often in one period (#1210).
 Under it are Weekdays, Saturday and Sunday rows. First and last trip go on a
 separate line, never beside the midday figure: the old popup read "Every 10
 min midday on weekdays, 3:12am to 1:19am", which looked like a span of
