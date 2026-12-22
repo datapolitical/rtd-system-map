@@ -1,0 +1,56 @@
+light [
+ {
+  "screen": "go-from-here",
+  "line": "Desde aquí (centro del mapa) · Las posiciones en vivo no se cargan ahora",
+  "strip": "",
+  "links": []
+ },
+ {
+  "screen": "card-no-directions",
+  "search": "Union Station",
+  "text": "Union Station Estación de tren PRÓXIMAS SALIDAS, PROGRAMADO A Línea a Denver Airport cada 15 min 8:45am, 9:00am B Línea a Westminster Station cada 60 min 9:09am, 10:09am C Línea a Mineral cada 15 min 8:49am, 9:04am E Línea a RidgeGate cada 15 min 8:41am, 8:56am G Línea a Wheat Ridge Ward Station cad"
+ },
+ {
+  "screen": "card-no-directions",
+  "search": "Civic Center",
+  "text": "Commerce City Civic Center Punto de referencia·7887 E 60th Ave Estación más cercana Central Park, 4.0 km 28 37 38 42 43 65 73 88 105 A Toca una ruta para resaltarla ×"
+ },
+ {
+  "screen": "card-no-directions",
+  "search": "Denver",
+  "text": "Denver Airport Estación de tren PRÓXIMAS SALIDAS, PROGRAMADO A Línea a Union Station cada 15 min 8:42am, 8:57am Líneas aquí ×"
+ },
+ {
+  "screen": "card-no-directions",
+  "search": "Colfax",
+  "text": "Colfax Estación de tren PRÓXIMAS SALIDAS, PROGRAMADO R Línea a Peoria Station cada 15 min 8:51am, 9:06am R Línea a RidgeGate Station cada 15 min 8:51am, 9:06am Líneas aquí ×"
+ }
+]
+dark [
+ {
+  "screen": "go-from-here",
+  "line": "Desde aquí (centro del mapa) · Las posiciones en vivo no se cargan ahora",
+  "strip": "",
+  "links": []
+ },
+ {
+  "screen": "card-no-directions",
+  "search": "Union Station",
+  "text": "Union Station Estación de tren PRÓXIMAS SALIDAS, PROGRAMADO A Línea a Denver Airport cada 15 min 8:45am, 9:00am B Línea a Westminster Station cada 60 min 9:09am, 10:09am C Línea a Mineral cada 15 min 8:49am, 9:04am E Línea a RidgeGate cada 15 min 8:56am, 9:11am G Línea a Wheat Ridge Ward Station cad"
+ },
+ {
+  "screen": "card-no-directions",
+  "search": "Civic Center",
+  "text": "Commerce City Civic Center Punto de referencia·7887 E 60th Ave Estación más cercana Central Park, 4.0 km 28 37 38 42 43 65 73 88 105 A Toca una ruta para resaltarla ×"
+ },
+ {
+  "screen": "card-no-directions",
+  "search": "Denver",
+  "text": "Denver Airport Estación de tren PRÓXIMAS SALIDAS, PROGRAMADO A Línea a Union Station cada 15 min 8:42am, 8:57am Líneas aquí ×"
+ },
+ {
+  "screen": "card-no-directions",
+  "search": "Colfax",
+  "text": "Colfax Estación de tren PRÓXIMAS SALIDAS, PROGRAMADO R Línea a Peoria Station cada 15 min 8:51am, 9:06am R Línea a RidgeGate Station cada 15 min 8:51am, 9:06am Líneas aquí ×"
+ }
+]

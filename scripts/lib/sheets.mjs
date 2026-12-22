@@ -2676,7 +2676,9 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         return gaps.some((g) => g > coverReach);
       };
 
-      const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x))])];
+      // A guided route with no covered stretch on this street never ran beside it: it is
+      // not carried (a chain of merges must not walk it onto another route's street).
+      const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x) && (!guides?.has(x) || cover.get(x)?.length))])];
       const partial = [...cover.entries()].filter(([, runs]) => meetsEndOnly(runs));
       if (!partial.length) {
         r.o.st = { ...r.o.st, routes: pooled.join(' '), n: Math.max(r.o.st.n ?? 0, pooled.length), cls };

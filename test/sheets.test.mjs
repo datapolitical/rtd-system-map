@@ -3011,6 +3011,26 @@ test('unslivered carries a dropped side route only over the stretch it ran besid
   assert.ok(onBroadway.some((o) => !o.routes.split(' ').includes('SIDE')), 'Broadway ends keep their own routes alone');
 });
 
+test('a merged strip does not carry a guided route that never ran beside it', () => {
+  // The east side of a slim strip carries FAR as well as SIDE (FAR came onto it from
+  // an earlier merge). FAR's own RTD guide runs 50 px away, never beside the kept
+  // side, so the kept street must not take it; SIDE's guide runs beside it.
+  const st = (routes, cls, path) => ({ routes, n: routes.split(' ').length, cls, path });
+  const guides = new Map([['SIDE', [[[0, 2], [200, 2]]]], ['FAR', [[[0, 50], [200, 50]]]]]);
+  const out = unslivered([
+    st('TRUNK', 'c15', [[0, 0], [200, 0]]),
+    st('SIDE FAR', 'c60', [[0, 3], [200, 3]]),
+    st('SIDE FAR', 'c60', [[0, 0], [0, 3]]),
+    st('SIDE FAR', 'c60', [[200, 0], [200, 3]]),
+    st('TRUNK', 'c15', [[0, 0], [-20, 0]]),
+    st('TRUNK', 'c15', [[200, 0], [220, 0]]),
+  ], 1000, 5, 1, 10, guides);
+  const kept = out.filter((o) => o.routes.includes('TRUNK') && Math.min(...o.path.map((p) => p[0])) <= 20 && Math.max(...o.path.map((p) => p[0])) >= 180);
+  assert.ok(kept.length, 'the strip is drawn');
+  assert.ok(kept.every((o) => o.routes.includes('SIDE')), 'SIDE is carried where its guide ran beside it');
+  assert.ok(kept.every((o) => !o.routes.includes('FAR')), `FAR was carried onto a street it never ran beside: ${kept.map((o) => o.routes).join(',')}`);
+});
+
 test('unslivered slices every split piece from the original street, so later pieces survive (#629 review)', () => {
   // SIDE runs beside the middle piece of Broadway, bowed east in the middle so it
   // leaves a stretch of Broadway uncovered, and comes back: that piece splits three

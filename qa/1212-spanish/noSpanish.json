@@ -1,0 +1,551 @@
+[
+ {
+  "text": "OpenStreetMap",
+  "where": [
+   "network",
+   "key",
+   "key-saturday"
+  ]
+ },
+ {
+  "text": "OpenFreeMap",
+  "where": [
+   "network",
+   "key",
+   "key-saturday"
+  ]
+ },
+ {
+  "text": "HOP — City of Boulder HOP",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening"
+  ]
+ },
+ {
+  "text": "8:30am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "8:45am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "Westminster Station",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "9:09am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "10:09am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "8:34am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "8:49am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "RidgeGate",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "8:26am",
+  "where": [
+   "station-card",
+   "stop-card"
+  ]
+ },
+ {
+  "text": "8:41am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "Wheat Ridge Ward Station",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "8:31am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "8:46am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "124th – Eastlake",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "8:56am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "Jeffco",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "8:37am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "8:52am",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "FreeRide",
+  "where": [
+   "stop-card"
+  ]
+ },
+ {
+  "text": "Free MallRide Civic Center",
+  "where": [
+   "stop-card"
+  ]
+ },
+ {
+  "text": "8:29am",
+  "where": [
+   "stop-card"
+  ]
+ },
+ {
+  "text": "Solicitudes: 30, 266 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 364–512 11 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 364–488 6 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 364–475 13 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 364–455 14 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 364–403 10 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 343–363 16 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 364–381 16 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl.css 24–38 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/first.js 24–38 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/data/meta.json 49–62 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/data/sheets.json 49–62 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20SemiBold/0-255.pbf 34–45 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf 34–45 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl.mjs 24–34 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20Medium/0-255.pbf 34–43 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "Solicitudes: 30, 929 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1590–1697 6 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1590–1689 13 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1590–1680 11 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1589–1665 10 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl.mjs 27–67 294 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1561–1589 16 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1589–1617 14 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/first.js 27–49 63 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/data/sheets.json 136–158 20 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl.css 27–47 10 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/data/meta.json 136–154 3 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/times.js 151–167 1 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1589–1605 16 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf 106–120 26 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20SemiBold/0-255.pbf 106–119 25 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl-worker.mjs 152–165 155 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "15",
+  "where": [
+   "route-card",
+   "route-more",
+   "route-stops-error"
+  ]
+ },
+ {
+  "text": "HOP",
+  "where": [
+   "hop-route"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 387–535 13 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 387–509 10 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 387–492 11 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 387–476 6 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 387–421 14 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 387–407 16 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 367–386 16 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf 46–57 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/data/meta.json 63–74 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/data/sheets.json 63–74 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20SemiBold/0-255.pbf 46–56 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl.css 36–45 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/first.js 36–44 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/times.js 77–85 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl.mjs 36–43 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1593–1736 6 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1593–1723 13 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1593–1710 11 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1593–1695 10 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl.mjs 30–128 294 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/first.js 30–87 63 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl.css 30–80 10 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf 134–170 26 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/data/sheets.json 149–185 20 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1593–1629 14 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/data/meta.json 148–183 3 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20SemiBold/0-255.pbf 134–167 25 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1562–1592 16 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/maplibre-gl-worker.mjs 185–212 155 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/vendor/glyphs/Overpass%20Medium/0-255.pbf 134–156 25 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/tiles/ground-overview-8675ae169b66.pmtiles 1593–1614 16 KB",
+  "where": [
+   "load-details"
+  ]
+ }
+]
