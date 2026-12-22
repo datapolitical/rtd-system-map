@@ -164,6 +164,7 @@ const SPANISH = {
   'Letter bubble': 'Burbuja de letra',
   'the train line’s letter, on its line. Smaller bubbles by a station’s name are the lines that stop there': 'la letra de la línea de tren, sobre su línea. Las burbujas más pequeñas junto al nombre de una estación son las líneas que paran allí',
   Trains: 'Trenes',
+  Train: 'Tren',
   'Train line': 'Línea de tren',
   'a solid line in the line’s colour': 'una línea continua del color de la línea',
   'Train station': 'Estación de tren',
