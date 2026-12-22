@@ -104,7 +104,7 @@ export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stop
     }
     if (stopped.has(route)) tiers.set(route, { cls: 'none', wait: null, running: false, next, stopped: true });
     // Nothing leaves within the hour: not running (a hairline), however the window after it runs.
-    else if (!waits.length || next === null || next >= now.minutes + NOT_RUNNING_MIN) tiers.set(route, { cls: 'none', wait: null, running: false, next });
+    else if (!waits.length || next === null || next >= now.minutes + NOT_RUNNING_MIN) tiers.set(route, { cls: 'none', wait: null, running: false, next, nextDay: next === null ? '' : nextDayWords(now.date, next) });
     else {
       const wait = Math.max(1, Math.round(Math.min(...waits)));
       tiers.set(route, { cls: classForWait(wait), wait, running: true, next });
@@ -113,12 +113,29 @@ export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stop
   return tiers;
 }
 
+/** The day of a next departure, said when it is not today: 'tomorrow at ', a weekday
+ * name within the week, or 'in N days at ' beyond it. A holiday can push a route's next
+ * trip days out (Christmas Day runs Sunday service), so a bare clock time would claim
+ * service resumes sooner than it does (#1176). */
+function nextDayWords(date, minutes) {
+  const days = Math.floor(minutes / 1440);
+  if (days <= 0) return '';
+  if (days === 1) return 'tomorrow at ';
+  if (days <= 6) {
+    const d = addDays(date, days);
+    const dow = new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(4, 6)) - 1, Number(d.slice(6, 8)))).getUTCDay();
+    return `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dow]} at `;
+  }
+  return `in ${days} days at `;
+}
+
 /** How a route's service now is said (DESIGN.md, "Every frequency shown to riders says when"). */
 export function nowPhrase(tier) {
   if (!tier) return null;
   if (tier.stopped) return 'Not running now';
   if (tier.running) return `Every ${tier.wait} min now`;
-  return tier.next === null || tier.next === undefined ? 'No more trips today' : `Not running now, starts ${clock(tier.next)}`;
+  if (tier.next === null || tier.next === undefined) return 'No more trips today';
+  return `Not running now, starts ${tier.nextDay ?? ''}${clock(tier.next)}`;
 }
 
 /**
