@@ -55,26 +55,35 @@ function editWithin(a, b, cap) {
   }
   return prev[b.length];
 }
-// Rider shorthand expands before matching (#445): "stn" is how a station is typed on a phone.
+// Rider shorthand (#445): "stn" is how a station is typed on a phone. RTD's data prints either
+// form, too ("Stn" at a stop, "Station" at a rail station; "Ctr" in one name, "Center" in
+// another), so a typed word matches a name word as itself or as what either stands for (#1163).
 const EXPAND = { stn: ['station'], sta: ['station'], ctr: ['center'], lightrail: ['light', 'rail'], lrt: ['light', 'rail'] };
-const expand = (tokens) => tokens.flatMap((t) => EXPAND[t] ?? [t]);
+const formsOf = (t) => (EXPAND[t] ? [t, ...EXPAND[t]] : [t]);
+// How well one word matches another: exact, a word-start, inside it, or one slip off.
+function near(a, b) {
+  if (a === b) return 0;
+  if (b.startsWith(a)) return 1;
+  if (a.length >= 3 && b.includes(a)) return 3;
+  if (a.length >= 4 && b.length >= 4) {
+    const cap = a.length >= 7 ? 2 : 1;
+    if (editWithin(a, b, cap) <= cap) return 5;
+  }
+  return Infinity;
+}
 
 // Every token against the word in its place in one whole name, near enough (one slip allowed).
-const inPlaceOf = (tokens, words) => tokens.length === words.length && tokens.every((t, i) => {
-  const w = words[i];
-  return w === t || w.startsWith(t) || (t.length >= 4 && editWithin(t, w, 1) <= 1);
-});
+const inPlaceOf = (tokens, words) => tokens.length === words.length && tokens.every((t, i) => formsOf(t).some((a) => formsOf(words[i]).some((b) => b === a || b.startsWith(a) || (a.length >= 4 && editWithin(a, b, 1) <= 1))));
 
 function match(tokens, words, names = []) {
   let total = 0;
   for (const t of tokens) {
     let best = Infinity;
     for (let i = 0; i < words.length; i++) {
-      const w = words[i];
-      if (w === t) best = Math.min(best, i * 0.1);
-      else if (w.startsWith(t)) best = Math.min(best, 1 + i * 0.1);
-      else if (t.length >= 3 && w.includes(t)) best = Math.min(best, 3 + i * 0.1);
-      else if (t.length >= 4 && w.length >= 4 && editWithin(t, w, t.length >= 7 ? 2 : 1) <= (t.length >= 7 ? 2 : 1)) best = Math.min(best, 5 + i * 0.1);
+      for (const a of formsOf(t)) for (const b of formsOf(words[i])) {
+        const s = near(a, b);
+        if (s < Infinity) best = Math.min(best, s + i * 0.1);
+      }
     }
     if (best === Infinity) return null;
     total += best;
@@ -85,12 +94,15 @@ function match(tokens, words, names = []) {
   return (inPlace ? total * 0.3 : total) + words.length * 0.01;
 }
 // The query is the whole name, word for word.
-const whole = (tokens, words) => tokens.length === words.length && tokens.every((t, i) => t === words[i]);
+const whole = (tokens, words) => tokens.length === words.length && tokens.every((t, i) => formsOf(t).some((a) => formsOf(words[i]).includes(a)));
 
 // An intersection is two streets around "&" or "and" (#966): "17th and Broadway" is the corner
 // of 17th and Broadway, in either order. The kind of street (St, Ave, Blvd) and a direction
 // (N, S, W) are optional, and a number matches only itself: 17th is never 16th.
 const CROSSING = /\s*(?:&|\band\b)\s*/i;
+// RTD writes the corner in a name with a slash as often as with "&" ("Commerce City / 72nd
+// Ave" for the stops at "Commerce City & 72nd"): a name is read with either (#1163).
+const NAME_CROSSING = /\s*(?:&|\/|\band\b)\s*/i;
 const STREET_KIND = new Set(['st', 'street', 'ave', 'avenue', 'blvd', 'boulevard', 'dr', 'drive', 'rd', 'road', 'pkwy', 'parkway', 'pl', 'place', 'ct', 'court', 'way', 'cir', 'circle', 'ln', 'lane', 'ter', 'terrace', 'hwy', 'highway', 'expy', 'expressway', 'sq', 'square', 'trl', 'trail', 'pt', 'point', 'loop']);
 const DIRECTION = new Set(['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw', 'north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest']);
 // A side that is only a kind or a direction ("Court Pl", "East Dr") keeps its first word: it is
@@ -100,10 +112,13 @@ const streetCore = (words) => {
   return core.length ? core : words.slice(0, 1);
 };
 
+const crossingWords = (text, separator) => {
+  const sides = String(text ?? '').split(separator).map(wordsOf).filter((s) => s.length);
+  return sides.length === 2 ? sides.map(streetCore) : null;
+};
 /** The two streets of an intersection name, each as its own words, or null if it names no crossing. */
 export function crossingOf(text) {
-  const sides = String(text ?? '').split(CROSSING).map(wordsOf).filter((s) => s.length);
-  return sides.length === 2 ? sides.map(streetCore) : null;
+  return crossingWords(text, CROSSING);
 }
 // One street as typed against one side of a crossing: the same word, or the same number with
 // or without its ordinal ending ("17" is "17th"); a near miss only for a name of four letters.
@@ -120,7 +135,7 @@ function sameStreet(a, b) {
 export function atCrossing(sides, ...names) {
   if (!sides || sides.some((s) => !s.length)) return false;
   return names.some((name) => {
-    const mine = crossingOf(name);
+    const mine = crossingWords(name, NAME_CROSSING);
     if (!mine || mine.some((s) => !s.length)) return false;
     return [0, 1].some((flip) => sides.every((s, i) => s.every((t) => mine[(i + flip) % 2].some((w) => sameStreet(t, w)))));
   });
@@ -219,7 +234,7 @@ export function find(index, query) {
   const q = fold(query).trim();
   const crossing = crossingOf(query);
   // "and" is the crossing's own word, not part of a street's name.
-  const tokens = expand(wordsOf(query)).filter((t) => !(crossing && t === 'and'));
+  const tokens = wordsOf(query).filter((t) => !(crossing && t === 'and'));
   const compact = q.replace(/\s+/g, '');
   const found = { routes: [], stations: [], places: [], stops: [] };
   if (!tokens.length) return found;
@@ -227,10 +242,10 @@ export function find(index, query) {
   for (const e of index.routes ?? []) {
     // A published variant code ("228A", #696), typed alone or with the route's name: `via`
     // is that code as RTD prints it, so the row can say which code was matched.
-    const via = e.variants.find((v) => v.fold === compact) ?? e.variants.find((v) => tokens.includes(v.fold)) ?? null;
+    const via = e.variants.find((v) => v.fold === compact) ?? e.variants.find((v) => tokens.some((t) => formsOf(t).includes(v.fold))) ?? null;
     let score = null;
     if (e.code === compact || e.alias === compact || (via && via.fold === compact)) score = -10;
-    else if (e.r.mode === 'rail' && tokens.length === 2 && tokens[1] === 'line' && e.code === tokens[0]) score = -9;
+    else if (e.r.mode === 'rail' && tokens.length === 2 && formsOf(tokens[1]).includes('line') && e.code === tokens[0]) score = -9;
     else if (via && tokens.length > 1) score = match(tokens, e.words) === null ? null : -9;
     else if (tokens.length === 1 && e.code.startsWith(compact)) score = -5 + e.code.length * 0.01;
     else {
