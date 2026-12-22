@@ -46,6 +46,13 @@ try {
             await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, { timeout: 180_000 });
             await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
             await page.waitForSelector(view.wait, { timeout: 120_000 });
+            // The card paints "Loading departures…" first; wait for the rows (or the reason none come).
+            if (view.tag === 'station') {
+              await page.waitForFunction(() => {
+                const box = document.querySelector('#card .departures');
+                return !!box && (box.querySelector('.next') || [...box.querySelectorAll('.none')].some((p) => !/Loading/.test(p.textContent)));
+              }, null, { timeout: 120_000 });
+            }
             // Live reads its departures tables before it can phrase a route; wait for the wording.
             if (view.tag === 'live-99') {
               await page.waitForFunction(() => /Not running|Every|No funciona|Cada/.test(document.querySelector('#card.route .line')?.textContent ?? ''), null, { timeout: 150_000 });
