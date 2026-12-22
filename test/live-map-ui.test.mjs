@@ -118,9 +118,9 @@ async function lifecycle(t, indexState = 'available') {
   assert.deepEqual(map.getLayersOrder().slice(-2), ['my-location-halo', 'my-location-dot'], 'the dot and its halo stay on top of every layer');
   // Go's hand-over (#469): from GO_FROM Go's markers draw every vehicle and Live's small marks are off, by zoom range, not by a list of ids.
   assert.equal(map.getLayer('live-go-pill').minzoom, GO_FROM);
-  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], false, 'Go layer starts with its original empty-layer placement');
+  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], true, 'a Go body never reserves name space (Chris 2026-12-11)');
   live.go.fade(true);
-  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], true, 'Go body stops reserving names only while Go is on');
+  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], true, 'and fading in Go does not change that');
   for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], true, `${l.id} reserves no name space in Go`);
   const goParts = live.styleParts('dark');
   for (const l of goParts.over.filter((l) => l.source === 'live-vehicles' || l.source === 'live-go')) {
@@ -133,10 +133,10 @@ async function lifecycle(t, indexState = 'available') {
   assert.equal(map.getLayer('live-bus-dots').maxzoom, vehicleLayers().find((l) => l.id === 'live-bus-dots').maxzoom, 'a layer that ends sooner keeps its end');
   assert.equal(JSON.stringify(map.getLayer('live-buses').filter).includes('"!"'), false, 'no filter on a list of ids');
   live.go.fade(false);
-  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], false, 'even the empty Go layer restores its exact original placement');
-  for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], l.layout['icon-ignore-placement'], `${l.id} restores exact Live placement`);
+  assert.equal(map.getLayer('live-go-pill').layout['icon-ignore-placement'], true, 'leaving Go leaves the body ignoring placement too');
+  for (const l of vehicleLayers()) assert.equal(map.getLayer(l.id).layout['icon-ignore-placement'], true, `${l.id} ignores placement in Live as in Go`);
   for (const l of live.styleParts('light').over.filter((l) => l.source === 'live-vehicles')) {
-    assert.equal(l.layout['icon-ignore-placement'], vehicleLayers().find((v) => v.id === l.id).layout['icon-ignore-placement'], `${l.id} retains Live placement in a new style`);
+    assert.equal(l.layout['icon-ignore-placement'], true, `${l.id} ignores placement in a new style`);
   }
   for (const l of vehicleLayers()) assert.deepEqual([map.getLayer(l.id).minzoom ?? 0, map.getLayer(l.id).maxzoom ?? 24], [l.minzoom ?? 0, l.maxzoom ?? 24], `leaving Go puts ${l.id} back`);
   // #622: each drawing gets a vehicle body copy above its lines and under its labels. The
