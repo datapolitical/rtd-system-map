@@ -29,7 +29,7 @@ load order; the named target is present in both.
 
 SHERIDAN is not photographed: it shares a station's name and is removed from
 the place layers by that station-name filter (`public/js/sheets/style.js`).
-That is separate from this fix; it is filed on its own.
+That is separate from this fix; it is filed as #1147.
 
 **Detector evidence:** `test/basemap-bake.test.mjs` has a new regression test
 built from a tile place copy at y=8080 whose planned centre moves to y=8210;
