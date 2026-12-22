@@ -19,8 +19,10 @@ const stop = () => { try { server.kill('SIGTERM'); } catch {} };
 process.on('exit', stop);
 await new Promise((r) => setTimeout(r, 1000));
 
-const browser = await chromium.launch({ headless: true, args: ['--use-angle=metal'] });
+const gl = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const browser = await chromium.launch({ headless: true, args: gl });
 const base = `http://127.0.0.1:${port}`;
+const fails = [];
 const spots = [
   { name: 'civic-hall-z13', z: 13, lat: 39.74106, lon: -104.9868, layer: 'hall-2.5' },
   { name: 'arapahoe-stop-z14', z: 14, lat: 39.75308, lon: -105.00055, layer: 'group-stop-3', stopName: '17th St & Arapahoe St' },
@@ -54,10 +56,27 @@ for (const theme of ['light', 'dark']) {
     await page.waitForTimeout(1200);
     await page.evaluate(() => window.sheetsMap?.triggerRepaint?.());
     await page.screenshot({ path: path.join(out, `${spot.name}-${theme}.png`) });
-    const card = await page.evaluate(() => { const c = document.querySelector('#card'); return c.hidden ? null : { title: c.querySelector('#card-title')?.textContent, text: c.textContent.slice(0, 120) }; });
+    const card = await page.evaluate(() => {
+      const c = document.querySelector('#card');
+      const dep = c.querySelector('.departures');
+      return { hidden: c.hidden, title: c.querySelector('#card-title')?.textContent ?? '',
+        routeChips: c.querySelectorAll('button[data-route]').length,
+        departures: Boolean(dep && !dep.hidden),
+        text: c.hidden ? '' : c.textContent.replace(/\s+/g, ' ').slice(0, 140),
+        transit: window.sheetsMap.queryRenderedFeatures().filter((f) => /station|stop|rail|bus|letter|hall/.test(f.layer.id)).length };
+    });
     console.log(`${spot.name} ${theme} @${at.x.toFixed(0)},${at.y.toFixed(0)} -> ${JSON.stringify(card)}`);
+    if (card.transit <= 0) fails.push(`${spot.name} ${theme}: no transit drawn`);
+    if (spot.name === 'civic-hall-z13') {
+      // A hall opens something a rider can use: its station card or a stop card with routes,
+      // never the old "Bus station" dead end with no routes or departures (#1120).
+      if (card.hidden || card.routeChips === 0) fails.push(`${spot.name} ${theme}: hall card has no routes (${card.title})`);
+      if (!card.departures) fails.push(`${spot.name} ${theme}: hall card shows no departures`);
+    } else if (!card.title.includes('Arapahoe')) fails.push(`${spot.name} ${theme}: opened ${card.title}, not Arapahoe`);
     await ctx.close();
   }
 }
 await browser.close();
 stop();
+if (fails.length) { console.error(`FAILED:\n${fails.join('\n')}`); process.exit(1); }
+console.log('captures and assertions passed');

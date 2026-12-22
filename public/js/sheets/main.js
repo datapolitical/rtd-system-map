@@ -1262,7 +1262,22 @@ map.on('click', async (e) => {
   const hall = nearest(['hall']) ?? hallNamed(nearest(['hall-label']));
   if (hall) {
     const at = stationOfHall(hall.properties);
-    return at ? placeCard({ station: at }) : tell({ title: esc(hall.properties.name), note: 'Bus station' });
+    if (at) return placeCard({ station: at });
+    // A bus-only hall is still somewhere a rider waits: name it from RTD's directory
+    // (its GTFS stop) and list its routes and next departures like a stop card, rather
+    // than a "Bus station" dead end (#1120). Its drawn name is the fallback.
+    const hallId = hall.properties.station ?? hall.properties.id;
+    const mark = { ...hall, properties: { ...hall.properties, id: hallId } };
+    readDirectory().then((d) => {
+      const all = d.stations ?? [];
+      const entry = all.find((s) => String(s.id) === String(hallId))
+        ?? all.find((s) => String(s.name ?? s.label ?? '').replace(/ Station$/, '') === String(hall.properties.name ?? '').replace(/ Station$/, ''));
+      if (!entry) { tell({ title: esc(hall.properties.name), note: 'Bus station' }); return; }
+      const busRoutes = String(entry.buses ?? '').trim().split(/\s+/).filter(Boolean).join(', ');
+      if (busRoutes) placeCard({ stop: { ...entry, name: entry.name ?? entry.label, routes: busRoutes, mode: 'bus', heading: '' }, feature: mark });
+      else placeCard({ station: entry, feature: mark });
+    }).catch(() => tell({ title: esc(hall.properties.name), note: 'Bus station' }));
+    return;
   }
   const what = pickFrom({
     station,
