@@ -1,0 +1,27 @@
+interaction check, CPU x4, 583 recorded vehicles, theme: light
+  network z11   frame gap p95 116.7 ms, worst 200 ms; long tasks 33 (ours 0, longest 102 ms)
+  network z14.5 frame gap p95 83.3 ms, worst 166.7 ms; long tasks 43 (ours 0, longest 111 ms)
+  network z16   frame gap p95 83.4 ms, worst 200 ms; long tasks 272 (ours 0, longest 109 ms)
+  live    z11   frame gap p95 150 ms, worst 383.3 ms; long tasks 37 (ours 1, longest 385 ms); off-screen missing 0/266; moved in pan 583/583
+    dump live z11 pan3 +4482 ms: task 94 ms; first overlapping frame 30 ms ours, largest 30 ms (/js/sheets/first.js Xu)
+  live    z14.5 frame gap p95 150 ms, worst 200 ms; long tasks 50 (ours 1, longest 98 ms); off-screen missing 0/48; moved in pan 583/583
+    dump live z14.5 pan2 +2657 ms: task 93 ms; first overlapping frame 85 ms ours, largest 85 ms (/js/live-feed.js EventTargetImpl.onmessage)
+  live    z16   frame gap p95 116.7 ms, worst 216.7 ms; long tasks 319 (ours 1, longest 127 ms); off-screen missing 0/24; moved in pan 583/583
+    dump live z16 pan2 +3945 ms: task 58 ms; first overlapping frame 55 ms ours, largest 55 ms (/js/live-feed.js EventTargetImpl.onmessage; /js/sheets/first.js i)
+  go      z11   frame gap p95 166.6 ms, worst 200 ms; long tasks 45 (ours 0, longest 121 ms); off-screen missing 0/272; moved in pan 583/583
+  go      z14.5 frame gap p95 116.7 ms, worst 183.4 ms; long tasks 50 (ours 2, longest 102 ms); off-screen missing 0/46; moved in pan 583/583
+    dump go z14.5 pan2 +2627 ms: task 61 ms; first overlapping frame 45 ms ours, largest 45 ms (/js/live-feed.js EventTargetImpl.onmessage)
+    dump go z14.5 pan2 +2688 ms: task 50 ms; first overlapping frame 45 ms ours, largest 45 ms (/js/live-feed.js EventTargetImpl.onmessage)
+  go      z16   frame gap p95 100.1 ms, worst 233.4 ms; long tasks 304 (ours 0, longest 122 ms); off-screen missing 0/23; moved in pan 583/583
+  live refresh (message + timers, 2.5 s after a push): median 16.1 ms, p90 21.9 ms, max 40.8 ms, 4.1 redraws per update
+  go refresh (message + timers, 2.5 s after a push): median 23.1 ms, p90 24.6 ms, max 49.7 ms, 5.2 redraws per update
+  entering Go, location on: 0 camera move(s)
+  entering Go, location off: 0 camera move(s)
+FAILED (6):
+  - live z11: pan3: 1 long task(s) from our scripts, longest 94 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live z14.5: pan2: 1 long task(s) from our scripts, longest 93 ms (js/live-feed.js EventTargetImpl.onmessage)
+  - live z16: pan2: 1 long task(s) from our scripts, longest 58 ms (js/live-feed.js EventTargetImpl.onmessage)
+  - go z14.5: pan2: 2 long task(s) from our scripts, longest 61 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live refresh: p90 21.9 ms of main-thread time in handlers and timers (budget 16 ms), median 16.1 ms
+  - go refresh: p90 24.6 ms of main-thread time in handlers and timers (budget 16 ms), median 23.1 ms
+result: /Users/myagent/mac-jobs.noindex/2474/wt/qa/.scratch/1063/light-3.json

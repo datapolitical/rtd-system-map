@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from '@playwright/test';
 import { chromiumArgs } from './browser-args.mjs';
+import { countTransitFeatures, captureWhere } from '../lib/transit-guard.mjs';
 import { port as envPort } from '../../scripts/lib/ports.mjs';
 import { decodeFeed } from '../../live/src/gtfsrt.mjs';
 import { vehiclesFrom, SCHEMA, deltaMessage, emptyState } from '../../public/js/realtime.js';
@@ -133,11 +134,19 @@ async function open({ location, timing = false }) {
     m.on('render', () => { window.__q.renders++; });
   }, DOWNTOWN);
   await page.waitForFunction(() => window.sheetsMap.loaded(), null, { timeout: 60000 });
+  // A run over a page whose transit did not draw proves nothing (qa/lib/transit-guard.mjs): refuse it loudly.
+  const transit = await page.evaluate(countTransitFeatures);
+  if (!(transit > 0)) throw new Error(`no transit drew at the downtown view (${await page.evaluate(captureWhere)}); the page may have a stale #poster tile stamp or missing public/tiles`);
+  const renderer = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2') ?? document.createElement('canvas').getContext('webgl');
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  });
   const cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable');
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   const taskMs = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value * 1000;
-  return { context, page, push, taskMs, sockets };
+  return { context, page, push, taskMs, sockets, transit, renderer };
 }
 
 const modeButton = { network: '#network-button', live: '#live-button', go: '#go-button' };
@@ -252,6 +261,8 @@ const fail = (where, what) => { result.failures.push(`${where}: ${what}`); };
 try {
   // ---- gestures: each mode at each zoom
   const h = await open({ location: true });
+  result.renderer = h.renderer;
+  result.transit = { gestures: h.transit };
   for (const mode of MODES) {
     await setMode(h, mode);
     for (const zoom of ZOOMS) {
@@ -284,6 +295,7 @@ try {
   // ---- one minute of refreshes at z14.5, in each mode that has a feed
   await h.context.close();
   const t = await open({ location: true, timing: true });
+  result.transit.refresh = t.transit;
   for (const mode of MODES.filter((m) => m !== 'network')) {
     await setMode(t, mode); await view(t, 14.5);
     const costs = [], renders = [], where = [];
@@ -312,6 +324,7 @@ try {
   // ---- entering Go: location on and location off
   if (MODES.includes('go')) for (const location of [true, false]) {
     const e = await open({ location });
+    (result.transit.entering ??= []).push({ location: location ? 'on' : 'off', transit: e.transit });
     await e.page.evaluate(() => { window.__q.moves.length = 0; });
     await e.page.click(modeButton.go);
     await wait(1500);

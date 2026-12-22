@@ -76,8 +76,8 @@ export const BACKOFF_MAX_MS = 30 * 60_000;
 /** A failure that means "the key or the API is not working", not "one tile hiccuped". */
 export const isKeyProblem = (e) => e instanceof SourceError && (e.status === 401 || e.status === 403 || e.reason === 'bad reply');
 
-/** In-memory back-off with an injected clock (`now()` in ms). */
-export function makeBackoff(now = Date.now) {
+/** In-memory back-off with an injected clock (`now()` in ms); `start` and `max` default to the key back-off's waits. */
+export function makeBackoff(now = Date.now, start = BACKOFF_START_MS, max = BACKOFF_MAX_MS) {
   let until = 0;
   let wait = 0;
   let last = null;
@@ -87,7 +87,7 @@ export function makeBackoff(now = Date.now) {
     remainingMs: () => Math.max(0, until - now()),
     fail(why = null) {
       last = why;
-      wait = wait ? Math.min(wait * 2, BACKOFF_MAX_MS) : BACKOFF_START_MS;
+      wait = wait ? Math.min(wait * 2, max) : start;
       until = now() + wait;
       return wait;
     },

@@ -209,7 +209,7 @@ test('main.js drops covered station names (and their letters) off the map contro
   // outgoing drawing's names are still on screen during a handoff (and querying the
   // other drawings' sources was most of the settling cost, #979).
   assert.match(main, /const ids = \[\.\.\.new Set\(\[activeDrawing\(\)\.id, \.\.\.handoff\.needed\(\)\]\)\]/);
-  assert.match(main, /enqueueSettle\(\(\) => namesOffChromeFor\(drawing, rects, box\)\)/);
+  assert.match(main, /enqueueSettle\(\(\) => namesOffChromeFor\(drawing, rects, box\)/);
   assert.match(main, /map\.on\('idle', namesOffChrome\)/);
   assert.match(main, /nameChromeHeld\(/, 'the held set is gathered once per drawing');
   assert.match(main, /map\.setFeatureState\(/, 'the held set reaches the layers as feature-state (#1076)');

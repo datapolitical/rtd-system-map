@@ -311,6 +311,7 @@ test('main.js scores corners from source boxes (hidden names count) plus rendere
   assert.ok(!main.includes('polylineIntersectsRect'), 'no padded street run scores a corner any more (gate 484)');
   assert.match(main, /querySourceFeatures\(source,/, 'station/hall/route boxes come from source features, not the rendered frame');
   assert.match(main, /function slotSourceEntries\(\)/, 'source boxes are built once per settling, from the sheet source');
+  assert.match(main, /for \(const slot of SLOTS\) enqueueSettle\(/, 'each key corner is its own settle step (#1084)');
   const moving = main.slice(main.indexOf('function keyMoving'), main.indexOf('function placeKey'));
   assert.ok(!moving.includes('slotScores'), 'no symbol or source queries while the map moves');
   assert.match(main, /map\.on\('moveend', placeKey\)/);

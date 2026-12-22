@@ -1,0 +1,26 @@
+interaction check, CPU x4, 583 recorded vehicles, theme: light
+  network z11   frame gap p95 100 ms, worst 166.7 ms; long tasks 33 (ours 0, longest 110 ms)
+  network z14.5 frame gap p95 166.6 ms, worst 200 ms; long tasks 40 (ours 0, longest 123 ms)
+  network z16   frame gap p95 116.6 ms, worst 200 ms; long tasks 311 (ours 1, longest 132 ms)
+  live    z11   frame gap p95 183.3 ms, worst 433.4 ms; long tasks 57 (ours 0, longest 441 ms); off-screen missing 0/266; moved in pan 583/583
+  live    z14.5 frame gap p95 100.1 ms, worst 200.1 ms; long tasks 81 (ours 3, longest 144 ms); off-screen missing 0/48; moved in pan 583/583
+  live    z16   frame gap p95 116.7 ms, worst 233.3 ms; long tasks 336 (ours 2, longest 116 ms); off-screen missing 0/24; moved in pan 583/583
+  go      z11   frame gap p95 133.4 ms, worst 200 ms; long tasks 53 (ours 0, longest 138 ms); off-screen missing 0/272; moved in pan 583/583
+  go      z14.5 frame gap p95 133.3 ms, worst 199.9 ms; long tasks 42 (ours 0, longest 94 ms); off-screen missing 0/46; moved in pan 583/583
+  go      z16   frame gap p95 116.7 ms, worst 216.7 ms; long tasks 286 (ours 0, longest 130 ms); off-screen missing 0/23; moved in pan 583/583
+  live refresh (message + timers, 2.5 s after a push): median 15.8 ms, p90 34.4 ms, max 36.2 ms, 4.4 redraws per update
+  go refresh (message + timers, 2.5 s after a push): median 27.9 ms, p90 146.4 ms, max 183.1 ms, 5.1 redraws per update
+  entering Go, location on: 1 camera move(s)
+  entering Go, location off: 1 camera move(s)
+FAILED (7):
+  - network z16: zoomIn: 1 long task(s) from our scripts, longest 98 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live z14.5: pan2: 2 long task(s) from our scripts, longest 93 ms (js/live-feed.js EventTargetImpl.onmessage)
+  - live z14.5: zoomOut: 1 long task(s) from our scripts, longest 87 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live z16: pan1: 1 long task(s) from our scripts, longest 84 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live z16: pan2: 1 long task(s) from our scripts, longest 59 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - live refresh: p90 34.4 ms of main-thread time in handlers and timers (budget 16 ms), median 15.8 ms
+  - go refresh: p90 146.4 ms of main-thread time in handlers and timers (budget 16 ms), median 27.9 ms
+result: /Users/myagent/mac-jobs.noindex/2474/wt/qa/.scratch/1063/light-1.json
+real 410.05
+user 508.46
+sys 29.55
