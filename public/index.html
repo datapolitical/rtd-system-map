@@ -254,7 +254,10 @@
   #mode-control button:disabled { opacity: 0.6; cursor: default; }
   /* Go (#400), Chris's picks of 2026-12-11: one list along the bottom, a quiet map, and the rest of the page's
      furniture out of the way. Every rule here applies only while Go is on (html.go) or to Go's own elements. */
-  #go-line { display: table; margin: 8px 0 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.18); font-size: 13px; line-height: 1.35; pointer-events: auto; }
+  /* A block, not a shrink-to-fit table: the line's box is then the strip's width whatever the sentence says, so a
+     count going 9 -> 10 does not resize a control and make the map re-place every name under it (#1086). Digits are
+     tabular for the same reason. */
+  #go-line { display: block; width: 100%; margin: 8px 0 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.18); font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; pointer-events: auto; }
   #go-line[hidden], #go-strip[hidden] { display: none; }
   #go-strip { position: absolute; left: 0; right: 0; bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px)); padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); pointer-events: none; }
   .go-panel { pointer-events: auto; box-sizing: border-box; max-width: 420px; padding: 9px 12px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
