@@ -44,6 +44,7 @@ const SPANISH = {
   'Map zoom': 'Zoom del mapa',
   'Zoom out': 'Alejar',
   'Show whole district': 'Ver todo el distrito',
+  'Whole district': 'Todo el distrito',
   'Zoom in': 'Acercar',
   'Dark mode': 'Modo oscuro',
   'Switch to dark mode': 'Cambiar al modo oscuro',
@@ -112,6 +113,7 @@ const SPANISH = {
   Sunday: 'Domingo',
   'Timetable on RTD’s site': 'Horario en el sitio de RTD',
   '(opens in a new tab)': '(se abre en una pestaña nueva)',
+  Directions: 'Indicaciones',
   'First trip': 'Primer viaje',
   'last': 'último',
   'on weekdays': 'entre semana',
@@ -143,6 +145,9 @@ const SPANISH = {
   'Location permission denied. The map is unchanged.': 'Permiso de ubicación denegado. El mapa no cambia.',
   'Location is unavailable right now. The map is unchanged.': 'La ubicación no está disponible ahora. El mapa no cambia.',
   'Location is not available in this browser.': 'La ubicación no está disponible en este navegador.',
+  'My location is off.': 'Mi ubicación está desactivada.',
+  'Location denied, so this is from the map centre': 'Ubicación denegada, así que esto es desde el centro del mapa',
+  'Location is off, so this is from the map centre': 'La ubicación está desactivada, así que esto es desde el centro del mapa',
   'You are shown as the blue dot.': 'Apareces como el punto azul.',
 
   // Key
@@ -164,6 +169,7 @@ const SPANISH = {
   'Letter bubble': 'Burbuja de letra',
   'the train line’s letter, on its line. Smaller bubbles by a station’s name are the lines that stop there': 'la letra de la línea de tren, sobre su línea. Las burbujas más pequeñas junto al nombre de una estación son las líneas que paran allí',
   Trains: 'Trenes',
+  Train: 'Tren',
   'Train line': 'Línea de tren',
   'a solid line in the line’s colour': 'una línea continua del color de la línea',
   'Train station': 'Estación de tren',
@@ -178,6 +184,7 @@ const SPANISH = {
   'Numbers beside a street': 'Números junto a una calle',
   'the bus routes that run on that street': 'las rutas de autobús que pasan por esa calle',
   'Bus station hall': 'Sala de una estación de autobuses',
+  'Bus station': 'Estación de autobuses',
   'a grey hall a bus station sits in': 'una sala gris donde está una estación de autobuses',
   'Lettered stop': 'Parada con letra',
   'a coloured letter square on a street, where a group of stops shares a corner — the small box lists which routes use each letter': 'un cuadro de letra de color en una calle, donde un grupo de paradas comparte una esquina — el recuadro pequeño indica qué rutas usan cada letra',
@@ -208,6 +215,8 @@ const SPANISH = {
 
   // Live and Go
   'You’re offline.': 'Estás sin conexión.',
+  'You’re offline. The map will fill in when you reconnect.': 'Estás sin conexión. El mapa se completará cuando vuelvas a conectarte.',
+  'The map can’t load right now. Retrying…': 'El mapa no se puede cargar ahora. Reintentando…',
   'You’re offline. Showing the last positions.': 'Estás sin conexión. Se muestran las últimas posiciones.',
   'Loading live positions…': 'Cargando posiciones en vivo…',
   'Live positions aren’t loading right now. Try Live again.': 'Las posiciones en vivo no se cargan ahora. Prueba En vivo otra vez.',
@@ -293,6 +302,11 @@ export const spanishStrings = SPANISH;
 // Full sentences whose facts (a route, a stop, a number, a time) must survive the
 // translation. Each is anchored, and its captured facts are translated no further,
 // except a nested age or frequency that is itself interface wording.
+const MONTH_ES = { January: 'enero', February: 'febrero', March: 'marzo', April: 'abril', May: 'mayo', June: 'junio', July: 'julio', August: 'agosto', September: 'septiembre', October: 'octubre', November: 'noviembre', December: 'diciembre' };
+const dateEs = (text) => {
+  const m = /^([A-Za-z]+) (\d{1,2}), (\d{4})$/.exec(String(text));
+  return m ? `${m[2]} de ${MONTH_ES[m[1]] ?? m[1]} de ${m[3]}` : text;
+};
 const PATTERNS = [
   [/^Every (\d+) min now$/, (m) => `Cada ${m[1]} min ahora`],
   [/^Every (\d+) min or better$/, (m) => `Cada ${m[1]} min o menos`],
@@ -358,6 +372,9 @@ const PATTERNS = [
   [/^(\d{1,2}(?::\d{2})?(?:[ap]m)?) to (\d{1,2}(?::\d{2})?[ap]m)$/, (m) => `${m[1]} a ${m[2]}`],
   [/^First trip (.+), last (.+) on weekdays$/, (m) => `Primer viaje ${m[1]}, último ${m[2]} entre semana`],
   [/^No departures in the next (\d+) hours$/, (m) => `No hay salidas en las próximas ${m[1]} horas`],
+  [/^No departures in the next (\d+) hours, next trip at (.+)$/, (m) => `No hay salidas en las próximas ${m[1]} horas, próximo viaje a las ${m[2]}`],
+  [/^No departures in the next (\d+) hours\. Next trip (.+)$/, (m) => `No hay salidas en las próximas ${m[1]} horas. Próximo viaje ${m[2]}`],
+  [/^The schedule may be out of date: this map’s timetable runs through (.+)\. Check RTD’s site for current times\.?$/, (m) => `El horario puede estar desactualizado: el horario de este mapa llega hasta el ${dateEs(m[1])}. Consulta los horarios actuales en el sitio de RTD.`],
   [/^and (\d+) more (?:route|routes) in the next (\d+) hours$/, (m) => `y ${m[1]} ${Number(m[1]) === 1 ? 'ruta más' : 'rutas más'} en las próximas ${m[2]} horas`],
   [/^Next departures( · (.+))?, (live|scheduled)$/, (m) => `Próximas salidas${m[1] ? ` · ${m[2]}` : ''}, ${translateCore(m[3])}`],
   [/^(\d+) heading this way$/, (m) => `${m[1]} ${Number(m[1]) === 1 ? 'viene' : 'vienen'} hacia aquí`],
@@ -398,6 +415,18 @@ const FRAGMENTS = [
   [/\bAround you\b/g, 'A tu alrededor'],
   [/\bmore heading this way\b/g, 'más vienen hacia aquí'],
   [/\bheading this way\b/g, 'vienen hacia aquí'],
+  [/\bTrips end here\. Nothing boards at this stop\b/g, 'Los viajes terminan aquí. No se puede subir en esta parada'],
+  [/\b([A-Z0-9]+) Line\b/g, 'Línea $1'],
+  [/\bRail\b(?=\.)/g, 'Tren'],
+  [/\bLine\b(?=\.)/g, 'Línea'],
+  // Go's status line puts these sentences after " · " with the place, so the
+  // whole string is not a dictionary key; the sentence itself still translates.
+  [/\bLive positions aren’t loading\. Showing the last positions\b/g, 'Las posiciones en vivo no se cargan. Se muestran las últimas posiciones'],
+  [/\bLive positions aren’t loading right now\b/g, 'Las posiciones en vivo no se cargan ahora'],
+  [/\bLive positions last updated (.+)$/g, (m) => `Posiciones en vivo actualizadas por última vez ${translateCore(m[1])}`],
+  [/\bLoading live positions…/g, 'Cargando posiciones en vivo…'],
+  [/\bYou’re offline\. Showing the last positions\b/g, 'Estás sin conexión. Se muestran las últimas posiciones'],
+  [/\bYou’re offline\b/g, 'Estás sin conexión'],
   [/\b(\d+) alerts nearby\b/g, (m) => `${m[1]} alertas cerca`],
   [/\b1 alert nearby\b/g, '1 alerta cerca'],
   [/\bNearest stop\b/g, 'Parada más cercana'],

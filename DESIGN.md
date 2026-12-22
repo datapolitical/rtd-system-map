@@ -951,6 +951,15 @@ half minute, so a bus that has left drops off. Stops in RTD's stops layer
 that its timetable does not carry (64 in November 2026) say "RTD's
 timetable lists no trips here".
 
+When the timetable at a stop has ended (#1198), the card says so instead of
+reading as a quiet hour: "The schedule may be out of date: this map's
+timetable runs through <date>. Check RTD's site for current times." The date
+is the latest service end among the card's own lines' services, so another
+feed running later (the City of Boulder HOP beside RTD's) does not hide it.
+Before 3 a.m. the service day in progress is yesterday's, so its last trips
+still show. A date before the feed starts keeps the plain "doesn't cover
+today" line.
+
 The panel is its own code and reads nothing of the sheets; the sheets' page
 only says which stop or station a card is for (`leaves` and
 `showDepartures` in `public/js/sheets/main.js`).
@@ -3336,7 +3345,10 @@ How it is built:
   closed shape. Where two ways between the same corners enclose a strip
   under six pixels wide, the quietest side is not drawn and the sides drawn
   beside it carry its routes: a route that leaves a street and rejoins it a
-  block later is no longer a notch. A short side that only crosses the strip
+  block later is no longer a notch. A route is carried only where its own
+  RTD line runs beside the kept side too: one that came onto the strip from
+  an earlier merge and never runs there is not carried on (#1213). A short
+  side that only crosses the strip
   runs beside none, so its routes go on from its corners and are never drawn
   round the strip. A short stretch takes the weight of the busier longer
   street it runs into, not merely the longer one.
@@ -3815,6 +3827,12 @@ come from the build, never from the page. The rows are for the whole route:
 the stretch note and "here" are not on the sheets, since which stretch is
 under the finger is the drawing's to say. Data built before a row existed
 leaves that row out.
+
+When the feed's last date is past (#1198), the card says the schedule may be
+out of date, with the date it runs to (`meta.json`'s feed end), under its
+hint and above the fold: the frequency rows would otherwise read as current.
+The comparison uses the device's date, since the route panel knows no time
+zone.
 
 The panel's words are their own code (`public/js/panel/route.js`): it takes
 a route's directory entry and returns the rows, with no page and nothing of
