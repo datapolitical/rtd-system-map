@@ -25,6 +25,7 @@
     "check:a11y": "node qa/a11y.mjs",
     "check:recall": "scripts/qa-heavy.sh node qa/recall/recall.mjs",
     "check:frequency": "node qa/frequency.mjs",
+    "check:search": "node qa/search-check/check.mjs",
     "check:accuracy": "scripts/qa-heavy.sh node qa/accuracy.mjs",
     "check:cross-zoom": "node qa/cross-zoom/corridors.mjs",
     "check:evidence": "scripts/qa-heavy.sh node qa/evaluation/run.mjs",
