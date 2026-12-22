@@ -3070,8 +3070,9 @@ How it is built:
   whole-zoom redraw allows) a bus station that is not a rail
   station's (Civic Center, Downtown Boulder) is named beside its hall, as a
   station is, on whichever side has room once the route numbers are
-  placed (#578; below 13 the hall stays unnamed). A place the ground map names the same as a station
-  is not lettered twice. Places are named by rank: cities and towns on
+  placed (#578; below 13 the hall stays unnamed). A place that shares a station's name is not
+  lettered twice where that station stands at it (within 2 km); a station of the same name
+  elsewhere is another place, and the town keeps its name (#1147). Places are named by rank: cities and towns on
   sheets 1 and 2, a city's neighbourhoods on 3 and 4 (its own statistical
   neighbourhoods before smaller ones), the most important first. A place's
   name gives way to rail, line letters and station names, but not to bus
@@ -3839,10 +3840,16 @@ on today's sheets it is the address below, so any view can be
 shared or bookmarked.
 
 The address is the share link (#14). It holds the current fractional zoom,
-centre and picked route, such as `#14.35/39.72264/-104.99487/bus/ART`.
-The page rewrites it in place when movement ends or a route is picked.
-Opening it restores the same view and optional route card. Closing the card
-clears the pick. A plain visit keeps its plain address until the view changes.
+centre, open station and picked route, such as
+`#14.35/39.72264/-104.99487/bus/ART` or
+`#16/39.75360/-105.00067/station/89`. The station is named by RTD's id,
+not its name, which can change; a route picked on an open station card
+follows it (`…/station/89/bus/15`). The page rewrites it in place when
+movement ends, a card opens or closes, or a route is picked. Opening it
+restores the same view and the optional station or route card, without
+moving the view. Closing the card clears it. A plain visit keeps its plain
+address until the view changes. An id the build does not know says so on a
+card, naming it.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider

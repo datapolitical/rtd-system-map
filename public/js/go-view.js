@@ -72,8 +72,9 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
     const vehicles = live.go.vehicles();
     const list = bubbles({ vehicles, origin: o.at, nearIds: near.map((s) => s.id), predictions: state?.stops ?? null, nowS: now / 1000 });
     if (picked != null && !list.some((b) => b.route === picked)) picked = null; // the picked bus has gone by
-    // The feed's own timestamp says whether these last positions may still be read as live (#1019).
-    return { o, now, list, vehicles, order: markerOrder(list, picked), positions: positionsState(live.go.feedAt(), now, now - openedAt, !isOnline()) };
+    // The feed's own timestamp says whether these last positions may still be read as live (#1019),
+    // and the feed's own trouble (a dropped connection, a failing vehicle feed) says it at once (#1142).
+    return { o, now, list, vehicles, order: markerOrder(list, picked), positions: positionsState(live.go.feedAt(), now, now - openedAt, !isOnline(), live.go.trouble()) };
   }
 
   function update() {
@@ -99,7 +100,7 @@ export function initGo({ map, live, locate, loadStops, liveCode, streamUrl, els,
   // Called at the end of every Live refresh (every 5 s, and on each feed message): only what really changed is worked out again.
   function tick() {
     if (!on || !features) return;
-    const now = Date.now(), positions = positionsState(live.go.feedAt(), now, now - openedAt, !isOnline());
+    const now = Date.now(), positions = positionsState(live.go.feedAt(), now, now - openedAt, !isOnline(), live.go.trouble());
     if (dirty || live.go.version() !== seen || lastAt == null || distanceM(origin().at, lastAt) > MOVE_M || positionsKey(positions) !== shownKey) update();
     entryStep();
   }

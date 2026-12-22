@@ -1,0 +1,1406 @@
+{
+  "issue": 1108,
+  "question": "In service hours, after the garage rule (#1042): ordinary buses still get inferred routes, garage buses get none.",
+  "startedAt": "2026-12-21T13:58:33.153Z",
+  "endedAt": "2026-12-21T14:13:03.386Z",
+  "minutes": 14.5,
+  "intervalS": 30,
+  "cycleCount": 30,
+  "gtfsSha256": "f10f761ad8f7a073a6820f6e61b344221c62c181257f9f084c62d2489bcdfab3",
+  "index": {
+    "trips": 43708,
+    "shapes": 942,
+    "feedEnd": "20270327"
+  },
+  "checks": {
+    "ordinary buses get inferred routes": true,
+    "garage buses get none": true
+  },
+  "passed": true,
+  "controlNote": "the control made no garage inference either: no garage bus was inferable without the rule in this window",
+  "totals": {
+    "garageInferred": 0,
+    "garageControlInferred": 0,
+    "garageWouldBeCandidates": 1389,
+    "ordinaryInferredIds": 4
+  },
+  "ordinaryInferred": [
+    {
+      "id": "3639",
+      "routes": [
+        "AB2"
+      ],
+      "sources": [
+        "movement"
+      ],
+      "cycles": 27
+    },
+    {
+      "id": "6043",
+      "routes": [
+        "65"
+      ],
+      "sources": [
+        "movement"
+      ],
+      "cycles": 27
+    },
+    {
+      "id": "9315",
+      "routes": [
+        "15L"
+      ],
+      "sources": [
+        "movement"
+      ],
+      "cycles": 27
+    },
+    {
+      "id": "9379",
+      "routes": [
+        "15L"
+      ],
+      "sources": [
+        "movement"
+      ],
+      "cycles": 11
+    }
+  ],
+  "garageVehicles": [
+    {
+      "id": "1539",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1654",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1662",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1664",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1666",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1674",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1675",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1678",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1680",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1683",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "1804",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "3605",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 1,
+      "fresh": 1,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 1
+    },
+    {
+      "id": "3620",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "3625",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 1,
+      "fresh": 1,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 1
+    },
+    {
+      "id": "3626",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "3627",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 7,
+      "fresh": 7,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 7
+    },
+    {
+      "id": "3673",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "3713",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 20,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "3738",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6019",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 1,
+      "fresh": 1,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 1
+    },
+    {
+      "id": "6051",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6064",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6071",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6096",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 22,
+      "fresh": 12,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 22
+    },
+    {
+      "id": "6110",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 29,
+      "fresh": 29,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 29
+    },
+    {
+      "id": "6154",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 2,
+      "fresh": 2,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 2
+    },
+    {
+      "id": "6207",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6212",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 5,
+      "fresh": 5,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 5
+    },
+    {
+      "id": "6218",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 15,
+      "fresh": 8,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 15
+    },
+    {
+      "id": "6225",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 22,
+      "fresh": 12,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 22
+    },
+    {
+      "id": "6226",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 29,
+      "fresh": 19,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 29
+    },
+    {
+      "id": "6235",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 22,
+      "fresh": 12,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 22
+    },
+    {
+      "id": "6239",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 6,
+      "fresh": 0,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 6
+    },
+    {
+      "id": "6251",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6273",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6295",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6346",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6351",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 28,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6412",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6532",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6535",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6541",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6566",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6637",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6664",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "6666",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 13,
+      "fresh": 13,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 13
+    },
+    {
+      "id": "6686",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "9308",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 14,
+      "fresh": 14,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 14
+    },
+    {
+      "id": "9312",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "9320",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "9324",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "9345",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "9354",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 23,
+      "fresh": 23,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 23
+    },
+    {
+      "id": "9392",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    },
+    {
+      "id": "9406",
+      "garage": null,
+      "route": null,
+      "trip": null,
+      "seen": 7,
+      "fresh": 7,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 7
+    },
+    {
+      "id": "unmapped-device-ND74930205011033",
+      "garage": "Platte",
+      "route": null,
+      "trip": null,
+      "seen": 30,
+      "fresh": 30,
+      "inferred": 0,
+      "controlInferred": 0,
+      "wouldBeCandidate": 30
+    }
+  ],
+  "cycles": [
+    {
+      "at": "2026-12-21T13:58:33.153Z",
+      "rows": 531,
+      "garageRows": 49,
+      "garageWouldBeCandidates": 49,
+      "garageFresh": 48,
+      "inferred": 0,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 0,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 0
+      },
+      "reasons": {
+        "too-few-fixes": 38
+      }
+    },
+    {
+      "at": "2026-12-21T13:59:03.155Z",
+      "rows": 533,
+      "garageRows": 49,
+      "garageWouldBeCandidates": 49,
+      "garageFresh": 48,
+      "inferred": 0,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 0,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 0
+      },
+      "reasons": {
+        "too-few-fixes": 38
+      }
+    },
+    {
+      "at": "2026-12-21T13:59:33.156Z",
+      "rows": 533,
+      "garageRows": 50,
+      "garageWouldBeCandidates": 50,
+      "garageFresh": 49,
+      "inferred": 0,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 0,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 0
+      },
+      "reasons": {
+        "too-few-fixes": 38
+      }
+    },
+    {
+      "at": "2026-12-21T14:00:03.155Z",
+      "rows": 530,
+      "garageRows": 49,
+      "garageWouldBeCandidates": 49,
+      "garageFresh": 48,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "too-few-fixes": 2,
+        "not-moving": 31,
+        "all-trips-covered": 2,
+        "no-shape": 1
+      }
+    },
+    {
+      "at": "2026-12-21T14:00:33.155Z",
+      "rows": 528,
+      "garageRows": 49,
+      "garageWouldBeCandidates": 49,
+      "garageFresh": 48,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "too-few-fixes": 1,
+        "not-moving": 31,
+        "all-trips-covered": 2,
+        "no-shape": 1
+      }
+    },
+    {
+      "at": "2026-12-21T14:01:03.157Z",
+      "rows": 531,
+      "garageRows": 48,
+      "garageWouldBeCandidates": 48,
+      "garageFresh": 47,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "too-few-fixes": 1,
+        "not-moving": 30,
+        "all-trips-covered": 3,
+        "no-shape": 1
+      }
+    },
+    {
+      "at": "2026-12-21T14:01:33.155Z",
+      "rows": 532,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 47,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "too-few-fixes": 1,
+        "not-moving": 29,
+        "all-trips-covered": 3,
+        "no-shape": 2
+      }
+    },
+    {
+      "at": "2026-12-21T14:02:03.155Z",
+      "rows": 532,
+      "garageRows": 48,
+      "garageWouldBeCandidates": 48,
+      "garageFresh": 47,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "too-few-fixes": 1,
+        "not-moving": 29,
+        "all-trips-covered": 3,
+        "no-shape": 2
+      }
+    },
+    {
+      "at": "2026-12-21T14:02:33.156Z",
+      "rows": 533,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 46,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "too-few-fixes": 2,
+        "not-moving": 29,
+        "all-trips-covered": 3,
+        "no-shape": 2
+      }
+    },
+    {
+      "at": "2026-12-21T14:03:03.156Z",
+      "rows": 530,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 46,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "too-few-fixes": 2,
+        "not-moving": 29,
+        "all-trips-covered": 3,
+        "no-shape": 2
+      }
+    },
+    {
+      "at": "2026-12-21T14:03:33.157Z",
+      "rows": 531,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 46,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "too-few-fixes": 2,
+        "not-moving": 29,
+        "all-trips-covered": 3,
+        "no-shape": 2
+      }
+    },
+    {
+      "at": "2026-12-21T14:04:03.156Z",
+      "rows": 533,
+      "garageRows": 48,
+      "garageWouldBeCandidates": 48,
+      "garageFresh": 46,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "no-fresh-fix": 1,
+        "not-moving": 29,
+        "all-trips-covered": 3,
+        "too-few-fixes": 1,
+        "no-shape": 3
+      }
+    },
+    {
+      "at": "2026-12-21T14:04:33.156Z",
+      "rows": 533,
+      "garageRows": 48,
+      "garageWouldBeCandidates": 48,
+      "garageFresh": 44,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "no-fresh-fix": 1,
+        "not-moving": 29,
+        "all-trips-covered": 3,
+        "too-few-fixes": 1,
+        "no-shape": 3
+      }
+    },
+    {
+      "at": "2026-12-21T14:05:03.156Z",
+      "rows": 531,
+      "garageRows": 48,
+      "garageWouldBeCandidates": 48,
+      "garageFresh": 44,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "no-fresh-fix": 1,
+        "not-moving": 28,
+        "all-trips-covered": 2,
+        "no-shape": 5,
+        "too-few-fixes": 1
+      }
+    },
+    {
+      "at": "2026-12-21T14:05:33.155Z",
+      "rows": 528,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 44,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "no-fresh-fix": 1,
+        "not-moving": 29,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:06:03.155Z",
+      "rows": 531,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 44,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "no-fresh-fix": 1,
+        "not-moving": 29,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:06:33.155Z",
+      "rows": 534,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 44,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "no-fresh-fix": 2,
+        "not-moving": 28,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:07:03.154Z",
+      "rows": 538,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 44,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "no-fresh-fix": 3,
+        "not-moving": 27,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:07:33.166Z",
+      "rows": 537,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 44,
+      "inferred": 3,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 3,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 3
+      },
+      "reasons": {
+        "no-fresh-fix": 3,
+        "not-moving": 27,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:08:03.158Z",
+      "rows": 542,
+      "garageRows": 47,
+      "garageWouldBeCandidates": 47,
+      "garageFresh": 43,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 3,
+        "not-moving": 26,
+        "all-trips-covered": 2,
+        "no-shape": 4
+      }
+    },
+    {
+      "at": "2026-12-21T14:08:33.156Z",
+      "rows": 544,
+      "garageRows": 46,
+      "garageWouldBeCandidates": 46,
+      "garageFresh": 41,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 3,
+        "not-moving": 26,
+        "all-trips-covered": 2,
+        "no-shape": 4
+      }
+    },
+    {
+      "at": "2026-12-21T14:09:03.155Z",
+      "rows": 546,
+      "garageRows": 45,
+      "garageWouldBeCandidates": 45,
+      "garageFresh": 41,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 2,
+        "not-moving": 25,
+        "too-few-fixes": 1,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:09:33.156Z",
+      "rows": 542,
+      "garageRows": 42,
+      "garageWouldBeCandidates": 42,
+      "garageFresh": 40,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 2,
+        "not-moving": 25,
+        "too-few-fixes": 1,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:10:03.155Z",
+      "rows": 539,
+      "garageRows": 42,
+      "garageWouldBeCandidates": 42,
+      "garageFresh": 40,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 3,
+        "not-moving": 24,
+        "too-few-fixes": 1,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:10:33.155Z",
+      "rows": 539,
+      "garageRows": 42,
+      "garageWouldBeCandidates": 42,
+      "garageFresh": 40,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 3,
+        "not-moving": 25,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:11:03.155Z",
+      "rows": 538,
+      "garageRows": 43,
+      "garageWouldBeCandidates": 43,
+      "garageFresh": 41,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 3,
+        "not-moving": 23,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:11:33.155Z",
+      "rows": 536,
+      "garageRows": 44,
+      "garageWouldBeCandidates": 44,
+      "garageFresh": 42,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 2,
+        "not-moving": 23,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:12:03.156Z",
+      "rows": 536,
+      "garageRows": 43,
+      "garageWouldBeCandidates": 43,
+      "garageFresh": 41,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 2,
+        "not-moving": 23,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:12:33.154Z",
+      "rows": 536,
+      "garageRows": 43,
+      "garageWouldBeCandidates": 43,
+      "garageFresh": 40,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 1,
+        "not-moving": 23,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    },
+    {
+      "at": "2026-12-21T14:13:03.155Z",
+      "rows": 535,
+      "garageRows": 43,
+      "garageWouldBeCandidates": 43,
+      "garageFresh": 41,
+      "inferred": 4,
+      "known": 0,
+      "inferredGarage": 0,
+      "controlInferred": 4,
+      "controlInferredGarage": 0,
+      "sources": {
+        "gtfs-rt-vehicleposition": 0,
+        "gtfs-rt-tripupdate": 0,
+        "gtfs-block": 0,
+        "movement": 4
+      },
+      "reasons": {
+        "no-fresh-fix": 1,
+        "not-moving": 23,
+        "all-trips-covered": 2,
+        "no-shape": 5
+      }
+    }
+  ]
+}
