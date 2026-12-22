@@ -10,7 +10,7 @@ import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
 import { createNetNotice, createPulse, retrying } from './net-retry.js';
 import { withLandmarks } from './zoomin.js';
-import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
+import { routeStopSource, routeStopLayers, nearestStop, nearestMark, markCenter } from '../route-stops.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale, heldLabelPart, heldLabelEntries, heldLabelChanges } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
@@ -1261,6 +1261,19 @@ map.on('idle', () => {
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
+// A hall's station: its name beside it (the label carries no id) names the hall,
+// and a rail station's hall carries that station's own id.
+const hallNamed = (label) => {
+  if (!label) return null;
+  const text = String(label.properties.text ?? '');
+  const halls = sourceFeatures(`sheet-${activeDrawing().id}`, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'hall'] });
+  return halls.find((f) => String(f.properties.name ?? '').replace(/ Station$/, '') === text) ?? null;
+};
+const stationOfHall = (hall) => {
+  const source = `sheet-${activeDrawing().id}`;
+  return sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+    .find((f) => String(f.properties.id) === String(hall.id))?.properties ?? null;
+};
 map.on('click', async (e) => {
   if (liveView?.alertTap?.(e)) return;
   const vehicleHit = liveView?.vehicleTap?.(e);
@@ -1279,22 +1292,58 @@ map.on('click', async (e) => {
   const reach = 9;
   const box = [[e.point.x - reach, e.point.y - reach], [e.point.x + reach, e.point.y + reach]];
   const hit = (ids) => map.queryRenderedFeatures(box, { layers: ids.map((id) => `${id}-${n}`).filter((id) => map.getLayer(id)) });
+  // One box can hold several stops, names or letters in a crowded corner: the
+  // one under the finger is the nearest drawn mark, not the first listed.
+  const nearest = (ids) => nearestMark(hit(ids), e.point, (at) => map.project(at));
   for (const f of hit(['rail', 'letter'])) if (f.properties.color) colorOf.set(f.properties.route, f.properties.color);
   // RTD's stop groups first: a lettered stop, or a street whose stops are lettered, lists its
   // routes by the letter of the stop each one uses (the table itself is the key, below).
-  const station = hit(['station', 'name'])[0]?.properties;
-  const lettered = station ? null : hit(['group-stop', 'pick-letter', 'stop-letter'])[0]?.properties;
+  const station = nearest(['station', 'name'])?.properties;
+  const lettered = station ? null : nearest(['group-stop', 'pick-letter', 'stop-letter'])?.properties;
   if (lettered?.letter) return placeCard({ lettered });
   const bus = hit(['bus']).map((f) => f.properties).sort((a, b) => b.n - a.n)[0];
   const stopMark = nearestStop(hit(['stop', 'pick-stop']), e.point, (at) => map.project(at));
   const stop = stopMark?.properties;
   if (stop) return placeCard({ stop, feature: stopMark });
+  // A hall is a station's room, not the street it stands on (DESIGN.md, "Terminals"):
+  // a rail station's hall carries that station's id, and a bus-only hall names itself.
+  // Its name beside it counts as the hall.
+  const hall = nearest(['hall']) ?? hallNamed(nearest(['hall-label']));
+  if (hall) {
+    const at = stationOfHall(hall.properties);
+    if (at) return placeCard({ station: at });
+    // A hall with no drawn station name is still somewhere a rider waits: open RTD's
+    // stop or station for it (named by GTFS) with its routes and next departures,
+    // rather than a "Bus station" dead end (#1120). Match its id, then its name,
+    // then the nearest stop within a short walk; the drawn name is the last fallback.
+    const hallId = hall.properties.station ?? hall.properties.id;
+    const hallName = String(hall.properties.name ?? '');
+    const mark = { ...hall, properties: { ...hall.properties, id: hallId } };
+    const [hx, hy] = markCenter(hall);
+    const metres = (s) => Math.hypot(((s.at?.[0] ?? Infinity) - hx) * 85000, ((s.at?.[1] ?? Infinity) - hy) * 111000);
+    const open = (entry) => {
+      const lines = String(entry.lines ?? '').trim();
+      const busRoutes = String(entry.buses ?? '').trim().split(/\s+/).filter(Boolean).join(', ');
+      if (lines) return placeCard({ station: entry, feature: mark });
+      if (busRoutes) return placeCard({ stop: { ...entry, name: entry.name ?? entry.label, routes: busRoutes, mode: 'bus', heading: '' }, feature: mark });
+      return placeCard({ station: entry, feature: mark });
+    };
+    readDirectory().then((d) => {
+      const all = d.stations ?? [];
+      const near = all.slice().sort((a, b) => metres(a) - metres(b))[0];
+      const entry = all.find((s) => String(s.id) === String(hallId))
+        ?? all.find((s) => String(s.name ?? s.label ?? '').replace(/ Station$/, '') === hallName.replace(/ Station$/, ''))
+        ?? (near && metres(near) < 250 ? near : null);
+      if (entry) open(entry); else tell({ title: esc(hallName), note: 'Bus station' });
+    }).catch(() => tell({ title: esc(hallName), note: 'Bus station' }));
+    return;
+  }
   const what = pickFrom({
     station,
-    letter: hit(['letter'])[0]?.properties,
+    letter: nearest(['letter'])?.properties,
     rail: [...new Map(hit(['rail']).map((f) => [f.properties.route, f.properties])).values()],
     stop,
-    label: hit(['picked-number', 'picked-stack', 'bus-number', 'bus-stack'])[0]?.properties,
+    label: nearest(['picked-number', 'picked-stack', 'bus-number', 'bus-stack'])?.properties,
     bus,
   });
   if (!what) {
