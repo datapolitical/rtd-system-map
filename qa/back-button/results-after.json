@@ -1,0 +1,1241 @@
+{
+  "label": "after",
+  "at": "2026-12-22T05:06:34.938Z",
+  "base": "http://127.0.0.1:8794",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "results": [
+    {
+      "scenario": "station-card",
+      "theme": "light",
+      "step": "1-open",
+      "expected": "card open on the tapped station",
+      "url": "http://127.0.0.1:8794/?lang=en#16/39.752370/-105.000670",
+      "cameraKept": null,
+      "open": {
+        "card": true,
+        "cardTitle": "Union Station",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.75237
+        ],
+        "zoom": 16
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": false,
+            "search": false,
+            "card": true
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-station-card-1-open.png"
+    },
+    {
+      "scenario": "station-card",
+      "theme": "light",
+      "step": "2-back",
+      "expected": "card closed, still on the site, camera unchanged",
+      "url": "http://127.0.0.1:8794/?lang=en#16/39.752370/-105.000670",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": "Union Station",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.75237
+        ],
+        "zoom": 16
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-station-card-2-back.png"
+    },
+    {
+      "scenario": "station-card",
+      "theme": "light",
+      "step": "3-back-again",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-station-card-3-back-again.png"
+    },
+    {
+      "scenario": "search",
+      "theme": "light",
+      "step": "1-list-open",
+      "expected": "search results open",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.7459/-105.0018",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": true,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": false,
+            "search": true,
+            "card": false
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-search-1-list-open.png"
+    },
+    {
+      "scenario": "search",
+      "theme": "light",
+      "step": "2-result-picked",
+      "expected": "result card open, search list closed",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.74805/-105.00067",
+      "cameraKept": null,
+      "open": {
+        "card": true,
+        "cardTitle": "Union Station",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.74805
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": false,
+            "search": false,
+            "card": true
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-search-2-result-picked.png"
+    },
+    {
+      "scenario": "search",
+      "theme": "light",
+      "step": "3-back-once",
+      "expected": "card closed, still on the site",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.74805/-105.00067",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": "Union Station",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.74805
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-search-3-back-once.png"
+    },
+    {
+      "scenario": "search",
+      "theme": "light",
+      "step": "4-back-twice",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-search-4-back-twice.png"
+    },
+    {
+      "scenario": "search-list",
+      "theme": "light",
+      "step": "1-open",
+      "expected": "search results open",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.7459/-105.0018",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": true,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": false,
+            "search": true,
+            "card": false
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-search-list-1-open.png"
+    },
+    {
+      "scenario": "search-list",
+      "theme": "light",
+      "step": "2-back",
+      "expected": "search list closed, still on the site",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.74590/-105.00180",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-search-list-2-back.png"
+    },
+    {
+      "scenario": "search-list",
+      "theme": "light",
+      "step": "3-back-again",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-search-list-3-back-again.png"
+    },
+    {
+      "scenario": "key",
+      "theme": "light",
+      "step": "1-open",
+      "expected": "Key panel open",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.7459/-105.0018",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": true,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": true,
+            "search": false,
+            "card": false
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-key-1-open.png"
+    },
+    {
+      "scenario": "key",
+      "theme": "light",
+      "step": "2-back",
+      "expected": "Key closed, still on the site",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.74590/-105.00180",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-key-2-back.png"
+    },
+    {
+      "scenario": "key",
+      "theme": "light",
+      "step": "3-back-again",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-key-3-back-again.png"
+    },
+    {
+      "scenario": "go",
+      "theme": "light",
+      "step": "1-open",
+      "expected": "Go on",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.7459/-105.0018?mode=go",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": true,
+        "mode": "go"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14.5
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": true,
+            "key": false,
+            "search": false,
+            "card": false
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-go-1-open.png"
+    },
+    {
+      "scenario": "go",
+      "theme": "light",
+      "step": "2-back",
+      "expected": "Go off (Network), still on the site",
+      "url": "http://127.0.0.1:8794/?lang=en#14.5/39.74590/-105.00180",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14.5
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-go-2-back.png"
+    },
+    {
+      "scenario": "go",
+      "theme": "light",
+      "step": "3-back-again",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/light-go-3-back-again.png"
+    },
+    {
+      "scenario": "deep-link",
+      "theme": "light",
+      "step": "1-open",
+      "expected": "station view open from the link",
+      "url": "http://127.0.0.1:8794/?lang=en#16/39.7536/-105.00067",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.7536
+        ],
+        "zoom": 16
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 2
+      },
+      "shot": "qa/back-button/after/light-deep-link-1-open.png"
+    },
+    {
+      "scenario": "deep-link",
+      "theme": "light",
+      "step": "2-back",
+      "expected": "left the site (no trap on the first view)",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 2
+      },
+      "shot": "qa/back-button/after/light-deep-link-2-back.png"
+    },
+    {
+      "scenario": "deep-link-card",
+      "theme": "light",
+      "step": "1-open",
+      "expected": "the link's Route 0 card open",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.75360/-105.00067/bus/0",
+      "cameraKept": null,
+      "open": {
+        "card": true,
+        "cardTitle": "Broadway",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.7536
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 2
+      },
+      "shot": "qa/back-button/after/light-deep-link-card-1-open.png"
+    },
+    {
+      "scenario": "deep-link-card",
+      "theme": "light",
+      "step": "2-back",
+      "expected": "left the site (a link's card is the first view)",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 2
+      },
+      "shot": "qa/back-button/after/light-deep-link-card-2-back.png"
+    },
+    {
+      "scenario": "reload",
+      "theme": "light",
+      "step": "1-reload",
+      "expected": "same URL and camera after a reload",
+      "url": "http://127.0.0.1:8794/?lang=en#13.5/39.7423/-104.9921",
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -104.9921,
+          39.7423
+        ],
+        "zoom": 13.5
+      },
+      "leftSite": false,
+      "same": {
+        "url": true,
+        "camera": true,
+        "before": {
+          "center": [
+            -104.9921,
+            39.7423
+          ],
+          "zoom": 13.5
+        }
+      },
+      "shot": "qa/back-button/after/light-reload-1-after.png"
+    },
+    {
+      "scenario": "station-card",
+      "theme": "dark",
+      "step": "1-open",
+      "expected": "card open on the tapped station",
+      "url": "http://127.0.0.1:8794/?lang=en#16/39.752370/-105.000670",
+      "cameraKept": null,
+      "open": {
+        "card": true,
+        "cardTitle": "Union Station",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.75237
+        ],
+        "zoom": 16
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": false,
+            "search": false,
+            "card": true
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-station-card-1-open.png"
+    },
+    {
+      "scenario": "station-card",
+      "theme": "dark",
+      "step": "2-back",
+      "expected": "card closed, still on the site, camera unchanged",
+      "url": "http://127.0.0.1:8794/?lang=en#16/39.752370/-105.000670",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": "Union Station",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.75237
+        ],
+        "zoom": 16
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-station-card-2-back.png"
+    },
+    {
+      "scenario": "station-card",
+      "theme": "dark",
+      "step": "3-back-again",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-station-card-3-back-again.png"
+    },
+    {
+      "scenario": "search",
+      "theme": "dark",
+      "step": "1-list-open",
+      "expected": "search results open",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.7459/-105.0018",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": true,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": false,
+            "search": true,
+            "card": false
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-search-1-list-open.png"
+    },
+    {
+      "scenario": "search",
+      "theme": "dark",
+      "step": "2-result-picked",
+      "expected": "result card open, search list closed",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.74805/-105.00067",
+      "cameraKept": null,
+      "open": {
+        "card": true,
+        "cardTitle": "Union Station",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.74805
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": false,
+            "search": false,
+            "card": true
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-search-2-result-picked.png"
+    },
+    {
+      "scenario": "search",
+      "theme": "dark",
+      "step": "3-back-once",
+      "expected": "card closed, still on the site",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.74805/-105.00067",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": "Union Station",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.74805
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-search-3-back-once.png"
+    },
+    {
+      "scenario": "search",
+      "theme": "dark",
+      "step": "4-back-twice",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-search-4-back-twice.png"
+    },
+    {
+      "scenario": "search-list",
+      "theme": "dark",
+      "step": "1-open",
+      "expected": "search results open",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.7459/-105.0018",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": true,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": false,
+            "search": true,
+            "card": false
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-search-list-1-open.png"
+    },
+    {
+      "scenario": "search-list",
+      "theme": "dark",
+      "step": "2-back",
+      "expected": "search list closed, still on the site",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.74590/-105.00180",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-search-list-2-back.png"
+    },
+    {
+      "scenario": "search-list",
+      "theme": "dark",
+      "step": "3-back-again",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-search-list-3-back-again.png"
+    },
+    {
+      "scenario": "key",
+      "theme": "dark",
+      "step": "1-open",
+      "expected": "Key panel open",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.7459/-105.0018",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": true,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": false,
+            "key": true,
+            "search": false,
+            "card": false
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-key-1-open.png"
+    },
+    {
+      "scenario": "key",
+      "theme": "dark",
+      "step": "2-back",
+      "expected": "Key closed, still on the site",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.74590/-105.00180",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-key-2-back.png"
+    },
+    {
+      "scenario": "key",
+      "theme": "dark",
+      "step": "3-back-again",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-key-3-back-again.png"
+    },
+    {
+      "scenario": "go",
+      "theme": "dark",
+      "step": "1-open",
+      "expected": "Go on",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.7459/-105.0018?mode=go",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": true,
+        "mode": "go"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14.5
+      },
+      "leftSite": false,
+      "history": {
+        "state": {
+          "rtdOverlays": {
+            "mode": true,
+            "key": false,
+            "search": false,
+            "card": false
+          }
+        },
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-go-1-open.png"
+    },
+    {
+      "scenario": "go",
+      "theme": "dark",
+      "step": "2-back",
+      "expected": "Go off (Network), still on the site",
+      "url": "http://127.0.0.1:8794/?lang=en#14.5/39.74590/-105.00180",
+      "cameraKept": true,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.0018,
+          39.7459
+        ],
+        "zoom": 14.5
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-go-2-back.png"
+    },
+    {
+      "scenario": "go",
+      "theme": "dark",
+      "step": "3-back-again",
+      "expected": "left the site",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 3
+      },
+      "shot": "qa/back-button/after/dark-go-3-back-again.png"
+    },
+    {
+      "scenario": "deep-link",
+      "theme": "dark",
+      "step": "1-open",
+      "expected": "station view open from the link",
+      "url": "http://127.0.0.1:8794/?lang=en#16/39.7536/-105.00067",
+      "cameraKept": null,
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.7536
+        ],
+        "zoom": 16
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 2
+      },
+      "shot": "qa/back-button/after/dark-deep-link-1-open.png"
+    },
+    {
+      "scenario": "deep-link",
+      "theme": "dark",
+      "step": "2-back",
+      "expected": "left the site (no trap on the first view)",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 2
+      },
+      "shot": "qa/back-button/after/dark-deep-link-2-back.png"
+    },
+    {
+      "scenario": "deep-link-card",
+      "theme": "dark",
+      "step": "1-open",
+      "expected": "the link's Route 0 card open",
+      "url": "http://127.0.0.1:8794/?lang=en#14/39.75360/-105.00067/bus/0",
+      "cameraKept": null,
+      "open": {
+        "card": true,
+        "cardTitle": "Broadway",
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -105.00067,
+          39.7536
+        ],
+        "zoom": 14
+      },
+      "leftSite": false,
+      "history": {
+        "state": null,
+        "length": 2
+      },
+      "shot": "qa/back-button/after/dark-deep-link-card-1-open.png"
+    },
+    {
+      "scenario": "deep-link-card",
+      "theme": "dark",
+      "step": "2-back",
+      "expected": "left the site (a link's card is the first view)",
+      "url": "about:blank",
+      "cameraKept": null,
+      "open": {
+        "card": null,
+        "cardTitle": null,
+        "search": null,
+        "key": null,
+        "go": false,
+        "mode": null
+      },
+      "camera": null,
+      "leftSite": true,
+      "history": {
+        "state": null,
+        "length": 2
+      },
+      "shot": "qa/back-button/after/dark-deep-link-card-2-back.png"
+    },
+    {
+      "scenario": "reload",
+      "theme": "dark",
+      "step": "1-reload",
+      "expected": "same URL and camera after a reload",
+      "url": "http://127.0.0.1:8794/?lang=en#13.5/39.7423/-104.9921",
+      "open": {
+        "card": false,
+        "cardTitle": null,
+        "search": false,
+        "key": false,
+        "go": false,
+        "mode": "network"
+      },
+      "camera": {
+        "center": [
+          -104.9921,
+          39.7423
+        ],
+        "zoom": 13.5
+      },
+      "leftSite": false,
+      "same": {
+        "url": true,
+        "camera": true,
+        "before": {
+          "center": [
+            -104.9921,
+            39.7423
+          ],
+          "zoom": 13.5
+        }
+      },
+      "shot": "qa/back-button/after/dark-reload-1-after.png"
+    }
+  ]
+}

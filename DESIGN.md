@@ -3814,6 +3814,9 @@ shared or bookmarked.
 The address is the share link (#14). It holds the current fractional zoom,
 centre and picked route, such as `#14.35/39.72264/-104.99487/bus/ART`.
 The page rewrites it in place when movement ends or a route is picked.
+What the rider opens over the map (a card, the search results, the Key, Go or
+Live) is one history entry, so Back closes it and keeps the view; with nothing
+open, Back leaves the page as before (#1139).
 Opening it restores the same view and optional route card. Closing the card
 clears the pick. A plain visit keeps its plain address until the view changes.
 An address that names no view or a centre off the map opens the default
