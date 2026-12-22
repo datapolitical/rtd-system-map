@@ -4,6 +4,7 @@
 // Run: node qa/scorecard-fixes/capture.mjs --out qa/scorecard-fixes/before
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -33,6 +34,7 @@ for (const theme of THEMES) {
   for (const v of views) {
     const context = await browser.newContext({ ...phone, colorScheme: theme });
     const page = await context.newPage();
+    await quietFaults(page);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { chromiumArgs } from './browser-args.mjs';
 import { countTransitFeatures, captureWhere } from '../lib/transit-guard.mjs';
 import { port as envPort } from '../../scripts/lib/ports.mjs';
@@ -95,6 +96,7 @@ const r1 = (n) => Math.round(n * 10) / 10;
 async function open({ location, timing = false }) {
   const context = await browser.newContext({ ...phone, serviceWorkers: 'block', colorScheme: THEME, ...(location ? { geolocation: { latitude: DOWNTOWN.lat, longitude: DOWNTOWN.lon, accuracy: 20 }, permissions: ['geolocation'] } : {}) });
   const page = await context.newPage();
+  await quietFaults(page);
   const sockets = new Set();
   let step = 0;
   await page.routeWebSocket(/\/live\/stream/, (ws) => {

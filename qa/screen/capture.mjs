@@ -5,6 +5,7 @@
 import { chromium, webkit } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { stubAnalytics } from '../lib/analytics.mjs';
+import { quietFaults } from '../lib/faults.mjs';
 import { VIEWPORTS, bands, bandAt } from './grid.mjs';
 import { applyPlant } from './plant.mjs';
 import { assertTransitRendered } from '../lib/transit-guard.mjs';
@@ -35,6 +36,7 @@ export async function openPage(browser, { url, theme, viewport, hash = '', trans
   page.on('pageerror', (e) => errors.push(e.message));
   const errorLog = await trackPageErrors(page, { pageErrors: false });
   await stubAnalytics(page);
+  await quietFaults(page);
   await page.goto(`${url.replace(/\/$/, '')}/?theme=${theme}${hash}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.sheetsReady && Boolean(window.sheetsMap), null, { timeout: 120_000 });
   await page.waitForFunction(() => !document.querySelector('#poster'), null, { timeout: 120_000 });

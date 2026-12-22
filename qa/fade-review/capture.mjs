@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { webkit, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { decodeFeed } from '../../live/src/gtfsrt.mjs';
 import { vehiclesFrom } from '../../public/js/realtime.js';
 import { vehicleFeatures } from '../../public/js/live-state.js';
@@ -198,6 +199,7 @@ async function openTheme(browser, theme, directory, meta) {
   // then come out 390x844 with this override).
   const context = await browser.newContext({ ...phone, viewport: { width: 390, height: 844 }, colorScheme: theme });
   const page = await context.newPage();
+  await quietFaults(page);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // Live on via the page's own boot default, so the button, layers, LiveNow
