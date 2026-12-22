@@ -101,6 +101,12 @@ test('a card stops under the mode control, however tall its content', () => {
   }
 });
 
+test('Go lifts the locate controls only for the list it shows', () => {
+  // With no list there is nothing to clear; a standing lift pushed the status into the
+  // top status stack on a short landscape phone (#1164). go-view.js sets the real height.
+  assert.equal(px(cssValue('html.go', '--go-lift')), 0, 'no lift until the list is up');
+});
+
 test('Go keeps the locate status above its button', () => {
   const row = px(cssValue('html.go #locate-wrap', 'bottom'), { '--go-lift': 150 });
   const status = px(cssValue('html.go #locate-status', 'bottom'), { '--go-lift': 150 });

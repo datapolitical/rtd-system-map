@@ -291,8 +291,10 @@
   html.go:not(.go-search) #finder input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
   html.go:not(.go-search) #finder .clear, html.go:not(.go-search) #finder .pop { display: none; }
   html.go:not(.go-search) #live-controls { top: var(--top); right: calc(max(12px, env(safe-area-inset-right)) + 52px); }
-  /* The list lifts the locate button, its pill and its tip clear of it (go-view.js sets --go-lift to the list's height). */
-  html.go { --go-lift: 150px; }
+  /* The list lifts the locate button, its pill and its tip clear of it (go-view.js sets --go-lift to the list's
+     height). With no list there is nothing to clear: a standing 150 px lift pushed the status pill up into
+     the mode and Go status stack on a phone on its side (#1164). */
+  html.go { --go-lift: 0px; }
   html.go #locate-wrap { left: max(12px, env(safe-area-inset-left)); bottom: calc(max(28px, calc(env(safe-area-inset-bottom) + 22px)) + var(--go-lift) + var(--card-lift, 0px)); }
   /* The status sits 8 px above the locate button (the row's bottom + 52), as it does outside Go; the
      Go lift moves both, or the pill covers the button it belongs to. */
