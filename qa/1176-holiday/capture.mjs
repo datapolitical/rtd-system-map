@@ -79,6 +79,36 @@ try {
       }
     }
   }
+  // The holiday-default question: the same view on Christmas Day, weekday drawing vs Sunday drawing.
+  for (const time of ['weekday', 'sunday']) {
+    const name = `dec25-ask-${time}`;
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'light', serviceWorkers: 'block' });
+    const page = await context.newPage();
+    try {
+      await page.clock.install({ time: DATES[0].at });
+      await page.goto(`${BASE}/?theme=light&lang=en#13/39.7423/-104.9921?time=${time}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+      await page.waitForFunction(() => window.sheetsReady && window.sheetsMap, null, { timeout: 180_000 });
+      await page.waitForFunction(() => { const m = window.sheetsMap; return !m.isMoving() && m.areTilesLoaded(); }, null, { timeout: 120_000 });
+      await page.waitForTimeout(1500);
+      const facts = await page.evaluate(() => {
+        const m = window.sheetsMap;
+        const transit = m.getStyle().layers.filter((l) => /^(rail|bus|pair|station|stop-letter|letter|group-stop|name|route)-/.test(l.id) && m.getLayer(l.id)).map((l) => l.id);
+        let drawn = 0;
+        try { drawn = m.queryRenderedFeatures({ layers: transit }).length; } catch { drawn = -1; }
+        return { transit: drawn, time: new URLSearchParams(location.hash.split('?')[1] ?? '').get('time') ?? 'weekday' };
+      });
+      if (!(facts.transit > 0)) failures.push(`${name}: no transit drawn (${JSON.stringify(facts)})`);
+      const file = path.join(OUT, `${name}.png`);
+      await page.screenshot({ path: file });
+      manifest.push({ name, date: DATES[0].label, view: 'drawing', lang: 'en', theme: 'light', ...facts, file: path.relative(process.cwd(), file) });
+      console.log(`${name}: transit=${facts.transit} time=${facts.time}`);
+    } catch (error) {
+      failures.push(`${name}: ${error.message.split('\n')[0]}`);
+      console.error(`${name}: ${error.message.split('\n')[0]}`);
+    } finally {
+      await context.close();
+    }
+  }
 } finally {
   await browser.close();
 }
