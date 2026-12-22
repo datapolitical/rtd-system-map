@@ -114,6 +114,10 @@ other cards.
   the vehicles and the empty Go list are what the feed had then, not a fixture.
 - The in-view list (finding 7) came from a separate probe, not the seven-state
   matrix.
+- Pictures read by eye: about twenty of the 112, covering every state at least
+  once (opening, whole district, search, card, Key, Live, Go) across the sizes
+  and both themes. All 112 were measured by script for overlaps, off-screen
+  boxes, clipped text and scroll.
 
 ## Reproducing
 
