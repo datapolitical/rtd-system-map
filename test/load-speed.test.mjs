@@ -112,7 +112,8 @@ test('maplibre downloads first; the early work that can wait for it starts after
   assert.doesNotMatch(html, /^import \{[^}]*\} from '\/js\/sheets\/startup\.js';/m, 'startup.js is not a static import of the boot module (#1131)');
   assert.match(html, /import\('\/js\/sheets\/startup\.js'\)/, 'startup.js loads on the failure path that uses it (#1131)');
   assert.match(html, /fetch\(`\$\{site\}\/data\/programs\.json`, \{ priority: 'low' \}\)/, 'the shader warm-up fetch is low priority');
-  assert.match(html, /addEventListener\('sheetsready', startWarm/, 'the shader warm-up (and its programs.json) starts after the opening sheet is ready (#1131): an interleaved A/B showed no change in map-made->ready, qa/1131-load-after-ready');
+  assert.doesNotMatch(html, /startWarm/, 'the shader warm-up is not deferred to ready: it compiles for the map\'s first draw (#1131 review, the 280 ms iPhone benefit, 2026-11-26)');
+  assert.match(html, /new Worker\(URL\.createObjectURL\(new Blob\(\[`\(\$\{warm\}\)/, 'the shader warm-up worker starts at once, in parallel with the first draw');
 });
 
 test('main.js loads the deferred modules dynamically, not statically', () => {

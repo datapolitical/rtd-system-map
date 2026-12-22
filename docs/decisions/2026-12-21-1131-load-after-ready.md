@@ -16,11 +16,12 @@ maplibre-gl.css fetch). Measured in `qa/1131-load-after-ready/REPORT.md`:
   startup.js where it needs it and falls back to an inline reload line if it
   cannot be fetched offline. `qa/checks/startup.spec.mjs` passes.
 
-The shader warm-up now starts at ready. It used to compile the programs in
-parallel with the first draw (worth ~280 ms on a fresh iPhone, 2026-11-26);
-after ready it still compiles all 20 programs for later drawings and visits,
-and this runner's first drawn sheet does not move without it. The iPhone
-opening is not re-measured here (no device in this job).
+The shader warm-up stays where it was, ahead of ready. It compiles the
+programs in parallel with the first draw (worth ~280 ms on a fresh iPhone,
+2026-11-26), and a WebKit-profile paired run that could show no first-draw
+loss was not available here, so it was not moved. Its programs.json fetch
+stays low priority. This was reviewed and corrected after the automation's
+first patch (PR #1136).
 
 maplibre-gl.css is a low-priority `rel=preload as=style` and becomes the
 stylesheet at the maplibre gate; clearing `disabled` had fetched it a second

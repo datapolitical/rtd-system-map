@@ -21,13 +21,14 @@
     document.documentElement.dataset.lang = lang;
   })();
 </script>
-<!-- The map's drawing programs, built in a worker once the opening sheet is drawn (#1131).
-     Building them is the graphics chip's work, and on a phone that had never opened the map it
-     blocked the page about 600 ms when MapLibre did it at its first draw. The programs are the
-     map's own, recorded from it when the site is built (scripts/poster.mjs, data/programs.json);
-     if they ever differ from what MapLibre asks for, MapLibre builds its own as before
-     (DESIGN.md, 2026-11-26). The worker is made from this text, not a file of its own, so it
-     starts without a round trip. -->
+<!-- The map's drawing programs, built in a worker while the page downloads. Building them is the
+     graphics chip's work, and on a phone that had never opened the map it blocked the page about
+     600 ms when MapLibre did it at its first draw. The programs are the map's own, recorded from
+     it when the site is built (scripts/poster.mjs, data/programs.json); if they ever differ from
+     what MapLibre asks for, MapLibre builds its own as before (DESIGN.md, 2026-11-26). The worker
+     is made from this text, not a file of its own, so it starts without a round trip. It is kept
+     ahead of ready (#1131 review): it compiles for the map's first draw, and moving it later
+     cost the iPhone's 280 ms first-draw benefit (2026-11-26). -->
 <script>
   // Resolves when maplibre-gl.mjs has downloaded (#587, #589). The head and body scripts that start
   // non-critical early work (the glyphs, the tiles, the UI font, maplibre-gl.css) wait for
@@ -35,10 +36,11 @@
   // run without. Everything still starts before it is first used: the map asks for
   // glyphs/tiles only after this module runs, the css is only needed from the map's
   // constructor on, and the loading chrome is in the phone's font until then (as it already
-  // was until the font swapped in). Load details (loadlog.js) and the shader warm-up are
-  // not needed to draw the first view, so they start once it is ready (#1131): after that
-  // they still record the first load and compile the programs for later drawings. The
-  // resource observer is the gate; the timeout is only its fallback.
+  // was until the font swapped in). Load details (loadlog.js) is not needed to draw the
+  // first view, so it starts once it is ready (#1131) and still records the first load. The
+  // shader warm-up below is the exception: it compiles in parallel for the map's first
+  // draw, so it starts at once (its programs.json fetch is low priority). The resource
+  // observer is the gate; the timeout is only its fallback.
   window.maplibreLoaded = new Promise((resolve) => {
     try {
       new PerformanceObserver((list) => {
@@ -82,21 +84,14 @@
       } catch {}
       postMessage({ built, start, end: at() });
     };
-    // Started once the opening sheet is drawn (#1131): programs.json is not needed to
-    // draw the first view, and its bytes competed with the ones that are. After ready
-    // it still compiles the programs for later drawings and visits, in the background.
-    const startWarm = () => {
-      try {
-        const worker = new Worker(URL.createObjectURL(new Blob([`(${warm})(${JSON.stringify(location.origin)})`], { type: 'text/javascript' })));
-        worker.onmessage = ({ data }) => {
-          const ms = (t) => Math.round(t - performance.timeOrigin);
-          window.warmed = `${data.built} programs, ${ms(data.start)}–${ms(data.end)}`;
-          worker.terminate();
-        };
-      } catch {}
-    };
-    if (window.sheetsReady) startWarm();
-    else window.addEventListener('sheetsready', startWarm, { once: true });
+    try {
+      const worker = new Worker(URL.createObjectURL(new Blob([`(${warm})(${JSON.stringify(location.origin)})`], { type: 'text/javascript' })));
+      worker.onmessage = ({ data }) => {
+        const ms = (t) => Math.round(t - performance.timeOrigin);
+        window.warmed = `${data.built} programs, ${ms(data.start)}–${ms(data.end)}`;
+        worker.terminate();
+      };
+    } catch {}
   }
 </script>
 <!-- The opening view's glyphs are fetched here and handed to the map (main.js, "early"), not
@@ -979,7 +974,7 @@
 </button>
 <p id="say" class="sr" role="status"></p>
 </main>
-<footer id="credit">Unofficial. Data: RTD<span class="sep" aria-hidden="true">·</span><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span class="sep" aria-hidden="true">·</span><a href="https://openfreemap.org">OpenFreeMap</a><span class="sep" aria-hidden="true">·</span><a href="https://bouldercolorado.gov/services/hop-bus">City of Boulder HOP (Via Mobility Services)</a></footer>
+<footer id="credit">Unofficial. Data: RTD<span class="sep" aria-hidden="true">·</span><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span class="sep" aria-hidden="true">·</span><a href="https://openfreemap.org">OpenFreeMap</a><span class="sep" aria-hidden="true">·</span><a href="https://bouldercolorado.gov/services/hop-bus">City of Boulder HOP (Via Mobility Services)</a><span class="sep" aria-hidden="true">·</span><button type="button" id="credit-details">Details</button></footer>
 <script type="module">
   // Catch parse errors in dependencies as well as failures while the map starts.
   // The message follows the failure itself (a parse error means the browser is too
