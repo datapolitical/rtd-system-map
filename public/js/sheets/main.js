@@ -1010,9 +1010,12 @@ const nameChromeState = new Map();
 // Held-state changes gathered this pass, sent together in one frame (flushNameChrome).
 let pendingNameChrome = [];
 // The station names one drawing's source holds in view, asked once per view (a
-// moveend and the idle after it share the answer).
+// moveend and the idle after it each ask; one query is 6-7 ms at a dense phone view).
 const namesOf = (drawing) => sourceFeatures(`sheet-${drawing.id}`, { sourceLayer: TILE_LAYER,
   filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] });
+// Names already read this view, so the settling step after the immediate pass reuses
+// them instead of asking the map a second time (a new tile throws them away).
+const nameRead = new Map();
 /** Keep one drawing's station names and their letters off the controls.
  * Every drawing the handoff keeps drawn is judged, not just the active one: at a band
  * edge the neighbouring drawing's names are still drawn (fadesAtEdge), and filtering only

@@ -115,7 +115,7 @@ export function glyphNumbers(A, D, mask, comp, id, win, extra = null) {
   const cov = Math.min(1, (T.lostWeight * lost) / px), fnt = landed ? faint / landed : 0;
   const out = { px, covered: r3(cov), coveredPx: r3(covered / px), faint: r3(fnt), ink: r3((1 - cov) * (1 - fnt)) };
   if (extra) {
-    out.hidden = hiddenShare(A, extra.rider, extra.ctrl, D, G, win, around, px);
+    out.hidden = hiddenShare(A, extra.rider, extra.t2, extra.ctrl, G, win, px);
     out.coveredPixels = [];
     for (let k = 0; k < G.length; k++) if (G[k]) { const i = (y0 + ((k / lw) | 0)) * w + x0 + (k % lw); if (!D[i]) out.coveredPixels.push(i); }
   }
@@ -123,16 +123,38 @@ export function glyphNumbers(A, D, mask, comp, id, win, extra = null) {
 }
 
 /**
- * The share of a label's text (landed glyph pixels) that a control hides or dims: the pixel read at
- * T.hiddenContrast or better in the map alone (A) and does not in the rider's picture. `ctrl` are the
- * controls' boxes in device px; only pixels inside one can change. The ground the rider's pixel is
- * compared with is the median of the ring pixels that lie inside a control.
+ * The share of a label's text (landed glyph pixels) that a control hides or dims: a glyph pixel
+ * inside a control whose rider pixel no longer reads against the control's own ground
+ * (T.hiddenContrast). `ctrl` are the controls' boxes in device px; only pixels inside one can
+ * change, and the ground is the median of the ring pixels that lie inside a control.
+ *
+ * A label the rider's picture does not draw at all is not hidden by a control (#1152): the page
+ * may have held it off on purpose (its name state), or placement may have dropped it. `t2` is the
+ * no-text pass: a glyph pixel outside every control that differs from it is drawn, so a label with
+ * none of those is absent and scores 0, where the old A-vs-B test scored it 0 too but a label drawn
+ * only under a control could never be told apart from a held one.
  */
-export function hiddenShare(A, rider, ctrl, D, G, win, aroundA, px) {
+export function hiddenShare(A, rider, t2, ctrl, G, win, px) {
   if (!rider || !ctrl.length) return 0;
   const { w } = A;
   const [x0, y0, x1] = win, lw = x1 - x0 + 1, lh = G.length / lw;
   const inCtrl = (x, y) => ctrl.some((c) => x >= c[0] && x < c[2] && y >= c[1] && y < c[3]);
+  // Drawn in the rider's picture: outside every control, a glyph pixel the no-text pass (t2)
+  // does not have, and either A does not have it either (the page held the label between the
+  // rider's picture and A) or the rider's pixel is A's own (the label is in both); under a
+  // control, a pixel A has and the rider's control changed (the label was drawn and is
+  // covered). A pixel where only another label paints over a held one differs from both t2
+  // and A, and does not make this label drawn.
+  const chanDiff = (a, b, i) => { const j = i * 4; return Math.max(Math.abs(a.data[j] - b.data[j]), Math.abs(a.data[j + 1] - b.data[j + 1]), Math.abs(a.data[j + 2] - b.data[j + 2])); };
+  let drawn = false;
+  for (let k = 0; k < G.length && !drawn; k++) {
+    if (!G[k]) continue;
+    const x = x0 + (k % lw), y = y0 + ((k / lw) | 0), i = y * w + x;
+    if (!t2) continue;
+    const rT2 = chanDiff(rider, t2, i) > T.diff, aT2 = chanDiff(A, t2, i) > T.diff, rA = chanDiff(rider, A, i) > T.diff;
+    if (inCtrl(x, y) ? aT2 && rA : rT2 && (!aT2 || !rA)) drawn = true;
+  }
+  if (!drawn) return 0;
   const R = ring(G, lw, lh, 1, 3), lums = [];
   for (let k = 0; k < R.length; k++) if (R[k]) { const x = x0 + (k % lw), y = y0 + ((k / lw) | 0); if (inCtrl(x, y)) lums.push(lumAt(rider, y * w + x)); }
   if (!lums.length) return 0;
@@ -141,9 +163,8 @@ export function hiddenShare(A, rider, ctrl, D, G, win, aroundA, px) {
   for (let k = 0; k < G.length; k++) {
     if (!G[k]) continue;
     const x = x0 + (k % lw), y = y0 + ((k / lw) | 0), i = y * w + x;
-    if (!D[i] || !inCtrl(x, y)) continue;
-    const readA = Number.isNaN(aroundA) || contrast(lumAt(A, i), aroundA) >= T.faint;
-    if (readA && contrast(lumAt(rider, i), aroundR) < T.hiddenContrast) hid++;
+    if (!inCtrl(x, y)) continue;
+    if (contrast(lumAt(rider, i), aroundR) < T.hiddenContrast) hid++;
   }
   return r3(hid / px);
 }
@@ -253,7 +274,7 @@ export async function measureView(dir, { keep = false } = {}) {
     for (const item of items) {
       // The glyph pixels (not the dilation) inside this piece.
       const win = [Math.max(0, item.box[0] - 2), Math.max(0, item.box[1] - 2), Math.min(w - 1, item.box[2] + 2), Math.min(h - 1, item.box[3] + 2)];
-      const g = glyphNumbers(A, landed, mask, comp, item.id, win, { rider, ctrl });
+      const g = glyphNumbers(A, landed, mask, comp, item.id, win, { rider, ctrl, t2: T_ });
       if (g.px < 3) continue;
       // Tight glyph box from the glyph pixels.
       let bx0 = w, by0 = h, bx1 = -1, by1 = -1;

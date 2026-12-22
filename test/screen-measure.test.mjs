@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makeImage, setPx } from '../qa/screen/pixels.mjs';
-import { glyphNumbers, attach, railTextOcclusion } from '../qa/screen/measure.mjs';
+import { glyphNumbers, attach, railTextOcclusion, hiddenShare } from '../qa/screen/measure.mjs';
+import { paintsControl } from '../qa/screen/inpage.mjs';
 
 test('rail visibility distinguishes a touched edge from an erased core', () => {
   const T = makeImage(30, 40, [240, 240, 240, 255]);
@@ -72,6 +73,38 @@ test('attach picks the feature of the same class whose build box overlaps, else 
   assert.equal(attach([90, 95, 20, 10], 'place', features, taken).text, 'P');
   assert.equal(attach([500, 500, 5, 5], 'name', features, taken), null);
   assert.equal(taken.size, 2);
+});
+
+// #1152: a label drawn under a control is hidden even when the map-alone pass A no longer
+// draws it (the page held it between the rider's picture and A); a label the rider's picture
+// never draws is absent, not hidden.
+function coverScene({ drawn = true, outside = true } = {}) {
+  const w = 24, h = 12, G = new Uint8Array(w * h);
+  const ground = [20, 20, 20, 255], card = [240, 240, 240, 255], ink = [250, 250, 250, 255];
+  const rider = makeImage(w, h, ground), t2 = makeImage(w, h, ground), A = makeImage(w, h, ground);
+  for (let y = 3; y <= 6; y++) for (let x = 2; x <= 7; x++) G[y * w + x] = 1;
+  const cardRight = outside ? 6 : 8;
+  for (let y = 0; y < 10; y++) for (let x = 2; x < cardRight; x++) setPx(rider, x, y, card);
+  if (drawn) for (let y = 3; y <= 6; y++) for (let x = outside ? 6 : 2; x <= (outside ? 7 : 7); x++) if (x >= cardRight) setPx(rider, x, y, ink);
+  return { A, rider, t2, G, win: [0, 0, w - 1, h - 1], ctrl: [[2, 0, cardRight, 10]], px: 24 };
+}
+test('a name drawn under a control is hidden even when A no longer draws it', () => {
+  const s = coverScene();
+  assert.ok(hiddenShare(s.A, s.rider, s.t2, s.ctrl, s.G, s.win, s.px) > 0.4);
+});
+test('a label the rider never sees is absent, not hidden by a control', () => {
+  const held = coverScene({ drawn: false });
+  assert.equal(hiddenShare(held.A, held.rider, held.t2, held.ctrl, held.G, held.win, held.px), 0);
+  const underOnly = coverScene({ outside: false });
+  assert.equal(hiddenShare(underOnly.A, underOnly.rider, underOnly.t2, underOnly.ctrl, underOnly.G, underOnly.win, underOnly.px), 0);
+});
+// #1152: a see-through wrapper (#live-controls) is not a control; the buttons inside it are.
+test('a transparent wrapper paints nothing, its card does', () => {
+  const base = { backgroundColor: 'rgba(0, 0, 0, 0)', backgroundImage: 'none', boxShadow: 'none', borderTopWidth: '0px', borderTopStyle: 'none', borderTopColor: 'rgba(0, 0, 0, 0)' };
+  assert.equal(paintsControl(base), false);
+  assert.equal(paintsControl({ ...base, backgroundColor: 'rgb(255, 255, 255)' }), true);
+  assert.equal(paintsControl({ ...base, boxShadow: 'rgba(0, 0, 0, 0.28) 0px 1px 8px 0px' }), true);
+  assert.equal(paintsControl({ ...base, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: 'rgb(10, 10, 10)' }), true);
 });
 
 test('no RTD network facts in the screen code', () => {
