@@ -429,10 +429,14 @@ export function railInk(theme, color) {
   return withInk({ line: color, casing: darker });
 }
 const withInk = (x) => ({ ...x, ink: inkOn(x.line) });
-// Dark or white lettering on a disc of this colour (the build's own rule, inkOn in scripts/lib/sheets.mjs).
-function inkOn(color) {
-  const [r, g, b] = [1, 3, 5].map((at) => parseInt(String(color).slice(at, at + 2), 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#10151d' : '#ffffff';
+/** The near-black the discs letter in where that reads better than white (say.js has the same). */
+export const DARK_INK = '#10151d';
+// Dark or white lettering on a disc of this colour, whichever reads better (DESIGN.md, "Rail line
+// colors": "Each bullet's letter is white or ink, whichever has more contrast"). A fixed
+// brightness threshold is not that rule: a colour just under it took white at 3.4:1 where the
+// dark ink gives 4.7:1, and the dark theme lifts several of RTD's colours into that range.
+export function inkOn(color) {
+  return contrast(color, DARK_INK) >= contrast(color, '#ffffff') ? DARK_INK : '#ffffff';
 }
 
 // Route number size per sheet, and how far off its street's middle a number is set, in ems:

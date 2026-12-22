@@ -35,7 +35,7 @@ export function positionsState(feedAt, now, waited, offline = false, trouble = f
   return { state: waited < WAIT_MS ? 'waiting' : 'down', age: null };
 }
 
-export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false, preparing = false, offline = false }) {
+export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false, preparing = false, offline = false, nextLine = null }) {
   const age = positionAge(latest, now);
   const stale = age != null && age > STALE_S;
   const problem = failed || latest?.problem?.feeds?.includes('vehicles');
@@ -53,7 +53,9 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
   // Last, and only with alerts on the map to go stale: a feed hiccup that leaves nothing to
   // draw is not worth a line, and positions being late or missing matter more.
   else if (alertsProblem && latest.alerts?.list?.length) line = 'Live alerts aren’t loading right now. Positions are unaffected.';
-  else if (!latest.vehicles.list.length) line = 'No live positions reported right now.';
+  // An empty feed at night is not a load failure: say no vehicle runs and when a line next
+  // starts (#1177). A feed problem above still says that instead, never this.
+  else if (!latest.vehicles.list.length) line = nextLine ? `No live vehicles right now. Next line starts ${nextLine}.` : 'No live positions reported right now.';
   return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable && !preparing && !offline, text: pillText(age) };
 }
 
