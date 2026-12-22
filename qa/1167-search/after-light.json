@@ -1,0 +1,42 @@
+[
+  {
+    "group": "Routes",
+    "main": "Broadway",
+    "sub": "Every 10 min"
+  },
+  {
+    "group": "Routes",
+    "main": "Broadway",
+    "sub": "Every 15 min"
+  },
+  {
+    "group": "Routes",
+    "main": "South Broadway Limited",
+    "sub": "Every 15 min"
+  },
+  {
+    "group": "Routes",
+    "main": "South Broadway",
+    "sub": "Every 30 min"
+  },
+  {
+    "group": "Places",
+    "main": "Broadway & Dartmouth",
+    "sub": "Park-n-Ride · 49 parking spaces"
+  },
+  {
+    "group": "Places",
+    "main": "Broadway Marketplace",
+    "sub": "Landmark · 450 S Bannock St"
+  },
+  {
+    "group": "Stations",
+    "main": "I-25 / Broadway",
+    "sub": "Rail station · C, E, T"
+  },
+  {
+    "group": "Bus stops",
+    "main": "Broadway & 18th St",
+    "sub": "Stop 34300 · Southbound"
+  }
+]
