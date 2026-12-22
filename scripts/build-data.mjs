@@ -18,7 +18,7 @@ import { directory } from './lib/directory.mjs';
 import { departureTables } from './lib/departures.mjs';
 import { labelPoints } from './lib/labels.mjs';
 import { busNames } from './lib/busnames.mjs';
-import { heading, stopLines, unservedStops } from './lib/stops.mjs';
+import { heading, stopLines, stopsMissingFromLayer, timetableStopIds, unservedStops } from './lib/stops.mjs';
 import { endAtMarks, nearestOnTrack, sharedTrack, trackAt, trimToEnds } from './lib/sharedtrack.mjs';
 import { stationService } from './lib/stations.mjs';
 import { stationMarks } from './lib/stationmarks.mjs';
@@ -267,11 +267,12 @@ async function main() {
     for (const stop of stopTimes.get(t.trip_id)?.stops ?? []) (calls.get(stop) ?? calls.set(stop, new Set()).get(stop)).add(route);
   }
   forkedStops(geo.stops, forked.forks, calls);
-  // A stop no trip calls at on the typical days isn't drawn or listed: RTD's stops
-  // layer can still list a route that no longer serves it (#168).
+  // A stop no trip in the timetable calls at isn't drawn or listed: RTD's stops
+  // layer can still list a route that no longer serves it (#168). The whole
+  // timetable counts, not one day's sample: a stop served only on some days (a
+  // school day, a holiday, the next period) is served (#1203).
   {
-    const called = new Set([...stopTimes.values()].flatMap((t) => t.stops));
-    const known = new Set(readCsv(gtfs.text['stops.txt']).map((s) => s.stop_id));
+    const { known, called } = timetableStopIds(gtfs.text);
     // A stop the feed doesn't know at all but whose routes it carries has no
     // trips anywhere in the timetable (#452): dropped by unservedStops.
     const byCodeEarly = new Map(gtfsRoutes.flatMap((r) => [r.route_id, r.route_short_name].filter(Boolean).map((c) => [c, groupOf.get(r.route_id)])));
@@ -284,8 +285,17 @@ async function main() {
     if (unserved === null) console.log('  STOPS NOT CHECKED FOR SERVICE: the stops layer and GTFS no longer share stop ids');
     else {
       geo.stops = geo.stops.filter((f) => !unserved.has(String(f.properties.id)));
-      console.log(`  stops no trip calls at on the typical days (not drawn): ${unserved.size}`);
+      console.log(`  stops no trip in the timetable calls at (not drawn): ${unserved.size}`);
     }
+  }
+  // RTD's stops layer is not complete: some stops the timetable calls at are
+  // not in it, so they had no mark and no card (#1203). They are added from
+  // the feed itself, at the feed's position, with the drawn lines that call
+  // there; a stop called only by an undrawn line is left for when it is drawn.
+  {
+    const added = stopsMissingFromLayer(geo.stops, gtfs.text, stopTimes, { lineOf: (id) => groupOf.get(id) });
+    geo.stops.push(...added);
+    console.log(`  stops the timetable serves that RTD's stops layer leaves out (added): ${added.length}`);
   }
   // Which way each stop's buses go, from the trips that call there (the stop's direction mark, #387).
   {
