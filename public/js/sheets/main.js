@@ -16,6 +16,7 @@ import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
 import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
 import { createSettleQueue } from './settle-queue.js';
+import { createOverlayHistory } from './overlays.js';
 
 installLanguage();
 
@@ -70,6 +71,23 @@ function directionsLink(lat, lon, name) {
 // with meta/sheets (below), still off the modulepreload list: parse overlaps
 // the data fetches instead of queuing behind them.
 const addressReady = loadAddress();
+
+// What the rider opens over the map (a card, the search results, the Key, Go) is one
+// history entry (#1139, overlays.js): Back closes it before it leaves the site. It is
+// wired once the mode control exists (below); until then, and while nothing opens, this
+// does nothing. Opens and closes queue one sync, so a tap that closes one thing and opens
+// another is one change, not a Back in between.
+let overlayHistory = null;
+let overlaySyncQueued = false;
+// Only what the rider opens earns an entry. A card or a mode that came with the link is the
+// first view: Back from it leaves the site as it always did (issue #1139).
+let overlaysArmed = false;
+for (const type of ['pointerdown', 'keydown', 'touchstart']) addEventListener(type, () => { overlaysArmed = true; }, { capture: true, passive: true, once: true });
+const syncOverlays = () => {
+  if (!overlaysArmed || overlaySyncQueued) return;
+  overlaySyncQueued = true;
+  queueMicrotask(() => { overlaySyncQueued = false; overlayHistory?.sync(); });
+};
 
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
@@ -513,7 +531,7 @@ themeButton.addEventListener('click', () => {
   const url = new URL(location.href);
   if (url.searchParams.has('theme')) {
     url.searchParams.set('theme', next);
-    history.replaceState(null, '', url);
+    history.replaceState(history.state, '', url);
   }
   changeTheme(next);
 });
@@ -820,6 +838,7 @@ function tell(what, { pick = null, announce = true } = {}) {
   // What is open is what the address shares: a station card puts its id there (a route card
   // clears it), so a link copied now reopens this card (#1162).
   remember();
+  syncOverlays();
   // A card redrawn while the keyboard is in it (a route's, when RTD's name for it arrives) keeps the focus.
   // It goes back to the same route's button when the redrawn card has one, not to the card's first.
   const held = card.contains(document.activeElement);
@@ -914,6 +933,7 @@ function close({ focus = false } = {}) {
   // Nothing is open now: the address goes back to the view alone (#1162).
   remember();
   if (focus) (opener ?? map.getCanvas()).focus({ preventScroll: true });
+  syncOverlays();
 }
 card.addEventListener('click', (e) => {
   // A vehicle row on a route card (#13): that vehicle's own card.
@@ -1402,6 +1422,7 @@ function showVehicle(v) {
       + (lines.length ? `<span class="line">${detail(lines.join(' · '))}</span>` : '')
       + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
     card.hidden = false;
+    syncOverlays();
     if (!announced && vehicleCode) { announced = true; say(vehicleCode.vehicleSaid(name, lines)); }
   };
   loadVehicle().then(() => render(), () => {});
@@ -2085,6 +2106,7 @@ async function setKeyOpen(on, { focus = true } = {}) {
     planKey();
     if (focus) keyClose?.focus({ preventScroll: true });
   } else if (focus) keyToggle.focus({ preventScroll: true });
+  syncOverlays();
 }
 if (keyToggle && keyPanel) {
   // Like the zoom steps above (#517): Safari on an iPhone may make no click of a tap
@@ -2178,6 +2200,7 @@ function showList() {
     + '<span class="hint"></span><button type="button" class="close" aria-label="Close">\u00d7</button>';
   card.classList.add('list');
   card.hidden = false;
+  syncOverlays();
   const count = (k, one, many) => (k ? `${k} ${k === 1 ? one : many}` : '');
   say(['In view:', [count(stations, 'station', 'stations'), count(places.length - stations, 'stop', 'stops'), count(lines, 'rail line', 'rail lines'), count(routes.length - lines, 'bus route', 'bus routes')].filter(Boolean).join(', ') || 'nothing'].join(' '));
   (card.querySelector('button:not(.close)') ?? card.querySelector('button.close')).focus();
@@ -2186,7 +2209,8 @@ listButton?.addEventListener('click', showList);
 
 // --- The address is the share link (address.js) ----------------------------------
 // It holds the actual zoom, the centre and the picked route, rewritten as the map comes to
-// rest: no history entry per move, so Back still leaves the page. Opening it shows the same view.
+// rest: no history entry per move, so Back never walks through the map's moves (what the
+// rider opens gets one entry of its own, overlays.js, #1139). Opening it shows the same view.
 
 // A plain visit keeps its plain address until the view changes: it is the opening view, and the
 // loading picture is fetched early only for an address without one (index.html).
@@ -2213,7 +2237,11 @@ map.on('resize', () => {
   if (framed) showDistrict(0);
 });
 // An address edited in place, or a link to this page followed from itself.
+// A Back that closes an overlay lands on the address from before it opened; the page
+// keeps the view it is showing then (overlays.js, onPop), so that one is not followed.
+let suppressHash = null;
 addEventListener('hashchange', (event) => {
+  if (suppressHash && event.newURL === suppressHash) { suppressHash = null; return; }
   // A resize can rewrite the address before this queued event is handled. Read the
   // address that was followed, so its view wins over that intervening map update.
   const v = readView(new URL(event.newURL).hash);
@@ -2293,10 +2321,36 @@ async function setMode(next, { ask = true } = {}) {
   writeMode();
   updateTimeUI();
   planKey();
+  syncOverlays();
 }
 liveButton.addEventListener('click', () => setMode('live'));
 modeButtons.network.addEventListener('click', () => setMode('network'));
 modeButtons.go.addEventListener('click', () => setMode('go'));
+// The overlays' history entry (#1139): everything the rider opens over the map, closed
+// innermost first. A Back that lands on the address from before it opened is not followed
+// (suppressHash); the address is rewritten from the view still on screen instead.
+overlayHistory = createOverlayHistory({
+  snapshot: () => ({
+    mode: mode !== 'network',
+    key: keyOpen,
+    search: document.querySelector('#finder .pop')?.hidden === false,
+    card: !card.hidden,
+  }),
+  order: ['mode', 'key', 'search', 'card'],
+  close: (name) => ({
+    mode: () => setMode('network', { ask: false }),
+    key: () => setKeyOpen(false, { focus: false }),
+    search: () => searchControl?.close(),
+    card: () => close({ focus: false }),
+  })[name]?.(),
+  history,
+  location,
+  onPop: ({ target, at }) => {
+    if (target) return;
+    suppressHash = at;
+    remember();
+  },
+});
 liveButton.disabled = false;
 modeButtons.go.disabled = false;
 // A shared link in Live or Go opens that mode. It never asks for the rider's location: that waits for a tap on Go's
@@ -2432,7 +2486,10 @@ function goTo(r, from) {
 }
 // The search script and RTD's files it reads load when the box is first used, never at page load.
 const finder = document.querySelector('#finder');
-finder?.addEventListener('focusin', () => import('../search/box.js').then(({ initSearch }) => initSearch({ root: finder, open: goTo, dismiss: () => goView?.dismissSearch() })), { once: true });
+let searchControl = null;
+finder?.addEventListener('focusin', () => import('../search/box.js').then(({ initSearch }) => {
+  searchControl = initSearch({ root: finder, open: goTo, dismiss: () => goView?.dismissSearch(), onOpenChange: syncOverlays });
+}), { once: true });
 
 // --- The picture shown while the map loads (index.html, #poster) -----------------
 

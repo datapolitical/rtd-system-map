@@ -3852,11 +3852,13 @@ centre, open station and picked route, such as
 `#16/39.75360/-105.00067/station/89`. The station is named by RTD's id,
 not its name, which can change; a route picked on an open station card
 follows it (`…/station/89/bus/15`). The page rewrites it in place when
-movement ends, a card opens or closes, or a route is picked. Opening it
-restores the same view and the optional station or route card, without
-moving the view. Closing the card clears it. A plain visit keeps its plain
-address until the view changes. An id the build does not know says so on a
-card, naming it.
+movement ends, a card opens or closes, or a route is picked. What the rider
+opens over the map (a card, the search results, the Key, Go or Live) is one
+history entry, so Back closes it and keeps the view; with nothing open, Back
+leaves the page as before (#1139). Opening it restores the same view and the
+optional station or route card, without moving the view. Closing the card
+clears it. A plain visit keeps its plain address until the view changes. An
+id the build does not know says so on a card, naming it.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider
