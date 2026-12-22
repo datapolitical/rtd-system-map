@@ -1,0 +1,121 @@
+{
+  "builtFrom": {
+    "drawing": "860d5892b07c9dca7b7dfdc66cec42ffa6d5001c34775de4f0affa61e429c2f2",
+    "code": "9141898e9efa6abfc6725a003fdcbcd7667b030c14c7d635d0ead7bcbf15e160"
+  },
+  "stations": {
+    "inDirectory": 77,
+    "uniqueLabels": 77,
+    "namedOnSheets": 67,
+    "sheetNamesAlsoInStationLayerExactly": 7,
+    "labelsWithMoreThanLettersAndDigits": 55,
+    "longestLabel": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+    "slugCollisions": []
+  },
+  "routes": {
+    "total": 119,
+    "rail": 9,
+    "bus": 110,
+    "codesSharedBetweenModes": []
+  },
+  "stops": 7579,
+  "namedViews": 196,
+  "preview": {
+    "longestTitle": "W Union Station to Jefferson County Government Center-Golden Station · RTD system map",
+    "longestDescription": "Every 60 minutes on weekdays between 40th / Airport - Gateway Park Station and Arapahoe at Village Center Station. Unofficial map of RTD bus and rail service, built from RTD's public data.",
+    "descriptionsOver160": 31,
+    "descriptionsOver200": 0
+  },
+  "addresses": {
+    "longestStation": "https://map.chrisfnicholson.com/?station=48th+Ave%2FBrighton+Blvd%40Nat%27l+Western+Ctr",
+    "sampleStation": "https://map.chrisfnicholson.com/?station=Union+Station",
+    "sampleRoute": "https://map.chrisfnicholson.com/?route=15L&mode=bus"
+  },
+  "pictures": {
+    "ogBytes": 223605,
+    "allNamedViewsAtOgSizeBytes": 43826580,
+    "note": "A per-view picture at the current og.png quality; measured, not a file that exists yet."
+  },
+  "samplePreviews": {
+    "station": {
+      "title": "Union Station · RTD system map",
+      "description": "7 train lines and 13 bus routes at Union Station. Unofficial map of RTD bus and rail service, built from RTD's public data.",
+      "imageAlt": "Map of Union Station and the RTD lines that serve it.",
+      "station": {
+        "id": 89,
+        "name": "Union Station Transit Center",
+        "label": "Union Station",
+        "at": [
+          -105.00067,
+          39.7536
+        ],
+        "served": true,
+        "lines": "A B C E G N W",
+        "returns": null,
+        "buses": "0 9 15 15L 19 23 83L 120X FF FreeRide LD1 LX2 MetroRide",
+        "parking": 0
+      }
+    },
+    "route": {
+      "title": "15L East Colfax Limited · RTD system map",
+      "description": "Every 10 minutes on weekdays between Union Station and Aurora Metro Center Station. Unofficial map of RTD bus and rail service, built from RTD's public data.",
+      "imageAlt": "Map of RTD route 15L, East Colfax Limited, across the Denver region.",
+      "route": {
+        "route": "15L",
+        "name": "East Colfax Limited",
+        "mode": "bus",
+        "tier": "frequent",
+        "color": null,
+        "wk": 10,
+        "sa": 15,
+        "su": 15,
+        "wk_trips": 202,
+        "sa_trips": 121,
+        "su_trips": 104,
+        "wk_first": "04:22",
+        "wk_last": "24:15",
+        "wk_am": 10,
+        "wk_pm": 8,
+        "wk_eve": 22,
+        "url": "https://app.rtd-denver.com/nextride/route/15L",
+        "bbox": [
+          -105.00277,
+          39.70775,
+          -104.81717,
+          39.75528
+        ],
+        "goes": [
+          {
+            "name": "Union Station",
+            "at": [
+              -105.000558,
+              39.753394
+            ]
+          },
+          {
+            "name": "Aurora Metro Center Station",
+            "at": [
+              -104.818549,
+              39.708415
+            ]
+          }
+        ],
+        "stations": [
+          89,
+          232,
+          234
+        ]
+      }
+    },
+    "unknownStation": {
+      "title": "Station not found · RTD system map",
+      "description": "This map has no station by that name. Browse RTD rail stations, bus routes and stops on the RTD system map.",
+      "imageAlt": "Map of RTD service in the Denver region."
+    },
+    "unknownRoute": {
+      "title": "Route not found · RTD system map",
+      "description": "This map has no route by that name. Browse RTD bus routes and rail lines on the RTD system map.",
+      "imageAlt": "Map of RTD service in the Denver region."
+    }
+  }
+}

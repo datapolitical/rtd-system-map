@@ -1,0 +1,126 @@
+{
+  "origin": "a local server on this machine",
+  "bot": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+  "bots": [
+    {
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "meta": [
+        "<title>RTD system map</title>",
+        "<meta name=\"theme-color\" content=\"#f5f3ef\" media=\"(prefers-color-scheme: light)\">\n",
+        "<meta name=\"theme-color\" content=\"#0e141d\" media=\"(prefers-color-scheme: dark)\">\n",
+        "<meta name=\"description\" content=\"An easy-to-read map of RTD bus and rail service in the Denver region, showing how often each route runs.\">\n",
+        "<meta property=\"og:type\" content=\"website\">\n",
+        "<meta property=\"og:site_name\" content=\"RTD system map\">\n",
+        "<meta property=\"og:title\" content=\"RTD system map\">\n",
+        "<meta property=\"og:description\" content=\"An easy-to-read map of RTD bus and rail service in the Denver region, showing how often each route runs.\">\n",
+        "<meta property=\"og:url\" content=\"https://map.chrisfnicholson.com/\">\n",
+        "<meta property=\"og:image\" content=\"https://map.chrisfnicholson.com/og.png?v=8b06f75ac9\">\n",
+        "<meta property=\"og:image:type\" content=\"image/png\">\n",
+        "<meta property=\"og:image:width\" content=\"1200\">\n",
+        "<meta property=\"og:image:height\" content=\"630\">\n",
+        "<meta property=\"og:image:alt\" content=\"Dark map of central Denver: the colored rail lines fanning out from Union Station past Ball Arena and Empower Field.\">\n",
+        "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
+      ]
+    },
+    {
+      "path": "/#15/39.75360/-105.00067",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "meta": [
+        "<title>RTD system map</title>",
+        "<meta name=\"theme-color\" content=\"#f5f3ef\" media=\"(prefers-color-scheme: light)\">\n",
+        "<meta name=\"theme-color\" content=\"#0e141d\" media=\"(prefers-color-scheme: dark)\">\n",
+        "<meta name=\"description\" content=\"An easy-to-read map of RTD bus and rail service in the Denver region, showing how often each route runs.\">\n",
+        "<meta property=\"og:type\" content=\"website\">\n",
+        "<meta property=\"og:site_name\" content=\"RTD system map\">\n",
+        "<meta property=\"og:title\" content=\"RTD system map\">\n",
+        "<meta property=\"og:description\" content=\"An easy-to-read map of RTD bus and rail service in the Denver region, showing how often each route runs.\">\n",
+        "<meta property=\"og:url\" content=\"https://map.chrisfnicholson.com/\">\n",
+        "<meta property=\"og:image\" content=\"https://map.chrisfnicholson.com/og.png?v=8b06f75ac9\">\n",
+        "<meta property=\"og:image:type\" content=\"image/png\">\n",
+        "<meta property=\"og:image:width\" content=\"1200\">\n",
+        "<meta property=\"og:image:height\" content=\"630\">\n",
+        "<meta property=\"og:image:alt\" content=\"Dark map of central Denver: the colored rail lines fanning out from Union Station past Ball Arena and Empower Field.\">\n",
+        "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
+      ]
+    },
+    {
+      "path": "/#14/39.74000/-104.93000/bus/15L",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "meta": [
+        "<title>RTD system map</title>",
+        "<meta name=\"theme-color\" content=\"#f5f3ef\" media=\"(prefers-color-scheme: light)\">\n",
+        "<meta name=\"theme-color\" content=\"#0e141d\" media=\"(prefers-color-scheme: dark)\">\n",
+        "<meta name=\"description\" content=\"An easy-to-read map of RTD bus and rail service in the Denver region, showing how often each route runs.\">\n",
+        "<meta property=\"og:type\" content=\"website\">\n",
+        "<meta property=\"og:site_name\" content=\"RTD system map\">\n",
+        "<meta property=\"og:title\" content=\"RTD system map\">\n",
+        "<meta property=\"og:description\" content=\"An easy-to-read map of RTD bus and rail service in the Denver region, showing how often each route runs.\">\n",
+        "<meta property=\"og:url\" content=\"https://map.chrisfnicholson.com/\">\n",
+        "<meta property=\"og:image\" content=\"https://map.chrisfnicholson.com/og.png?v=8b06f75ac9\">\n",
+        "<meta property=\"og:image:type\" content=\"image/png\">\n",
+        "<meta property=\"og:image:width\" content=\"1200\">\n",
+        "<meta property=\"og:image:height\" content=\"630\">\n",
+        "<meta property=\"og:image:alt\" content=\"Dark map of central Denver: the colored rail lines fanning out from Union Station past Ball Arena and Empower Field.\">\n",
+        "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
+      ]
+    },
+    {
+      "path": "/?station=Union%20Station",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "meta": [
+        "<title>Union Station · RTD system map</title>",
+        "<meta name=\"theme-color\" content=\"#f5f3ef\" media=\"(prefers-color-scheme: light)\">\n",
+        "<meta name=\"theme-color\" content=\"#0e141d\" media=\"(prefers-color-scheme: dark)\">\n",
+        "<meta name=\"description\" content=\"7 train lines and 13 bus routes at Union Station. Unofficial map of RTD bus and rail service, built from RTD's public data.\">\n",
+        "<meta property=\"og:type\" content=\"website\">\n",
+        "<meta property=\"og:site_name\" content=\"RTD system map\">\n",
+        "<meta property=\"og:title\" content=\"Union Station · RTD system map\">\n",
+        "<meta property=\"og:description\" content=\"7 train lines and 13 bus routes at Union Station. Unofficial map of RTD bus and rail service, built from RTD's public data.\">\n",
+        "<meta property=\"og:url\" content=\"https://map.chrisfnicholson.com/?station=Union%20Station\">\n",
+        "<meta property=\"og:image\" content=\"https://map.chrisfnicholson.com/og.png?v=8b06f75ac9\">\n",
+        "<meta property=\"og:image:type\" content=\"image/png\">\n",
+        "<meta property=\"og:image:width\" content=\"1200\">\n",
+        "<meta property=\"og:image:height\" content=\"630\">\n",
+        "<meta property=\"og:image:alt\" content=\"Map of Union Station and the RTD lines that serve it.\">\n",
+        "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
+      ]
+    },
+    {
+      "path": "/?route=15L&mode=bus",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "meta": [
+        "<title>15L East Colfax Limited · RTD system map</title>",
+        "<meta name=\"theme-color\" content=\"#f5f3ef\" media=\"(prefers-color-scheme: light)\">\n",
+        "<meta name=\"theme-color\" content=\"#0e141d\" media=\"(prefers-color-scheme: dark)\">\n",
+        "<meta name=\"description\" content=\"Every 10 minutes on weekdays between Union Station and Aurora Metro Center Station. Unofficial map of RTD bus and rail service, built from RTD's public data.\">\n",
+        "<meta property=\"og:type\" content=\"website\">\n",
+        "<meta property=\"og:site_name\" content=\"RTD system map\">\n",
+        "<meta property=\"og:title\" content=\"15L East Colfax Limited · RTD system map\">\n",
+        "<meta property=\"og:description\" content=\"Every 10 minutes on weekdays between Union Station and Aurora Metro Center Station. Unofficial map of RTD bus and rail service, built from RTD's public data.\">\n",
+        "<meta property=\"og:url\" content=\"https://map.chrisfnicholson.com/?route=15L&amp;mode=bus\">\n",
+        "<meta property=\"og:image\" content=\"https://map.chrisfnicholson.com/og.png?v=8b06f75ac9\">\n",
+        "<meta property=\"og:image:type\" content=\"image/png\">\n",
+        "<meta property=\"og:image:width\" content=\"1200\">\n",
+        "<meta property=\"og:image:height\" content=\"630\">\n",
+        "<meta property=\"og:image:alt\" content=\"Map of RTD route 15L, East Colfax Limited, across the Denver region.\">\n",
+        "<meta name=\"twitter:card\" content=\"summary_large_image\">\n"
+      ]
+    }
+  ],
+  "timings": {
+    "station": 7305,
+    "route": 4893
+  },
+  "sizes": {
+    "map-station.png": 237361,
+    "map-route.png": 31674,
+    "card-station.png": 604594,
+    "card-route.png": 153156
+  }
+}
