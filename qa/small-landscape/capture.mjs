@@ -83,8 +83,9 @@ try {
       // features the transit layers render, and fail rather than save a blank map.
       const drawn = await page.evaluate(() => {
         const m = window.sheetsMap;
-        const transit = /^(c\d+|rail-solid|stops|station-mark|route-stops|route-ends|frequency|buses|trains|bus-numbers|express-shield|other-agencies|part-time.*|marked-dash|letter-square)$/;
-        const ids = m.getStyle().layers.map((l) => l.id).filter((id) => transit.test(id) && m.getLayer(id));
+        // Every RTD drawing layer reads one of the per-sheet sources ("sheet-<id>"); the
+        // basemap reads ground/water/... instead, so this counts transit only.
+        const ids = m.getStyle().layers.filter((l) => String(l.source ?? '').startsWith('sheet-')).map((l) => l.id).filter((id) => m.getLayer(id));
         let count = 0;
         for (const id of ids) { try { count += m.queryRenderedFeatures({ layers: [id] }).length; } catch {} }
         return count;
