@@ -18,7 +18,7 @@
 
 import { DERIVED_COLUMNS, delayFor, makeGarageFlagger, routeTable } from './derived.mjs';
 import {
-  INFER_BLOCK_MEMORY_MS, INFER_WINDOW_MS, annotateInferredTrips, prepareInferenceIndex, serviceDateString, serviceDayMidnightMs,
+  INFER_BLOCK_MEMORY_MS, INFER_WINDOW_MS, annotateInferredTrips, prepareInferenceIndex, serviceDateString, serviceDayMidnightMs, tripWindow as indexTripWindow,
 } from './inference.mjs';
 
 export const INFERRED_COLUMNS = ['inferredRouteId', 'inferredHeadsign', 'evidence'];
@@ -232,7 +232,12 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehicle
     return serviceDayMidnightMs(d) + (trip.startSec + offset) * 1000;
   }
 
-  return { run, stats: () => stats, routes: () => routes, scheduledAt };
+  /** When a trip runs today and where it begins and ends (inference.mjs, tripWindow), from the index; null while it is not loaded or the trip is not in service. */
+  function tripWindow(tripId) {
+    return index ? indexTripWindow(index, tripId, now()) : null;
+  }
+
+  return { run, stats: () => stats, routes: () => routes, scheduledAt, tripWindow };
 }
 
 /**
@@ -240,7 +245,7 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehicle
  *   inferred   id -> [route, headsign, evidence, trip the row had]   (run()'s Map)
  *   known      id -> { route, trip, headsign, source }               (run().known)
  *   delays     trip -> { sec, label }                                (derived.delaysByTrip)
- *   freeRide   id -> "union" | "civic"                               (the FreeRide tracker)
+ *   freeRide   id -> "union" | "civic"                               (the FreeRide tracker; also guessed FreeRides, derived.mjs)
  *   uncertain  ids whose position has no fix time
  * Rows come out 23 wide: the page's fourteen (columns 1, 2, 12 changed only for a known trip), the three
  * inference columns, then DERIVED_COLUMNS.

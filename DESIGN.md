@@ -1339,7 +1339,7 @@ that does not know them ignores.
 | 17 | tripSource | null = the trip (or absence of one) is as RTD's vehicle feed gave it; `"vehicle-position"` or `"trip-update"` = the row had no trip and the named feed says which running trip this fleet number has. The row's route and trip (columns 1, 2) are then that trip's, and it is **known, not inferred**: no "?" |
 | 18 | atGarage | true when the bus is at a facility (below) |
 | 19 | garageName | `"Platte"` for the Platte yard (the page draws one count), else null |
-| 20 | freeRideTarget | `"union"` or `"civic"` for a FREE vehicle, else null |
+| 20 | freeRideTarget | `"union"` or `"civic"`: the end a FreeRide is heading for. For a FREE vehicle RTD gave the route for, and for a bus with no route that is *guessed* to be a FreeRide (column 14 is `FREE`) once the relay is fairly sure; else null |
 | 21 | delaySec | seconds late (negative: early) for the bus's own trip, else null |
 | 22 | positionUncertain | true when the position carries no real fix time (the row is dated to the snapshot) |
 
@@ -1373,6 +1373,29 @@ stays on the map; there is no density rule.
 from the bus's last six positions (kept in the object, five minutes after it
 leaves): the end it moved at least 25 m closer to, by at least 10 m more than the
 other. Kept while the bus sits.
+
+A bus RTD sends with no route can be guessed to be a FreeRide (columns 14-16), but
+the guessed trip's headsign alone is not trusted: a bus that has finished that trip
+and sits at a terminal can only leave toward the other end. For such a row column 20
+is filled only when the relay is fairly sure, in this order, and is null when none holds:
+
+1. *Recent real movement.* The rule above, measured against the guessed trip's own
+   two terminals (the first and last points of its shape in the schedule index, so
+   no stop is named in code), over the positions since the bus last paused for a
+   minute, and only while its position is still changing (changed within the last
+   minute). Movement beats the guess.
+2. *At a terminal* (within 90 m of a terminal point: RTD's terminal stops lie up to
+   52 m from it, and the nearest ordinary stop on the street is 125 m from the Civic
+   end). The other end, once the guessed trip should be over by the schedule, or has
+   not begun, or the bus has sat there (within 15 m for a minute); while the trip is
+   under way and the bus is still arriving at that trip's end, the end it is
+   arriving at.
+3. *Mid-street, no movement yet.* The guessed trip's headsign, only if the schedule
+   index says that trip is under way now.
+
+Rows with RTD's own `FREE` route are worked out exactly as before. The answer costs
+about ten microseconds a cycle and no new request (the schedule index and the
+guesses are already in the object).
 
 **Delay (21).** RTD's TripUpdate gives predicted times and no delay figures
 (0 of 421 trips on 2026-12-21), so the delay is the prediction at the first call
