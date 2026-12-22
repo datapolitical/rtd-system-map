@@ -309,9 +309,32 @@ function mapStyle(t, only = null) {
 // ~500 ms task at 4x CPU, and taps queued behind it. Each slice attaches what it added,
 // so a new layer is gated as soon as it exists; the map is fully installed when the
 // slices finish, before any drawing they carry can be needed on screen.
+// Building the full style is one long task of its own (hundreds of layer
+// specs), and the first pinch can begin the moment the map is ready: do it, and
+// every install slice after it, in idle time, and never while the camera moves.
+// requestIdleCallback yields to the rider's input; a callback that times out
+// during a gesture waits for moveend (#1185).
+const whenIdle = (fn) => {
+  if (map.isMoving()) { map.once('moveend', () => whenIdle(fn)); return; }
+  const run = () => {
+    if (map.isMoving()) { map.once('moveend', () => whenIdle(fn)); return; }
+    fn();
+  };
+  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
+  else setTimeout(run, 50);
+};
 async function addOtherSheets() {
   const all = mapStyle(theme()).layers;
-  await installDrawingLayersSoon(map, all, { afterSlice: () => handoff.attachLayers(all) });
+  // The last layer of each drawing in style order: once it is in, all of that drawing's
+  // layers are (they are installed in order), so the handoff may paint it (#1064).
+  lastLayerOf = new Map();
+  for (const spec of all) {
+    const id = drawingId(spec);
+    if (id !== undefined) lastLayerOf.set(id, spec.id);
+  }
+  // The build and each install slice run in idle time, never while the camera moves
+  // (#1185). A drawing installed this way is not shown until it is complete (#1064).
+  await installDrawingLayersSoon(map, all, { afterSlice: () => handoff.attachLayers(all), schedule: whenIdle });
   // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
   // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
   // in replaces them with the wide-band copies the button path gets. No-op until Live's route
@@ -407,9 +430,15 @@ watchWebglContext(map, document.querySelector('#map-error'));
 // (namesOffChrome, below) the station names the marks cannot hold back.
 const chromeElements = () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#live-button'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#key-toggle'), document.querySelector('#key-panel'), document.querySelector('#credit')];
 watchKeepout(map, chromeElements);
+// Which layers are in, for "can this drawing paint": installDrawingLayersSoon adds the other
+// drawings a slice at a time, and a drawing is complete once its last layer (in style order)
+// is in the map. Null until addOtherSheets computes it; the opening's drawings are complete
+// before then, and the handoff treats every drawing as complete.
+let lastLayerOf = null;
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
   routesVisible: () => routeLines,
+  isComplete: ({ id }) => !lastLayerOf || map.getLayer(lastLayerOf.get(id)) !== undefined,
 });
 const activeDrawing = handoff.active;
 window.__handoffDebug = () => handoff.debug();
@@ -2493,7 +2522,7 @@ map.once('load', () => {
   reveal();
   window.sheetsReady = true;
   window.dispatchEvent(new Event('sheetsready'));
-  requestAnimationFrame(() => requestAnimationFrame(addOtherSheets));
+  requestAnimationFrame(() => requestAnimationFrame(() => whenIdle(addOtherSheets)));
   // Load speed: the deferred modules land now, after the first frame, so a
   // tap right after first paint finds them already loading (and awaits them).
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 0);

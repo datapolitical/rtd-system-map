@@ -6,6 +6,7 @@ import { checkURL } from '../../scripts/lib/ports.mjs';
 import { chromium, devices } from '@playwright/test';
 import { install } from './detect.mjs';
 import { stubAnalytics } from './analytics.mjs';
+import { quietFaults } from './faults.mjs';
 import { mapPath } from './where.mjs';
 import { assertTransitRendered } from './transit-guard.mjs';
 
@@ -27,6 +28,7 @@ export async function open(browser, theme, v, { base = BASE, transit = true } = 
     await route.fulfill({ response: res, body });
   });
   await page.addInitScript(() => localStorage.setItem('live', 'off'));
+  await quietFaults(page);
   await page.goto(`${await mapPath(base)}#${v.zoom}/${v.lat}/${v.lon}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__map), null, { timeout: 60_000 });
   await page.waitForFunction(() => window.__map.loaded(), null, { timeout: 60_000 }).catch(() => {});

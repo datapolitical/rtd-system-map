@@ -1,0 +1,58 @@
+{
+ "probe": "qa/handoff-1064/cold-pinch.mjs --place Alameda --ready load",
+ "build": "after the #1064 gate",
+ "runner": "ubuntu-24.04, Chromium software GL (SwiftShader)",
+ "runs": [
+  {
+   "rep": 1,
+   "frames": 80,
+   "blank": 0
+  },
+  {
+   "rep": 2,
+   "frames": 78,
+   "blank": 0
+  },
+  {
+   "rep": 3,
+   "frames": 72,
+   "blank": 0
+  },
+  {
+   "rep": 4,
+   "frames": 79,
+   "blank": 0
+  },
+  {
+   "rep": 5,
+   "frames": 72,
+   "blank": 0
+  },
+  {
+   "rep": 1,
+   "frames": 75,
+   "blank": 0
+  },
+  {
+   "rep": 2,
+   "frames": 74,
+   "blank": 0
+  },
+  {
+   "rep": 3,
+   "frames": 80,
+   "blank": 0
+  },
+  {
+   "rep": 4,
+   "frames": 78,
+   "blank": 0
+  },
+  {
+   "rep": 5,
+   "frames": 78,
+   "blank": 0
+  }
+ ],
+ "order": "reps 1-5 phone-light, then 1-5 phone-dark; each rep is a fresh page, cold cache, 9 Mbps throttled network, pinch z8.75 to z16 at Alameda Station"
+}

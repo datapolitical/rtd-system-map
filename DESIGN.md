@@ -1435,18 +1435,25 @@ page was.
 
 The continuous map watches itself while it moves and posts at most one
 report per kind per page load (`public/js/sheets/faults.js`, beside the
-map in `main.js`; `?faults=off` in the address turns it off entirely, and
-the map is then exactly as it was). The kinds are `transit-gap` (the
+map in `main.js`; `?faults=off` in the address, or the `__rtdFaultsOff`
+flag set before the page loads, turns it off entirely, and the map is then
+exactly as it was). Scripted checks that open the live or preview site set
+that flag through `qa/lib/faults.mjs`, so a test browser's failed request
+never pages Chris (#1183); checks of fault reporting itself keep it on
+against the local stub. The kinds are `transit-gap` (the
 #304 rule: base map drawn, no `rail-*`/`bus-*` transit, sampled on render
 frames while the camera moves, sustained over 3 frames), `tile-failed` and `tile-slow` (a tile
-request that fails or takes over 3 s), `js-error` (a JavaScript error or
+request that fails or takes over 3 s), `data-failed` (a data file's request
+fails: the report names the file, such as `data/departures/index.json`),
+`js-error` (a JavaScript error or
 unhandled rejection; only the error's name is sent), and `stall` (the
 camera moved but no frame arrived for 5 s). A report carries only: the
 kind, zoom, centre (rounded to 3 decimals), the drawing, tiles loaded
 and pending, theme, viewport size, the browser family (Chrome, Safari,
 Firefox, Edge, Samsung, Opera or other — never the full user agent), the
-build commit from `/deploy-manifest.json`, and for tile kinds a short
-detail (the tile's last path parts) and duration. No personal data, no
+build commit from `/deploy-manifest.json`, and for tile and data kinds a short
+detail (the file's last path parts) and duration; the alert text names that
+file. No personal data, no
 IP address (the collector buckets its rate limit by a hash of the
 address and never stores it), no cookies, no message text.
 

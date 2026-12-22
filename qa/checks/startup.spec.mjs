@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './quiet-fixture.mjs';
 import { TOO_OLD, RELOAD, NO_WEBGL, RTD_SITE_URL } from '../../public/js/sheets/startup.js';
 
 const [html, loadlog, startup] = await Promise.all([

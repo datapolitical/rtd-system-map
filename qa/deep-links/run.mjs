@@ -258,6 +258,7 @@ async function main() {
   const base = siteBase(process.env.RTD_SITE_URL);
   mkdirSync(args.out, { recursive: true });
   const { chromium } = await import('@playwright/test');
+  const { quietFaults } = await import('../lib/faults.mjs');
   const { stubAnalytics } = await import('../lib/analytics.mjs');
   const browser = await chromium.launch();
   const results = [];
@@ -271,6 +272,7 @@ async function main() {
       await stubAnalytics(context);
       for (const link of links) {
         const page = await context.newPage();
+        await quietFaults(page);
         const errors = [];
         const warnings = [];
         page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
