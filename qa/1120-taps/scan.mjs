@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const out = path.join(root, 'qa/.scratch/1120');
+const out = path.join(import.meta.dirname, 'after');
 fs.mkdirSync(out, { recursive: true });
 const port = Number(process.env.PORT || 8788);
 const server = spawn(process.execPath, [path.join(root, 'qa/perf/serve-range.mjs'), path.join(root, 'public'), String(port)], { stdio: ['ignore', 'ignore', 'ignore'] });
@@ -95,7 +95,7 @@ async function tapAndRead(target, shot) {
 }
 
 if (hall) {
-  const card = await tapAndRead(hall, 'hall-tap.png');
+  const card = await tapAndRead(hall, 'scan-hall-tap.png');
   ok('hall tap opens a card', !card.hidden, JSON.stringify(card));
   ok('hall card names the hall', card.title.length > 0, card.title);
   ok('hall card is not a dead end (routes or a station line)', card.routeChips > 0, `${card.routeChips} chips`);
@@ -103,7 +103,7 @@ if (hall) {
 }
 
 if (group) {
-  const card = await tapAndRead(group, 'group-tap.png');
+  const card = await tapAndRead(group, 'scan-group-tap.png');
   ok('stop-group tap opens its own card', !card.hidden && card.title === group.name, `${group.name} -> ${card.title}`);
 }
 
