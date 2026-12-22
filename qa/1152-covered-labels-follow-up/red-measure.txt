@@ -1,0 +1,11 @@
+ok 1 - rail visibility distinguishes a touched edge from an erased core
+ok 2 - a clean label has ink 1
+ok 3 - a letter with a line across it is lost whole, and counted half as much again
+ok 4 - low contrast against the ground makes landed pixels faint
+ok 5 - attach picks the feature of the same class whose build box overlaps, else its anchor
+not ok 6 - a name drawn under a control is hidden even when A no longer draws it
+ok 7 - a label the rider never sees is absent, not hidden by a control
+ok 8 - a transparent wrapper paints nothing, its card does
+ok 9 - no RTD network facts in the screen code
+# pass 8
+# fail 1

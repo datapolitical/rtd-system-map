@@ -1,0 +1,3 @@
+not ok 23 - a camera move re-applies the held names at once, before the settling queue (\#1152)
+# pass 32
+# fail 1
