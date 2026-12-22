@@ -5,6 +5,8 @@
 // say what each is and where it is. It knows nothing of the map that shows them, so the zoomable
 // map uses it as it is (test/search-find.test.mjs).
 
+import { freq } from '../often.js';
+
 export const SHOWN = 8; // results at most
 // How many each group gets first; room a group doesn't use goes to the groups below.
 const QUOTA = { routes: 4, stations: 3, places: 2, stops: 3 };
@@ -354,12 +356,6 @@ export function shortList(found) {
       || RANKS[a[0]] - RANKS[b[0]]);
 }
 
-const frequency = (r) => {
-  if (r.tier === 'none' || r.tier === 'unknown') return 'No weekday service';
-  if (r.tier === 'peak') return 'Rush hours only';
-  if (r.tier === 'limited' || !r.wk) return 'A few trips a day';
-  return `Every ${r.wk} min`;
-};
 const ends = (r) => (r.goes ?? []).map((g) => g.name).join(' to ');
 const dot = (parts) => parts.filter(Boolean).join(' · ');
 const spacesOf = (p) => (p.spaces > 0 ? `${Number(p.spaces).toLocaleString('en-US')} parking spaces` : '');
@@ -374,7 +370,7 @@ export function describe(item) {
     const rail = r.mode === 'rail';
     const main = rail ? `${r.route} Line` : r.name || `Route ${r.route}`;
     // Found by a variant code ("228A", #696): say which code, then the grouped route's facts.
-    const sub = dot([item.via, rail ? ends(r) : '', frequency(r)]);
+    const sub = dot([item.via, rail ? ends(r) : '', freq(r)]);
     return { main, sub, label: `${rail ? '' : `Route ${r.route}, `}${main}, ${sub.replace(/ · /g, ', ')}`, mark: { kind: rail ? 'rail' : 'bus', text: r.route, color: rail ? r.color : null } };
   }
   if (item.kind === 'station') {
