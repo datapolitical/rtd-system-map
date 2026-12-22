@@ -158,6 +158,37 @@ test('nothing beyond the hours ahead; a date outside the timetable is said, not 
   assert.match(departuresHtml(out), /doesn’t cover today/);
 });
 
+test('between the last trip and the first, the card names the next trip', () => {
+  // 4am at A St: nothing for hours, but the 8:00am is still to come.
+  const u = upcoming([record('100')], index, at('20261130', 4));
+  assert.deepEqual(flat(u), []);
+  assert.equal(u.next, 8 * 60);
+  assert.match(departuresHtml(u), /No departures in the next 3 hours\. Next trip 8:00am/);
+  assert.match(departuresSaid(u), /No departures in the next 3 hours, next trip at 8:00am/);
+  // A trip just past the window is named too, not skipped over.
+  const late = upcoming([record('100')], index, at('20261130', 4), { within: 60 });
+  assert.equal(late.next, 8 * 60);
+  assert.match(departuresHtml(late, { within: 60 }), /Next trip 8:00am/);
+});
+
+test('late at night, last trip tonight is the night in progress, not the night after', () => {
+  // A stop whose weekday service runs to 12:40am, and a Tuesday-only trip at 1:30am.
+  const idx = {
+    services: { WK: { days: '1111100', from: '20260101', to: '20261231' }, TU: { days: '0100000', from: '20260101', to: '20261231' } },
+    exceptions: [],
+    patterns: [['9', '9', 'Downtown', 'WK'], ['9', '9', 'Downtown late', 'TU']],
+  };
+  const rec = [{ d: [[0, [1450, 30]], [1, [1530]]] }]; // 12:10am, 12:40am on weekdays; 1:30am on Tuesday
+  // 12:05am Tuesday: the last trip of tonight is Monday's 12:40am. Tuesday's 1:30am runs
+  // the night after, so it is not tonight's answer.
+  const last = lastTripTonight(rec, idx, { date: '20261201', minutes: 5 });
+  assert.equal(last.clock, '12:40am');
+  // 12:45am: the night's trips are gone; saying 1:30am would name tomorrow night.
+  assert.equal(lastTripTonight(rec, idx, { date: '20261201', minutes: 45 }).none, true);
+  // 4am: the new service day has begun, and its last trip (Tuesday's 1:30am) is tonight's.
+  assert.equal(lastTripTonight(rec, idx, { date: '20261201', minutes: 240 }).clock, '1:30am');
+});
+
 test('a station reads all its platforms, trains first', () => {
   const u = upcoming([record('P1'), record('P2'), record('100')], index, at('20261130', 7, 55), { first: (route) => route === 'R' });
   assert.deepEqual(flat(u), ['R Airport 8:05am', 'R City 8:07am', '9 Downtown 8:00am,8:30am', '9 Uptown 8:12am', '9L Downtown 8:15am']);

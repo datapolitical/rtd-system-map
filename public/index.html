@@ -264,7 +264,10 @@
   #mode-control button:disabled { opacity: 0.6; cursor: default; }
   /* Go (#400), Chris's picks of 2026-12-11: one list along the bottom, a quiet map, and the rest of the page's
      furniture out of the way. Every rule here applies only while Go is on (html.go) or to Go's own elements. */
-  #go-line { display: table; margin: 8px 0 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.18); font-size: 13px; line-height: 1.35; pointer-events: auto; }
+  /* A block, not a shrink-to-fit table: the line's box is then the strip's width whatever the sentence says, so a
+     count going 9 -> 10 does not resize a control and make the map re-place every name under it (#1086). Digits are
+     tabular for the same reason. */
+  #go-line { display: block; width: 100%; margin: 8px 0 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.18); font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; pointer-events: auto; }
   #go-line[hidden], #go-strip[hidden] { display: none; }
   #go-strip { position: absolute; left: 0; right: 0; bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px)); padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); pointer-events: none; }
   .go-panel { pointer-events: auto; box-sizing: border-box; max-width: 420px; padding: 9px 12px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); }
@@ -589,6 +592,9 @@
   /* A WebGL context lost while the map is up (startup.js, watchWebglContext): the reload advice, in a pill like the loading line's, on screen until the context is restored. */
   #map-error { position: absolute; z-index: 3; left: 50%; top: var(--under); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 10px 14px;
     background: var(--card); color: var(--ink); border-radius: 16px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center; }
+  /* Tiles waiting for the network (#1141): the same pill, under the loading line, gone as soon as reads answer. */
+  #tile-status { position: absolute; z-index: 3; left: 50%; top: calc(var(--under) + 46px); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 8px 14px;
+    background: var(--card); color: var(--ink); border-radius: 16px; box-shadow: 0 1px 8px rgb(0 0 0 / 0.28); font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center; }
   @media (prefers-reduced-motion: reduce) { #poster, #key { transition: none; } #sketch path:not(.base) { animation: none; } }
   /* A narrow phone wraps the credit to two lines (30 px from its 8 px bottom), under the
      bottom row: the row would cut the theme button, zoom steps, locate, Key and Go panel.
@@ -640,6 +646,7 @@
 <div id="map"></div>
 <!-- Shown only if the map's WebGL context is lost mid-session (main.js, startup.js): the reload advice, gone again when MapLibre restores the context. -->
 <p id="map-error" role="alert" hidden></p>
+<p id="tile-status" role="status" hidden></p>
 <!-- What a tap names. Next after the map, so a screen reader reaches it from there (#14). -->
 <div id="card" role="region" aria-labelledby="card-title" hidden></div>
 <!-- Lists what is on screen, for a keyboard or a screen reader (#135). Next after the map so Tab reaches it

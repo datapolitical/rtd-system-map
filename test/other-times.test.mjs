@@ -31,7 +31,7 @@ test('the time choices are the four the Key offers, and only those', () => {
 test('the chosen time is in the share link, and a link without one is weekday daytime', () => {
   const view = { zoom: 12, center: [-104.98765, 39.74321], time: 'sunday' };
   assert.equal(writeView(view), '#12/39.74321/-104.98765?time=sunday');
-  assert.deepEqual(readView(writeView(view)), { zoom: 12, center: [-104.98765, 39.74321], pick: null, mode: 'network', time: 'sunday' });
+  assert.deepEqual(readView(writeView(view)), { zoom: 12, center: [-104.98765, 39.74321], pick: null, station: null, mode: 'network', time: 'sunday' });
   assert.equal(readView('#12/39.7/-105').time, 'weekday', 'an old link names no time: the default');
   assert.equal(readView('#12/39.7/-105?time=night').time, 'weekday', 'an unknown time is not a time');
   assert.equal(writeView({ zoom: 12, center: [-104.98765, 39.74321] }), '#12/39.74321/-104.98765', 'the default time writes no query');
