@@ -406,6 +406,8 @@
   /* A stop's last trip tonight (#333, C3): a plain line after the rows, so a late rider sees when service ends. */
   #card .departures .last-trip { color: var(--ink); }
   #card .departures .last-trip b { font-weight: 700; }
+  /* The schedule has ended (#1198): a plain line, quieter than the card's facts, saying how far the data runs. */
+  #card p.out-of-date { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--note); }
   #card.arrival { padding: 9px 11px; max-width: 380px; }
   #card.arrival > b { font-size: 14.5px; }
   #card.arrival span.head { margin-top: 6px; font-size: 11px; letter-spacing: 0.02em; }

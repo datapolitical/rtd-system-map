@@ -1,0 +1,1141 @@
+{
+ "sources": {
+  "routes": 110,
+  "withGtfs": 109,
+  "arcOffGtfs": [],
+  "arcToGtfs": {
+   "p50": 0.3,
+   "p90": 0.6,
+   "p99": 1
+  }
+ },
+ "sheets": [
+  {
+   "sheet": 0,
+   "zoom": 8.75,
+   "metres": {
+    "width": 419.6,
+    "fold": 559.5,
+    "near": 1009.1,
+    "small": 250
+   },
+   "wrong": [
+    {
+     "route": "80",
+     "routes": "7, 80, 120X, LX2",
+     "metres": 1300,
+     "at": [
+      -104.98245,
+      39.83237
+     ]
+    },
+    {
+     "route": "23",
+     "routes": "9, 23",
+     "metres": 1800,
+     "at": [
+      -105.06308,
+      39.73507
+     ]
+    }
+   ],
+   "missing": {
+    "count": {
+     "small": 9,
+     "fault": 1,
+     "station": 1
+    },
+    "metres": {
+     "small": 2160,
+     "fault": 740,
+     "station": 340
+    },
+    "samples": 243657,
+    "list": [
+     {
+      "route": "23",
+      "kind": "fault",
+      "metres": 740,
+      "at": [
+       -105.06575,
+       39.74761
+      ]
+     },
+     {
+      "route": "FF",
+      "kind": "small",
+      "metres": 440,
+      "at": [
+       -104.82979,
+       39.74973
+      ]
+     },
+     {
+      "route": "116X",
+      "kind": "small",
+      "metres": 420,
+      "at": [
+       -105.15426,
+       39.56889
+      ]
+     },
+     {
+      "route": "28",
+      "kind": "station",
+      "metres": 340,
+      "at": [
+       -104.89109,
+       39.7702
+      ]
+     },
+     {
+      "route": "116X",
+      "kind": "small",
+      "metres": 280,
+      "at": [
+       -105.15702,
+       39.56934
+      ]
+     },
+     {
+      "route": "28",
+      "kind": "small",
+      "metres": 240,
+      "at": [
+       -104.89298,
+       39.76919
+      ]
+     },
+     {
+      "route": "28",
+      "kind": "small",
+      "metres": 240,
+      "at": [
+       -104.89253,
+       39.76902
+      ]
+     },
+     {
+      "route": "PD",
+      "kind": "small",
+      "metres": 200,
+      "at": [
+       -104.78051,
+       39.53501
+      ]
+     },
+     {
+      "route": "PD",
+      "kind": "small",
+      "metres": 200,
+      "at": [
+       -104.78087,
+       39.53508
+      ]
+     },
+     {
+      "route": "3",
+      "kind": "small",
+      "metres": 100,
+      "at": [
+       -105.13303,
+       39.70959
+      ]
+     },
+     {
+      "route": "28",
+      "kind": "small",
+      "metres": 40,
+      "at": [
+       -104.89163,
+       39.76917
+      ]
+     }
+    ]
+   },
+   "off": {
+    "count": {
+     "fault": 1,
+     "station": 1
+    },
+    "list": [
+     {
+      "route": "23",
+      "kind": "station",
+      "metres": 1820,
+      "at": [
+       -105.06308,
+       39.73507
+      ]
+     },
+     {
+      "route": "80",
+      "kind": "fault",
+      "metres": 1320,
+      "at": [
+       -104.98245,
+       39.83237
+      ]
+     }
+    ]
+   },
+   "why": {
+    "street": 0.814,
+    "middle": 0.002,
+    "simpler": 0.171,
+    "other": 0.013
+   },
+   "offsets": {
+    "arc": {
+     "p50": 75.5,
+     "p90": 256.5,
+     "p99": 436,
+     "overWidth": 0
+    },
+    "gtfs": {
+     "p50": 75.2,
+     "p90": 256.1,
+     "p99": 435.6,
+     "overWidth": 0
+    }
+   }
+  },
+  {
+   "sheet": 1,
+   "zoom": 10,
+   "metres": {
+    "width": 211.7,
+    "fold": 235.2,
+    "near": 477,
+    "small": 250
+   },
+   "wrong": [],
+   "missing": {
+    "count": {
+     "small": 1
+    },
+    "metres": {
+     "small": 220
+    },
+    "samples": 243657,
+    "list": [
+     {
+      "route": "116X",
+      "kind": "small",
+      "metres": 220,
+      "at": [
+       -105.15819,
+       39.62804
+      ]
+     }
+    ]
+   },
+   "off": {
+    "count": {},
+    "list": []
+   },
+   "why": {
+    "street": 0.948,
+    "middle": 0.003,
+    "simpler": 0.045,
+    "other": 0.003
+   },
+   "offsets": {
+    "arc": {
+     "p50": 14.7,
+     "p90": 79.5,
+     "p99": 191.6,
+     "overWidth": 0
+    },
+    "gtfs": {
+     "p50": 14.6,
+     "p90": 79.6,
+     "p99": 191.7,
+     "overWidth": 0
+    }
+   }
+  },
+  {
+   "sheet": 2,
+   "zoom": 12,
+   "metres": {
+    "width": 64.7,
+    "fold": 102.9,
+    "near": 197.6,
+    "small": 250
+   },
+   "wrong": [],
+   "missing": {
+    "count": {
+     "station": 2,
+     "small": 15
+    },
+    "metres": {
+     "station": 580,
+     "small": 2000
+    },
+    "samples": 243657,
+    "list": [
+     {
+      "route": "93L",
+      "kind": "small",
+      "metres": 440,
+      "at": [
+       -104.9862,
+       39.85501
+      ]
+     },
+     {
+      "route": "19",
+      "kind": "station",
+      "metres": 380,
+      "at": [
+       -105.0033,
+       39.80623
+      ]
+     },
+     {
+      "route": "8",
+      "kind": "small",
+      "metres": 300,
+      "at": [
+       -104.98639,
+       39.76977
+      ]
+     },
+     {
+      "route": "22",
+      "kind": "small",
+      "metres": 220,
+      "at": [
+       -104.99101,
+       39.68032
+      ]
+     },
+     {
+      "route": "100",
+      "kind": "station",
+      "metres": 200,
+      "at": [
+       -105.1122,
+       39.79176
+      ]
+     },
+     {
+      "route": "NB",
+      "kind": "small",
+      "metres": 200,
+      "at": [
+       -105.51328,
+       39.96245
+      ]
+     },
+     {
+      "route": "483",
+      "kind": "small",
+      "metres": 180,
+      "at": [
+       -104.77211,
+       39.55057
+      ]
+     },
+     {
+      "route": "93L",
+      "kind": "small",
+      "metres": 140,
+      "at": [
+       -104.98535,
+       39.85487
+      ]
+     },
+     {
+      "route": "104L",
+      "kind": "small",
+      "metres": 100,
+      "at": [
+       -104.94052,
+       39.88027
+      ]
+     },
+     {
+      "route": "72",
+      "kind": "small",
+      "metres": 80,
+      "at": [
+       -105.02743,
+       39.82299
+      ]
+     },
+     {
+      "route": "NB",
+      "kind": "small",
+      "metres": 80,
+      "at": [
+       -105.58404,
+       39.93773
+      ]
+     },
+     {
+      "route": "104L",
+      "kind": "small",
+      "metres": 60,
+      "at": [
+       -104.94024,
+       39.88043
+      ]
+     },
+     {
+      "route": "8",
+      "kind": "small",
+      "metres": 60,
+      "at": [
+       -104.98699,
+       39.76912
+      ]
+     },
+     {
+      "route": "8",
+      "kind": "small",
+      "metres": 60,
+      "at": [
+       -104.98703,
+       39.76935
+      ]
+     },
+     {
+      "route": "104L",
+      "kind": "small",
+      "metres": 40,
+      "at": [
+       -104.94018,
+       39.88026
+      ]
+     },
+     {
+      "route": "65",
+      "kind": "small",
+      "metres": 20,
+      "at": [
+       -104.91527,
+       39.70749
+      ]
+     },
+     {
+      "route": "93L",
+      "kind": "small",
+      "metres": 20,
+      "at": [
+       -104.98491,
+       39.85456
+      ]
+     }
+    ]
+   },
+   "off": {
+    "count": {},
+    "list": []
+   },
+   "why": {
+    "street": 0.986,
+    "middle": 0.002,
+    "simpler": 0.012,
+    "other": 0
+   },
+   "offsets": {
+    "arc": {
+     "p50": 5.4,
+     "p90": 18.3,
+     "p99": 36.1,
+     "overWidth": 0
+    },
+    "gtfs": {
+     "p50": 5.4,
+     "p90": 18.3,
+     "p99": 35.8,
+     "overWidth": 0
+    }
+   }
+  },
+  {
+   "sheet": 3,
+   "zoom": 14,
+   "metres": {
+    "width": 20.6,
+    "fold": 25.7,
+    "near": 76.3,
+    "small": 180.1
+   },
+   "wrong": [],
+   "missing": {
+    "count": {
+     "graph": 28,
+     "small": 4
+    },
+    "metres": {
+     "graph": 5840,
+     "small": 560
+    },
+    "samples": 243657,
+    "list": [
+     {
+      "route": "19",
+      "kind": "graph",
+      "metres": 360,
+      "at": [
+       -105.0033,
+       39.8064
+      ]
+     },
+     {
+      "route": "31",
+      "kind": "graph",
+      "metres": 280,
+      "at": [
+       -105.0224,
+       39.80529
+      ]
+     },
+     {
+      "route": "1",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "10",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "16",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "20",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.01295,
+       39.73934
+      ]
+     },
+     {
+      "route": "20",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "30",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "1",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -105.01303,
+       39.73933
+      ]
+     },
+     {
+      "route": "10",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -105.01303,
+       39.73933
+      ]
+     },
+     {
+      "route": "153",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -104.88853,
+       39.6021
+      ]
+     },
+     {
+      "route": "169",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -104.88853,
+       39.6021
+      ]
+     },
+     {
+      "route": "204",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -105.28347,
+       40.06241
+      ]
+     },
+     {
+      "route": "23",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -105.01303,
+       39.73933
+      ]
+     },
+     {
+      "route": "66",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -104.88853,
+       39.6021
+      ]
+     },
+     {
+      "route": "AT",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -104.88853,
+       39.6021
+      ]
+     },
+     {
+      "route": "LD1",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -105.10385,
+       40.14953
+      ]
+     },
+     {
+      "route": "SKIP",
+      "kind": "graph",
+      "metres": 240,
+      "at": [
+       -105.28347,
+       40.06241
+      ]
+     },
+     {
+      "route": "AL",
+      "kind": "graph",
+      "metres": 220,
+      "at": [
+       -105.10385,
+       40.14953
+      ]
+     },
+     {
+      "route": "100",
+      "kind": "graph",
+      "metres": 180,
+      "at": [
+       -105.1122,
+       39.79176
+      ]
+     },
+     {
+      "route": "228",
+      "kind": "small",
+      "metres": 180,
+      "at": [
+       -105.12306,
+       39.9314
+      ]
+     },
+     {
+      "route": "CV",
+      "kind": "graph",
+      "metres": 160,
+      "at": [
+       -105.30104,
+       39.53729
+      ]
+     },
+     {
+      "route": "CV",
+      "kind": "small",
+      "metres": 140,
+      "at": [
+       -105.3228,
+       39.503
+      ]
+     },
+     {
+      "route": "120X",
+      "kind": "small",
+      "metres": 120,
+      "at": [
+       -104.98155,
+       39.82925
+      ]
+     },
+     {
+      "route": "93L",
+      "kind": "graph",
+      "metres": 120,
+      "at": [
+       -104.98558,
+       39.85587
+      ]
+     },
+     {
+      "route": "LX2",
+      "kind": "small",
+      "metres": 120,
+      "at": [
+       -104.98155,
+       39.82925
+      ]
+     },
+     {
+      "route": "105",
+      "kind": "graph",
+      "metres": 100,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "35",
+      "kind": "graph",
+      "metres": 100,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "40",
+      "kind": "graph",
+      "metres": 100,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "46",
+      "kind": "graph",
+      "metres": 100,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "65",
+      "kind": "graph",
+      "metres": 100,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "AL",
+      "kind": "graph",
+      "metres": 60,
+      "at": [
+       -104.67078,
+       39.8383
+      ]
+     }
+    ]
+   },
+   "off": {
+    "count": {},
+    "list": []
+   },
+   "why": {
+    "street": 0.952,
+    "middle": 0.035,
+    "simpler": 0.013,
+    "other": 0
+   },
+   "offsets": {
+    "arc": {
+     "p50": 3.6,
+     "p90": 8.5,
+     "p99": 16.8,
+     "overWidth": 0
+    },
+    "gtfs": {
+     "p50": 3.6,
+     "p90": 8.4,
+     "p99": 16.8,
+     "overWidth": 0
+    }
+   }
+  },
+  {
+   "sheet": 4,
+   "zoom": 16,
+   "metres": {
+    "width": 7.4,
+    "fold": 22.1,
+    "near": 59.4,
+    "small": 45
+   },
+   "wrong": [],
+   "missing": {
+    "count": {
+     "graph": 31,
+     "small": 2
+    },
+    "metres": {
+     "graph": 7240,
+     "small": 180
+    },
+    "samples": 243657,
+    "list": [
+     {
+      "route": "19",
+      "kind": "graph",
+      "metres": 400,
+      "at": [
+       -105.0033,
+       39.8064
+      ]
+     },
+     {
+      "route": "31",
+      "kind": "graph",
+      "metres": 340,
+      "at": [
+       -105.02236,
+       39.80499
+      ]
+     },
+     {
+      "route": "1",
+      "kind": "graph",
+      "metres": 300,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "10",
+      "kind": "graph",
+      "metres": 300,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "153",
+      "kind": "graph",
+      "metres": 300,
+      "at": [
+       -104.88851,
+       39.60202
+      ]
+     },
+     {
+      "route": "16",
+      "kind": "graph",
+      "metres": 300,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "169",
+      "kind": "graph",
+      "metres": 300,
+      "at": [
+       -104.88851,
+       39.60202
+      ]
+     },
+     {
+      "route": "20",
+      "kind": "graph",
+      "metres": 300,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "30",
+      "kind": "graph",
+      "metres": 300,
+      "at": [
+       -105.02638,
+       39.74122
+      ]
+     },
+     {
+      "route": "66",
+      "kind": "graph",
+      "metres": 300,
+      "at": [
+       -104.88851,
+       39.60202
+      ]
+     },
+     {
+      "route": "AT",
+      "kind": "graph",
+      "metres": 300,
+      "at": [
+       -104.88851,
+       39.60202
+      ]
+     },
+     {
+      "route": "1",
+      "kind": "graph",
+      "metres": 280,
+      "at": [
+       -105.01303,
+       39.73933
+      ]
+     },
+     {
+      "route": "10",
+      "kind": "graph",
+      "metres": 280,
+      "at": [
+       -105.01303,
+       39.73933
+      ]
+     },
+     {
+      "route": "20",
+      "kind": "graph",
+      "metres": 280,
+      "at": [
+       -105.01303,
+       39.73933
+      ]
+     },
+     {
+      "route": "23",
+      "kind": "graph",
+      "metres": 280,
+      "at": [
+       -105.01303,
+       39.73933
+      ]
+     },
+     {
+      "route": "204",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.28347,
+       40.06241
+      ]
+     },
+     {
+      "route": "AL",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.10385,
+       40.14953
+      ]
+     },
+     {
+      "route": "LD1",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.10385,
+       40.14953
+      ]
+     },
+     {
+      "route": "SKIP",
+      "kind": "graph",
+      "metres": 260,
+      "at": [
+       -105.28347,
+       40.06241
+      ]
+     },
+     {
+      "route": "100",
+      "kind": "graph",
+      "metres": 220,
+      "at": [
+       -105.1122,
+       39.79176
+      ]
+     },
+     {
+      "route": "93L",
+      "kind": "graph",
+      "metres": 200,
+      "at": [
+       -104.98558,
+       39.85587
+      ]
+     },
+     {
+      "route": "CV",
+      "kind": "graph",
+      "metres": 180,
+      "at": [
+       -105.30088,
+       39.5374
+      ]
+     },
+     {
+      "route": "AL",
+      "kind": "graph",
+      "metres": 160,
+      "at": [
+       -104.6704,
+       39.83846
+      ]
+     },
+     {
+      "route": "105",
+      "kind": "graph",
+      "metres": 140,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "35",
+      "kind": "graph",
+      "metres": 140,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "40",
+      "kind": "graph",
+      "metres": 140,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "46",
+      "kind": "graph",
+      "metres": 140,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "65",
+      "kind": "graph",
+      "metres": 140,
+      "at": [
+       -104.91543,
+       39.64896
+      ]
+     },
+     {
+      "route": "RX",
+      "kind": "small",
+      "metres": 120,
+      "at": [
+       -104.98299,
+       39.82214
+      ]
+     },
+     {
+      "route": "JUMP",
+      "kind": "graph",
+      "metres": 80,
+      "at": [
+       -105.19912,
+       40.01376
+      ]
+     },
+     {
+      "route": "116X",
+      "kind": "small",
+      "metres": 60,
+      "at": [
+       -105.1379,
+       39.58119
+      ]
+     },
+     {
+      "route": "92",
+      "kind": "graph",
+      "metres": 60,
+      "at": [
+       -104.98544,
+       39.85557
+      ]
+     },
+     {
+      "route": "100",
+      "kind": "graph",
+      "metres": 40,
+      "at": [
+       -105.11033,
+       39.79245
+      ]
+     }
+    ]
+   },
+   "off": {
+    "count": {},
+    "list": []
+   },
+   "why": {
+    "street": 0.68,
+    "middle": 0.306,
+    "simpler": 0.014,
+    "other": 0
+   },
+   "offsets": {
+    "arc": {
+     "p50": 1.2,
+     "p90": 7.6,
+     "p99": 10.6,
+     "overWidth": 0.1
+    },
+    "gtfs": {
+     "p50": 1.3,
+     "p90": 7.6,
+     "p99": 10.5,
+     "overWidth": 0.1
+    }
+   }
+  }
+ ]
+}

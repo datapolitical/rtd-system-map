@@ -18,6 +18,8 @@ test('the interface is translated, data is not', () => {
   assert.equal(translateString('es', 'Key'), 'Clave');
   assert.equal(translateString('es', 'Network'), 'Red');
   assert.equal(translateString('es', 'Loading…'), 'Cargando…');
+  assert.equal(translateString('es', 'Train'), 'Tren');
+  assert.equal(translateString('es', 'Bus'), 'Autobús');
   assert.equal(translateString('es', 'Union Station'), 'Union Station');
   assert.equal(translateString('es', 'Mountain View Blvd'), 'Mountain View Blvd');
 });
@@ -31,6 +33,7 @@ test('sentences with RTD numbers or names keep the facts', () => {
   assert.equal(translateString('es', 'Stop 12345'), 'Parada 12345');
   assert.equal(translateString('es', 'Bus stop 12345 · Eastbound'), 'Parada de autobús 12345 · Hacia el este');
   assert.equal(translateString('es', 'No departures in the next 3 hours'), 'No hay salidas en las próximas 3 horas');
+  assert.equal(translateString('es', 'The schedule may be out of date: this map’s timetable runs through March 27, 2027. Check RTD’s site for current times.'), 'El horario puede estar desactualizado: el horario de este mapa llega hasta el 27 de marzo de 2027. Consulta los horarios actuales en el sitio de RTD.');
   assert.equal(translateString('es', 'C Line, Union Station to Mineral, Every 15 min'), 'Línea C, Union Station a Mineral, Cada 15 min');
   assert.equal(translateString('es', 'Union Station to Mineral · Every 15 min'), 'Union Station a Mineral · Cada 15 min');
   assert.equal(translateString('es', 'weekdays, 9am to 3pm'), 'Entre semana, 9am a 3pm');
@@ -83,7 +86,24 @@ const UI_KEYS = [
   'The HOP on the City of Boulder’s site',
   'Union Station. Bus stop 33646, Southbound. FreeRide',
   'Route 15 shown, the rest faded. Route. Bus. Route 15',
-  'Last trip tonight: route Free MallRide to Civic Center at 11:55pm',
+  // Go's status line: a place, then a sentence, joined with " · " (#1212)
+  'From here (map centre) · Live positions aren’t loading right now',
+  'Around you · Live positions aren’t loading. Showing the last positions',
+  'Around you · Live positions last updated 5 min ago',
+  'Around you · Loading live positions…',
+  'Around you · You’re offline. Showing the last positions',
+  // Directions links
+  'Directions',
+  // Cards, location and offline notices (#1212)
+  'Bus station', 'My location is off.', 'Whole district',
+  'You’re offline. The map will fill in when you reconnect.',
+  'The map can’t load right now. Retrying…',
+  'Location denied, so this is from the map centre',
+  'Location is off, so this is from the map centre',
+  'Trips end here. Nothing boards at this stop',
+  'Line. Rail. E Line',
+  'No departures in the next 3 hours, next trip at 5:00am',
+  'No departures in the next 3 hours. Next trip 5:00am',
   // Load details
   'Build: c7dce1e (uncommitted)',
 ];
@@ -95,6 +115,7 @@ const LEFT_ENGLISH = [
   'On time', 'uncommitted', 'operated by', 'Other agencies', 'Bright dashes', 'Dashed or dotted',
   'Last trip tonight', 'Many seats available', 'Few seats available', 'Standing room only',
   'Crushed standing room only', 'Not accepting passengers', 'Bus stop',
+  'Live positions', 'Directions', 'offline',
 ];
 
 test('every interface key the map builds has a Spanish entry', () => {
