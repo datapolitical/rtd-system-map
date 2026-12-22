@@ -321,7 +321,10 @@
   @media (prefers-reduced-motion: reduce) { #live-status { transition: none; } }
   /* Said to a screen reader, not shown. */
   .sr, #card .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  #credit { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); font-size: 10px; color: var(--note); padding: 2px 6px; margin-left: -6px; border-radius: 8px; background: var(--ground); }
+  /* The Details button's padding reaches 6 px below its line, so the credit's ground band keeps 6 px
+     under the text and pulls 4 px back over the screen edge: the band covers the button (#1204),
+     while the text and the bottom row above it stay where they were. */
+  #credit { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); font-size: 10px; color: var(--note); padding: 2px 6px 6px; margin: 0 0 -4px -6px; border-radius: 8px; background: var(--ground); }
   #credit a { color: inherit; }
   /* The credit line itself is not a control (#974); its links and the Details button are, and each gets a themed ring at least 3:1 on the footer. */
   #credit a:focus-visible, #credit-details:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 4px; }

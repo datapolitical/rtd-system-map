@@ -1,0 +1,514 @@
+[
+ {
+  "name": "320x568-light-en",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 312,
+   "height": 30
+  },
+  "scroll": {
+   "width": 312,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 530,
+   "right": 320,
+   "bottom": 560,
+   "width": 312,
+   "height": 30
+  },
+  "details": {
+   "left": 181.3,
+   "top": 539,
+   "right": 220,
+   "bottom": 564,
+   "width": 38.8,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "Unofficial. Data: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Details",
+  "lang": "en"
+ },
+ {
+  "name": "320x568-light-es",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 312,
+   "height": 30
+  },
+  "scroll": {
+   "width": 312,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 530,
+   "right": 320,
+   "bottom": 560,
+   "width": 312,
+   "height": 30
+  },
+  "details": {
+   "left": 181.3,
+   "top": 539,
+   "right": 225.4,
+   "bottom": 564,
+   "width": 44.2,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "No oficial. Datos: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Detalles",
+  "lang": "es"
+ },
+ {
+  "name": "320x568-dark-en",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 312,
+   "height": 30
+  },
+  "scroll": {
+   "width": 312,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 530,
+   "right": 320,
+   "bottom": 560,
+   "width": 312,
+   "height": 30
+  },
+  "details": {
+   "left": 181.3,
+   "top": 539,
+   "right": 220,
+   "bottom": 564,
+   "width": 38.8,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "Unofficial. Data: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Details",
+  "lang": "en"
+ },
+ {
+  "name": "320x568-dark-es",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 312,
+   "height": 30
+  },
+  "scroll": {
+   "width": 312,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 530,
+   "right": 320,
+   "bottom": 560,
+   "width": 312,
+   "height": 30
+  },
+  "details": {
+   "left": 181.3,
+   "top": 539,
+   "right": 225.4,
+   "bottom": 564,
+   "width": 44.2,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "No oficial. Datos: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Detalles",
+  "lang": "es"
+ },
+ {
+  "name": "360x740-light-en",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 352,
+   "height": 30
+  },
+  "scroll": {
+   "width": 352,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 702,
+   "right": 360,
+   "bottom": 732,
+   "width": 352,
+   "height": 30
+  },
+  "details": {
+   "left": 120.6,
+   "top": 711,
+   "right": 159.4,
+   "bottom": 736,
+   "width": 38.8,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "Unofficial. Data: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Details",
+  "lang": "en"
+ },
+ {
+  "name": "360x740-light-es",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 352,
+   "height": 30
+  },
+  "scroll": {
+   "width": 352,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 702,
+   "right": 360,
+   "bottom": 732,
+   "width": 352,
+   "height": 30
+  },
+  "details": {
+   "left": 120.6,
+   "top": 711,
+   "right": 164.7,
+   "bottom": 736,
+   "width": 44.2,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "No oficial. Datos: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Detalles",
+  "lang": "es"
+ },
+ {
+  "name": "360x740-dark-en",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 352,
+   "height": 30
+  },
+  "scroll": {
+   "width": 352,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 702,
+   "right": 360,
+   "bottom": 732,
+   "width": 352,
+   "height": 30
+  },
+  "details": {
+   "left": 120.6,
+   "top": 711,
+   "right": 159.4,
+   "bottom": 736,
+   "width": 38.8,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "Unofficial. Data: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Details",
+  "lang": "en"
+ },
+ {
+  "name": "360x740-dark-es",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 352,
+   "height": 30
+  },
+  "scroll": {
+   "width": 352,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 702,
+   "right": 360,
+   "bottom": 732,
+   "width": 352,
+   "height": 30
+  },
+  "details": {
+   "left": 120.6,
+   "top": 711,
+   "right": 164.7,
+   "bottom": 736,
+   "width": 44.2,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "No oficial. Datos: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Detalles",
+  "lang": "es"
+ },
+ {
+  "name": "390x844-light-en",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 382,
+   "height": 30
+  },
+  "scroll": {
+   "width": 382,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 806,
+   "right": 390,
+   "bottom": 836,
+   "width": 382,
+   "height": 30
+  },
+  "details": {
+   "left": 100.6,
+   "top": 815,
+   "right": 139.4,
+   "bottom": 840,
+   "width": 38.8,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "Unofficial. Data: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Details",
+  "lang": "en"
+ },
+ {
+  "name": "390x844-light-es",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 382,
+   "height": 30
+  },
+  "scroll": {
+   "width": 382,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 806,
+   "right": 390,
+   "bottom": 836,
+   "width": 382,
+   "height": 30
+  },
+  "details": {
+   "left": 100.6,
+   "top": 815,
+   "right": 144.8,
+   "bottom": 840,
+   "width": 44.2,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "No oficial. Datos: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Detalles",
+  "lang": "es"
+ },
+ {
+  "name": "390x844-dark-en",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 382,
+   "height": 30
+  },
+  "scroll": {
+   "width": 382,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 806,
+   "right": 390,
+   "bottom": 836,
+   "width": 382,
+   "height": 30
+  },
+  "details": {
+   "left": 100.6,
+   "top": 815,
+   "right": 139.4,
+   "bottom": 840,
+   "width": 38.8,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "Unofficial. Data: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Details",
+  "lang": "en"
+ },
+ {
+  "name": "390x844-dark-es",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 382,
+   "height": 30
+  },
+  "scroll": {
+   "width": 382,
+   "height": 34
+  },
+  "credit": {
+   "left": 8,
+   "top": 806,
+   "right": 390,
+   "bottom": 836,
+   "width": 382,
+   "height": 30
+  },
+  "details": {
+   "left": 100.6,
+   "top": 815,
+   "right": 144.8,
+   "bottom": 840,
+   "width": 44.2,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "No oficial. Datos: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Detalles",
+  "lang": "es"
+ },
+ {
+  "name": "844x390-light-en",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 496,
+   "height": 17
+  },
+  "scroll": {
+   "width": 496,
+   "height": 21
+  },
+  "credit": {
+   "left": 8,
+   "top": 365,
+   "right": 503.6,
+   "bottom": 382,
+   "width": 495.6,
+   "height": 17
+  },
+  "details": {
+   "left": 458.8,
+   "top": 361,
+   "right": 497.6,
+   "bottom": 386,
+   "width": 38.8,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "Unofficial. Data: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Details",
+  "lang": "en"
+ },
+ {
+  "name": "844x390-light-es",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 505,
+   "height": 17
+  },
+  "scroll": {
+   "width": 505,
+   "height": 21
+  },
+  "credit": {
+   "left": 8,
+   "top": 365,
+   "right": 512.6,
+   "bottom": 382,
+   "width": 504.6,
+   "height": 17
+  },
+  "details": {
+   "left": 462.4,
+   "top": 361,
+   "right": 506.6,
+   "bottom": 386,
+   "width": 44.2,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "No oficial. Datos: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Detalles",
+  "lang": "es"
+ },
+ {
+  "name": "844x390-dark-en",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 496,
+   "height": 17
+  },
+  "scroll": {
+   "width": 496,
+   "height": 21
+  },
+  "credit": {
+   "left": 8,
+   "top": 365,
+   "right": 503.6,
+   "bottom": 382,
+   "width": 495.6,
+   "height": 17
+  },
+  "details": {
+   "left": 458.8,
+   "top": 361,
+   "right": 497.6,
+   "bottom": 386,
+   "width": 38.8,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "Unofficial. Data: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Details",
+  "lang": "en"
+ },
+ {
+  "name": "844x390-dark-es",
+  "pass": false,
+  "clipped": true,
+  "client": {
+   "width": 505,
+   "height": 17
+  },
+  "scroll": {
+   "width": 505,
+   "height": 21
+  },
+  "credit": {
+   "left": 8,
+   "top": 365,
+   "right": 512.6,
+   "bottom": 382,
+   "width": 504.6,
+   "height": 17
+  },
+  "details": {
+   "left": 462.4,
+   "top": 361,
+   "right": 506.6,
+   "bottom": 386,
+   "width": 44.2,
+   "height": 25
+  },
+  "rowOverlaps": [],
+  "text": "No oficial. Datos: RTD·OpenStreetMap·OpenFreeMap·City of Boulder HOP (Via Mobility Services)·Detalles",
+  "lang": "es"
+ }
+]
