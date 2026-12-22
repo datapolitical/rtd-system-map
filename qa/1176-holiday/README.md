@@ -48,6 +48,8 @@ Before / after on the real page, Christmas Day, 390x844, light:
 | before (`card-99-20261225-before.png`) | `Not running now, starts 5:28am` |
 | after (`card-99-20261225-after.png`) | `Not running now, starts Monday at 5:28am` |
 
+The same card in dark (`card-99-20261225-dark-after.png`) reads the same and fits.
+
 Tests: `test/live-now.test.mjs` gains "an idle route names the day of its next
 trip, not just a clock time (#1176)" and the holiday test now asserts the day.
 Without the `live-now.js` change three tests fail; with it all 16 pass.
