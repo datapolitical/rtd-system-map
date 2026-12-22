@@ -1,0 +1,38 @@
+[
+  {
+    "zoom": 8.75,
+    "transit": 2754,
+    "hasSheridanPlace": false,
+    "places": [
+      "Lakewood"
+    ],
+    "stations": [],
+    "file": "qa/sheridan-city-name/sheridan-z8.75-light.png"
+  },
+  {
+    "zoom": 10,
+    "transit": 2321,
+    "hasSheridanPlace": false,
+    "places": [
+      "Highlands Ranch"
+    ],
+    "stations": [],
+    "file": "qa/sheridan-city-name/sheridan-z10-light.png"
+  },
+  {
+    "zoom": 11,
+    "transit": 1034,
+    "hasSheridanPlace": false,
+    "places": [],
+    "stations": [],
+    "file": "qa/sheridan-city-name/sheridan-z11-light.png"
+  },
+  {
+    "zoom": 12,
+    "transit": 149,
+    "hasSheridanPlace": false,
+    "places": [],
+    "stations": [],
+    "file": "qa/sheridan-city-name/sheridan-z12-light.png"
+  }
+]
