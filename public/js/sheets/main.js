@@ -1116,7 +1116,28 @@ function namesOffChrome() {
   enqueueSettle(flushNameChrome);
 }
 map.on('moveend', namesOffChrome);
+map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
+/** Apply the held states at once on the move's own end, so the first frame after a pan
+ * never shows a name under a control (#1152). The settling pass that follows asks again
+ * in idle time and corrects anything the tiles brought in since. One source query is
+ * 6-7 ms at a dense phone view: well under a long task, while the idle steps can take
+ * long enough for a covered name to show. */
+function holdNamesNow() {
+  if (!map.isStyleLoaded() || map.isMoving() || !map.areTilesLoaded()) return;
+  const box = map.getContainer().getBoundingClientRect();
+  const rects = controlRects(chromeElements(), box);
+  for (const id of new Set([activeDrawing().id, ...handoff.needed()])) {
+    const drawing = DRAWINGS.find((d) => d.id === id);
+    if (!drawing || !map.getLayer(`name-${drawing.id}`)) continue;
+    const names = namesOf(drawing);
+    nameRead.set(id, { view: settleView, epoch: settleEpoch, names });
+    holdNamesFor(drawing, names, rects, box);
+  }
+  flushNameChrome();
+}
+map.on('moveend', holdNamesNow);
+map.on('idle', holdNamesNow);
 // Route numbers and rail letters allow overlap (style.js), so the unseen keepout marks cannot
 // hold them back and a control can cover them whole (#1137). They read a held state on the
 // feature id the build gives every feature (fid): each control's box is asked which of these
