@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { initialFaultState, recordReport, validateReport } from '../live/src/faults.mjs';
-import { browserFamily, createReporter, faultsOff, isTransitGap, watchMap, watchTiles } from '../public/js/sheets/faults.js';
+import { faultAlert, initialFaultState, recordReport, validateReport } from '../live/src/faults.mjs';
+import { OFF_FLAG, browserFamily, createReporter, faultsOff, isTransitGap, requestKind, watchMap, watchTiles } from '../public/js/sheets/faults.js';
 
 const good = (over = {}) => ({
   kind: 'js-error', zoom: 12.3456, centre: [-104.98765, 39.73924], drawing: '2', tiles: { loaded: 10, pending: 2 },
@@ -188,4 +188,40 @@ test('browser family and the off switch', () => {
   assert.equal(browserFamily(''), 'other');
   assert.equal(faultsOff('?faults=off'), true);
   assert.equal(faultsOff('?theme=dark'), false);
+});
+
+test('the checks’ pre-load flag turns reporting off without changing the address', () => {
+  // qa/lib/faults.mjs sets window[OFF_FLAG] in an init script; the page reads
+  // it by default. The address keeps selecting what the check measures.
+  assert.equal(faultsOff('?theme=dark', true), true);
+  assert.equal(faultsOff('', true), true);
+  assert.equal(faultsOff('?faults=off', false), true);
+  assert.equal(faultsOff('?theme=dark', false), false);
+});
+
+test('a fetch is named by what it is: tile, data file or other', () => {
+  assert.equal(requestKind('https://x/tiles/sheet-2/12/853/1553.pbf'), 'tile');
+  assert.equal(requestKind('https://x/tiles/sheet-2.pmtiles'), 'tile');
+  assert.equal(requestKind('https://x/data/departures/index.json'), 'data');
+  // No server address is named here: the base is a placeholder, the path is what counts.
+  assert.equal(requestKind('https://map.invalid/deploy-manifest.json'), 'data');
+  assert.equal(requestKind('https://x/live/stream'), 'other');
+});
+
+test('a failed data file reports data-failed with the file; a failed tile stays tile-failed', async () => {
+  const reports = [];
+  const reporter = { report: (kind, extra) => reports.push({ kind, ...extra }) };
+  const failing = watchTiles(reporter, { now: () => 0, fetchImpl: async (url) => { throw new TypeError(`blocked ${url}`); } });
+  await assert.rejects(failing('https://x/data/departures/index.json?v=2'), /blocked/);
+  await assert.rejects(failing('https://x/tiles/sheet-2/12/853/1553.pbf'), /blocked/);
+  assert.deepEqual(reports.map((r) => r.kind), ['data-failed', 'tile-failed']);
+  assert.equal(reports[0].detail, 'data/departures/index.json', 'the file is named, without its query');
+});
+
+test('the alert text names the failed file', () => {
+  const report = validateReport(good({ kind: 'data-failed', detail: 'data/departures/index.json' }));
+  const alert = faultAlert(report, 8);
+  assert.match(alert.message, /Latest: data-failed \(data\/departures\/index\.json\) at zoom 12\.35/);
+  const plain = faultAlert(validateReport(good({ kind: 'stall', detail: null })), 1);
+  assert.match(plain.message, /Latest: stall at zoom/);
 });

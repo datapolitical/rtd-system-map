@@ -698,6 +698,10 @@ Base: `https://services5.arcgis.com/1fZoXlzLW6FCIUcE/arcgis/rest/services/`
 Where RTD's web map applies a filter to a layer, the build reads and applies
 that filter instead of copying it into our code.
 
+The stops layer is not complete: a stop the timetable calls at that it leaves
+out is added from GTFS, at the feed's position, with the drawn lines that call
+there (#1203, `qa/1203-missing-stops/REPORT.md`).
+
 The boundary layer RTD's map shows is a mask: a large rectangle with the
 district cut out of it. ArcGIS's GeoJSON output lists that cut-out as a
 separate polygon, so the build rebuilds polygon nesting from the geometry
@@ -832,7 +836,9 @@ service. The peak rows are RTD's own periods, 6 to 9am and 3 to 6pm, and the
 evening row is 7 to 10pm (`WINDOWS` in `scripts/lib/gtfs.mjs`; #22). Each is
 measured as midday is (the typical gap, the bunching rule, the less frequent
 direction), at the stop with the most departures in that window, since a
-route's rush-hour trips may not pass its busiest midday stop. Rush-hour
+route's rush-hour trips may not pass its busiest midday stop; where several
+stops tie for busiest, the least frequent of them sets the figure, so the
+stated frequency holds at every one (#1210). Rush-hour
 service often runs one way only, in to the city in the morning and out in
 the afternoon. Where only one direction comes twice or more in a window, the
 row gives that direction's frequency and says "one direction"; a window with
@@ -948,6 +954,15 @@ predictions. It is headed "Next departures, scheduled" and redrawn each
 half minute, so a bus that has left drops off. Stops in RTD's stops layer
 that its timetable does not carry (64 in November 2026) say "RTD's
 timetable lists no trips here".
+
+When the timetable at a stop has ended (#1198), the card says so instead of
+reading as a quiet hour: "The schedule may be out of date: this map's
+timetable runs through <date>. Check RTD's site for current times." The date
+is the latest service end among the card's own lines' services, so another
+feed running later (the City of Boulder HOP beside RTD's) does not hide it.
+Before 3 a.m. the service day in progress is yesterday's, so its last trips
+still show. A date before the feed starts keeps the plain "doesn't cover
+today" line.
 
 The panel is its own code and reads nothing of the sheets; the sheets' page
 only says which stop or station a card is for (`leaves` and
@@ -1435,18 +1450,25 @@ page was.
 
 The continuous map watches itself while it moves and posts at most one
 report per kind per page load (`public/js/sheets/faults.js`, beside the
-map in `main.js`; `?faults=off` in the address turns it off entirely, and
-the map is then exactly as it was). The kinds are `transit-gap` (the
+map in `main.js`; `?faults=off` in the address, or the `__rtdFaultsOff`
+flag set before the page loads, turns it off entirely, and the map is then
+exactly as it was). Scripted checks that open the live or preview site set
+that flag through `qa/lib/faults.mjs`, so a test browser's failed request
+never pages Chris (#1183); checks of fault reporting itself keep it on
+against the local stub. The kinds are `transit-gap` (the
 #304 rule: base map drawn, no `rail-*`/`bus-*` transit, sampled on render
 frames while the camera moves, sustained over 3 frames), `tile-failed` and `tile-slow` (a tile
-request that fails or takes over 3 s), `js-error` (a JavaScript error or
+request that fails or takes over 3 s), `data-failed` (a data file's request
+fails: the report names the file, such as `data/departures/index.json`),
+`js-error` (a JavaScript error or
 unhandled rejection; only the error's name is sent), and `stall` (the
 camera moved but no frame arrived for 5 s). A report carries only: the
 kind, zoom, centre (rounded to 3 decimals), the drawing, tiles loaded
 and pending, theme, viewport size, the browser family (Chrome, Safari,
 Firefox, Edge, Samsung, Opera or other — never the full user agent), the
-build commit from `/deploy-manifest.json`, and for tile kinds a short
-detail (the tile's last path parts) and duration. No personal data, no
+build commit from `/deploy-manifest.json`, and for tile and data kinds a short
+detail (the file's last path parts) and duration; the alert text names that
+file. No personal data, no
 IP address (the collector buckets its rate limit by a hash of the
 address and never stores it), no cookies, no message text.
 
@@ -2528,7 +2550,10 @@ counts as crowding it; where neither side is clear, the list is set in its
 shorter form in one row if that fits, else the street is not labelled on
 that sheet and a tap gives the list. A list that leaves out routes the same
 stretch carries ends in `+N`, so it never reads as the street's whole list;
-a tap still gives the full list. Below zoom 12 there are no such
+a tap still gives the full list. A street carrying more than six routes is
+lettered in pieces along it (#1100): each piece names up to six of them in
+full, and the pieces together name every route the street carries, so no
+block becomes a wall of digits and no route is left unnamed. Below zoom 12 there are no such
 layers, the lines' weight says how often a bus comes, and a tap on a line
 says which route it
 is and where it goes. The list is tied to one street, not to one line
@@ -3327,7 +3352,10 @@ How it is built:
   closed shape. Where two ways between the same corners enclose a strip
   under six pixels wide, the quietest side is not drawn and the sides drawn
   beside it carry its routes: a route that leaves a street and rejoins it a
-  block later is no longer a notch. A short side that only crosses the strip
+  block later is no longer a notch. A route is carried only where its own
+  RTD line runs beside the kept side too: one that came onto the strip from
+  an earlier merge and never runs there is not carried on (#1213). A short
+  side that only crosses the strip
   runs beside none, so its routes go on from its corners and are never drawn
   round the strip. A short stretch takes the weight of the busier longer
   street it runs into, not merely the longer one.
@@ -3784,6 +3812,11 @@ describes.
 ### Route panel wording
 
 The headline is the midday figure with "weekdays, 9am to 3pm" beside it.
+Where there is no midday interval, it comes from the periods the route
+actually runs in, at the least frequent of them ("Every 10 min at rush
+hours", "Every 12 min in the morning peak"), and a route with no interval
+anywhere gives its trip count rather than "A few trips a day": the headline
+never understates a route that runs often in one period (#1210).
 Under it are Weekdays, Saturday and Sunday rows. First and last trip go on a
 separate line, never beside the midday figure: the old popup read "Every 10
 min midday on weekdays, 3:12am to 1:19am", which looked like a span of
@@ -3801,6 +3834,12 @@ come from the build, never from the page. The rows are for the whole route:
 the stretch note and "here" are not on the sheets, since which stretch is
 under the finger is the drawing's to say. Data built before a row existed
 leaves that row out.
+
+When the feed's last date is past (#1198), the card says the schedule may be
+out of date, with the date it runs to (`meta.json`'s feed end), under its
+hint and above the fold: the frequency rows would otherwise read as current.
+The comparison uses the device's date, since the route panel knows no time
+zone.
 
 The panel's words are their own code (`public/js/panel/route.js`): it takes
 a route's directory entry and returns the rows, with no page and nothing of
@@ -3845,11 +3884,13 @@ centre, open station and picked route, such as
 `#16/39.75360/-105.00067/station/89`. The station is named by RTD's id,
 not its name, which can change; a route picked on an open station card
 follows it (`…/station/89/bus/15`). The page rewrites it in place when
-movement ends, a card opens or closes, or a route is picked. Opening it
-restores the same view and the optional station or route card, without
-moving the view. Closing the card clears it. A plain visit keeps its plain
-address until the view changes. An id the build does not know says so on a
-card, naming it.
+movement ends, a card opens or closes, or a route is picked. What the rider
+opens over the map (a card, the search results, the Key, Go or Live) is one
+history entry, so Back closes it and keeps the view; with nothing open, Back
+leaves the page as before (#1139). Opening it restores the same view and the
+optional station or route card, without moving the view. Closing the card
+clears it. A plain visit keeps its plain address until the view changes. An
+id the build does not know says so on a card, naming it.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider

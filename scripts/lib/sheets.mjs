@@ -12,7 +12,8 @@ import { sideLines } from './pairs.mjs';
 import { commonNames } from './common-names.mjs';
 import { ANCHORS } from './labels.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT, AIRPORT_PLANE } from '../../public/js/sheets/style.js';
+import { DARK_INK, DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT, AIRPORT_PLANE } from '../../public/js/sheets/style.js';
+import { contrast } from '../../public/js/color.js';
 import { routeLine } from './routeline.mjs';
 import { stopBearing } from './stops.mjs';
 import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
@@ -332,13 +333,18 @@ export const SIZES = {
   // Bus streets closer together than this can't be told apart: they are drawn as one.
   busMerge: { 0: 4, 1: 4, 2: 7, 3: 7, 4: 24 },
   // Along one street, the blocks that carry its label are at least this far apart.
-  busLabelEvery: { 0: 150, 1: 150, 2: 170, 3: 240, 4: 320 },
+  busLabelEvery: { 0: 150, 1: 150, 2: 170, 3: 160, 4: 160 },
   busLabelSize: { 0: 8.5, 1: 8.5, 2: 8.5, 3: 10, 4: 11.5 },
   // Clear air at each end of a labelled block: the figures' halo and a little more, so they stop short of the cross streets.
   busLabelAir: 4,
   // A list this close along one street to another list is read with it: if it leaves out routes
   // that one names, it says `+N` rather than read as the street's whole list.
   busLabelNear: 40,
+  // The clear screen space between two different route lists, and between a list and a station
+  // name (the measured minimum on the live map before #1100's split, and none may overlap).
+  // Seven past 17, because the page's own text is measured a little wider than the box check
+  // here sees it (a street name may lead a list, and the figures sit off the line).
+  busLabelGap: 24,
   // A list too long for its stretch in one row is stacked in two, this far apart (in ems).
   busRowHeight: 1.15,
   // A bus station's hall is drawn where it is at least this wide; a street that ends this near its wall ends on it.
@@ -2670,7 +2676,9 @@ export function unslivered(streets, most, slim, snap, fold = Infinity, guides = 
         return gaps.some((g) => g > coverReach);
       };
 
-      const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x))])];
+      // A guided route with no covered stretch on this street never ran beside it: it is
+      // not carried (a chain of merges must not walk it onto another route's street).
+      const pooled = [...new Set([...own, ...routesOf(dropped).filter((x) => !own.includes(x) && (!guides?.has(x) || cover.get(x)?.length))])];
       const partial = [...cover.entries()].filter(([, runs]) => meetsEndOnly(runs));
       if (!partial.length) {
         r.o.st = { ...r.o.st, routes: pooled.join(' '), n: Math.max(r.o.st.n ?? 0, pooled.length), cls };
@@ -3208,10 +3216,9 @@ function wrapped(name, compact = false) {
   return `${text.slice(0, at)}\n${text.slice(at + 1)}`;
 }
 
-/** Dark or white lettering, whichever reads on this colour. */
+/** Dark or white lettering, whichever reads on this colour (the renderer's rule, style.js inkOn). */
 export function inkOn(color) {
-  const [r, g, b] = [1, 3, 5].map((at) => parseInt(String(color).slice(at, at + 2), 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#10151d' : '#ffffff';
+  return contrast(color, DARK_INK) >= contrast(color, '#ffffff') ? DARK_INK : '#ffffff';
 }
 
 // --- Bus streets ---------------------------------------------------------------
@@ -4560,6 +4567,36 @@ export function through(streets) {
  * keyed the same way `labelRuns` keys its run (`inOrder` of its words), so a copy matches. */
 const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[\s,]+/).filter(Boolean)).join(' ');
 
+// A label's box as the page draws it, for the route-list gap and station-name checks below
+// (the same geometry qa/1100-count.mjs measures: a box `w` by `h` turned `angle` radians).
+const labelCorners = ({ x, y, w, h, angle }) => {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]
+    .map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]);
+};
+const boxAxis = (pts, [ax, ay]) => pts.map(([x, y]) => x * ax + y * ay);
+const boxesTouch = (a, b) => {
+  const [ca, cb] = [labelCorners(a), labelCorners(b)];
+  for (const pts of [ca, cb]) {
+    for (let i = 0; i < 4; i++) {
+      const [p, q] = [pts[i], pts[(i + 1) % 4]];
+      const ax = [-(q[1] - p[1]), q[0] - p[0]];
+      const [a0, a1] = [Math.min(...boxAxis(ca, ax)), Math.max(...boxAxis(ca, ax))];
+      const [b0, b1] = [Math.min(...boxAxis(cb, ax)), Math.max(...boxAxis(cb, ax))];
+      if (a1 <= b0 + 1e-9 || b1 <= a0 + 1e-9) return false;
+    }
+  }
+  return true;
+};
+const boxSpan = (box) => {
+  const cs = labelCorners(box), xs = cs.map((p) => p[0]), ys = cs.map((p) => p[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+};
+const boxesGap = (a, b) => {
+  const [A, B] = [boxSpan(a), boxSpan(b)];
+  return Math.hypot(Math.max(B[0] - A[2], 0, A[0] - B[2]), Math.max(B[1] - A[3], 0, A[1] - B[3]));
+};
+
 /**
  * Where streets carry their label, each a stretch of street for the label to run along. A
  * label is the street's whole list of routes, never part of one. Pieces that carry straight on
@@ -4576,8 +4613,32 @@ const priorKey = (text) => inOrder(String(text).replace(/\u00a0/g, ' ').split(/[
  * labels within `apart` pixels of it (route lists: the same numbers do not repeat block after
  * block); labels are weighed as they are set, so the first to claim a number keeps it.
  */
-export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, expand = null, clear = () => true, repeats = null, prior = null } = {}) {
+export function labelRuns(streets, every, width = () => 0, ok = () => true, { slide = false, shorter = null, expand = null, clear = () => true, repeats = null, prior = null, gap = 0, measure = null, avoid = null } = {}) {
   const out = [];
+  // Every route list set, with its screen box, so no two different lists sit nearer than
+  // `gap` and no list lands on a station name (the page draws these labels at their places).
+  // The set boxes in a screen grid, so a list is checked against the few near it, not all of them.
+  const CELL = 96;
+  const cellsOf = (box, pad = 0) => {
+    const [x0, y0, x1, y1] = boxSpan(box);
+    const out = [];
+    for (let gx = Math.floor((x0 - pad) / CELL); gx <= Math.floor((x1 + pad) / CELL); gx++)
+      for (let gy = Math.floor((y0 - pad) / CELL); gy <= Math.floor((y1 + pad) / CELL); gy++) out.push(`${gx},${gy}`);
+    return out;
+  };
+  const placedGrid = new Map();
+  const keepPlaced = (box, list) => {
+    const o = { box, list };
+    for (const k of cellsOf(box)) placedGrid.set(k, [...(placedGrid.get(k) ?? []), o]);
+  };
+  const nearPlaced = (box, pad) => {
+    const seen = new Set();
+    for (const k of cellsOf(box, pad)) for (const o of placedGrid.get(k) ?? []) seen.add(o);
+    return seen;
+  };
+  // A route list reads at a glance up to this many numbers; a street carrying more is
+  // lettered in pieces along it (place, below) instead of one wall of digits.
+  const MAX_LIST = 6;
   const named = [];
   const list = (st) => inOrder(String(st.routes).split(' ')).join(' ');
   for (const { chain, paths } of through(streets)) {
@@ -4597,16 +4658,33 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     const glyphs = [];
     const place = (run, { coverage = false, covered = null } = {}) => {
       const top = run.of.reduce((a, b) => (CLASS_ORDER.indexOf(b.cls) > CLASS_ORDER.indexOf(a.cls) ? b : a));
-      const label = { ...top, routes: run.list };
-      // In one row where the run holds the list that way; in two, stacked, where it holds only that.
-      const rows = [1, 2].find((r) => run.len >= width(label, r));
-      if (!rows) return;
-      const need = width(label, rows);
-      const count = Math.max(1, Math.floor(run.len / every));
-      // A little slack past the figures, so the page's own measure of them still fits.
-      const span = Math.min(run.len, need * 1.15);
-      for (let c = 0; c < count; c++) {
-        const want = (run.len * (c + 0.5)) / count;
+      // One street's list is split into pieces that each read at a glance (no list over
+      // MAX_LIST numbers); the copies along the run take the pieces in turn, so every
+      // route the street carries is still named, and none is left out of the wall.
+      const whole = run.list.split(' ').filter(Boolean);
+      // A piece must fit the run it is set on: when six numbers do not, the street is cut
+      // into shorter pieces, down to what its room holds (never a size picked by hand).
+      let each = MAX_LIST;
+      if (whole.length > MAX_LIST) while (each > 1) {
+        const probe = { ...top, routes: whole.slice(0, each).join(' ') };
+        if ([1, 2].some((r) => run.len >= width(probe, r))) break;
+        each--;
+      }
+      const pieces = whole.length > each ? Array.from({ length: Math.ceil(whole.length / each) }, (_, i) => whole.slice(i * each, (i + 1) * each)) : [whole];
+      const runKey = {};
+      const split = pieces.length > 1;
+      const placedRoutes = new Set();
+      // In one row where the run holds the list that way; in two, stacked, where it holds it too.
+      const rowsFor = (list) => [1, 2].filter((r) => run.len >= width({ ...top, routes: list }, r));
+      // One try at setting `list` in `rows` rows, as near `want` along the run as it fits.
+      // True once it is set; every later try keeps off it (set, placed, glyphs below).
+      const attempt = (list, rows, want, most = Infinity) => {
+        const label = { ...top, routes: list };
+        const need = width(label, rows);
+        // A little slack past the figures, so the page's own measure of them still fits.
+        const span = Math.min(run.len, need * 1.15);
+        let why = null;
+        const was = out.length;
         const blocks = run.pieces.filter((q) => q.len >= span).sort((a, b) => Math.abs(a.from + a.len / 2 - want) - Math.abs(b.from + b.len / 2 - want));
         const [lo, hi] = blocks.length ? [blocks[0].from, blocks[0].from + blocks[0].len] : [0, run.len];
         const first = Math.min(hi - span / 2, Math.max(lo + span / 2, want));
@@ -4618,7 +4696,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
         let snap = null;
         if (prior) {
           let best = null;
-          for (const a of prior.get(priorKey(run.list)) ?? []) {
+          for (const a of prior.get(priorKey(list)) ?? []) {
             const near = nearest(run.path, a);
             if (near.d > 2) continue;
             const d = Math.abs(near.along - first);
@@ -4632,10 +4710,13 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
         // Where it may go: its place, then (sliding) every few pixels of each block that holds it,
         // nearest first, then anywhere along the run.
         const tries = snap == null ? [first] : [snap, first];
-        if (slide) {
-          const along = (from, to) => { const xs = []; for (let x = from; x <= to + 1e-6; x += SIZES.labelSlide) xs.push(x); return xs; };
+        if (slide || split) {
+          const along = (from, to) => { const xs = []; for (let x = from; x <= to + 1e-6; x += SIZES.labelSlide) xs.push(x); if (xs.at(-1) < to - 1e-6) xs.push(to); return xs; };
           const near = (xs) => xs.sort((x, y) => Math.abs(x - want) - Math.abs(y - want));
           tries.push(...near(blocks.flatMap((q) => along(q.from + span / 2, q.from + q.len - span / 2))), ...near(along(span / 2, run.len - span / 2)));
+          // A retry after the main pass keeps only the positions nearest where it wants to be:
+          // the whole run is thousands of tries and a short leftover gains little from the far ones.
+          if (tries.length > most) tries.length = most;
         }
         for (const mid of tries) {
           const at = run.at + mid;
@@ -4649,31 +4730,74 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
               if (q.from < mid + span / 2 && q.from + q.len > mid - span / 2) String(run.of[k]?.routes ?? '').split(/[ ,]+/).forEach((r) => seen.add(r));
             });
             if (String(covered ?? run.list).split(' ').some((r) => !seen.has(r))) continue;
-          } else if (set.some((o) => Math.abs(o - at) < every)) continue;
+          } else {
+            const blocker = set.find((o) => (o.runKey === runKey
+              // Pieces of one street may sit closer than a repeat: their boxes must not touch,
+              // and at least `gap` apart where the caller measures them.
+              ? Math.abs(o.at - at) < (o.need + need) / 2 + gap
+              : Math.abs(o.at - at) < every));
+            if (blocker) { why = `clash:${blocker.list}`; continue; }
+          }
           let path = partOf(run.path, mid - span / 2, mid + span / 2);
-          if (path.length < 2) continue;
+          if (path.length < 2) { why ??= 'short-path'; continue; }
           // Read left to right; a stretch straight up the sheet, bottom to top.
           const [a, b] = [path[0], path.at(-1)];
           if (a[0] > b[0] + 1e-6 || (Math.abs(a[0] - b[0]) <= 1e-6 && a[1] < b[1])) path = [...path].reverse();
           // Stacked rows are set straight, so they go only where the street is.
-          if (rows > 1 && path.some((q) => toSegment(q, path[0], path.at(-1)).d > 2)) continue;
-          if (!ok(path, rows, run)) continue;
-          if (coverage && !clear(path, rows)) continue;
+          if (rows > 1 && path.some((q) => toSegment(q, path[0], path.at(-1)).d > 2)) { why ??= 'bend'; continue; }
+          if (!ok(path, rows, run)) { why ??= 'street'; continue; }
+          if (coverage && !clear(path, rows)) { why ??= 'coverage-clear'; continue; }
+          // Measured on screen where the page will draw it: a list keeps off every station
+          // name and `gap` from every different list, whatever street each is on.
+          let box = null;
+          if (measure) {
+            box = measure(path, rows, list, need);
+            if (avoid?.some((a) => boxesTouch(box, a))) { why ??= 'name'; continue; }
+            if (gap > 0) {
+              const hit = [...nearPlaced(box, gap)].find((o) => (o.list === list ? boxesTouch(box, o.box) : boxesTouch(box, o.box) || boxesGap(box, o.box) < gap));
+              if (hit) { why ??= `box:${hit.list}`; continue; }
+            }
+          }
           // The same numbers do not repeat within sight of each other: where every route
           // this list names is already named by a label nearby, it is left off (repeats).
           if (repeats) {
             const here = pointAlong(run.path, mid);
-            const tokens = run.list.split(' ').filter(Boolean);
+            const tokens = list.split(' ').filter(Boolean);
             const near = new Set();
             for (const o of named) if (dist(o.at, here) <= repeats.apart) for (const t of o.tokens) near.add(t);
-            if (tokens.length && tokens.filter((t) => near.has(t)).length / tokens.length >= (repeats.share ?? 1)) continue;
+            if (tokens.length && tokens.filter((t) => near.has(t)).length / tokens.length >= (repeats.share ?? 1)) { why ??= 'repeat'; continue; }
             named.push({ at: here, tokens });
           }
-          set.push(at);
+          set.push({ at, span, need, list, runKey });
+          if (box) keepPlaced(box, list);
           glyphs.push([at - span / 2, at + span / 2]);
-          out.push({ path, rows, routes: run.list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), run: { path: run.path, pieces: run.pieces, mid } });
-          break;
+          out.push({ path, rows, routes: list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), ...(split ? { full: whole.length } : {}), run: { path: run.path, pieces: run.pieces, mid } });
+          return true;
         }
+        if (out.length === was && split && process.env.PLACEMENT_LOG) { const pt = pointAlong(run.path, first); console.error(`BLOCKED\t${list}\t${Math.round(pt[0])},${Math.round(pt[1])}\t${why ?? 'none'}`); }
+        return false;
+      };
+      const count = Math.max(pieces.length, Math.floor(run.len / every));
+      for (let c = 0; c < count; c++) {
+        const piece = pieces[c % pieces.length];
+        const list = piece.join(' ');
+        const want = (run.len * (c + 0.5)) / count;
+        if (rowsFor(list).some((rows) => attempt(list, rows, want))) for (const t of piece) placedRoutes.add(t);
+      }
+      // Whatever of the run's routes no piece named (a blocked piece, or a run too short for
+      // all of them) is tried again in shorter pieces, down to one number: a route is left
+      // nameless only where nothing fits it anywhere on its street.
+      let left = split ? whole.filter((r) => !placedRoutes.has(r)) : [];
+      // A few short retries only: enough to pick up a blocked piece's routes beside the ones
+      // that placed, without sliding the whole run once per route of a long list.
+      for (let round = 0; left.length && round < 8; round++) {
+        let took = 0;
+        for (let take = Math.min(MAX_LIST, left.length); take >= 1 && !took; take--) {
+          const list = left.slice(0, take).join(' ');
+          if (rowsFor(list).some((rows) => attempt(list, rows, run.len / 2, 240))) took = take;
+        }
+        if (took) { for (const t of left.slice(0, took)) placedRoutes.add(t); left = left.slice(took); }
+        else left = left.slice(1);
       }
     };
     // A list that can't be set anywhere on its run may still be set in a shorter form (`shorter`).
@@ -4683,7 +4807,16 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       const short = out.length === before && shorter ? shorter(run.list) : run.list;
       if (short !== run.list) place({ ...run, list: short });
     };
-    for (const run of [...runs].sort((a, b) => b.len - a.len)) setRun(run);
+    // A street's split pieces claim their places first, the one naming the most routes ahead
+    // of the rest: a short piece of a long list must not give way to a one-route run that can
+    // slide elsewhere (#1100). Everything else keeps the longest-first order (#321).
+    const routesIn = (r) => r.list.split(' ').filter(Boolean).length;
+    const priority = (a, b) => {
+      const [ap, bp] = [routesIn(a) > MAX_LIST, routesIn(b) > MAX_LIST];
+      if (ap !== bp) return ap ? -1 : 1;
+      return ap ? routesIn(b) - routesIn(a) || b.len - a.len : b.len - a.len;
+    };
+    for (const run of [...runs].sort(priority)) setRun(run);
     // Where routes join and leave a street block by block (downtown's one-way pairs), no run of
     // one list may hold it. There a label runs on across runs and lists every route on the
     // stretch it is lettered along, grown from the longest unlabelled run a run at a time,
@@ -4721,7 +4854,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       return false;
     };
     for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
-      if (set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
+      if (set.some((o) => Math.abs(o.at - (seed.at + seed.len / 2)) < every)) continue;
       grownPlace(seed);
     }
     // A run no label sits on, whose place is within `every` of a neighbour's, is
@@ -4730,7 +4863,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     // coverage (place, above), only after every spaced label is placed.
     for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
       if (glyphs.some(([a, b]) => a < seed.at + seed.len && seed.at < b)) continue;
-      if (!set.some((o) => Math.abs(o - (seed.at + seed.len / 2)) < every)) continue;
+      if (!set.some((o) => Math.abs(o.at - (seed.at + seed.len / 2)) < every)) continue;
       grownPlace(seed, { coverage: true });
     }
   }
@@ -4749,7 +4882,9 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       if (dist(at, middle(o)) > SIZES.busLabelNear) continue;
       for (const r of other) if (!own.has(r)) more.add(r);
     }
-    if (more.size) q.omitted = more.size;
+    // A piece of a split list is complete for its own subset: it does not count the
+    // rest, because the pieces together carry the street's whole list (#1100).
+    if (!q.full && more.size) q.omitted = more.size;
   }
   return out;
 }
@@ -6063,10 +6198,25 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     const pts = beside(path, rows).filter((_, i) => i % 5 >= 1);
     return stationNames.every((n) => !pts.some((p) => p[0] > n.box[0] && p[0] < n.box[2] && p[1] > n.box[1] && p[1] < n.box[3]));
   };
+  // Every station name as the page measures it: the text box and the chips beside it (the
+  // same reach `bx` writes for the plan and qa/1100-count.mjs checks). A route list keeps off it.
+  const nameChip = SIZES.nameLetter[sheet.id] + SIZES.nameLetterRim;
+  const nameBoxes = stationNames.filter((n) => !n.railAlt.length).map((n) => {
+    const boxes = [n.box, ...n.letters.map((b) => [b.at[0] - nameChip, b.at[1] - nameChip, b.at[0] + nameChip, b.at[1] + nameChip])];
+    const [x0, y0, x1, y1] = [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
+    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, angle: 0 };
+  });
+  // A route list's screen box where it is set: one row along the street's chord, two stacked
+  // centred on its stretch and turned as the street runs (style.js, bus-number / bus-stack).
+  const measure = (path, rows, text, need) => {
+    const [a, b] = [path[0], path.at(-1)];
+    const [x, y] = rows > 1 ? pointAlong(path, length(path) / 2) : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    return { x, y, w: need, h: rows * size * 1.15, angle: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+  };
   // The wider drawing's anchors for route lists and street names (#331), so a shared copy
   // keeps its place across the band edge. Null on the widest drawing, which has none.
   const listPrior = wider ? listPriors(wider, sheet.zoom) : null;
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows, own) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path) && !crossesStreet(path, rows, own), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows, own) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path) && !crossesStreet(path, rows, own), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior, gap: SIZES.busLabelGap, measure, avoid: nameBoxes })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);

@@ -4,6 +4,7 @@
 // Run: node qa/scorecard-1218/capture.mjs [--only id,id] [--base URL]
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 
 const BASE = process.env.RTD_SITE_URL || 'https://map.chrisfnicholson.com/';
 const OUT = new URL('./', import.meta.url);
@@ -34,6 +35,7 @@ for (const theme of THEMES) {
   for (const v of views) {
     const context = await browser.newContext({ ...phone, colorScheme: theme });
     const page = await context.newPage();
+    await quietFaults(page);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route(/^https:\/\/static\.cloudflareinsights\.com\//, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));

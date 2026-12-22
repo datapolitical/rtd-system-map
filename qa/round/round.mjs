@@ -43,6 +43,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { evidenceProblem } from './verdict.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -215,6 +216,7 @@ async function capturePlaces(findings, dir) {
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'light', serviceWorkers: 'block' });
     const page = await context.newPage();
+    await quietFaults(page);
     await page.goto(`${SITE}/?theme=light`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.sheetsReady, null, { timeout: 90_000 });
     for (const f of todo) {

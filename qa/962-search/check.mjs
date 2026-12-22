@@ -16,6 +16,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BASE = (process.env.RTD_SITE_URL || 'https://map.chrisfnicholson.com/').replace(/\/+$/, '');
@@ -276,6 +277,7 @@ delete phone.defaultBrowserType;
 async function openPage(theme) {
   const context = await browser.newContext({ ...phone, colorScheme: theme });
   const page = await context.newPage();
+  await quietFaults(page);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

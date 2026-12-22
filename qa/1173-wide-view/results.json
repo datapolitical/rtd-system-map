@@ -1,0 +1,117 @@
+{
+  "base": "http://localhost:8790",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "views": [
+    {
+      "file": "pin-8.9-dark.png",
+      "theme": "dark",
+      "view": "pin-8.9",
+      "camera": {
+        "id": "pin-8.9",
+        "center": [
+          -104.97,
+          39.8
+        ],
+        "zoom": 8.9
+      },
+      "drawing": "860d5892b07c9dca7b7dfdc66cec42ffa6d5001c34775de4f0affa61e429c2f2",
+      "labels": [
+        {
+          "layer": "name-0",
+          "text": "Jefferson CO\nGovt-Golden",
+          "bx": "-73,-12.3,5.2,27.7",
+          "anchor": "right",
+          "offset": "-0.6818181818181818,0",
+          "at": {
+            "x": 37.50060990761736,
+            "y": 486.7609360594932
+          }
+        }
+      ]
+    },
+    {
+      "file": "station-centred-dark.png",
+      "theme": "dark",
+      "view": "station-centred",
+      "camera": {
+        "id": "station-centred",
+        "center": [
+          -105.201847,
+          39.726729
+        ],
+        "zoom": 8.9
+      },
+      "drawing": "860d5892b07c9dca7b7dfdc66cec42ffa6d5001c34775de4f0affa61e429c2f2",
+      "labels": [
+        {
+          "layer": "name-0",
+          "text": "Jefferson CO\nGovt-Golden",
+          "bx": "-73,-12.3,5.2,27.7",
+          "anchor": "right",
+          "offset": "-0.6818181818181818,0",
+          "at": {
+            "x": 195.02068214837055,
+            "y": 421.9998866852261
+          }
+        }
+      ]
+    },
+    {
+      "file": "pin-8.9-light.png",
+      "theme": "light",
+      "view": "pin-8.9",
+      "camera": {
+        "id": "pin-8.9",
+        "center": [
+          -104.97,
+          39.8
+        ],
+        "zoom": 8.9
+      },
+      "drawing": "860d5892b07c9dca7b7dfdc66cec42ffa6d5001c34775de4f0affa61e429c2f2",
+      "labels": [
+        {
+          "layer": "name-0",
+          "text": "Jefferson CO\nGovt-Golden",
+          "bx": "-73,-12.3,5.2,27.7",
+          "anchor": "right",
+          "offset": "-0.6818181818181818,0",
+          "at": {
+            "x": 37.50060990761736,
+            "y": 486.7609360594932
+          }
+        }
+      ]
+    },
+    {
+      "file": "station-centred-light.png",
+      "theme": "light",
+      "view": "station-centred",
+      "camera": {
+        "id": "station-centred",
+        "center": [
+          -105.201847,
+          39.726729
+        ],
+        "zoom": 8.9
+      },
+      "drawing": "860d5892b07c9dca7b7dfdc66cec42ffa6d5001c34775de4f0affa61e429c2f2",
+      "labels": [
+        {
+          "layer": "name-0",
+          "text": "Jefferson CO\nGovt-Golden",
+          "bx": "-73,-12.3,5.2,27.7",
+          "anchor": "right",
+          "offset": "-0.6818181818181818,0",
+          "at": {
+            "x": 195.02068214837055,
+            "y": 421.9998866852261
+          }
+        }
+      ]
+    }
+  ]
+}

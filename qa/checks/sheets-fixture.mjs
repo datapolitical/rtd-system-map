@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect } from './quiet-fixture.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 import { assertTransitRendered } from '../lib/transit-guard.mjs';
 

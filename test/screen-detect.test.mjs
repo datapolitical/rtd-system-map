@@ -78,6 +78,16 @@ test('label-covered: false positive when label layer painted nothing (text is nu
   assert.equal(labelCovered([realLabel], cfg)[0].level, 'lost');
 });
 
+test('label-covered: a name the page leaves off whole at the screen edge is not covered', () => {
+  // #1173: Jefferson CO Govt-Golden at z8.9 stands left of its station with its box past the
+  // left edge. The page keeps a name whole on the screen or leaves it off (main.js,
+  // namesOffChrome), so the rider picture shows no text there; the C pass still draws it and
+  // the missing glyphs read as 100% covered. The edge is label-cut's finding, not this one's.
+  const atEdge = lab({ text: 'Jefferson CO\nGovt-Golden', coveredPx: 1, covered: 1, coveredBy: { bus: 0.5, other: 0.5 }, cut: 'left' });
+  assert.equal(labelCovered([rec([atEdge])], cfg).length, 0, 'a dropped cut name is not judged covered');
+  assert.equal(labelCut([rec([atEdge])], cfg).length, 1, 'label-cut still reports the edge');
+});
+
 test('#581 pixel control: a road struck through a landmark name is caught; a clean landmark passes', () => {
   const clean = labelCovered([rec([lab({ cls: 'landmark', text: 'Elitch Gardens', coveredPx: 0, covered: 0, coveredBy: {} })])], cfg);
   assert.equal(clean.length, 0, 'clean control passes');

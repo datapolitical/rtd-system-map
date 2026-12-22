@@ -4,6 +4,7 @@
 //   node qa/928-number-stack/capture.mjs --out qa/928-number-stack/after
 import { mkdir } from 'node:fs/promises';
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -23,6 +24,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 for (const theme of ['light', 'dark']) {
   const context = await browser.newContext({ ...phone, colorScheme: theme });
   const page = await context.newPage();
+  await quietFaults(page);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${base}#${VIEW.zoom}/${VIEW.lat}/${VIEW.lon}`, { waitUntil: 'domcontentloaded' });

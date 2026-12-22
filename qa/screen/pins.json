@@ -33,9 +33,10 @@
       "status": "open",
       "note": "Seen headless Chromium at 8.75 (Denver Airport, Eastlake, Wheat Ridge, Jefferson) and on a real iPhone (Union Stn, Littleton, RidgeGate, Lincoln). Basemap place names with lines through them are low severity. Build: live site 2026-12-11 evening.",
       "notReproduced": [
-        "Littleton /\nMineral"
+        "Littleton /\nMineral",
+        "Jefferson CO\nGovt-Golden"
       ],
-      "notReproducedWhy": "Seen on a real iPhone only; clean in headless Chromium and desktop WebKit (first-run.md).",
+      "notReproducedWhy": "Littleton / Mineral: seen on a real iPhone only; clean in headless Chromium and desktop WebKit (first-run.md). Jefferson CO Govt-Golden: at this camera its box runs past the left edge, so the page leaves the name off whole (main.js, namesOffChrome) and the C pass's missing glyphs read as covered; label-cut reports the edge, and no on-screen side is calmer (line points in the candidate boxes: left 6, bottom-left 10, bottom 18, top-left 23, bottom-right 37, top 67, top-right 109, right 127). Captures in qa/1173-wide-view/.",
       "shot": "shot-4"
     },
     {

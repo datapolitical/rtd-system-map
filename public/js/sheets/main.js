@@ -8,13 +8,15 @@ import { drawingHandoff, drawingId, installDrawingLayersSoon } from './drawing-h
 import { themePlan, applyThemeOps } from './theme-switch.js';
 import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
+import { createNetNotice, createPulse, retrying } from './net-retry.js';
 import { withLandmarks } from './zoomin.js';
-import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
+import { routeStopSource, routeStopLayers, nearestStop, nearestMark, markCenter } from '../route-stops.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale, heldLabelPart, heldLabelEntries, heldLabelChanges } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
 import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
 import { createSettleQueue } from './settle-queue.js';
+import { createOverlayHistory } from './overlays.js';
 
 installLanguage();
 
@@ -70,6 +72,23 @@ function directionsLink(lat, lon, name) {
 // the data fetches instead of queuing behind them.
 const addressReady = loadAddress();
 
+// What the rider opens over the map (a card, the search results, the Key, Go) is one
+// history entry (#1139, overlays.js): Back closes it before it leaves the site. It is
+// wired once the mode control exists (below); until then, and while nothing opens, this
+// does nothing. Opens and closes queue one sync, so a tap that closes one thing and opens
+// another is one change, not a Back in between.
+let overlayHistory = null;
+let overlaySyncQueued = false;
+// Only what the rider opens earns an entry. A card or a mode that came with the link is the
+// first view: Back from it leaves the site as it always did (issue #1139).
+let overlaysArmed = false;
+for (const type of ['pointerdown', 'keydown', 'touchstart']) addEventListener(type, () => { overlaysArmed = true; }, { capture: true, passive: true, once: true });
+const syncOverlays = () => {
+  if (!overlaysArmed || overlaySyncQueued) return;
+  overlaySyncQueued = true;
+  queueMicrotask(() => { overlaySyncQueued = false; overlayHistory?.sync(); });
+};
+
 // Start the map's worker downloading while the two small files below load. With ?timing, the
 // worker carries a stopwatch (timing.js sets the address).
 if (window.timingWorker) maplibregl.setWorkerUrl(window.timingWorker);
@@ -94,6 +113,11 @@ const zooms = SHEETS.map((s) => s.zoom);
 // Both at once: neither needs the other (index.html has already asked for them).
 const search = new URLSearchParams(location.search);
 const usePmtiles = search.get('tiles') !== 'loose';
+// Tiles waiting for the network say so, once, under the loading line (#1141):
+// the notice counts waiting reads, and each read retries with a backoff, on
+// the browser's online event, or as soon as any other read succeeds.
+const netNotice = createNetNotice(document.querySelector('#tile-status'));
+const netRead = { pulse: createPulse(), onTrouble: () => netNotice.trouble(), onFine: () => netNotice.fine() };
 const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
@@ -102,7 +126,7 @@ const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, grou
     // archives.json round-trip before the first tile range (#297); fall back to fetching it.
     let stamped = [];
     try { stamped = JSON.parse(document.getElementById('poster')?.dataset.archives || '[]'); } catch { stamped = []; }
-    return stamped.length ? createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href) : createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href);
+    return stamped.length ? createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href, null, undefined, netRead) : createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href, netRead);
   }).catch(() => null) : null,
 ]);
 window.sheetsDrawing = drawing;
@@ -170,7 +194,7 @@ const isTile = (path) => path.startsWith('/tiles/');
 const notTile = (data) => new Uint8Array(data)[0] === 0x3c;
 const readEarly = async (plain, signal) => {
   const path = new URL(plain).pathname;
-  const response = await fetch(plain, { signal });
+  const response = await retrying(() => fetch(plain, { signal }), { signal, ...netRead });
   if (isTile(path) && !response.ok) return new ArrayBuffer(0);
   if (!response.ok) throw new Error(`${response.status} ${plain}`);
   const data = await response.arrayBuffer();
@@ -285,17 +309,74 @@ function mapStyle(t, only = null) {
 // ~500 ms task at 4x CPU, and taps queued behind it. Each slice attaches what it added,
 // so a new layer is gated as soon as it exists; the map is fully installed when the
 // slices finish, before any drawing they carry can be needed on screen.
+// Building the full style is one long task of its own (hundreds of layer
+// specs), and the first pinch can begin the moment the map is ready: do it, and
+// every install slice after it, in idle time, and never while the camera moves.
+// requestIdleCallback yields to the rider's input; a callback that times out
+// during a gesture waits for moveend (#1185).
+const whenIdle = (fn) => {
+  if (map.isMoving()) { map.once('moveend', () => whenIdle(fn)); return; }
+  const run = () => {
+    if (map.isMoving()) { map.once('moveend', () => whenIdle(fn)); return; }
+    fn();
+  };
+  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
+  else setTimeout(run, 50);
+};
 async function addOtherSheets() {
   const all = mapStyle(theme()).layers;
-  await installDrawingLayersSoon(map, all, { afterSlice: () => handoff.attachLayers(all) });
-  // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
-  // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
-  // in replaces them with the wide-band copies the button path gets. No-op until Live's route
-  // data has landed (install guards on it), and Live-off pages have no liveView.
-  liveView?.styleChanged({ replaced: false });
-  locateView?.raise(); // layers added after the dot never cover it (#467)
+  // The last layer of each drawing in style order: once it is in, all of that drawing's
+  // layers are (they are installed in order), so the handoff may paint it (#1064).
+  lastLayerOf = new Map();
+  for (const spec of all) {
+    const id = drawingId(spec);
+    if (id !== undefined) lastLayerOf.set(id, spec.id);
+  }
+  // #1154: install a drawing only when the camera first needs it, rather than every
+  // drawing at ready: installing all 421 layers right after ready put a tap in the
+  // first seconds behind MapLibre's re-placement of them (input delay 79-108 ms).
+  // handoff.needed() already works out which drawings each frame needs, in style
+  // order, and the cover drawing stays drawn through every move, so a drawing's
+  // layers are installed (in slices, #970) only when needed, and its tiles start
+  // loading then too. A drawing never visited installs nothing.
+  // The build and each install slice run in idle time, never while the camera moves
+  // (#1185). A drawing installed this way is not shown until it is complete (#1064).
+  const byDrawing = new Map();
+  const shared = [];
+  for (const spec of all) {
+    const id = drawingId(spec);
+    if (id === undefined) { shared.push(spec); continue; }
+    if (!byDrawing.has(id)) byDrawing.set(id, []);
+    byDrawing.get(id).push(spec);
+  }
+  const installed = new Set();
+  for (const layer of map.getStyle().layers) {
+    const id = drawingId(layer);
+    if (id !== undefined) installed.add(id);
+  }
+  let chain = Promise.resolve();
+  const installDrawing = (id) => {
+    if (installed.has(id)) return;
+    const specs = byDrawing.get(id);
+    if (!specs) return;
+    installed.add(id);
+    chain = chain.then(async () => {
+      await installDrawingLayersSoon(map, specs, { afterSlice: () => handoff.attachLayers(specs), schedule: whenIdle });
+      // #424 gate Q4: copies Live made before this sheet was in carry narrow per-drawing bands and
+      // lose tag placement (alert route text at z10). Re-running its install now that the sheet is
+      // in replaces them with the wide-band copies the button path gets. No-op until Live's route
+      // data has landed (install guards on it), and Live-off pages have no liveView.
+      liveView?.styleChanged({ replaced: false });
+      locateView?.raise(); // layers added after the dot never cover it (#467)
+      programWarm.schedule(handoff.active(), true);
+    });
+  };
+  const installNeeded = () => { for (const id of handoff.needed()) installDrawing(id); };
+  if (shared.some((spec) => !map.getLayer(spec.id))) await installDrawingLayersSoon(map, shared, { afterSlice: () => handoff.attachLayers(shared), schedule: whenIdle });
+  installNeeded();
+  map.on('moveend', installNeeded);
+  map.on('idle', installNeeded);
   map._update(true);
-  programWarm.schedule(handoff.active(), true);
 }
 
 // On a fast visit the sketch may still be drawing in. Show its finished lines before the map
@@ -383,9 +464,15 @@ watchWebglContext(map, document.querySelector('#map-error'));
 // (namesOffChrome, below) the station names the marks cannot hold back.
 const chromeElements = () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#live-button'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#key-toggle'), document.querySelector('#key-panel'), document.querySelector('#credit')];
 watchKeepout(map, chromeElements);
+// Which layers are in, for "can this drawing paint": installDrawingLayersSoon adds the other
+// drawings a slice at a time, and a drawing is complete once its last layer (in style order)
+// is in the map. Null until addOtherSheets computes it; the opening's drawings are complete
+// before then, and the handoff treats every drawing as complete.
+let lastLayerOf = null;
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
   routesVisible: () => routeLines,
+  isComplete: ({ id }) => !lastLayerOf || map.getLayer(lastLayerOf.get(id)) !== undefined,
 });
 const activeDrawing = handoff.active;
 window.__handoffDebug = () => handoff.debug();
@@ -478,7 +565,7 @@ themeButton.addEventListener('click', () => {
   const url = new URL(location.href);
   if (url.searchParams.has('theme')) {
     url.searchParams.set('theme', next);
-    history.replaceState(null, '', url);
+    history.replaceState(history.state, '', url);
   }
   changeTheme(next);
 });
@@ -768,6 +855,10 @@ function hintFor(routes) {
 }
 // A visual separator gets its spacing from layout; speech uses punctuation (say.js).
 const detail = (text) => esc(text).replace(/\s*·\s*/g, '<span class="sep" aria-hidden="true">·</span>');
+// The rider's date and the timetable's end, for a card that says the schedule may be out of date (#1198).
+const todayYmd = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+const scheduleThrough = () => meta.sources?.gtfs?.end ?? null;
+const routePanelOf = (entry) => panelCode.routePanel(entry, timeWindows, { today: todayYmd(), through: scheduleThrough() });
 function keepVisible() {
   if (!selectedAt || card.hidden || !map.isStyleLoaded()) return;
   const box = map.getContainer().getBoundingClientRect();
@@ -785,6 +876,7 @@ function tell(what, { pick = null, announce = true } = {}) {
   // What is open is what the address shares: a station card puts its id there (a route card
   // clears it), so a link copied now reopens this card (#1162).
   remember();
+  syncOverlays();
   // A card redrawn while the keyboard is in it (a route's, when RTD's name for it arrives) keeps the focus.
   // It goes back to the same route's button when the redrawn card has one, not to the card's first.
   const held = card.contains(document.activeElement);
@@ -810,13 +902,14 @@ function tell(what, { pick = null, announce = true } = {}) {
   if (what.kind === 'route') {
     // The route panel (js/panel/route.js): how often it runs through the week, its first and
     // last trips and RTD's timetable, folded under the card's two lines until asked for.
-    const panel = what.entry && panelCode ? panelCode.routePanel(what.entry, timeWindows) : null;
+    const panel = what.entry && panelCode ? routePanelOf(what.entry) : null;
     if (what.entry && !panelCode) loadPanel().then(() => { if (shown === what) tell(what, { announce: false }); }, () => {});
     card.classList.toggle('open', Boolean(panel) && panelOpen);
     card.innerHTML = `<div class="head"><div class="routes">${routes.map(chip).join('')}</div><b id="card-title" role="heading" aria-level="2">${esc(what.name)}</b></div>`
       + `${what.line ? `<span class="line">${detail(what.line)}</span>` : ''}`
       + '<div class="route-alerts" hidden></div><div class="route-vehicles" hidden></div>'
       + `<span class="hint" data-stop-hint>${stopHint()}</span>`
+      + (panel?.stale ? panelCode.outOfDateHtml(panel.stale) : '')
       + (panel ? `<button type="button" class="more" aria-expanded="${panelOpen}" aria-controls="route-more">Times through the week<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5.5 8 4.5 4.5L14.5 8"/></svg></button>`
         + `<div id="route-more"${panelOpen ? '' : ' hidden'}>${panelCode.routePanelHtml(panel)}</div>` : '')
       + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
@@ -879,6 +972,7 @@ function close({ focus = false } = {}) {
   // Nothing is open now: the address goes back to the view alone (#1162).
   remember();
   if (focus) (opener ?? map.getCanvas()).focus({ preventScroll: true });
+  syncOverlays();
 }
 card.addEventListener('click', (e) => {
   // A vehicle row on a route card (#13): that vehicle's own card.
@@ -897,7 +991,7 @@ card.addEventListener('click', (e) => {
     more.setAttribute('aria-expanded', String(panelOpen));
     card.querySelector('#route-more').hidden = !panelOpen;
     card.classList.toggle('open', panelOpen);
-    if (panelOpen && shown?.entry) say(panelCode.routePanelSaid(panelCode.routePanel(shown.entry, timeWindows)));
+    if (panelOpen && shown?.entry) say(panelCode.routePanelSaid(routePanelOf(shown.entry)));
     return;
   }
   // Back to where the card was opened from; not to the search box after a touch, which would raise a phone's keyboard.
@@ -1230,6 +1324,19 @@ map.on('idle', () => {
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
+// A hall's station: its name beside it (the label carries no id) names the hall,
+// and a rail station's hall carries that station's own id.
+const hallNamed = (label) => {
+  if (!label) return null;
+  const text = String(label.properties.text ?? '');
+  const halls = sourceFeatures(`sheet-${activeDrawing().id}`, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'hall'] });
+  return halls.find((f) => String(f.properties.name ?? '').replace(/ Station$/, '') === text) ?? null;
+};
+const stationOfHall = (hall) => {
+  const source = `sheet-${activeDrawing().id}`;
+  return sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+    .find((f) => String(f.properties.id) === String(hall.id))?.properties ?? null;
+};
 map.on('click', async (e) => {
   if (liveView?.alertTap?.(e)) return;
   const vehicleHit = liveView?.vehicleTap?.(e);
@@ -1248,22 +1355,58 @@ map.on('click', async (e) => {
   const reach = 9;
   const box = [[e.point.x - reach, e.point.y - reach], [e.point.x + reach, e.point.y + reach]];
   const hit = (ids) => map.queryRenderedFeatures(box, { layers: ids.map((id) => `${id}-${n}`).filter((id) => map.getLayer(id)) });
+  // One box can hold several stops, names or letters in a crowded corner: the
+  // one under the finger is the nearest drawn mark, not the first listed.
+  const nearest = (ids) => nearestMark(hit(ids), e.point, (at) => map.project(at));
   for (const f of hit(['rail', 'letter'])) if (f.properties.color) colorOf.set(f.properties.route, f.properties.color);
   // RTD's stop groups first: a lettered stop, or a street whose stops are lettered, lists its
   // routes by the letter of the stop each one uses (the table itself is the key, below).
-  const station = hit(['station', 'name'])[0]?.properties;
-  const lettered = station ? null : hit(['group-stop', 'pick-letter', 'stop-letter'])[0]?.properties;
+  const station = nearest(['station', 'name'])?.properties;
+  const lettered = station ? null : nearest(['group-stop', 'pick-letter', 'stop-letter'])?.properties;
   if (lettered?.letter) return placeCard({ lettered });
   const bus = hit(['bus']).map((f) => f.properties).sort((a, b) => b.n - a.n)[0];
   const stopMark = nearestStop(hit(['stop', 'pick-stop']), e.point, (at) => map.project(at));
   const stop = stopMark?.properties;
   if (stop) return placeCard({ stop, feature: stopMark });
+  // A hall is a station's room, not the street it stands on (DESIGN.md, "Terminals"):
+  // a rail station's hall carries that station's id, and a bus-only hall names itself.
+  // Its name beside it counts as the hall.
+  const hall = nearest(['hall']) ?? hallNamed(nearest(['hall-label']));
+  if (hall) {
+    const at = stationOfHall(hall.properties);
+    if (at) return placeCard({ station: at });
+    // A hall with no drawn station name is still somewhere a rider waits: open RTD's
+    // stop or station for it (named by GTFS) with its routes and next departures,
+    // rather than a "Bus station" dead end (#1120). Match its id, then its name,
+    // then the nearest stop within a short walk; the drawn name is the last fallback.
+    const hallId = hall.properties.station ?? hall.properties.id;
+    const hallName = String(hall.properties.name ?? '');
+    const mark = { ...hall, properties: { ...hall.properties, id: hallId } };
+    const [hx, hy] = markCenter(hall);
+    const metres = (s) => Math.hypot(((s.at?.[0] ?? Infinity) - hx) * 85000, ((s.at?.[1] ?? Infinity) - hy) * 111000);
+    const open = (entry) => {
+      const lines = String(entry.lines ?? '').trim();
+      const busRoutes = String(entry.buses ?? '').trim().split(/\s+/).filter(Boolean).join(', ');
+      if (lines) return placeCard({ station: entry, feature: mark });
+      if (busRoutes) return placeCard({ stop: { ...entry, name: entry.name ?? entry.label, routes: busRoutes, mode: 'bus', heading: '' }, feature: mark });
+      return placeCard({ station: entry, feature: mark });
+    };
+    readDirectory().then((d) => {
+      const all = d.stations ?? [];
+      const near = all.slice().sort((a, b) => metres(a) - metres(b))[0];
+      const entry = all.find((s) => String(s.id) === String(hallId))
+        ?? all.find((s) => String(s.name ?? s.label ?? '').replace(/ Station$/, '') === hallName.replace(/ Station$/, ''))
+        ?? (near && metres(near) < 250 ? near : null);
+      if (entry) open(entry); else tell({ title: esc(hallName), note: 'Bus station' });
+    }).catch(() => tell({ title: esc(hallName), note: 'Bus station' }));
+    return;
+  }
   const what = pickFrom({
     station,
-    letter: hit(['letter'])[0]?.properties,
+    letter: nearest(['letter'])?.properties,
     rail: [...new Map(hit(['rail']).map((f) => [f.properties.route, f.properties])).values()],
     stop,
-    label: hit(['picked-number', 'picked-stack', 'bus-number', 'bus-stack'])[0]?.properties,
+    label: nearest(['picked-number', 'picked-stack', 'bus-number', 'bus-stack'])?.properties,
     bus,
   });
   if (!what) {
@@ -1391,6 +1534,7 @@ function showVehicle(v) {
       + (lines.length ? `<span class="line">${detail(lines.join(' · '))}</span>` : '')
       + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
     card.hidden = false;
+    syncOverlays();
     if (!announced && vehicleCode) { announced = true; say(vehicleCode.vehicleSaid(name, lines)); }
   };
   loadVehicle().then(() => render(), () => {});
@@ -1442,6 +1586,11 @@ async function showDepartures(what) {
   box.innerHTML = '<p class="none">Loading departures…</p>';
   box.hidden = false;
   liveWatch?.watch([]);
+  // #1154: the card paints first. Its departures (RTD's timetable read, then the
+  // rows built) ran in the same frames as the card's first paint, and at 4x CPU
+  // that put the card's paint over 100 ms. One frame later the card is on screen
+  // and the placeholder fills in.
+  await new Promise((resolve) => requestAnimationFrame(resolve));
   try {
     const { upcoming, clockIn, departuresHtml, accessible, lastTripTonight, lastTripHtml } = await loadDepartures();
     const { index, records, ids } = await departures.stops({ stops: what.stops ?? [], station: what.station ?? null });
@@ -1490,7 +1639,7 @@ async function showDepartures(what) {
       const heldMore = box.contains(document.activeElement) && document.activeElement.matches('button.all-departures');
       what.focusChip = null;
       // A stop's own last trip tonight (#333, C3): the next-departures rows stop three hours out, so this reads the whole day.
-      const lastTrip = what.stops?.length === 1 && records.length ? lastTripTonight(records, index, clockIn(new Date(now), index.tz)) : null;
+      const lastTrip = what.stops?.length === 1 && records.length && !next?.through ? lastTripTonight(records, index, clockIn(new Date(now), index.tz)) : null;
       box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
         + (next ? departuresHtml(next, { chip: departureChip, most, eachRoute: !what.moreDepartures }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
         + alertsSegment
@@ -2074,6 +2223,7 @@ async function setKeyOpen(on, { focus = true } = {}) {
     planKey();
     if (focus) keyClose?.focus({ preventScroll: true });
   } else if (focus) keyToggle.focus({ preventScroll: true });
+  syncOverlays();
 }
 if (keyToggle && keyPanel) {
   // Like the zoom steps above (#517): Safari on an iPhone may make no click of a tap
@@ -2167,6 +2317,7 @@ function showList() {
     + '<span class="hint"></span><button type="button" class="close" aria-label="Close">\u00d7</button>';
   card.classList.add('list');
   card.hidden = false;
+  syncOverlays();
   const count = (k, one, many) => (k ? `${k} ${k === 1 ? one : many}` : '');
   say(['In view:', [count(stations, 'station', 'stations'), count(places.length - stations, 'stop', 'stops'), count(lines, 'rail line', 'rail lines'), count(routes.length - lines, 'bus route', 'bus routes')].filter(Boolean).join(', ') || 'nothing'].join(' '));
   (card.querySelector('button:not(.close)') ?? card.querySelector('button.close')).focus();
@@ -2175,7 +2326,8 @@ listButton?.addEventListener('click', showList);
 
 // --- The address is the share link (address.js) ----------------------------------
 // It holds the actual zoom, the centre and the picked route, rewritten as the map comes to
-// rest: no history entry per move, so Back still leaves the page. Opening it shows the same view.
+// rest: no history entry per move, so Back never walks through the map's moves (what the
+// rider opens gets one entry of its own, overlays.js, #1139). Opening it shows the same view.
 
 // A plain visit keeps its plain address until the view changes: it is the opening view, and the
 // loading picture is fetched early only for an address without one (index.html).
@@ -2202,7 +2354,11 @@ map.on('resize', () => {
   if (framed) showDistrict(0);
 });
 // An address edited in place, or a link to this page followed from itself.
+// A Back that closes an overlay lands on the address from before it opened; the page
+// keeps the view it is showing then (overlays.js, onPop), so that one is not followed.
+let suppressHash = null;
 addEventListener('hashchange', (event) => {
+  if (suppressHash && event.newURL === suppressHash) { suppressHash = null; return; }
   // A resize can rewrite the address before this queued event is handled. Read the
   // address that was followed, so its view wins over that intervening map update.
   const v = readView(new URL(event.newURL).hash);
@@ -2282,10 +2438,36 @@ async function setMode(next, { ask = true } = {}) {
   writeMode();
   updateTimeUI();
   planKey();
+  syncOverlays();
 }
 liveButton.addEventListener('click', () => setMode('live'));
 modeButtons.network.addEventListener('click', () => setMode('network'));
 modeButtons.go.addEventListener('click', () => setMode('go'));
+// The overlays' history entry (#1139): everything the rider opens over the map, closed
+// innermost first. A Back that lands on the address from before it opened is not followed
+// (suppressHash); the address is rewritten from the view still on screen instead.
+overlayHistory = createOverlayHistory({
+  snapshot: () => ({
+    mode: mode !== 'network',
+    key: keyOpen,
+    search: document.querySelector('#finder .pop')?.hidden === false,
+    card: !card.hidden,
+  }),
+  order: ['mode', 'key', 'search', 'card'],
+  close: (name) => ({
+    mode: () => setMode('network', { ask: false }),
+    key: () => setKeyOpen(false, { focus: false }),
+    search: () => searchControl?.close(),
+    card: () => close({ focus: false }),
+  })[name]?.(),
+  history,
+  location,
+  onPop: ({ target, at }) => {
+    if (target) return;
+    suppressHash = at;
+    remember();
+  },
+});
 liveButton.disabled = false;
 modeButtons.go.disabled = false;
 // A shared link in Live or Go opens that mode. It never asks for the rider's location: that waits for a tap on Go's
@@ -2421,7 +2603,10 @@ function goTo(r, from) {
 }
 // The search script and RTD's files it reads load when the box is first used, never at page load.
 const finder = document.querySelector('#finder');
-finder?.addEventListener('focusin', () => import('../search/box.js').then(({ initSearch }) => initSearch({ root: finder, open: goTo, dismiss: () => goView?.dismissSearch() })), { once: true });
+let searchControl = null;
+finder?.addEventListener('focusin', () => import('../search/box.js').then(({ initSearch }) => {
+  searchControl = initSearch({ root: finder, open: goTo, dismiss: () => goView?.dismissSearch(), onOpenChange: syncOverlays });
+}), { once: true });
 
 // --- The picture shown while the map loads (index.html, #poster) -----------------
 
@@ -2454,11 +2639,18 @@ map.once('load', () => {
   reveal();
   window.sheetsReady = true;
   window.dispatchEvent(new Event('sheetsready'));
-  requestAnimationFrame(() => requestAnimationFrame(addOtherSheets));
-  // Load speed: the deferred modules land now, after the first frame, so a
-  // tap right after first paint finds them already loading (and awaits them).
+  requestAnimationFrame(() => requestAnimationFrame(() => whenIdle(addOtherSheets)));
+  // #1154: the tap-time words start with the first frame, not in idle time. While
+  // the map streams its opening tiles, requestIdleCallback ran only at its 2 s
+  // timeout, so a tap at 1 s still waited for pick/say to download and run
+  // (measured input delay 51-114 ms). Loading them now gives a whole second of
+  // margin before the first likely tap, and costs the opening two small fetches.
+  loadPick().catch(() => {});
+  loadSay().catch(() => {});
+  // The rest can wait for idle: the Key panel and locate are used far less often,
+  // and locate replays a tap that lands before it is ready.
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 0);
-  idle(() => { loadPick().catch(() => {}); loadSay().catch(() => {}); loadKey().catch(() => {}); loadKeySlot().catch(() => {}); loadLocate().catch(() => {}); });
+  idle(() => { loadKey().catch(() => {}); loadKeySlot().catch(() => {}); loadLocate().catch(() => {}); });
 });
 map.once('idle', () => {
   performance.mark('rtd:idle');
