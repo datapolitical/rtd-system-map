@@ -1,4 +1,4 @@
-# 2026-12-21: vehicle markers ignore placement; readback canvases and the Go line's box
+# 2026-12-22: vehicle markers ignore placement; readback canvases and the Go line's box
 
 Part of #1086 (a feed refresh redraws the map several times; round 1 was PR
 #1112). The change follows two already-made decisions rather than adding new
@@ -24,6 +24,21 @@ to tidy the map (only text moves), and the Smooth-in-use budget of DESIGN.md.
   `willReadFrequently`, as the sheet images in `sheets/main.js` already did.
   A GPU-backed canvas makes each readback stall the map's drawing (it was the
   largest single self-time entry in the round-1 Live profile).
+
+- **The minute's tier restyle runs in idle time** (`public/js/live.js`). Service
+  tiers change once a minute, not where a vehicle is; working them out (and
+  restyling the routes' layers) held up the feed refresh for tens of ms. It is
+  now queued after the frame, one at a time, so a refresh still draws the
+  vehicles first. The work is not dropped, only moved off the path that must
+  stay under the 16 ms budget.
+
+- **In Go, Live's own vehicle source is not written while its marks are
+  hidden** (`public/js/live.js`). From `GO_FROM` in, Go's markers carry every
+  vehicle and Live's layers are out of the zoom band. Preparing and writing a
+  source nobody draws still costs a placement pass, so the write waits until
+  the marks show again (leaving Go, or zooming back out), where it is flushed
+  with the current positions. Nothing is delayed past the next frame while it
+  is visible.
 
 - **`#go-line` has a stable box** (`public/index.html`). It was
   `display: table` (shrink to fit), so a count going 9 -> 10 changed its width
