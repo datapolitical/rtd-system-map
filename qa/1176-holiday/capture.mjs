@@ -50,7 +50,7 @@ try {
             if (view.tag === 'station') {
               await page.waitForFunction(() => {
                 const box = document.querySelector('#card .departures');
-                return !!box && (box.querySelector('.next') || [...box.querySelectorAll('.none')].some((p) => !/Loading/.test(p.textContent)));
+                return !!box && (box.querySelector('.next') || [...box.querySelectorAll('.none')].some((p) => !/Loading|Cargando/.test(p.textContent)));
               }, null, { timeout: 120_000 });
             }
             // Live reads its departures tables before it can phrase a route; wait for the wording.
