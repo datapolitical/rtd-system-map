@@ -1,0 +1,144 @@
+
+> check:recall
+> scripts/qa-heavy.sh node qa/recall/recall.mjs
+
+
+Finds seen on 0fe749b (https://79038766.rtd-system-map.pages.dev)
+  caught by the report | when pointed there | find
+  yes                  | yes                | 42-15th-short: the 15th Street line stops short of the corner with two stray dots
+                          by lines/gap z13.5 district: 9 28 32 43 44 on street stops 4.3 px short of where it carries on; lines/gap z14 district: 9 10 19 28 32 43 44 on street stops 3.8 px short of where it carries on; lines/gap z14.5 district: 9 10 19 28 32 43 44 on street stops 6.0 px short of where it carries on; lines/gap z15 district: 15 on bus-limited stops 3.8 px short of where it carries on
+   -                   |  -                 | 42-15th-corner: the cross-street line leaves its street and cuts a block corner into 15th
+   -                   |  -                 | 42-15th-arrow: a hook-shaped arrow on a short piece
+   -                   |  -                 | 42-15th-stops: stop circles beside the lines
+   -                   |  -                 | 42-15th-strand-step: the edge strand steps sideways further down 15th
+   -                   |  -                 | 42-ninemile-terminal: the terminal is a small house-shaped outline with a zigzag in it, with the name on it
+   -                   |  -                 | 42-ninemile-stops: a row of stops on no line
+  yes                  | yes                | 42-ninemile-stub: the bus line loops and ends in a dotted stub short of the stops
+                          by lines/gap z15.5 district: 133 135 139 483 AT on street stops 15.7 px short of where it carries on; lines/gap z16 district: 133 135 139 483 AT on street stops 22.2 px short of where it carries on; lines/gap z16.5 district: 133 135 139 483 AT on street stops 31.4 px short of where it carries on; lines/gap z17 district: 133 135 139 483 AT on street stops 44.4 px short of where it carries on
+   -                   |  -                 | 42-ninemile-step: a step in the line west of the terminal
+   -                   |  -                 | 42-ninemile-marks: three marks for the rail station
+   -                   |  -                 | 42-union-hairline: the hairline between the two platform marks crosses blocks and 17th Street
+   -                   |  -                 | 42-union-name: the name runs into the wide bus line
+  yes                  | yes                | 42-union-concourse: the concourse is a translucent grey slab with green smears
+                          by marks/translucent z17 busiest: bus-terminal-under lies over lines or marks (lead); marks/translucent z16 find: bus-terminal-under lies over lines or marks (lead); marks/translucent z17 find: bus-terminal-under lies over lines or marks (lead)
+  yes                  | yes                | 42-union-rail-past: light-rail lines run past their platform mark
+                          by lines/overshoot z14 district: W on rail-casing runs 5.3 px past its station's mark; lines/overshoot z14.5 district: C on rail-casing runs 8.5 px past its station's mark; lines/overshoot z14.5 district: E on rail-casing runs 5.9 px past its station's mark; lines/overshoot z14.5 district: W on rail-casing runs 13.1 px past its station's mark
+   -                   |  -                 | 42-union-dashed: dashed part-time lines wander off their solid lines
+   -                   |  -                 | 42-union-hook: a bus line ends in a hook
+  4 of 16 caught by the report; 4 of 16 when the checks are pointed at each place
+
+0fe749b: the report's 4665 findings on the unplanted build that no find explains: {"lines/step":119,"lines/hook":484,"lines/tick":597,"ends/ends-uneven":14,"packs/sharp-bend":10,"packs/steep-ease":41,"ends/end-unmarked":111,"packs/drift":38,"lines/overshoot":44,"lines/gap":1304,"ends/marks-not-parallel":8,"ends/mark-short":5,"packs/uneven-gap":417,"lines/short":1,"packs/sliver":272,"shapes/off-platform":6,"shapes/skew":84,"shapes/past-roof":18,"shapes/past-mark":36,"shapes/slot":30,"marks/stray-stop":69,"covered/rail-only-stop":690,"covered/stop-on-rail":80,"covered/under-rail":113,"streets/off-street":68,"marks/translucent":6}
+
+74d93c6: the report's 4910 findings on the unplanted build that no find explains: {"lines/step":101,"lines/hook":514,"lines/tick":606,"ends/ends-uneven":14,"packs/sharp-bend":10,"packs/steep-ease":41,"ends/end-unmarked":111,"packs/drift":38,"lines/overshoot":63,"lines/gap":1502,"ends/marks-not-parallel":8,"ends/mark-short":5,"packs/uneven-gap":417,"packs/sliver":272,"shapes/off-platform":6,"shapes/skew":84,"shapes/past-roof":18,"shapes/past-mark":36,"shapes/slot":24,"marks/stray-stop":72,"covered/rail-only-stop":690,"covered/stop-on-rail":80,"covered/under-rail":118,"streets/off-street":73,"marks/translucent":7}
+
+Finds seen on 430ea4a (https://31481281.rtd-system-map.pages.dev)
+  caught by the report | when pointed there | find
+   -                   |  -                 | 42-ninemile-stops: a row of stops on no line
+   -                   |  -                 | 42-ninemile-marks: three marks for the rail station
+   -                   |  -                 | 42-union-hairline: the hairline between the two platform marks crosses blocks and 17th Street
+   -                   |  -                 | 42-union-name: the name runs into the wide bus line
+  yes                  | yes                | 42-union-concourse: the concourse is a translucent grey slab with green smears
+                          by marks/translucent z17 busiest: bus-terminal-under lies over lines or marks (lead); marks/translucent z16 find: bus-terminal-under lies over lines or marks (lead); marks/translucent z17 find: bus-terminal-under lies over lines or marks (lead)
+  yes                  | yes                | 42-union-rail-past: light-rail lines run past their platform mark
+                          by lines/overshoot z14 district: W on rail-casing runs 5.3 px past its station's mark; lines/overshoot z14.5 district: C on rail-casing runs 8.5 px past its station's mark; lines/overshoot z14.5 district: E on rail-casing runs 5.9 px past its station's mark; lines/overshoot z14.5 district: W on rail-casing runs 13.1 px past its station's mark
+  2 of 6 caught by the report; 2 of 6 when the checks are pointed at each place
+
+Faults planted in 430ea4a (seed 1, 5 of each kind)
+  kind            caught by the report | when pointed there | what was planted
+  terminal-shape  1 of 1               | 1 of 1             | a terminal outline made to cross itself
+  gap             5 of 5               | 5 of 5             | a 20 m piece cut out of a bus street
+  rail-gap        5 of 5               | 5 of 5             | a 20 m piece cut out of a rail line
+  step            5 of 5               | 5 of 5             | an 80 m stretch of a bus street moved 5 m sideways
+  stray-piece     5 of 5               | 5 of 5             | a 6 m piece of a bus street, 25 m away from any line
+  overshoot       2 of 2               | 2 of 2             | a rail line end carried 40 m past where it ended
+  hook            2 of 5               | 2 of 5             | a 12 m turn back at the end of a bus route
+  tick            5 of 5               | 5 of 5             | a 6 m stub of one route square off a bus street at a vertex, away from stops and places
+  off-street      4 of 5               | 4 of 5             | the middle of a bus street pulled 25 m off the street
+  slot            4 of 5               | 4 of 5             | a 100 m stretch of a part-time route moved 30 m off its line
+  stray-stop      5 of 5               | 5 of 5             | a stop moved 60 m away from every line of its routes
+  extra-mark      1 of 5               | 5 of 5             | a station drawn a second time, 15 m away
+  total: 44 of 53 by the report; 48 of 53 when pointed there
+
+430ea4a: the report's 5050 findings on the unplanted build that no find explains: {"lines/step":93,"lines/hook":570,"lines/tick":609,"ends/ends-uneven":14,"packs/sharp-bend":10,"packs/steep-ease":41,"ends/end-unmarked":111,"packs/drift":38,"lines/overshoot":44,"lines/gap":1612,"ends/marks-not-parallel":8,"ends/mark-short":5,"packs/uneven-gap":417,"packs/sliver":272,"shapes/off-platform":6,"shapes/skew":84,"shapes/past-roof":18,"shapes/past-mark":36,"shapes/slot":24,"marks/stray-stop":68,"covered/rail-only-stop":690,"covered/stop-on-rail":80,"covered/under-rail":119,"streets/off-street":75,"marks/translucent":6}
+
+Finds seen on e2bae25 (https://stations.rtd-system-map.pages.dev)
+  caught by the report | when pointed there | find
+  yes                  | yes                | 103-union-end-unmarked: The Light rail lacks a terminal marker.
+                          by ends/end-unmarked z12 district: C on rail ends under the platform of Union Station (platform group), which is a ghost at this zoom (opacity 0.00); ends/end-unmarked z12.5 district: C on rail ends under the platform of Union Station (platform group), which is a ghost at this zoom (opacity 0.00); ends/end-unmarked z12.5 district: E on rail ends under the platform of Union Station (platform group), which is a ghost at this zoom (opacity 0.00); ends/end-unmarked z12.5 district: W on rail ends under the platform of Union Station (platform group), which is a ghost at this zoom (opacity 0.00)
+  yes                  | yes                | 103-union-marks-parallel: would it look better if the two station markers were parallel? the light rail is angled
+                          by ends/marks-not-parallel z13.5 district: the stations of Union Station is turned 45, the platform of Union Station (platform group) 31: 14 degrees apart (station 89); ends/marks-not-parallel z14 district: the stations of Union Station is turned 45, the platform of Union Station (platform group) 31: 14 degrees apart (station 89); ends/marks-not-parallel z14.5 district: the stations of Union Station is turned 45, the platform of Union Station (platform group) 31: 14 degrees apart (station 89); ends/marks-not-parallel z15 district: the stations of Union Station is turned 45, the platform of Union Station (platform group) 31: 14 degrees apart (station 89)
+  yes                  | yes                | 103-union-bus-on-rail: it overlaps the bus routes in a way that a hand drawn map wouldn't
+                          by covered/stop-on-rail z15 district: stop "Union Station" (FreeRide) is 93% on rail E at 39.75473,-105.00345; covered/stop-on-rail z15.5 district: stop "Union Station" (FreeRide) is 93% on rail E at 39.75473,-105.00345; covered/stop-on-rail z16 district: stop "Union Station" (FreeRide) is 93% on rail E at 39.75473,-105.00345; covered/stop-on-rail z16.5 district: stop "Union Station" (FreeRide) is 93% on rail E at 39.75473,-105.00345
+  yes                  | yes                | 103-lincoln-gap: There's an unnecessary gap between the light rail lines
+                          by packs/uneven-gap z16 district: uneven-gap on rail E/T at 7002666,12758142: centrelines 11.56 px apart, the slots say 11.00 (0.56 px wider, 0.51 m) over 60 px, the gap on its other side (R) is right; packs/uneven-gap z16.5 district: uneven-gap on rail T/E at 9903253,18042738: centrelines 11.79 px apart, the slots say 11.00 (0.79 px wider, 0.51 m) over 288 px; packs/uneven-gap z17 district: uneven-gap on rail T/E at 14005320,25516286: centrelines 12.12 px apart, the slots say 11.00 (1.12 px wider, 0.52 m) over 615 px
+  yes                  | yes                | 103-lincoln-drift: there's a small gap between the rail lines south of lincoln and they don't look straight.
+                          by packs/drift z12.5 district: drift on rail E at 618955,1127686: moves 2.9 px sideways over 134 m, outside a station mark, 88 m from where T ends beside it; packs/drift z12.5 district: drift on rail R at 618955,1127686: moves 2.9 px sideways over 134 m, outside a station mark, 88 m from where T ends beside it; packs/drift z13 district: drift on rail E at 875335,1594787: moves 3.6 px sideways over 155 m, outside a station mark, 67 m from where T ends beside it; packs/drift z13 district: drift on rail R at 875335,1594787: moves 3.3 px sideways over 144 m, outside a station mark, 78 m from where T ends beside it
+  yes                  | yes                | 103-airport-skew: It's also not parallel with the platform which is obviously wrong
+                          by shapes/skew z14.5 district: A runs 3.7 degrees off its platform over 100 m before its end (2 allowed): not parallel to it; shapes/skew z15 district: A runs 3.7 degrees off its platform over 100 m before its end (2 allowed): not parallel to it; shapes/skew z15.5 district: A runs 3.7 degrees off its platform over 100 m before its end (2 allowed): not parallel to it; shapes/skew z16 district: A runs 3.7 degrees off its platform over 100 m before its end (2 allowed): not parallel to it
+  yes                  | yes                | 103-airport-past-roof: the line goes too far and it should end under the canopy
+                          by shapes/past-roof z14.5 district: A on rail ends 3.0 m past the edge of the roof over it (at least 5 m short of it allowed): it should end under the roof, not at its tip; shapes/past-roof z15 district: A on rail ends 3.0 m past the edge of the roof over it (at least 5 m short of it allowed): it should end under the roof, not at its tip; shapes/past-roof z15.5 district: A on rail ends 3.0 m past the edge of the roof over it (at least 5 m short of it allowed): it should end under the roof, not at its tip; shapes/past-roof z16 district: A on rail ends 3.0 m past the edge of the roof over it (at least 5 m short of it allowed): it should end under the roof, not at its tip
+  yes                  | yes                | 103-alameda-bus-on-rail: the buses aren't literally on top of the rail so that makes no sense.
+                          by covered/stop-on-rail z15 district: stop "Alameda Station Gate A" (no drawn line) is 76% on rail E at 39.70767,-104.99215; covered/stop-on-rail z15.5 district: stop "Alameda Station Gate A" (no drawn line) is 76% on rail E at 39.70767,-104.99215; covered/stop-on-rail z16 district: stop "Alameda Station Gate A" (no drawn line) is 76% on rail E at 39.70767,-104.99215; covered/stop-on-rail z16.5 district: stop "Alameda Station Gate A" (no drawn line) is 76% on rail E at 39.70767,-104.99215
+  yes                  | yes                | 103-alameda-jerky: the rail lines look jerky rather than clean and hand drawn.
+                          by packs/drift z14 district: drift on rail C at 1747763,3184559: moves 2.6 px sideways over 110 m, outside a station mark, 123 m from where T ends beside it; packs/drift z14.5 district: drift on rail C at 2471712,4503649: moves 3.6 px sideways over 147 m, outside a station mark, 86 m from where T ends beside it; packs/drift z14.5 district: drift on rail E at 2471712,4503649: moves 3.6 px sideways over 139 m, outside a station mark, 91 m from where T ends beside it; packs/drift z15 district: drift on rail C at 3495530,6369124: moves 4.1 px sideways over 157 m, outside a station mark, 76 m from where T ends beside it
+  yes                  | yes                | 103-broadway-break: The rail line breaks at I-25 and Broadway
+                          by packs/steep-ease z10 district: steep-ease on rail C at 109241,199056: moves 3.4 px sideways in 2 px along the track (1.69 per px, limit 0.6); the whole move 3.6 px in 2 px; packs/steep-ease z10.5 district: steep-ease on rail C at 154491,281507: moves 3.0 px sideways in 2 px along the track (1.51 per px, limit 0.6); the whole move 5.0 px in 4 px; packs/steep-ease z11 district: steep-ease on rail C at 218483,398111: moves 2.3 px sideways in 2 px along the track (1.13 per px, limit 0.6); the whole move 6.0 px in 7 px; packs/steep-ease z11.5 district: steep-ease on rail C at 308981,563015: moves 1.8 px sideways in 2 px along the track (0.89 per px, limit 0.6); the whole move 6.3 px in 10 px
+  10 of 10 caught by the report; 10 of 10 when the checks are pointed at each place
+
+e2bae25: the report's 1089 findings on the unplanted build that no find explains: {"lines/step":65,"lines/tick":20,"lines/hook":6,"packs/sharp-bend":4,"packs/steep-ease":29,"ends/end-unmarked":3,"ends/mark-short":8,"packs/drift":3,"packs/uneven-gap":409,"packs/sliver":270,"shapes/off-platform":6,"shapes/skew":36,"shapes/past-roof":6,"shapes/slot":31,"marks/stray-stop":10,"covered/stop-on-rail":47,"covered/under-rail":87,"streets/off-street":43,"marks/translucent":5,"labels/hidden":1}
+
+Finds seen on 3e38acb (https://rtd-system-map.pages.dev)
+  caught by the report | when pointed there | find
+  yes                  | yes                | 103-union-bus-on-rail: it overlaps the bus routes in a way that a hand drawn map wouldn't
+                          by covered/stop-on-rail z15 district: stop "Union Station" (FreeRide) is 85% on rail E at 39.75473,-105.00345; covered/stop-on-rail z15.5 district: stop "Union Station" (FreeRide) is 85% on rail E at 39.75473,-105.00345; covered/stop-on-rail z16 district: stop "Union Station" (FreeRide) is 85% on rail E at 39.75473,-105.00345; covered/stop-on-rail z16.5 district: stop "Union Station" (FreeRide) is 85% on rail E at 39.75473,-105.00345
+  yes                  | yes                | 103-alameda-bus-on-rail: the buses aren't literally on top of the rail so that makes no sense.
+                          by covered/stop-on-rail z15 district: stop "Alameda Station Gate A" (no drawn line) is 79% on rail E at 39.70767,-104.99215; covered/stop-on-rail z15.5 district: stop "Alameda Station Gate A" (no drawn line) is 79% on rail E at 39.70767,-104.99215; covered/stop-on-rail z16 district: stop "Alameda Station Gate A" (no drawn line) is 79% on rail E at 39.70767,-104.99215; covered/stop-on-rail z16.5 district: stop "Alameda Station Gate A" (no drawn line) is 79% on rail E at 39.70767,-104.99215
+  2 of 2 caught by the report; 2 of 2 when the checks are pointed at each place
+
+3e38acb: the report's 372 findings on the unplanted build that no find explains: {"lines/step":65,"lines/tick":20,"lines/hook":5,"ends/end-unmarked":2,"ends/marks-overlap":3,"ends/mark-short":5,"packs/sliver":4,"shapes/off-platform":6,"shapes/skew":30,"packs/uneven-gap":5,"shapes/slot":31,"marks/stray-stop":10,"covered/stop-on-rail":52,"covered/under-rail":83,"streets/off-street":42,"marks/translucent":8,"labels/hidden":1}
+
+### Historical Classic detector coverage
+
+**This job does not establish current-sheet or smooth-zoom acceptance.**
+
+| Targets | Default scan | Targeted scan |
+|---|---:|---:|
+| Known case/build pairs | 18/34 | 18/34 |
+| Planted faults | 44/53 | 48/53 |
+| Plant: extra-mark | 1/5 | 5/5 |
+| Plant: gap | 5/5 | 5/5 |
+| Plant: hook | 2/5 | 2/5 |
+| Plant: off-street | 4/5 | 4/5 |
+| Plant: overshoot | 2/2 | 2/2 |
+| Plant: rail-gap | 5/5 | 5/5 |
+| Plant: slot | 4/5 | 4/5 |
+| Plant: step | 5/5 | 5/5 |
+| Plant: stray-piece | 5/5 | 5/5 |
+| Plant: stray-stop | 5/5 | 5/5 |
+| Plant: terminal-shape | 1/1 | 1/1 |
+| Plant: tick | 5/5 | 5/5 |
+
+Only these frozen Classic fixtures and plants. A green job means no detection regression against baseline.json; known blind spots may remain.
+
+Precision: unmeasured: unexplained findings have not been classified as real faults or false alarms.
+
+### Stability tier
+
+Induced fault caught in 5/5 kinds; clean controls raising nothing: 5/5; stability finds with a scored proof: 4/4.
+
+| Kind | Induced fault caught | Clean control raised | Pin |
+|---|---:|---:|---|
+| flicker | yes | 0 | - |
+| arrival-differs | yes | 0 | - |
+| label-pan | yes | 0 | 150-pan-flips-station-name |
+| drawing-gap | yes | 0 | 304-boulder-drawing-flash |
+| lost-tap | yes | 0 | 210-taps-lost-during-wait, 210-safari-quick-taps |
+| interaction-budget | unmeasured | - | qa/perf/interaction.mjs (the #471 check) needs a Mac GPU. This run had Chromium on software GL (SwiftShader), where frame timings are meaningless (qa/perf/README.md), so its budgets are listed unmeasured, not rebuilt or lowered. Rider consequence: a pan that drops frames or a refresh that lags leaves a rider unsure whether the map moved at all, and the budgets are the only measure of that on a real GPU. |
+| label-pan-pixels | unmeasured | - | qa/labels.mjs compares the pixels of two live captures; the recorded label-pan proof above covers a label vanishing or moving wrongly, not what it looks like on the glass. Rider consequence: a label can still be drawn over the wrong side of a line or too faint to read while the records agree, and the rider then reads a station on the wrong side. |
+
+Pins are the stability finds in `finds.json`; each kind's induced record is its scored proof, recorded from a real page (the find's own build was never frozen, #593). The interaction budgets are listed unmeasured: they need a real GPU.
+
+
+33 finds in finds.json are not scored and carry why (unscored, #593)
+
+nothing worse than baseline.json
