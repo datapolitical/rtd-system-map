@@ -217,6 +217,19 @@ test('main.js drops covered station names (and their letters) off the map contro
   assert.doesNotMatch(main, /nameBase/, 'no per-layer filter base is kept any more');
 });
 
+test('a camera move re-applies the held names at once, before the settling queue (#1152)', () => {
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(main, /map\.on\('moveend', holdNamesNow\)/);
+  const now = main.slice(main.indexOf('function holdNamesNow('), main.indexOf("map.on('moveend', holdNamesNow)"));
+  assert.match(now, /controlRects\(chromeElements\(\), box\)/, 'the controls are read at the new camera');
+  assert.match(now, /holdNamesFor\(drawing, names, rects, box\)/, 'the names are judged in the same task');
+  assert.match(now, /const names = namesOf\(drawing\)/, 'one source query, kept for the settling step');
+  assert.match(now, /flushNameChrome\(\)/, 'the states are applied before the next frame');
+  assert.doesNotMatch(now, /enqueueSettle/, 'no idle wait in the moveend handler');
+  // The idle pass shares the judging, so the two can never disagree about what is held.
+  assert.match(main, /function namesOffChromeFor\([^)]*\) \{[\s\S]*?holdNamesFor\(drawing, read && read\.view === settleView/);
+});
+
 test('main.js also keeps names off the key, the credit and the status pills', () => {
   const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
   for (const sel of ["'#key'", "'#credit'", "'#locate-status'", "'#live-status'"]) assert.ok(main.includes(`document.querySelector(${sel})`), sel);
