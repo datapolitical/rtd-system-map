@@ -30,6 +30,16 @@ for theme in light dark; do
   done
 done
 git checkout "$FINAL_SHA" -- public/js/sheets/main.js public/js/sheets/first.js
+# The job branch collects only committed files; copy the small summaries (and
+# one mid-sweep frame per run) where they will be picked up.
+EVID=qa/1154-first-tap/sweep-out
+mkdir -p "$EVID"
+for d in "$OUT"/*/; do
+  [ -d "$d" ] || continue
+  n=$(basename "$d")
+  for j in "$d"run-*.json; do [ -f "$j" ] && cp "$j" "$EVID/$n.json"; done
+done
+for p in "$OUT"/*/*-t50.png; do [ -f "$p" ] && cp "$p" "$EVID/"; done
 echo "=== summary (zeroFrames / worstDip ratio) ==="
 for f in "$OUT"/*/run-*.json; do
   [ -f "$f" ] || continue
