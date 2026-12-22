@@ -21,7 +21,9 @@ and reports only what is new.
    result folder (`nightly-results/`: `nightly.json`, `summary.json`, `report.html` and the worst-instance crop of each
    fault group, `crops/<id>.png`) to the job's own branch. Nothing is pushed anywhere.
 3. **When the job is done**, the script runs `qa/screen/nightly-after.sh BRANCH`: it reads that branch from the results
-   repository, runs the findings list on `nightly.json`, and prints `N new, N gone, N standing`. **Only when N new is not 0**
+   repository, re-summarises the pack with the findings store (`nightly.mjs --from-pack ... --store ...`, since the store
+   lives on the server, not the Mac, so `summary.json` counts quiet groups apart from new ones), runs the findings list on
+   `nightly.json`, and prints `N new, N gone, N standing`. **Only when N new is not 0**
    it messages the coordinator, once, with where `new.md` is. A night with nothing new says nothing.
 4. **If the job failed, was cancelled or timed out**, or the list step failed, or the pull or the submit failed, the
    coordinator gets one message that says so, with the job number.
@@ -47,6 +49,11 @@ grouping twice over the same input, in two orders, and compares the keys. The id
 
 If one check fails (a family, or the browser), the others still report; the summary says what failed, and a group of
 the failed check is neither new nor gone that night.
+
+A group is `baselined` when one of its instances is in `baseline-data.json`, and `quiet` when the findings store
+holds a quiet entry for it (the same id, key or place and control). The pack reads the store with `--store FILE` or
+`RTD_SCREEN_STORE`; `summary.json` counts `baselined`, `quiet` and `notBaselined`, and `notBaselined` counts only
+the groups that are neither, so a quiet group is not reported as new again (issue #1179).
 
 ## The findings list (`qa/screen/findings-list.mjs`)
 
@@ -81,6 +88,11 @@ and `standing.md`). Then add a file in `docs/decisions/` saying why, so the chec
 On the Mac (about 20 minutes): `npm run check:nightly -- --out DIR`; `DIR/pack/` is what the job commits. From earlier
 output with no checking: `npm run check:nightly -- --out DIR --from-data DATADIR --from-browser BROWSERDIR`. The list:
 `npm run check:nightly:list -- --input DIR/pack/nightly.json --store FILE`.
+
+With the findings store on this machine, add `--store FILE` (or set `RTD_SCREEN_STORE`) to mark its quiet groups:
+`npm run check:nightly -- --out DIR --store FILE`. To re-summarise a pack already made, without running any check:
+`npm run check:nightly -- --from-pack DIR/pack --store FILE --out OUT`; `OUT/pack/summary.json` then counts the
+quiet groups apart from the new ones.
 
 ## What it costs
 

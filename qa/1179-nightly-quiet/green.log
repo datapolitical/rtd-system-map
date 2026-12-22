@@ -1,0 +1,173 @@
+TAP version 13
+# Subtest: a group joins every drawing, theme and place of one kind, rule and target
+ok 1 - a group joins every drawing, theme and place of one kind, rule and target
+  ---
+  duration_ms: 6.882107
+  type: 'test'
+  ...
+# Subtest: the key does not move between two runs over the same input, whatever the order
+ok 2 - the key does not move between two runs over the same input, whatever the order
+  ---
+  duration_ms: 0.930787
+  type: 'test'
+  ...
+# Subtest: open: a new group is reported once, complete, with a plain title
+ok 3 - open: a new group is reported once, complete, with a plain title
+  ---
+  duration_ms: 0.939214
+  type: 'test'
+  ...
+# Subtest: a group no decision covers says so, and a place becomes words
+ok 4 - a group no decision covers says so, and a place becomes words
+  ---
+  duration_ms: 0.294454
+  type: 'test'
+  ...
+# Subtest: cap: at most 5 new a night; the rest go in the standing list, and stay there
+ok 5 - cap: at most 5 new a night; the rest go in the standing list, and stay there
+  ---
+  duration_ms: 0.759999
+  type: 'test'
+  ...
+# Subtest: standing list: baselined groups are listed, not reported; one list, no news a night
+ok 6 - standing list: baselined groups are listed, not reported; one list, no news a night
+  ---
+  duration_ms: 0.424697
+  type: 'test'
+  ...
+# Subtest: quiet: the 12-22 pack leaves only \#1173 new once the store's quiet groups are marked
+ok 7 - quiet: the 12-22 pack leaves only \#1173 new once the store's quiet groups are marked
+  ---
+  duration_ms: 0.549827
+  type: 'test'
+  ...
+# Subtest: from-pack: a made pack re-summarised with the store counts its quiet groups apart
+ok 8 - from-pack: a made pack re-summarised with the store counts its quiet groups apart
+  ---
+  duration_ms: 9.926087
+  type: 'test'
+  ...
+# Subtest: quiet: a store entry under another id is honoured by its key or its place
+ok 9 - quiet: a store entry under another id is honoured by its key or its place
+  ---
+  duration_ms: 0.378596
+  type: 'test'
+  ...
+# Subtest: still there: no change while the numbers hold; one when the count moves by the margin
+ok 10 - still there: no change while the numbers hold; one when the count moves by the margin
+  ---
+  duration_ms: 0.570905
+  type: 'test'
+  ...
+# Subtest: gone once: noted, still open; the same night again does not count twice
+ok 11 - gone once: noted, still open; the same night again does not count twice
+  ---
+  duration_ms: 0.189936
+  type: 'test'
+  ...
+# Subtest: gone twice running: closed, its last count kept; back again it is new
+ok 12 - gone twice running: closed, its last count kept; back again it is new
+  ---
+  duration_ms: 0.16356
+  type: 'test'
+  ...
+# Subtest: gone and back: the count of nights starts again
+ok 13 - gone and back: the count of nights starts again
+  ---
+  duration_ms: 0.160417
+  type: 'test'
+  ...
+# Subtest: a check that did not run tonight does not make its groups gone
+ok 14 - a check that did not run tonight does not make its groups gone
+  ---
+  duration_ms: 0.104818
+  type: 'test'
+  ...
+# Subtest: quiet: never reported again, however the group changes, and never closed or counted
+ok 15 - quiet: never reported again, however the group changes, and never closed or counted
+  ---
+  duration_ms: 0.408373
+  type: 'test'
+  ...
+# Subtest: quiet by the full key too, for a standing group
+ok 16 - quiet by the full key too, for a standing group
+  ---
+  duration_ms: 0.254278
+  type: 'test'
+  ...
+# Subtest: quiet: an id-less target covers the named one at the same place and control
+ok 17 - quiet: an id-less target covers the named one at the same place and control
+  ---
+  duration_ms: 0.506238
+  type: 'test'
+  ...
+# Subtest: quiet at a place does not cover another control or another camera
+ok 18 - quiet at a place does not cover another control or another camera
+  ---
+  duration_ms: 0.321328
+  type: 'test'
+  ...
+# Subtest: quiet: an entry stored under another id is still honoured by its key
+ok 19 - quiet: an entry stored under another id is still honoured by its key
+  ---
+  duration_ms: 0.275278
+  type: 'test'
+  ...
+# --quiet needs --reason TEXT
+# Subtest: the file store and the command line: two runs, then 0 new; --quiet and --list
+ok 20 - the file store and the command line: two runs, then 0 new; --quiet and --list
+  ---
+  duration_ms: 13.329114
+  type: 'test'
+  ...
+# Subtest: a dry run leaves the store as it was
+ok 21 - a dry run leaves the store as it was
+  ---
+  duration_ms: 1.117218
+  type: 'test'
+  ...
+# Subtest: the text is about the map only
+ok 22 - the text is about the map only
+  ---
+  duration_ms: 0.470676
+  type: 'test'
+  ...
+# Subtest: titleOf never carries the key
+ok 23 - titleOf never carries the key
+  ---
+  duration_ms: 0.101821
+  type: 'test'
+  ...
+# Subtest: weekly: a confirmed critique fix is a group; trace-wrong is held back until the journey questions are trusted
+ok 24 - weekly: a confirmed critique fix is a group; trace-wrong is held back until the journey questions are trusted
+  ---
+  duration_ms: 0.475552
+  type: 'test'
+  ...
+# Subtest: weekly: files model faults only, no standing list, and leaves the rules' groups alone
+ok 25 - weekly: files model faults only, no standing list, and leaves the rules' groups alone
+  ---
+  duration_ms: 0.235508
+  type: 'test'
+  ...
+# Subtest: no model: nothing the nightly path loads can reach look/
+ok 26 - no model: nothing the nightly path loads can reach look/
+  ---
+  duration_ms: 3.75764
+  type: 'test'
+  ...
+# Subtest: no model: the nightly never passes --weekly, and the Mac brief runs only the nightly commands
+ok 27 - no model: the nightly never passes --weekly, and the Mac brief runs only the nightly commands
+  ---
+  duration_ms: 0.176736
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122.194171

@@ -1,0 +1,198 @@
+{
+  "light": {
+    "zoom": 10,
+    "rails": [
+      "N",
+      "W",
+      "T",
+      "R",
+      "G",
+      "E",
+      "C",
+      "B",
+      "A"
+    ],
+    "letters": [
+      "E",
+      "R",
+      "T",
+      "C",
+      "W",
+      "A",
+      "B",
+      "G",
+      "N"
+    ],
+    "lines": {
+      "N": {
+        "lettered": true,
+        "railPoints": 1312,
+        "blockedByRule": 1312,
+        "freeIfLettersLost": 1312
+      },
+      "W": {
+        "lettered": true,
+        "railPoints": 489,
+        "blockedByRule": 489,
+        "freeIfLettersLost": 489
+      },
+      "T": {
+        "lettered": true,
+        "railPoints": 752,
+        "blockedByRule": 752,
+        "freeIfLettersLost": 752
+      },
+      "R": {
+        "lettered": true,
+        "railPoints": 556,
+        "blockedByRule": 556,
+        "freeIfLettersLost": 556
+      },
+      "G": {
+        "lettered": true,
+        "railPoints": 586,
+        "blockedByRule": 586,
+        "freeIfLettersLost": 586
+      },
+      "E": {
+        "lettered": true,
+        "railPoints": 1015,
+        "blockedByRule": 1015,
+        "freeIfLettersLost": 1015
+      },
+      "C": {
+        "lettered": true,
+        "railPoints": 696,
+        "blockedByRule": 696,
+        "freeIfLettersLost": 696
+      },
+      "B": {
+        "lettered": true,
+        "railPoints": 304,
+        "blockedByRule": 304,
+        "freeIfLettersLost": 304
+      },
+      "A": {
+        "lettered": true,
+        "railPoints": 417,
+        "blockedByRule": 417,
+        "freeIfLettersLost": 417
+      }
+    },
+    "credit": {
+      "say": "W Line. Union Station – Jeffco, Every 15 min. W Line",
+      "seps": [
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        }
+      ]
+    }
+  },
+  "dark": {
+    "zoom": 10,
+    "rails": [
+      "N",
+      "W",
+      "T",
+      "R",
+      "G",
+      "E",
+      "C",
+      "B",
+      "A"
+    ],
+    "letters": [
+      "E",
+      "R",
+      "T",
+      "C",
+      "W",
+      "A",
+      "B",
+      "G",
+      "N"
+    ],
+    "lines": {
+      "N": {
+        "lettered": true,
+        "railPoints": 1312,
+        "blockedByRule": 1312,
+        "freeIfLettersLost": 1312
+      },
+      "W": {
+        "lettered": true,
+        "railPoints": 489,
+        "blockedByRule": 489,
+        "freeIfLettersLost": 489
+      },
+      "T": {
+        "lettered": true,
+        "railPoints": 752,
+        "blockedByRule": 752,
+        "freeIfLettersLost": 752
+      },
+      "R": {
+        "lettered": true,
+        "railPoints": 556,
+        "blockedByRule": 556,
+        "freeIfLettersLost": 556
+      },
+      "G": {
+        "lettered": true,
+        "railPoints": 586,
+        "blockedByRule": 586,
+        "freeIfLettersLost": 586
+      },
+      "E": {
+        "lettered": true,
+        "railPoints": 1015,
+        "blockedByRule": 1015,
+        "freeIfLettersLost": 1015
+      },
+      "C": {
+        "lettered": true,
+        "railPoints": 696,
+        "blockedByRule": 696,
+        "freeIfLettersLost": 696
+      },
+      "B": {
+        "lettered": true,
+        "railPoints": 304,
+        "blockedByRule": 304,
+        "freeIfLettersLost": 304
+      },
+      "A": {
+        "lettered": true,
+        "railPoints": 417,
+        "blockedByRule": 417,
+        "freeIfLettersLost": 417
+      }
+    },
+    "credit": {
+      "say": "W Line. Union Station – Jeffco, Every 15 min. W Line",
+      "seps": [
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        }
+      ]
+    }
+  }
+}

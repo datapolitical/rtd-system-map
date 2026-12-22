@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, frameRects, watchKeepout, coveredLabels, edgeLabels, letteringScale, nameChromeHeld, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
+import { STEP, MARGIN, cellsFor, keepoutData, keepoutLayer, controlRects, frameRects, watchKeepout, coveredLabels, edgeLabels, letteringScale, nameChromeHeld, heldLabelPart, heldLabelEntries, heldLabelChanges, KEEPOUT_SOURCE } from '../public/js/sheets/keepout.js';
 
 const identity = ([x, y]) => ({ lng: x, lat: y });
 
@@ -293,6 +293,47 @@ test('the held set judges any name whole at the screen edge, arrow and letters w
   assert.match(keepout, /off = new Set\(edgeLabels\(features,/, 'letters keep the whole box');
   // The arrow shares its name's nid, so the same state holds it.
   assert.match(keepout, /offPointer: covered\.has\(nid\) \|\| off\.has\(nid\)/);
+});
+
+// #1137: route numbers and rail letters allow overlap, so the keepout marks cannot hold
+// them back; their feature id (the build's `fid`) carries the held state instead.
+test('route numbers and loose letters are held by feature id, names are not', () => {
+  assert.equal(heldLabelPart('bus-number-2'), 'label');
+  assert.equal(heldLabelPart('bus-number-homeless-2'), 'label');
+  assert.equal(heldLabelPart('bus-stack-1.5'), 'label');
+  assert.equal(heldLabelPart('picked-number-3'), 'label');
+  assert.equal(heldLabelPart('letter-2'), 'letter');
+  assert.equal(heldLabelPart('letter-chip-2'), 'letter');
+  assert.equal(heldLabelPart('letter-square-1.5'), 'letter');
+  assert.equal(heldLabelPart('name-2'), null);
+  assert.equal(heldLabelPart('rail-2'), null);
+
+  const tile = (id, layer, geometry) => ({ source: 'sheet-2', sourceLayer: 'x', id, layer: { id: layer }, geometry });
+  const entries = heldLabelEntries([
+    tile('f1', 'bus-number-2', { type: 'LineString', coordinates: [[0, 0], [1, 1]] }),
+    tile('f2', 'letter-2', { type: 'Point', coordinates: [0, 0] }),
+    tile('f3', 'rail-2', { type: 'LineString', coordinates: [[0, 0], [1, 1]] }),
+    { ...tile(null, 'bus-stack-2', { type: 'Point', coordinates: [0, 0] }) },
+    { ...tile('f4', 'bus-stack-2', { type: 'Point', coordinates: [0, 0] }), source: null },
+  ]);
+  assert.deepEqual([...entries.keys()].sort(), ['sheet-2\u0000label\u0000f1', 'sheet-2\u0000letter\u0000f2']);
+
+  const before = new Map([['sheet-2\u0000label\u0000f0', { source: 'sheet-2', sourceLayer: 'x', id: 'f0', part: 'label' }],
+    ['sheet-2\u0000letter\u0000f2', { source: 'sheet-2', sourceLayer: 'x', id: 'f2', part: 'letter' }]]);
+  const { set, clear } = heldLabelChanges(before, entries);
+  assert.deepEqual(set.map(([t, s]) => [t.id, s]), [['f1', { offLabel: true }]]);
+  assert.deepEqual(clear.map(([t, s]) => [t.id, s]), [['f0', { offLabel: false }]]);
+});
+
+test('style.js hides route numbers by the held label state, and main.js asks each control box', () => {
+  const style = readFileSync(new URL('../public/js/sheets/style.js', import.meta.url), 'utf8');
+  assert.match(style, /'bus-number': \['offLabel'\]/);
+  assert.match(style, /'bus-stack': \['offLabel'\]/);
+  assert.match(style, /letter: \['offLetter', 'offLabel'\]/, 'a letter reads the held label state beside its name state');
+  const main = readFileSync(new URL('../public/js/sheets/main.js', import.meta.url), 'utf8');
+  assert.match(main, /function labelsOffChromeFor\(/);
+  assert.match(main, /map\.queryRenderedFeatures\(\[\[r\.left, r\.top\], \[r\.right, r\.bottom\]\], \{ layers \}\)/);
+  assert.match(main, /enqueueSettle\(\(\) => labelsOffChromeFor\(drawing, rects\)/);
 });
 
 // #1076: one state per station, read by every part of its name, instead of one filter per

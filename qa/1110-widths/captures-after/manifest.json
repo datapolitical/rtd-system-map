@@ -1,0 +1,1668 @@
+{
+  "url": "local public/",
+  "at": "2026-12-22T07:18:42.020Z",
+  "shots": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "view": "opening",
+      "zoom": 10.08,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1008,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1864,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1780,
+          "y": 1008,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1055,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1920x1080-opening-light.png"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "view": "whole",
+      "zoom": 9.41,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1008,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1864,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1780,
+          "y": 1008,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1055,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1920x1080-whole-light.png"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "view": "whole-key",
+      "zoom": 9.41,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1008,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1864,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1780,
+          "y": 1008,
+          "w": 76,
+          "h": 44
+        },
+        "#key-panel": {
+          "x": 12,
+          "y": 348,
+          "w": 448,
+          "h": 652
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1055,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1920x1080-whole-key-light.png"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "view": "key",
+      "zoom": 10.08,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1008,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1864,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1780,
+          "y": 1008,
+          "w": 76,
+          "h": 44
+        },
+        "#key-panel": {
+          "x": 12,
+          "y": 348,
+          "w": 448,
+          "h": 652
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1055,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1920x1080-key-light.png"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "view": "search",
+      "zoom": 10.08,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1008,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1864,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1780,
+          "y": 1008,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1055,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1920x1080-search-light.png"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "view": "card",
+      "zoom": 13,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1008,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1864,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1780,
+          "y": 1008,
+          "w": 76,
+          "h": 44
+        },
+        "#card": {
+          "x": 12,
+          "y": 838,
+          "w": 402,
+          "h": 158
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1055,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1920x1080-card-light.png"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark",
+      "view": "opening",
+      "zoom": 10.08,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1008,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1864,
+          "y": 1008,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1780,
+          "y": 1008,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1055,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1920x1080-opening-dark.png"
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "view": "opening",
+      "zoom": 9.55,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 728,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1224,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1140,
+          "y": 728,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 775,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1280x800-opening-light.png"
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "view": "whole",
+      "zoom": 8.89,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 728,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1224,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1140,
+          "y": 728,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 775,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1280x800-whole-light.png"
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "view": "whole-key",
+      "zoom": 8.89,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 728,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1224,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1140,
+          "y": 728,
+          "w": 76,
+          "h": 44
+        },
+        "#key-panel": {
+          "x": 12,
+          "y": 230,
+          "w": 448,
+          "h": 490
+        },
+        "#credit": {
+          "x": 8,
+          "y": 775,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1280x800-whole-key-light.png"
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "view": "key",
+      "zoom": 9.55,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 728,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1224,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1140,
+          "y": 728,
+          "w": 76,
+          "h": 44
+        },
+        "#key-panel": {
+          "x": 12,
+          "y": 230,
+          "w": 448,
+          "h": 490
+        },
+        "#credit": {
+          "x": 8,
+          "y": 775,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1280x800-key-light.png"
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "view": "search",
+      "zoom": 9.55,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 728,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1224,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1140,
+          "y": 728,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 775,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1280x800-search-light.png"
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "light",
+      "view": "card",
+      "zoom": 13,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 728,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1224,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1140,
+          "y": 728,
+          "w": 76,
+          "h": 44
+        },
+        "#card": {
+          "x": 12,
+          "y": 558,
+          "w": 402,
+          "h": 158
+        },
+        "#credit": {
+          "x": 8,
+          "y": 775,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1280x800-card-light.png"
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "theme": "dark",
+      "view": "opening",
+      "zoom": 9.55,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 728,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 1224,
+          "y": 728,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 1140,
+          "y": 728,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 775,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1280x800-opening-dark.png"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "view": "opening",
+      "zoom": 9.47,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 696,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 968,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 884,
+          "y": 696,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 743,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1024x768-opening-light.png"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "view": "whole",
+      "zoom": 8.81,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 696,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 968,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 884,
+          "y": 696,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 743,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1024x768-whole-light.png"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "view": "whole-key",
+      "zoom": 8.81,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 696,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 968,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 884,
+          "y": 696,
+          "w": 76,
+          "h": 44
+        },
+        "#key-panel": {
+          "x": 12,
+          "y": 217,
+          "w": 448,
+          "h": 471
+        },
+        "#credit": {
+          "x": 8,
+          "y": 743,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1024x768-whole-key-light.png"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "view": "key",
+      "zoom": 9.47,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 696,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 968,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 884,
+          "y": 696,
+          "w": 76,
+          "h": 44
+        },
+        "#key-panel": {
+          "x": 12,
+          "y": 217,
+          "w": 448,
+          "h": 471
+        },
+        "#credit": {
+          "x": 8,
+          "y": 743,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1024x768-key-light.png"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "view": "search",
+      "zoom": 9.47,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 696,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 968,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 884,
+          "y": 696,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 743,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1024x768-search-light.png"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "view": "card",
+      "zoom": 13,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 696,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 968,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 884,
+          "y": 696,
+          "w": 76,
+          "h": 44
+        },
+        "#card": {
+          "x": 12,
+          "y": 526,
+          "w": 402,
+          "h": 158
+        },
+        "#credit": {
+          "x": 8,
+          "y": 743,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1024x768-card-light.png"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "view": "opening",
+      "zoom": 9.47,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 696,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 968,
+          "y": 696,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 884,
+          "y": 696,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 743,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "1024x768-opening-dark.png"
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "light",
+      "view": "opening",
+      "zoom": 10.23,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1108,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 764,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 680,
+          "y": 1108,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1155,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "820x1180-opening-light.png"
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "light",
+      "view": "whole",
+      "zoom": 9.56,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1108,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 764,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 680,
+          "y": 1108,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1155,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "820x1180-whole-light.png"
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "light",
+      "view": "whole-key",
+      "zoom": 8.72,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1108,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 764,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 680,
+          "y": 1108,
+          "w": 76,
+          "h": 44
+        },
+        "#key-panel": {
+          "x": 12,
+          "y": 390,
+          "w": 448,
+          "h": 710
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1155,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "820x1180-whole-key-light.png"
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "light",
+      "view": "key",
+      "zoom": 10.23,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1108,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 764,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 680,
+          "y": 1108,
+          "w": 76,
+          "h": 44
+        },
+        "#key-panel": {
+          "x": 12,
+          "y": 390,
+          "w": 448,
+          "h": 710
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1155,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "820x1180-key-light.png"
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "light",
+      "view": "search",
+      "zoom": 10.23,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1108,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 764,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 680,
+          "y": 1108,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1155,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "820x1180-search-light.png"
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "light",
+      "view": "card",
+      "zoom": 13,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1108,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 764,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 680,
+          "y": 1108,
+          "w": 76,
+          "h": 44
+        },
+        "#card": {
+          "x": 12,
+          "y": 938,
+          "w": 402,
+          "h": 158
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1155,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "820x1180-card-light.png"
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "theme": "dark",
+      "view": "opening",
+      "zoom": 10.23,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 380,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 1108,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 764,
+          "y": 1108,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 680,
+          "y": 1108,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 1155,
+          "w": 499,
+          "h": 17
+        }
+      },
+      "overlaps": [],
+      "file": "820x1180-opening-dark.png"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "view": "opening",
+      "zoom": 10.25,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 760,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 760,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 334,
+          "y": 760,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 250,
+          "y": 760,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 806,
+          "w": 382,
+          "h": 30
+        }
+      },
+      "overlaps": [],
+      "file": "390x844-opening-light.png"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "view": "opening",
+      "zoom": 10.25,
+      "boxes": {
+        "#finder .bar": {
+          "x": 12,
+          "y": 12,
+          "w": 366,
+          "h": 44
+        },
+        "#mode-control": {
+          "x": 12,
+          "y": 66,
+          "w": 204,
+          "h": 50
+        },
+        "#steps": {
+          "x": 12,
+          "y": 760,
+          "w": 132,
+          "h": 44
+        },
+        "#locate-wrap": {
+          "x": 152,
+          "y": 760,
+          "w": 44,
+          "h": 44
+        },
+        "#theme-toggle": {
+          "x": 334,
+          "y": 760,
+          "w": 44,
+          "h": 44
+        },
+        "#key-toggle": {
+          "x": 250,
+          "y": 760,
+          "w": 76,
+          "h": 44
+        },
+        "#credit": {
+          "x": 8,
+          "y": 806,
+          "w": 382,
+          "h": 30
+        }
+      },
+      "overlaps": [],
+      "file": "390x844-opening-dark.png"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+ "n": 3,
+ "first": {
+  "ready": 2830,
+  "fcp": 288,
+  "ttfb": 4,
+  "requests": 34,
+  "kbTransfer": 948.5,
+  "kbEncoded": 1257.7,
+  "topFiles": [
+   "293.7 KB  /vendor/maplibre-gl.mjs",
+   "154.9 KB  /vendor/maplibre-gl-worker.mjs?v=6.19.0",
+   "61.7 KB  /js/sheets/first.js",
+   "44.9 KB  /tiles/sheet-1-overview-a035a8b1f9cd.pmtiles",
+   "38.8 KB  /vendor/overpass-latin.woff2",
+   "30.7 KB  /tiles/sheet-1-overview-a035a8b1f9cd.pmtiles",
+   "28.1 KB  /tiles/sheet-1-overview-a035a8b1f9cd.pmtiles",
+   "26.4 KB  /vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+   "25.4 KB  /vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+   "24.8 KB  /vendor/glyphs/Overpass%20Medium/0-255.pbf"
+  ],
+  "fromSW": 0,
+  "longTasks": {
+   "count": 3,
+   "totalMs": 270,
+   "maxMs": 152,
+   "over50Ms": 120
+  },
+  "loaf": {
+   "count": 7,
+   "totalMs": 623,
+   "firstPartyMs": 88
+  },
+  "scripts": [
+   "306 ms  /vendor/maplibre-gl.mjs FrameRequestCallback",
+   "86 ms  /vendor/maplibre-gl.mjs Worker.onmessage",
+   "67 ms  /js/sheets/first.js import.then",
+   "21 ms  /js/sheets/first.js http://127.0.0.1:8788/js/sheets/first.js"
+  ],
+  "controlled": false,
+  "noLoaf": false,
+  "fromSWRequests": 0,
+  "profileTop": [
+   "242 ms  (program) (browser):0",
+   "100 ms  receive /vendor/maplibre-gl.mjs:5",
+   "90 ms  (garbage collector) (browser):0",
+   "66 ms  Cl /vendor/maplibre-gl.mjs:5",
+   "44 ms  A /vendor/maplibre-gl.mjs:5",
+   "44 ms  (anon) /js/sheets/first.js:2",
+   "43 ms  updateBucketOpacities /vendor/maplibre-gl.mjs:5",
+   "42 ms  CM /vendor/maplibre-gl.mjs:847",
+   "40 ms  (anon) /vendor/maplibre-gl.mjs:5",
+   "34 ms  commit /vendor/maplibre-gl.mjs:5",
+   "33 ms  placeLayerBucketPart /vendor/maplibre-gl.mjs:5",
+   "29 ms  parse /vendor/maplibre-gl.mjs:5"
+  ],
+  "profileTotalMs": 3213,
+  "profileIdleMs": 1482
+ },
+ "pan": {
+  "frames": 63,
+  "p50": 33.3,
+  "p90": 66.6,
+  "max": 66.7,
+  "over50": 7,
+  "longTasks": 1,
+  "longestMs": 52,
+  "culprits": [
+   "/js/sheets/first.js i"
+  ]
+ },
+ "pinch": {
+  "frames": 56,
+  "p50": 33.4,
+  "p90": 66.6,
+  "max": 83.4,
+  "over50": 9,
+  "longTasks": 2,
+  "longestMs": 66,
+  "culprits": [
+   "/js/sheets/first.js l",
+   "/js/sheets/first.js i"
+  ]
+ },
+ "tap": {
+  "ms": 77,
+  "station": "10th / Osage",
+  "card": "10th / Osage"
+ },
+ "return": {
+  "ready": 769,
+  "fcp": 56,
+  "ttfb": 1,
+  "requests": 33,
+  "kbTransfer": 0,
+  "kbEncoded": 2004,
+  "topFiles": [
+   "0 KB  /vendor/maplibre-gl.mjs",
+   "0 KB  /js/sheets/first.js",
+   "0 KB  /vendor/maplibre-gl.css",
+   "0 KB  /vendor/glyphs/Overpass%20Medium/0-255.pbf",
+   "0 KB  /vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+   "0 KB  /vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+   "0 KB  /vendor/overpass-latin.woff2",
+   "0 KB  /js/sheets/startup.js",
+   "0 KB  /js/loadlog.js",
+   "0 KB  /js/sheets/address.js"
+  ],
+  "fromSW": 30,
+  "longTasks": {
+   "count": 2,
+   "totalMs": 157,
+   "maxMs": 99,
+   "over50Ms": 57
+  },
+  "loaf": {
+   "count": 6,
+   "totalMs": 560,
+   "firstPartyMs": 47
+  },
+  "scripts": [
+   "237 ms  /vendor/maplibre-gl.mjs FrameRequestCallback",
+   "137 ms  /vendor/maplibre-gl.mjs Worker.onmessage",
+   "33 ms  /js/sheets/first.js import.then",
+   "14 ms  /js/sheets/first.js http://127.0.0.1:8788/js/sheets/first.js"
+  ],
+  "controlled": true,
+  "noLoaf": false,
+  "fromSWRequests": 81
+ },
+ "returnSetup": {
+  "settled": true,
+  "swReady": true,
+  "saved": true
+ }
+}
