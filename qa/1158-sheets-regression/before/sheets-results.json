@@ -1,0 +1,172 @@
+[
+  {
+    "theme": "light",
+    "name": "#145 every rail line in the opening view is lettered",
+    "ok": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'W',\n+   'R'\n+ ]\n- []\n"
+  },
+  {
+    "theme": "light",
+    "name": "#146 zoom buttons keep the hub on screen",
+    "ok": true
+  },
+  {
+    "theme": "light",
+    "name": "#144 every drawn bus stop names at least one route",
+    "ok": true,
+    "detail": {
+      "unservedStops": 0
+    }
+  },
+  {
+    "theme": "light",
+    "name": "#134 a picked route stays named while panning and Escape clears it",
+    "ok": true
+  },
+  {
+    "theme": "light",
+    "name": "#138 #1118 an invalid in-place route is dropped from the address and said on a card",
+    "ok": true
+  },
+  {
+    "theme": "light",
+    "name": "#139 route hints describe highlighting without promising a fitted view",
+    "ok": true
+  },
+  {
+    "theme": "light",
+    "name": "#137 #198 the stop-group key is on the screen and marks a picked route",
+    "ok": true
+  },
+  {
+    "theme": "light",
+    "name": "#141 separators are not spoken",
+    "ok": false,
+    "error": "Expected values to be strictly equal:\n\n4 !== 2\n"
+  },
+  {
+    "theme": "light",
+    "name": "#142 a tap on a rail letter names the line",
+    "ok": true
+  },
+  {
+    "theme": "light",
+    "name": "#147 station names keep their built places while panning",
+    "ok": true,
+    "detail": [
+      {
+        "zoom": 10,
+        "compared": 14
+      },
+      {
+        "zoom": 12,
+        "compared": 11
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "name": "#140 a landscape card leaves the tapped station visible",
+    "ok": true
+  },
+  {
+    "theme": "light",
+    "name": "#148 number-only roads produce no null-name warnings",
+    "ok": true
+  },
+  {
+    "theme": "light",
+    "name": "#145 every rail line is lettered on a wide opening view",
+    "ok": true
+  },
+  {
+    "theme": "light",
+    "name": "no page errors",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "#145 every rail line in the opening view is lettered",
+    "ok": false,
+    "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'W',\n+   'R'\n+ ]\n- []\n"
+  },
+  {
+    "theme": "dark",
+    "name": "#146 zoom buttons keep the hub on screen",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "#144 every drawn bus stop names at least one route",
+    "ok": true,
+    "detail": {
+      "unservedStops": 0
+    }
+  },
+  {
+    "theme": "dark",
+    "name": "#134 a picked route stays named while panning and Escape clears it",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "#138 #1118 an invalid in-place route is dropped from the address and said on a card",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "#139 route hints describe highlighting without promising a fitted view",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "#137 #198 the stop-group key is on the screen and marks a picked route",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "#141 separators are not spoken",
+    "ok": false,
+    "error": "Expected values to be strictly equal:\n\n4 !== 2\n"
+  },
+  {
+    "theme": "dark",
+    "name": "#142 a tap on a rail letter names the line",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "#147 station names keep their built places while panning",
+    "ok": true,
+    "detail": [
+      {
+        "zoom": 10,
+        "compared": 14
+      },
+      {
+        "zoom": 12,
+        "compared": 11
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "name": "#140 a landscape card leaves the tapped station visible",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "#148 number-only roads produce no null-name warnings",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "#145 every rail line is lettered on a wide opening view",
+    "ok": true
+  },
+  {
+    "theme": "dark",
+    "name": "no page errors",
+    "ok": true
+  }
+]
