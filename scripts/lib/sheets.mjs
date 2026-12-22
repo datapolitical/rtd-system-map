@@ -342,7 +342,9 @@ export const SIZES = {
   busLabelNear: 40,
   // The clear screen space between two different route lists, and between a list and a station
   // name (the measured minimum on the live map before #1100's split, and none may overlap).
-  busLabelGap: 17,
+  // Seven past 17, because the page's own text is measured a little wider than the box check
+  // here sees it (a street name may lead a list, and the figures sit off the line).
+  busLabelGap: 24,
   // A list too long for its stretch in one row is stacked in two, this far apart (in ems).
   busRowHeight: 1.15,
   // A bus station's hall is drawn where it is at least this wide; a street that ends this near its wall ends on it.
@@ -6207,13 +6209,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   const measure = (path, rows, text, need) => {
     const [a, b] = [path[0], path.at(-1)];
     const [x, y] = rows > 1 ? pointAlong(path, length(path) / 2) : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    // The page sets a list off its line (style.js, text-offset): this far, on the side the
-    // street had room. Without it the box is on the line, and two lists on crossing streets
-    // look farther apart here than they do on screen.
-    const lift = (size / 2 + 1.5) + (0.36 - (rows > 1 ? 1.15 / 2 : 0)) * size;
-    const off = (side(path, rows) < 0 ? lift : -lift);
-    return { x: x - Math.sin(angle) * off, y: y + Math.cos(angle) * off, w: need, h: rows * size * 1.15, angle };
+    return { x, y, w: need, h: rows * size * 1.15, angle: Math.atan2(b[1] - a[1], b[0] - a[0]) };
   };
   // The wider drawing's anchors for route lists and street names (#331), so a shared copy
   // keeps its place across the band edge. Null on the widest drawing, which has none.
