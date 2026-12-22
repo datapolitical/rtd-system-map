@@ -1,0 +1,436 @@
+[
+ {
+  "text": "Zoom del mapa",
+  "where": [
+   "network [aria-label]",
+   "key [aria-label]",
+   "key-saturday [aria-label]",
+   "key-evening [aria-label]"
+  ]
+ },
+ {
+  "text": "No oficial. Datos: RTD",
+  "where": [
+   "network",
+   "key",
+   "key-saturday",
+   "key-evening"
+  ]
+ },
+ {
+  "text": "City of Boulder HOP (Via Mobility Services)",
+  "where": [
+   "network",
+   "key",
+   "key-saturday",
+   "key-evening"
+  ]
+ },
+ {
+  "text": "Qué significan las marcas del mapa en el zoom que estás viendo. Toca una línea, una estación o una parada para ver sus rutas y horarios.",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening",
+   "key-live"
+  ]
+ },
+ {
+  "text": "Cada 5 min o menos",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening",
+   "key-live"
+  ]
+ },
+ {
+  "text": "Cada 6 a 10 min",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening",
+   "key-live"
+  ]
+ },
+ {
+  "text": "Cada 11 a 15 min",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening",
+   "key-live"
+  ]
+ },
+ {
+  "text": "Cada 16 min o más",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening",
+   "key-live"
+  ]
+ },
+ {
+  "text": "un círculo: la letra de la línea de tren ligero, sobre su línea. Los círculos más pequeños junto al nombre de una estación son las líneas que paran allí",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening",
+   "key-live"
+  ]
+ },
+ {
+  "text": "Letra del tren de cercanías",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening",
+   "key-live"
+  ]
+ },
+ {
+  "text": "un cuadrado redondeado: la letra de la línea de tren de cercanías, sobre su línea. Los cuadrados más pequeños junto al nombre de una estación son las líneas que paran allí",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening",
+   "key-live"
+  ]
+ },
+ {
+  "text": "Dibujados como los autobuses de RTD de la misma frecuencia, pero operados por otra agencia: no son de RTD.",
+  "where": [
+   "key",
+   "key-agencies",
+   "key-saturday",
+   "key-evening"
+  ]
+ },
+ {
+  "text": "HOP — City of Boulder HOP",
+  "where": [
+   "key",
+   "key-saturday",
+   "key-evening",
+   "key-live"
+  ]
+ },
+ {
+  "text": "Union Station, Estación de tren, A, B, C, E, G, N, W",
+  "where": [
+   "search-results [aria-label]"
+  ]
+ },
+ {
+  "text": "Union Station",
+  "where": [
+   "search-results",
+   "station-card",
+   "stop-card",
+   "departures-error"
+  ]
+ },
+ {
+  "text": "Línea C, Union Station a Mineral, Cada 15 min",
+  "where": [
+   "search-results [aria-label]"
+  ]
+ },
+ {
+  "text": "Union Station a Mineral · Cada 15 min",
+  "where": [
+   "search-results"
+  ]
+ },
+ {
+  "text": "Línea A, Union Station a Denver Airport, Cada 15 min",
+  "where": [
+   "search-results [aria-label]"
+  ]
+ },
+ {
+  "text": "Union Station a Denver Airport · Cada 15 min",
+  "where": [
+   "search-results"
+  ]
+ },
+ {
+  "text": "Línea E, Union Station a RidgeGate, Cada 15 min",
+  "where": [
+   "search-results [aria-label]"
+  ]
+ },
+ {
+  "text": "Union Station a RidgeGate · Cada 15 min",
+  "where": [
+   "search-results"
+  ]
+ },
+ {
+  "text": "Línea G, Union Station a Wheat Ridge Ward, Cada 15 min",
+  "where": [
+   "search-results [aria-label]"
+  ]
+ },
+ {
+  "text": "Union Station a Wheat Ridge Ward · Cada 15 min",
+  "where": [
+   "search-results"
+  ]
+ },
+ {
+  "text": "Union Station, Parada 33646, Hacia el sur",
+  "where": [
+   "search-results [aria-label]"
+  ]
+ },
+ {
+  "text": "Union Station, Parada 33647, Hacia el oeste",
+  "where": [
+   "search-results [aria-label]"
+  ]
+ },
+ {
+  "text": "Union Station, Parada 34343, Hacia el norte",
+  "where": [
+   "search-results [aria-label]"
+  ]
+ },
+ {
+  "text": "cada 15 min",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "Westminster Station",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "cada 60 min",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "Wheat Ridge Ward Station",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "cada 30 min",
+  "where": [
+   "station-card"
+  ]
+ },
+ {
+  "text": "Union Station. Estación de tren. 20 rutas",
+  "where": [
+   "station-card (sr)",
+   "departures-error (sr)"
+  ]
+ },
+ {
+  "text": "cada 3 min",
+  "where": [
+   "stop-card"
+  ]
+ },
+ {
+  "text": "Union Station. Parada de autobús 33646, Hacia el sur. Ruta FreeRide",
+  "where": [
+   "stop-card (sr)"
+  ]
+ },
+ {
+  "text": "Inicio: service worker alcanzado 0 ms, solicitud enviada 1 ms, primer byte 6 ms, navegación, oculto antes de estar listo: no, desde copia guardada: 9",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/first.js 24–38 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "Inicio: service worker alcanzado 0 ms, solicitud enviada 8 ms, primer byte 14 ms, navegación, oculto antes de estar listo: no, desde copia guardada: 2",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/first.js 27–49 63 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "East Colfax Avenue",
+  "where": [
+   "route-card",
+   "route-more",
+   "route-stops-error"
+  ]
+ },
+ {
+  "text": "Union Station – Colfax Cada 10 min ahora",
+  "where": [
+   "route-card",
+   "route-more"
+  ]
+ },
+ {
+  "text": "Las posiciones en vivo no se cargan ahora.",
+  "where": [
+   "route-card",
+   "route-more",
+   "live",
+   "key-live"
+  ]
+ },
+ {
+  "text": "Ruta 15 resaltada, el resto atenuado. East Colfax Avenue. Union Station – Colfax, Cada 10 min ahora. Ruta 15",
+  "where": [
+   "route-card (sr)"
+  ]
+ },
+ {
+  "text": "Cada 10 min",
+  "where": [
+   "route-more"
+  ]
+ },
+ {
+  "text": "Cada 15 min",
+  "where": [
+   "route-more",
+   "hop-route"
+  ]
+ },
+ {
+  "text": "Cada 10 min entre semana, 9am a 3pm. Entre semana, 6 a 9am: Cada 10 min. Entre semana, 3 a 6pm: Cada 10 min. Entre semana, 7 a 10pm: Cada 15 min. Sábado, 9am a 3pm: Cada 15 min. Domingo, 9am a 3pm: Cada 15 min. Primer viaje 3:12am, último 1:19am entre semana",
+  "where": [
+   "route-more (sr)"
+  ]
+ },
+ {
+  "text": "Cada 12 min",
+  "where": [
+   "hop-route"
+  ]
+ },
+ {
+  "text": "Cada 22 min",
+  "where": [
+   "hop-route"
+  ]
+ },
+ {
+  "text": "Cada 23 min",
+  "where": [
+   "hop-route"
+  ]
+ },
+ {
+  "text": "Servicio de City of Boulder, operado por Via Mobility Services — no es RTD",
+  "where": [
+   "hop-route"
+  ]
+ },
+ {
+  "text": "El HOP en el sitio de City of Boulder",
+  "where": [
+   "hop-route"
+  ]
+ },
+ {
+  "text": "Cada 12 min entre semana, 9am a 3pm. Entre semana, 6 a 9am: Cada 12 min. Entre semana, 3 a 6pm: Cada 12 min. Entre semana, 7 a 10pm: Cada 22 min. Sábado, 9am a 3pm: Cada 15 min. Domingo, 9am a 3pm: Cada 23 min. Primer viaje 7am, último 9:22pm entre semana",
+  "where": [
+   "hop-route (sr)"
+  ]
+ },
+ {
+  "text": "A tu alrededor · Live positions aren’t loading right now",
+  "where": [
+   "go"
+  ]
+ },
+ {
+  "text": "La búsqueda no se carga. Revisa tu conexión e inténtalo otra vez.",
+  "where": [
+   "search-error"
+  ]
+ },
+ {
+  "text": "Union Station – Colfax Cada 10 min",
+  "where": [
+   "route-stops-error"
+  ]
+ },
+ {
+  "text": "Las paradas no se cargan. Toca esta línea otra vez para reintentar.",
+  "where": [
+   "route-stops-error"
+  ]
+ },
+ {
+  "text": "Los horarios de salida no se cargan. Revisa tu conexión.",
+  "where": [
+   "departures-error"
+  ]
+ },
+ {
+  "text": "Ir no puede leer la lista de paradas ahora. Toca Ir para reintentar.",
+  "where": [
+   "go-error"
+  ]
+ },
+ {
+  "text": "Permiso de ubicación denegado. El mapa no cambia.",
+  "where": [
+   "go-error"
+  ]
+ },
+ {
+  "text": "El mapa no pudo cargarse. Recarga la página para intentarlo de nuevo.",
+  "where": [
+   "startup-error"
+  ]
+ },
+ {
+  "text": "Inicio: service worker alcanzado 0 ms, solicitud enviada 1 ms, primer byte 9 ms, navegación, oculto antes de estar listo: no, desde copia guardada: 9",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/first.js 36–44 0 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "Inicio: service worker alcanzado 0 ms, solicitud enviada 2 ms, primer byte 23 ms, navegación, oculto antes de estar listo: no, desde copia guardada: 2",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "localhost:8790/js/sheets/first.js 30–87 63 KB",
+  "where": [
+   "load-details"
+  ]
+ },
+ {
+  "text": "Este mapa necesita WebGL (aceleración gráfica), y este navegador no pudo proporcionarlo, así que el mapa no puede dibujarse aquí. Recargar no lo arreglará: prueba a activar la aceleración de hardware en los ajustes del navegador, actualizar el navegador o abrir el mapa en otro navegador. Los horarios de RTD están en .",
+  "where": [
+   "no-webgl"
+  ]
+ }
+]

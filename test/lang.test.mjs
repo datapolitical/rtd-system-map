@@ -83,7 +83,24 @@ const UI_KEYS = [
   'The HOP on the City of Boulder’s site',
   'Union Station. Bus stop 33646, Southbound. FreeRide',
   'Route 15 shown, the rest faded. Route. Bus. Route 15',
-  'Last trip tonight: route Free MallRide to Civic Center at 11:55pm',
+  // Go's status line: a place, then a sentence, joined with " · " (#1212)
+  'From here (map centre) · Live positions aren’t loading right now',
+  'Around you · Live positions aren’t loading. Showing the last positions',
+  'Around you · Live positions last updated 5 min ago',
+  'Around you · Loading live positions…',
+  'Around you · You’re offline. Showing the last positions',
+  // Directions links
+  'Directions',
+  // Cards, location and offline notices (#1212)
+  'Bus station', 'My location is off.', 'Whole district',
+  'You’re offline. The map will fill in when you reconnect.',
+  'The map can’t load right now. Retrying…',
+  'Location denied, so this is from the map centre',
+  'Location is off, so this is from the map centre',
+  'Trips end here. Nothing boards at this stop',
+  'Line. Rail. E Line',
+  'No departures in the next 3 hours, next trip at 5:00am',
+  'No departures in the next 3 hours. Next trip 5:00am',
   // Load details
   'Build: c7dce1e (uncommitted)',
 ];
@@ -95,6 +112,7 @@ const LEFT_ENGLISH = [
   'On time', 'uncommitted', 'operated by', 'Other agencies', 'Bright dashes', 'Dashed or dotted',
   'Last trip tonight', 'Many seats available', 'Few seats available', 'Standing room only',
   'Crushed standing room only', 'Not accepting passengers', 'Bus stop',
+  'Live positions', 'Directions', 'offline',
 ];
 
 test('every interface key the map builds has a Spanish entry', () => {
