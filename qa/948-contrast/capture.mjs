@@ -11,6 +11,7 @@
 //        PHASE=after  node qa/948-contrast/capture.mjs
 // Env: CAPTURE_URL (default http://127.0.0.1:8788)
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +51,7 @@ for (const theme of themes) {
   for (const v of views) {
     const context = await browser.newContext({ ...phone, colorScheme: theme });
     const page = await context.newPage();
+    await quietFaults(page);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route(/^https:\/\/static\.cloudflareinsights\.com\//, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));

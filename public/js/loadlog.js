@@ -144,6 +144,8 @@ function read() {
 // another is slow for reasons that are not the map's.)
 let wasHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
 let readyAt = null; // when the opening sheet was drawn (sheetsready), set below
+/** The opening sheet's time from the page's marks, or `now` when the mark is absent. */
+export const readyFromMark = (marks, now) => marks?.find?.((m) => m.name === 'rtd:load')?.startTime ?? now;
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') wasHidden = true; });
 
 // The last navigation's inside-worker timings (sw.js writes them to its STATE cache).
@@ -289,16 +291,21 @@ function wire() {
   // A plain tap: a "Details" button at the end of the line. A long press on a 10 px line is hard to
   // land and a phone may select the text instead (Chris, 2026-11-28), so the sheet has a visible way in.
   // The button is the footer's one keyboard control (#974); the line itself is text, not a Tab stop.
-  const sep = document.createElement('span');
-  sep.className = 'sep';
-  sep.setAttribute('aria-hidden', 'true');
-  sep.textContent = '\u00b7';
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.id = 'credit-details';
-  btn.textContent = 'Details';
+  // It is in the page's markup from the first frame (#1131), so it does not pop in when this
+  // module starts at ready; here it only gets its behavior (and is made if the markup lacks it).
+  let btn = document.getElementById('credit-details');
+  if (!btn) {
+    const sep = document.createElement('span');
+    sep.className = 'sep';
+    sep.setAttribute('aria-hidden', 'true');
+    sep.textContent = '\u00b7';
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'credit-details';
+    btn.textContent = 'Details';
+    credit.append(sep, btn);
+  }
   btn.addEventListener('click', () => openDetails(btn));
-  credit.append(sep, btn);
   // A link that opens it: any address with ?details.
   if (new URLSearchParams(location.search).has('details')) {
     const open = () => openDetails(btn);
@@ -317,7 +324,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   // is reported under its own name (#406). If idle somehow never comes, sheetsready + 10 s
   // still records the run.
   const go = () => { if (done) return; done = true; readyAt ??= performance.now(); whenIdle(record); };
-  if (window.sheetsReady) { readyAt = performance.now(); if (window.sheetsAll) go(); }
+  // The page starts this module when the opening sheet is ready (#1131), so the event
+  // may already have fired: the rtd:load mark holds the time it did, not this import's.
+  if (window.sheetsReady) { readyAt = readyFromMark(performance.getEntriesByType?.('mark'), performance.now()); if (window.sheetsAll) go(); }
   else window.addEventListener('sheetsready', () => { readyAt = performance.now(); }, { once: true });
   window.addEventListener('sheetsidle', go, { once: true });
   if (!window.sheetsAll) setTimeout(go, 10000);

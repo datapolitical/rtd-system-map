@@ -132,7 +132,7 @@ export const SETTLE_MS = 180;
 const SETTLE_HIDE_MS = SETTLE_MS + 50;
 const FADE_PAINT = ['text-opacity', 'icon-opacity'];
 
-export function drawingHandoff(map, initial, { canWarm, routesVisible, now = () => performance.now() }) {
+export function drawingHandoff(map, initial, { canWarm, routesVisible, isComplete = () => true, now = () => performance.now() }) {
   let active = initial;
   let layers = new Map();
   let hidden = new Set();
@@ -256,10 +256,21 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible, now = () 
   // outside it without another show(). (The live layers' own gates are all 0/24 — mapStyle
   // widens them so the worker prepares buckets either side of this gate — so the window is
   // computed from the drawings, not captured from the layers.)
+  // The gates show() computes depend only on the drawing, whether the labels
+  // have settled, and which of its two edges the zoom is inside the fade
+  // window of. During a pinch it runs on every moving frame, but that state
+  // changes a handful of times in the whole gesture: skip the O(layers) walk
+  // when nothing it reads has changed.
+  let shownKey = null;
+  let attached = 0;
   function show(drawing, zoom = lastZoom) {
+    const index = DRAWINGS.indexOf(drawing);
+    const windows = DRAWINGS.map((d, i) => Math.abs(i - index) === 1 && zoom !== null && zoom >= d.zoom - LETTER_FADE && zoom < d.zoom + LETTER_FADE ? 1 : 0);
+    const key = `${drawing.id}|${restFor}|${restSettled}|${attached}|${windows.join('')}`;
+    if (key === shownKey) { if (!inFrame) flushGates(); return; }
+    shownKey = key;
     active = drawing;
     hidden = new Set();
-    const index = DRAWINGS.indexOf(drawing);
     for (const [id, group] of layers) {
       const other = DRAWINGS.findIndex((d) => d.id === id);
       const visible = id === active.id;
@@ -293,6 +304,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible, now = () 
   }
 
   function attachLayers(specs) {
+    attached++;
     for (const spec of specs) {
       const drawing = drawingId(spec);
       if (drawing === undefined) continue;
@@ -410,7 +422,13 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible, now = () 
       if (zoomed && map.isMoving() && (restFor !== null || restSettled)) fadeAgain();
       const target = drawingAt(camera.zoom);
       const routes = routesVisible();
-      const covered = ({ id }) => layers.has(id) && coversViewport(managers[`ground-${id}`]) &&
+      // A drawing can paint only when every one of its layers is installed: the
+      // other drawings install in slices, and turning one on before its lines
+      // exist leaves the map empty for the whole move (#1064: at z11.5 the
+      // active drawing had its tiles but only two of its layers, and the pinch
+      // stayed blank to z16). `isComplete` says whether a drawing's last layer
+      // is in the style; the opening drawings are complete from the start.
+      const covered = ({ id }) => layers.has(id) && isComplete({ id }) && coversViewport(managers[`ground-${id}`]) &&
         coversViewport(managers[`sheet-${id}`]) && (!routes || coversViewport(managers[`routes-${id}`]));
       // Whether a drawing's tiles are all in, without asking whether it is used
       // this frame: warm() runs before this frame's `used` flags are set.

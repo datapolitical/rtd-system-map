@@ -1,0 +1,220 @@
+{
+ "at": "2026-12-22T13:59:12.532Z",
+ "cpu": 4,
+ "theme": "light",
+ "base": "",
+ "budgets": {
+  "longTaskMs": 50,
+  "refreshMs": 16,
+  "cameraMoves": 1
+ },
+ "vehiclesInFeed": 583,
+ "scenarios": [
+  {
+   "mode": "network",
+   "zoom": 11,
+   "gestures": {
+    "pan1": {
+     "frames": 171,
+     "p50": 16.7,
+     "p95": 50,
+     "max": 116.7,
+     "over50": 5,
+     "longTasks": 1,
+     "longOurs": 0,
+     "longestMs": 94,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 154,
+     "p50": 16.7,
+     "p95": 50,
+     "max": 100,
+     "over50": 7,
+     "longTasks": 2,
+     "longOurs": 0,
+     "longestMs": 96,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 166,
+     "p50": 16.7,
+     "p95": 50,
+     "max": 100,
+     "over50": 3,
+     "longTasks": 3,
+     "longOurs": 0,
+     "longestMs": 106,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 81,
+     "p50": 33.3,
+     "p95": 50,
+     "max": 100,
+     "over50": 2,
+     "longTasks": 1,
+     "longOurs": 0,
+     "longestMs": 98,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 82,
+     "p50": 33.2,
+     "p95": 50,
+     "max": 83.4,
+     "over50": 2,
+     "longTasks": 1,
+     "longOurs": 0,
+     "longestMs": 99,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   }
+  },
+  {
+   "mode": "network",
+   "zoom": 14.5,
+   "gestures": {
+    "pan1": {
+     "frames": 166,
+     "p50": 33.3,
+     "p95": 50,
+     "max": 99.9,
+     "over50": 8,
+     "longTasks": 4,
+     "longOurs": 0,
+     "longestMs": 68,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 171,
+     "p50": 33.3,
+     "p95": 50,
+     "max": 83.3,
+     "over50": 8,
+     "longTasks": 0,
+     "longOurs": 0,
+     "longestMs": 0,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 166,
+     "p50": 33.3,
+     "p95": 50,
+     "max": 50.1,
+     "over50": 1,
+     "longTasks": 0,
+     "longOurs": 0,
+     "longestMs": 0,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 58,
+     "p50": 50,
+     "p95": 83.3,
+     "max": 166.6,
+     "over50": 15,
+     "longTasks": 13,
+     "longOurs": 0,
+     "longestMs": 83,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 67,
+     "p50": 50,
+     "p95": 66.7,
+     "max": 83.4,
+     "over50": 9,
+     "longTasks": 15,
+     "longOurs": 0,
+     "longestMs": 83,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   }
+  },
+  {
+   "mode": "network",
+   "zoom": 16,
+   "gestures": {
+    "pan1": {
+     "frames": 159,
+     "p50": 50,
+     "p95": 83.3,
+     "max": 116.7,
+     "over50": 71,
+     "longTasks": 100,
+     "longOurs": 0,
+     "longestMs": 91,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 163,
+     "p50": 66.7,
+     "p95": 83.4,
+     "max": 100.1,
+     "over50": 111,
+     "longTasks": 124,
+     "longOurs": 0,
+     "longestMs": 103,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 160,
+     "p50": 66.6,
+     "p95": 100,
+     "max": 116.7,
+     "over50": 101,
+     "longTasks": 112,
+     "longOurs": 0,
+     "longestMs": 101,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 55,
+     "p50": 50,
+     "p95": 100,
+     "max": 100,
+     "over50": 25,
+     "longTasks": 31,
+     "longOurs": 0,
+     "longestMs": 85,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 50,
+     "p50": 66.7,
+     "p95": 100,
+     "max": 116.7,
+     "over50": 31,
+     "longTasks": 31,
+     "longOurs": 0,
+     "longestMs": 116,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   }
+  }
+ ],
+ "refresh": [],
+ "entering": [],
+ "failures": [],
+ "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+ "transit": {
+  "gestures": 1807,
+  "refresh": 1807
+ }
+}

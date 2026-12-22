@@ -1,0 +1,220 @@
+{
+ "at": "2026-12-22T13:57:46.676Z",
+ "cpu": 4,
+ "theme": "light",
+ "base": "",
+ "budgets": {
+  "longTaskMs": 50,
+  "refreshMs": 16,
+  "cameraMoves": 1
+ },
+ "vehiclesInFeed": 583,
+ "scenarios": [
+  {
+   "mode": "network",
+   "zoom": 11,
+   "gestures": {
+    "pan1": {
+     "frames": 167,
+     "p50": 16.7,
+     "p95": 33.4,
+     "max": 133.3,
+     "over50": 4,
+     "longTasks": 1,
+     "longOurs": 0,
+     "longestMs": 101,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 151,
+     "p50": 33.2,
+     "p95": 50,
+     "max": 133.3,
+     "over50": 7,
+     "longTasks": 2,
+     "longOurs": 0,
+     "longestMs": 120,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 170,
+     "p50": 16.7,
+     "p95": 33.4,
+     "max": 116.7,
+     "over50": 3,
+     "longTasks": 1,
+     "longOurs": 0,
+     "longestMs": 111,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 81,
+     "p50": 33.2,
+     "p95": 50,
+     "max": 100.1,
+     "over50": 3,
+     "longTasks": 1,
+     "longOurs": 0,
+     "longestMs": 101,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 77,
+     "p50": 33.3,
+     "p95": 50.1,
+     "max": 116.7,
+     "over50": 4,
+     "longTasks": 1,
+     "longOurs": 0,
+     "longestMs": 118,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   }
+  },
+  {
+   "mode": "network",
+   "zoom": 14.5,
+   "gestures": {
+    "pan1": {
+     "frames": 159,
+     "p50": 33.4,
+     "p95": 66.7,
+     "max": 100.1,
+     "over50": 17,
+     "longTasks": 12,
+     "longOurs": 0,
+     "longestMs": 75,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 173,
+     "p50": 33.3,
+     "p95": 50.1,
+     "max": 116.8,
+     "over50": 12,
+     "longTasks": 3,
+     "longOurs": 0,
+     "longestMs": 51,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 170,
+     "p50": 33.3,
+     "p95": 50.1,
+     "max": 66.7,
+     "over50": 10,
+     "longTasks": 4,
+     "longOurs": 0,
+     "longestMs": 73,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 57,
+     "p50": 50,
+     "p95": 83.4,
+     "max": 166.7,
+     "over50": 13,
+     "longTasks": 15,
+     "longOurs": 0,
+     "longestMs": 81,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 68,
+     "p50": 49.9,
+     "p95": 66.7,
+     "max": 83.4,
+     "over50": 15,
+     "longTasks": 16,
+     "longOurs": 0,
+     "longestMs": 81,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   }
+  },
+  {
+   "mode": "network",
+   "zoom": 16,
+   "gestures": {
+    "pan1": {
+     "frames": 152,
+     "p50": 50.1,
+     "p95": 83.4,
+     "max": 133.3,
+     "over50": 76,
+     "longTasks": 99,
+     "longOurs": 0,
+     "longestMs": 97,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 158,
+     "p50": 66.6,
+     "p95": 83.4,
+     "max": 99.9,
+     "over50": 85,
+     "longTasks": 104,
+     "longOurs": 0,
+     "longestMs": 107,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan3": {
+     "frames": 158,
+     "p50": 50,
+     "p95": 83.4,
+     "max": 83.4,
+     "over50": 74,
+     "longTasks": 106,
+     "longOurs": 0,
+     "longestMs": 76,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 61,
+     "p50": 33.3,
+     "p95": 83.4,
+     "max": 100,
+     "over50": 20,
+     "longTasks": 22,
+     "longOurs": 0,
+     "longestMs": 85,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 55,
+     "p50": 50,
+     "p95": 66.7,
+     "max": 83.4,
+     "over50": 19,
+     "longTasks": 31,
+     "longOurs": 0,
+     "longestMs": 67,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   }
+  }
+ ],
+ "refresh": [],
+ "entering": [],
+ "failures": [],
+ "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+ "transit": {
+  "gestures": 1807,
+  "refresh": 1807
+ }
+}
