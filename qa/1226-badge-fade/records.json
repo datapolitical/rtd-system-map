@@ -1,0 +1,104 @@
+[
+ {
+  "file": "qa/1226-badge-fade/badges-z10.3-light-before.png",
+  "theme": "light",
+  "variant": "before",
+  "errors": [
+   "Error: layers.letter-0.paint.icon-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.text-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.icon-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.text-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.icon-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.text-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression."
+  ],
+  "paints": {
+   "letter-1": 0.3,
+   "letter-0": [
+    "interpolate",
+    [
+     "linear"
+    ],
+    [
+     "zoom"
+    ],
+    9.5,
+    1,
+    10.5,
+    0
+   ]
+  }
+ },
+ {
+  "file": "qa/1226-badge-fade/badges-z10.3-light-after.png",
+  "theme": "light",
+  "variant": "after",
+  "errors": [],
+  "paints": {
+   "letter-1": 0.3,
+   "letter-0": [
+    "interpolate",
+    [
+     "linear"
+    ],
+    [
+     "zoom"
+    ],
+    9.5,
+    0.3,
+    10.5,
+    0
+   ]
+  }
+ },
+ {
+  "file": "qa/1226-badge-fade/badges-z10.3-dark-before.png",
+  "theme": "dark",
+  "variant": "before",
+  "errors": [
+   "Error: layers.letter-0.paint.icon-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.text-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.icon-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.text-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.icon-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression.",
+   "Error: layers.letter-0.paint.text-opacity: \"zoom\" expression may only be used as input to a top-level \"step\" or \"interpolate\" expression."
+  ],
+  "paints": {
+   "letter-1": 0.3,
+   "letter-0": [
+    "interpolate",
+    [
+     "linear"
+    ],
+    [
+     "zoom"
+    ],
+    9.5,
+    1,
+    10.5,
+    0
+   ]
+  }
+ },
+ {
+  "file": "qa/1226-badge-fade/badges-z10.3-dark-after.png",
+  "theme": "dark",
+  "variant": "after",
+  "errors": [],
+  "paints": {
+   "letter-1": 0.3,
+   "letter-0": [
+    "interpolate",
+    [
+     "linear"
+    ],
+    [
+     "zoom"
+    ],
+    9.5,
+    0.3,
+    10.5,
+    0
+   ]
+  }
+ }
+]
