@@ -8,6 +8,7 @@ import { drawingHandoff, drawingId, installDrawingLayersSoon } from './drawing-h
 import { themePlan, applyThemeOps } from './theme-switch.js';
 import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
+import { createNetNotice, createPulse, retrying } from './net-retry.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale } from './keepout.js';
@@ -94,6 +95,11 @@ const zooms = SHEETS.map((s) => s.zoom);
 // Both at once: neither needs the other (index.html has already asked for them).
 const search = new URLSearchParams(location.search);
 const usePmtiles = search.get('tiles') !== 'loose';
+// Tiles waiting for the network say so, once, under the loading line (#1141):
+// the notice counts waiting reads, and each read retries with a backoff, on
+// the browser's online event, or as soon as any other read succeeds.
+const netNotice = createNetNotice(document.querySelector('#tile-status'));
+const netRead = { pulse: createPulse(), onTrouble: () => netNotice.trouble(), onFine: () => netNotice.fine() };
 const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
@@ -102,7 +108,7 @@ const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, grou
     // archives.json round-trip before the first tile range (#297); fall back to fetching it.
     let stamped = [];
     try { stamped = JSON.parse(document.getElementById('poster')?.dataset.archives || '[]'); } catch { stamped = []; }
-    return stamped.length ? createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href) : createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href);
+    return stamped.length ? createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href, null, undefined, netRead) : createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href, netRead);
   }).catch(() => null) : null,
 ]);
 window.sheetsDrawing = drawing;
@@ -155,7 +161,7 @@ const isTile = (path) => path.startsWith('/tiles/');
 const notTile = (data) => new Uint8Array(data)[0] === 0x3c;
 const readEarly = async (plain, signal) => {
   const path = new URL(plain).pathname;
-  const response = await fetch(plain, { signal });
+  const response = await retrying(() => fetch(plain, { signal }), { signal, ...netRead });
   if (isTile(path) && !response.ok) return new ArrayBuffer(0);
   if (!response.ok) throw new Error(`${response.status} ${plain}`);
   const data = await response.arrayBuffer();

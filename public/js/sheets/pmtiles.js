@@ -12,6 +12,7 @@
 // share one header/directory cache, so a view's tiles cost one header read and one
 // directory read per archive, not one per tile.
 import { PMTiles, FetchSource, SharedPromiseCache } from '../../vendor/pmtiles.mjs';
+import { retrying } from './net-retry.js';
 
 export function usePmtiles(search = '') {
   const params = new URLSearchParams(search);
@@ -51,6 +52,33 @@ const toArrayBuffer = (data) => (
     ? data
     : data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength)
 );
+
+// One range read, retried while the network is away (#1141): a rejected
+// fetch, a temporary server answer, or an attempt that never answered (a
+// tunnel can keep a connection hanging) is tried again after a backoff.
+// Each attempt has its own abort, so this read's timeout or the map's abort
+// stops that attempt only.
+function readRange(url, range, { signal, fetchImpl = globalThis.fetch, attemptMs = 30_000, ...retry } = {}) {
+  return retrying(async () => {
+    const attempt = new AbortController();
+    const stop = () => attempt.abort(signal?.reason);
+    signal?.addEventListener?.('abort', stop, { once: true });
+    const timer = attemptMs ? setTimeout(() => attempt.abort(new DOMException('The read timed out', 'TimeoutError')), attemptMs) : null;
+    timer?.unref?.();
+    try {
+      const res = await fetchImpl(url, { signal: attempt.signal, headers: { range } });
+      if (res.status === 408 || res.status === 429 || res.status >= 500) {
+        const error = new Error(`Bad response code: ${res.status}`);
+        error.retry = true;
+        throw error;
+      }
+      return res;
+    } finally {
+      if (timer != null) clearTimeout(timer);
+      signal?.removeEventListener?.('abort', stop);
+    }
+  }, { signal, ...retry });
+}
 
 // Completed byte ranges, so a tile the map drops and asks for again is answered
 // from memory instead of the network (#1090: ~65-85 KB re-read per slow-4G zoom,
@@ -121,7 +149,7 @@ export function openingRangeRequests(archives, tiles, baseUrl) {
 // Byte Serving"), and a warmed whole file handed on as the slice parsed as garbage.
 // Here a 200 is sliced to the requested range, and a warmed answer is trusted only when
 // it is exactly this range's length.
-export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed, ranges = new RangeCache()) {
+export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed, ranges = new RangeCache(), net = {}) {
   const source = new FetchSource(url);
   // A host that answers a range request with the whole file (Cloudflare Pages
   // does, and a dev server may) hands us the archive on every read. Keep the
@@ -152,7 +180,7 @@ export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed, rang
         }
       }
     }
-    const res = await fetch(url, { signal, headers: { range } });
+    const res = await readRange(url, range, { signal, ...net });
     if (res.status !== 200 && res.status !== 206) throw new Error(`Bad response code: ${res.status}`);
     const buf = await res.arrayBuffer();
     // A whole file sliced from a start past its end is the 416 a byte-serving host sends.
@@ -166,14 +194,14 @@ export function warmedFetchSource(url, warmed = globalThis.__pmtilesWarmed, rang
   return source;
 }
 
-export function createLoaderFromManifest(manifest, baseUrl, open = null, warmed = globalThis.__pmtilesWarmed) {
+export function createLoaderFromManifest(manifest, baseUrl, open = null, warmed = globalThis.__pmtilesWarmed, net = {}) {
   const archives = manifest?.archives ?? [];
   const cache = new SharedPromiseCache(500);
   const readers = new Map();
   const inflight = new Map();
   // One range cache for every archive of the page: the budget is the page's, not each archive's.
   const ranges = new RangeCache();
-  const openDefault = (url) => new PMTiles(warmedFetchSource(url, warmed, ranges), cache);
+  const openDefault = (url) => new PMTiles(warmedFetchSource(url, warmed, ranges, net), cache);
   const openReader = open ?? openDefault;
   const readerFor = (file) => {
     let reader = readers.get(file);
@@ -210,9 +238,9 @@ export function createLoaderFromManifest(manifest, baseUrl, open = null, warmed 
   };
 }
 
-export async function createPmtilesLoader(manifestUrl) {
+export async function createPmtilesLoader(manifestUrl, net = {}) {
   const response = await fetch(manifestUrl);
   if (!response.ok) throw new Error(`${response.status} ${manifestUrl}`);
   const manifest = await response.json();
-  return createLoaderFromManifest(manifest, manifestUrl);
+  return createLoaderFromManifest(manifest, manifestUrl, null, undefined, net);
 }
