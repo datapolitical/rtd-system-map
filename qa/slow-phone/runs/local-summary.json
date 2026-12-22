@@ -1,0 +1,127 @@
+{
+ "label": "local",
+ "runs": 7,
+ "cpu": 4,
+ "profile": {
+  "latency": 150,
+  "downloadThroughput": 200000,
+  "uploadThroughput": 93750,
+  "name": "slow4g"
+ },
+ "at": "2026-12-22T10:31:31.464Z",
+ "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+ "first": {
+  "ready": {
+   "median": 5426,
+   "range": [
+    5342,
+    5494
+   ]
+  },
+  "fcp": {
+   "median": 276,
+   "range": [
+    268,
+    292
+   ]
+  },
+  "ttfb": {
+   "median": 4,
+   "range": [
+    4,
+    6
+   ]
+  },
+  "requests": {
+   "median": 33,
+   "range": [
+    33,
+    33
+   ]
+  },
+  "kbTransfer": {
+   "median": 948.2,
+   "range": [
+    948.2,
+    948.2
+   ]
+  },
+  "kbEncoded": {
+   "median": 1247.8,
+   "range": [
+    1247.8,
+    1247.8
+   ]
+  }
+ },
+ "firstLongTaskMs": {
+  "median": 304,
+  "range": [
+   221,
+   411
+  ]
+ },
+ "firstLoafMs": {
+  "median": 761,
+  "range": [
+   604,
+   824
+  ]
+ },
+ "returnReady": {
+  "median": 872,
+  "range": [
+   787,
+   1057
+  ]
+ },
+ "returnKb": {
+  "median": 0,
+  "range": [
+   0,
+   0
+  ]
+ },
+ "returnLongTaskMs": {
+  "median": 245,
+  "range": [
+   163,
+   374
+  ]
+ },
+ "panP50": {
+  "median": 16.7,
+  "range": [
+   16.7,
+   33.3
+  ]
+ },
+ "panP90": {
+  "median": 50,
+  "range": [
+   33.4,
+   66.7
+  ]
+ },
+ "pinchP50": {
+  "median": 33.3,
+  "range": [
+   33.3,
+   33.4
+  ]
+ },
+ "pinchP90": {
+  "median": 66.7,
+  "range": [
+   66.7,
+   83.4
+  ]
+ },
+ "tapMs": {
+  "median": 71,
+  "range": [
+   66,
+   91
+  ]
+ }
+}
