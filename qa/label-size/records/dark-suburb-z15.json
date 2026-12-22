@@ -1,0 +1,354 @@
+{
+ "theme": "dark",
+ "place": "suburb",
+ "zoom": 15,
+ "requested": {
+  "zoom": 15,
+  "lat": 39.79899,
+  "lon": -105.08025,
+  "what": "a suburb (Olde Town Arvada)"
+ },
+ "actual": {
+  "lat": 39.79899,
+  "lon": -105.08025
+ },
+ "rows": [
+  {
+   "id": "landmark-1-15",
+   "minzoom": 15,
+   "maxzoom": 16,
+   "features": 1,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "street-name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.75
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-lake-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.75
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-point-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.75
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-3.5-planned",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.375
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.375
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "express-shield-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    7
+   ],
+   "steady": [
+    7
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-street-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 3,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-3.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.75
+   ],
+   "steady": [
+    12.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-var-3.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.75
+   ],
+   "steady": [
+    12.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-street-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-number-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-stack-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "group-stop-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    8.5
+   ],
+   "steady": [
+    8.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    13.75
+   ],
+   "steady": [
+    14.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    14.2
+   ],
+   "steady": [
+    14.626
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-chip-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.94
+   ],
+   "steady": [
+    10.224
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-homeless-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-homeless-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "route-ends",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12
+   ],
+   "field": "expression"
+  }
+ ],
+ "samples": [
+  {
+   "kind": "line letters",
+   "layer": "letter-3.5",
+   "size": 14.2,
+   "box": [
+    28.08773333331243,
+    455.28914249936736,
+    65.83773333331243,
+    493.03914249936736
+   ],
+   "w": 37.75,
+   "h": 37.75,
+   "clash": 1,
+   "boxLayers": [
+    "letter-3.5"
+   ],
+   "text": "G",
+   "strongPx": 458,
+   "anyPx": 512,
+   "strongHeight": 10,
+   "anyHeight": 10,
+   "ratio": 0.7042253521126761
+  }
+ ]
+}

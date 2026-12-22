@@ -1,0 +1,381 @@
+{
+ "theme": "dark",
+ "place": "downtown",
+ "zoom": 13,
+ "requested": {
+  "zoom": 13,
+  "lat": 39.753,
+  "lon": -105.0002,
+  "what": "downtown (Union Station)"
+ },
+ "actual": {
+  "lat": 39.753,
+  "lon": -105.0002
+ },
+ "rows": [
+  {
+   "id": "water-name-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    9.75
+   ],
+   "steady": [
+    9.875
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-lake-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.75
+   ],
+   "steady": [
+    9.875
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-point-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.75
+   ],
+   "steady": [
+    9.875
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-2.5-planned",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 5,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "express-shield-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    7
+   ],
+   "steady": [
+    7
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 12,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-2.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-var-2.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-number-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-stack-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-name-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "name-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 7,
+   "sizes": [
+    12.25
+   ],
+   "steady": [
+    12.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 7,
+   "sizes": [
+    12.496
+   ],
+   "steady": [
+    12.922
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-chip-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 7,
+   "sizes": [
+    8.946
+   ],
+   "steady": [
+    9.158999999999999
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-homeless-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-homeless-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "route-ends",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12
+   ],
+   "field": "expression"
+  }
+ ],
+ "samples": [
+  {
+   "kind": "express shields",
+   "layer": "express-shield-2.5",
+   "size": 7,
+   "box": [
+    297.12183555562524,
+    496.6689327219501,
+    327.12183555562524,
+    518.6689327219501
+   ],
+   "w": 30,
+   "h": 22,
+   "clash": 4,
+   "boxLayers": [
+    "express-shield-2.5"
+   ],
+   "text": "FF",
+   "strongPx": 159,
+   "anyPx": 236,
+   "strongHeight": 5,
+   "anyHeight": 5,
+   "ratio": 0.7142857142857143
+  },
+  {
+   "kind": "letter chips",
+   "layer": "letter-chip-2.5",
+   "size": 8.946,
+   "box": [
+    258.74683555562524,
+    436.5439327219501,
+    288.99683555562524,
+    466.7939327219501
+   ],
+   "w": 30.25,
+   "h": 30.25,
+   "clash": 4.166621132436309,
+   "boxLayers": [
+    "letter-chip-2.5"
+   ],
+   "text": "C",
+   "strongPx": 186,
+   "anyPx": 240,
+   "strongHeight": 6.333333333333333,
+   "anyHeight": 6.666666666666667,
+   "ratio": 0.7079514121767643
+  },
+  {
+   "kind": "place names",
+   "layer": "place-2.5-planned",
+   "size": 10.25,
+   "box": [
+    34.80933555562527,
+    272.7939327219501,
+    109.18433555562527,
+    292.7939327219501
+   ],
+   "w": 74.375,
+   "h": 20,
+   "clash": 0,
+   "boxLayers": [
+    "place-2.5-planned"
+   ],
+   "text": "Highland",
+   "strongPx": 1112,
+   "anyPx": 1852,
+   "strongHeight": 11,
+   "anyHeight": 11.666666666666666,
+   "ratio": 1.0731707317073171
+  },
+  {
+   "kind": "station names",
+   "layer": "name-2.5",
+   "size": 12.25,
+   "box": [
+    238.99683555562524,
+    400.6689327219501,
+    327.87183555562524,
+    421.0439327219501
+   ],
+   "w": 88.875,
+   "h": 20.375,
+   "clash": 3.6159819833812223,
+   "boxLayers": [
+    "name-2.5"
+   ],
+   "text": "Union Station",
+   "strongPx": 3005,
+   "anyPx": 3791,
+   "strongHeight": 11.666666666666666,
+   "anyHeight": 12.333333333333334,
+   "ratio": 0.9523809523809523
+  },
+  {
+   "kind": "line letters",
+   "layer": "letter-2.5",
+   "size": 12.496,
+   "box": [
+    215.74683555562524,
+    244.6689327219501,
+    251.62183555562524,
+    280.5439327219501
+   ],
+   "w": 35.875,
+   "h": 35.875,
+   "clash": 2.0083040949871918,
+   "boxLayers": [
+    "letter-2.5"
+   ],
+   "text": "G",
+   "strongPx": 359,
+   "anyPx": 397,
+   "strongHeight": 8.666666666666666,
+   "anyHeight": 9,
+   "ratio": 0.6935552710200596
+  }
+ ]
+}

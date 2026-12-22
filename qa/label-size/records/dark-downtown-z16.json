@@ -1,0 +1,452 @@
+{
+ "theme": "dark",
+ "place": "downtown",
+ "zoom": 16,
+ "requested": {
+  "zoom": 16,
+  "lat": 39.753,
+  "lon": -105.0002,
+  "what": "downtown (Union Station)"
+ },
+ "actual": {
+  "lat": 39.753,
+  "lon": -105.0002
+ },
+ "rows": [
+  {
+   "id": "stop-letter-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    6
+   ],
+   "steady": [
+    8
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "pick-letter-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    6
+   ],
+   "steady": [
+    8
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "landmark-1-16",
+   "minzoom": 16,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "landmark-2-16",
+   "minzoom": 16,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "landmark-3-16",
+   "minzoom": 16,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "street-name-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    13
+   ],
+   "steady": [
+    13.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-name-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11
+   ],
+   "steady": [
+    11
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-lake-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11
+   ],
+   "steady": [
+    11
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-point-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11
+   ],
+   "steady": [
+    11
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-4-planned",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "express-shield-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    7
+   ],
+   "steady": [
+    7
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-street-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    13
+   ],
+   "steady": [
+    13.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 4,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-4",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12.5
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-var-4",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12.5
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-street-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    13
+   ],
+   "steady": [
+    13.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-number-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-stack-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-name-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "group-stop-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    8.5
+   ],
+   "steady": [
+    8.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "name-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    14.5
+   ],
+   "steady": [
+    14.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 2,
+   "sizes": [
+    15.052
+   ],
+   "steady": [
+    15.052
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-chip-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 4,
+   "sizes": [
+    10.508
+   ],
+   "steady": [
+    10.508
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-homeless-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-homeless-4",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "route-ends",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12
+   ],
+   "field": "expression"
+  }
+ ],
+ "samples": [
+  {
+   "kind": "letter chips",
+   "layer": "letter-chip-4",
+   "size": 10.508,
+   "box": [
+    285.2246844450374,
+    339.3514617756009,
+    316.2246844450374,
+    370.3514617756009
+   ],
+   "w": 31,
+   "h": 31,
+   "clash": 4.380593132154006,
+   "boxLayers": [
+    "letter-chip-4"
+   ],
+   "text": "N",
+   "strongPx": 312,
+   "anyPx": 336,
+   "strongHeight": 7.666666666666667,
+   "anyHeight": 7.666666666666667,
+   "ratio": 0.7296028422788987
+  },
+  {
+   "kind": "station names",
+   "layer": "name-4",
+   "size": 14.5,
+   "box": [
+    230.72468444503738,
+    322.4764617756009,
+    303.2246844450374,
+    344.6014617756009
+   ],
+   "w": 72.5,
+   "h": 22.125,
+   "clash": 4.876466004285993,
+   "boxLayers": [
+    "name-4"
+   ],
+   "text": "Union Stn",
+   "strongPx": 2315,
+   "anyPx": 2628,
+   "strongHeight": 11,
+   "anyHeight": 11,
+   "ratio": 0.7586206896551724
+  },
+  {
+   "kind": "line letters",
+   "layer": "letter-4",
+   "size": 15.052,
+   "box": [
+    271.4746844450374,
+    212.1014617756009,
+    308.8496844450374,
+    249.4764617756009
+   ],
+   "w": 37.375,
+   "h": 37.375,
+   "clash": 3.7224080267558555,
+   "boxLayers": [
+    "letter-4"
+   ],
+   "text": "A",
+   "strongPx": 646,
+   "anyPx": 776,
+   "strongHeight": 11,
+   "anyHeight": 13,
+   "ratio": 0.7307998937018336
+  }
+ ]
+}

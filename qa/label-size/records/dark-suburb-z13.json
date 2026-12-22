@@ -1,0 +1,289 @@
+{
+ "theme": "dark",
+ "place": "suburb",
+ "zoom": 13,
+ "requested": {
+  "zoom": 13,
+  "lat": 39.79899,
+  "lon": -105.08025,
+  "what": "a suburb (Olde Town Arvada)"
+ },
+ "actual": {
+  "lat": 39.79899,
+  "lon": -105.08025
+ },
+ "rows": [
+  {
+   "id": "water-name-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.75
+   ],
+   "steady": [
+    9.875
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-lake-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.75
+   ],
+   "steady": [
+    9.875
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-point-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.75
+   ],
+   "steady": [
+    9.875
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-2.5-planned",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "express-shield-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    7
+   ],
+   "steady": [
+    7
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 4,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-2.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-var-2.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-number-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-stack-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-name-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "name-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 2,
+   "sizes": [
+    12.25
+   ],
+   "steady": [
+    12.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 2,
+   "sizes": [
+    12.496
+   ],
+   "steady": [
+    12.922
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-chip-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    8.946
+   ],
+   "steady": [
+    9.158999999999999
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-homeless-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-homeless-2.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.25
+   ],
+   "steady": [
+    9.625
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "route-ends",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12
+   ],
+   "field": "expression"
+  }
+ ],
+ "samples": [
+  {
+   "kind": "line letters",
+   "layer": "letter-2.5",
+   "size": 12.496,
+   "box": [
+    0.02193333332368752,
+    458.9785356248418,
+    36.02193333332369,
+    494.9785356248418
+   ],
+   "w": 36,
+   "h": 36,
+   "clash": 2.749131944444445,
+   "boxLayers": [
+    "letter-2.5"
+   ],
+   "text": "G",
+   "strongPx": 342,
+   "anyPx": 422,
+   "strongHeight": 8.666666666666666,
+   "anyHeight": 9,
+   "ratio": 0.6935552710200596
+  }
+ ]
+}

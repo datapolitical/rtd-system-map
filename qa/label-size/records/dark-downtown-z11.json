@@ -1,0 +1,269 @@
+{
+ "theme": "dark",
+ "place": "downtown",
+ "zoom": 11,
+ "requested": {
+  "zoom": 11,
+  "lat": 39.753,
+  "lon": -105.0002,
+  "what": "downtown (Union Station)"
+ },
+ "actual": {
+  "lat": 39.753,
+  "lon": -105.0002
+ },
+ "rows": [
+  {
+   "id": "freeway-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9
+   ],
+   "steady": [
+    9
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-name-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-lake-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-point-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-1.5-planned",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 2,
+   "sizes": [
+    10.5,
+    12.5
+   ],
+   "steady": [
+    10.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "express-shield-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    7
+   ],
+   "steady": [
+    7
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-name-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "name-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 25,
+   "sizes": [
+    8.625,
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 6,
+   "sizes": [
+    11.075999999999999
+   ],
+   "steady": [
+    11.36
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-chip-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 7,
+   "sizes": [
+    8.235999999999999
+   ],
+   "steady": [
+    8.378
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "route-ends",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12
+   ],
+   "field": "expression"
+  }
+ ],
+ "samples": [
+  {
+   "kind": "letter chips",
+   "layer": "letter-chip-1.5",
+   "size": 8.235999999999999,
+   "box": [
+    290.1242088889019,
+    441.19848318048753,
+    318.9367088889019,
+    470.01098318048753
+   ],
+   "w": 28.8125,
+   "h": 28.8125,
+   "clash": 1.0692449216783282,
+   "boxLayers": [
+    "letter-chip-1.5"
+   ],
+   "text": "W",
+   "strongPx": 195,
+   "anyPx": 256,
+   "strongHeight": 6,
+   "anyHeight": 6,
+   "ratio": 0.7285089849441477
+  },
+  {
+   "kind": "station names",
+   "layer": "name-1.5",
+   "size": 8.625,
+   "box": [
+    82.9992088889019,
+    496.32348318048753,
+    116.7492088889019,
+    515.1984831804875
+   ],
+   "w": 33.75,
+   "h": 18.875,
+   "clash": 0.18779740004905565,
+   "boxLayers": [
+    "name-1.5"
+   ],
+   "text": "Knox",
+   "strongPx": 594,
+   "anyPx": 865,
+   "strongHeight": 8,
+   "anyHeight": 8.333333333333334,
+   "ratio": 0.927536231884058
+  },
+  {
+   "kind": "place names",
+   "layer": "place-1.5-planned",
+   "size": 10.5,
+   "box": [
+    243.68670888890188,
+    474.38598318048753,
+    317.9367088889019,
+    497.38598318048753
+   ],
+   "w": 74.25,
+   "h": 23,
+   "clash": 0,
+   "boxLayers": [
+    "place-1.5-planned"
+   ],
+   "text": "Denver",
+   "strongPx": 2022,
+   "anyPx": 2732,
+   "strongHeight": 11.666666666666666,
+   "anyHeight": 12,
+   "ratio": 1.1111111111111112
+  },
+  {
+   "kind": "line letters",
+   "layer": "letter-1.5",
+   "size": 11.075999999999999,
+   "box": [
+    176.87420888890188,
+    529.5109831804875,
+    210.24920888890188,
+    562.8859831804875
+   ],
+   "w": 33.375,
+   "h": 33.375,
+   "clash": 1.213483146067414,
+   "boxLayers": [
+    "letter-1.5"
+   ],
+   "text": "C",
+   "strongPx": 226,
+   "anyPx": 267,
+   "strongHeight": 7.666666666666667,
+   "anyHeight": 8,
+   "ratio": 0.6921873119056219
+  }
+ ]
+}
