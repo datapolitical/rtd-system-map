@@ -48,6 +48,11 @@ grouping twice over the same input, in two orders, and compares the keys. The id
 If one check fails (a family, or the browser), the others still report; the summary says what failed, and a group of
 the failed check is neither new nor gone that night.
 
+A group is `baselined` when one of its instances is in `baseline-data.json`, and `quiet` when the findings store
+holds a quiet entry for it (the same id, key or place and control). The pack reads the store with `--store FILE` or
+`RTD_SCREEN_STORE`; `summary.json` counts `baselined`, `quiet` and `notBaselined`, and `notBaselined` counts only
+the groups that are neither, so a quiet group is not reported as new again (issue #1179).
+
 ## The findings list (`qa/screen/findings-list.mjs`)
 
 One JSON file, `--store FILE`, kept outside the repository (the scripts use `~/rtd-screen/findings.json`). Per group:
@@ -81,6 +86,11 @@ and `standing.md`). Then add a file in `docs/decisions/` saying why, so the chec
 On the Mac (about 20 minutes): `npm run check:nightly -- --out DIR`; `DIR/pack/` is what the job commits. From earlier
 output with no checking: `npm run check:nightly -- --out DIR --from-data DATADIR --from-browser BROWSERDIR`. The list:
 `npm run check:nightly:list -- --input DIR/pack/nightly.json --store FILE`.
+
+With the findings store on this machine, add `--store FILE` (or set `RTD_SCREEN_STORE`) to mark its quiet groups:
+`npm run check:nightly -- --out DIR --store FILE`. To re-summarise a pack already made, without running any check:
+`npm run check:nightly -- --from-pack DIR/pack --store FILE --out OUT`; `OUT/pack/summary.json` then counts the
+quiet groups apart from the new ones.
 
 ## What it costs
 
