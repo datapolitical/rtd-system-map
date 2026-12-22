@@ -612,7 +612,10 @@ export const listKey = (list) => list.join(',');
  * (sheets.json), which the tiles name by listKey.
  */
 export function sheetStyle(theme, stations = [], colors = [], { district = null, routeLines = false, lists = {}, drawingLists, continuous = false, only = null, bridge = 'under' } = {}) {
-  // A place that shares a station's name is not lettered twice: the station's own name says it.
+  // A place that shares a station's name is not lettered twice where the station stands at it:
+  // the station's own name says it. The ground's bake records that as `place_station`
+  // (scripts/lib/basenames.mjs); a station of the same name elsewhere is another place, and
+  // the town keeps its name (#1147). A tile with no bake keeps the old name-only rule.
   const named = stations.map((s) => s.toUpperCase());
   const c = PALETTES[theme];
   // Each line's ink in this theme, from the colours the build found in RTD's data (sheets.json).
@@ -1028,7 +1031,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
     const areaDrawing = !classes.includes('city');
     const major = ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'rank'], 99], PLACE_MAJOR_RANK]];
-    const placeFilter = ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', ['in', ['upcase', ['get', 'name']], ['literal', named]]],
+    // Baked places carry `side`; `place_station` says a station of this name stands at the
+    // place. Only unbaked tiles still hide every same-named station's place.
+    const baked = ['has', 'side'];
+    const stationSaysIt = ['==', ['coalesce', ['get', 'place_station'], false], true];
+    const placeNamedTwice = ['any',
+      ['all', baked, stationSaysIt],
+      ['all', ['!', baked], ['in', ['upcase', ['get', 'name']], ['literal', named]]]];
+    const placeFilter = ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', placeNamedTwice],
       ['!', ['in', 'historic district', ['downcase', ['get', 'name']]]],
       // The whole district names its own towns, not the next county's (#152): district is from sheets.json.
       ...(sheet.whole && district ? [['within', district]] : [])];
