@@ -1,0 +1,144 @@
+{
+ "at": "2026-12-22T14:01:35.233Z",
+ "cpu": 4,
+ "theme": "light",
+ "base": "",
+ "budgets": {
+  "longTaskMs": 50,
+  "refreshMs": 16,
+  "cameraMoves": 1
+ },
+ "vehiclesInFeed": 583,
+ "scenarios": [
+  {
+   "mode": "live",
+   "zoom": 14.5,
+   "gestures": {
+    "pan1": {
+     "frames": 119,
+     "p50": 283.4,
+     "p95": 366.6,
+     "max": 483.3,
+     "over50": 118,
+     "longTasks": 123,
+     "longOurs": 0,
+     "longestMs": 357,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "pan2": {
+     "frames": 122,
+     "p50": 283.4,
+     "p95": 366.7,
+     "max": 450,
+     "over50": 121,
+     "longTasks": 126,
+     "longOurs": 3,
+     "longestMs": 372,
+     "longestOursMs": 279,
+     "culprits": [
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ]
+    },
+    "pan3": {
+     "frames": 117,
+     "p50": 266.7,
+     "p95": 350.1,
+     "max": 400.1,
+     "over50": 116,
+     "longTasks": 117,
+     "longOurs": 0,
+     "longestMs": 395,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 28,
+     "p50": 300.1,
+     "p95": 400.1,
+     "max": 416.6,
+     "over50": 20,
+     "longTasks": 21,
+     "longOurs": 1,
+     "longestMs": 381,
+     "longestOursMs": 311,
+     "culprits": [
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ]
+    },
+    "zoomOut": {
+     "frames": 27,
+     "p50": 299.9,
+     "p95": 333.4,
+     "max": 450,
+     "over50": 20,
+     "longTasks": 22,
+     "longOurs": 1,
+     "longestMs": 351,
+     "longestOursMs": 253,
+     "culprits": [
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ]
+    }
+   },
+   "offscreen": {
+    "ring": 47,
+    "missing": 0
+   },
+   "moved": {
+    "duringPan": 583,
+    "afterPan": 583,
+    "vehicles": 583
+   }
+  }
+ ],
+ "refresh": [
+  {
+   "mode": "live",
+   "refreshes": 6,
+   "medianMs": 21.1,
+   "p90Ms": 45.8,
+   "maxMs": 45.8,
+   "rendersPerUpdate": 4.8,
+   "profileTop": [
+    "16902 ms  (idle) :0",
+    "11470 ms  (program) :0",
+    "370 ms  (garbage collector) :0",
+    "224 ms  Lt /vendor/maplibre-gl.mjs:5",
+    "213 ms  A /vendor/maplibre-gl.mjs:5",
+    "204 ms  updateLayerOpacities /vendor/maplibre-gl.mjs:5",
+    "145 ms  commit /vendor/maplibre-gl.mjs:5",
+    "143 ms  receive /vendor/maplibre-gl.mjs:5",
+    "142 ms  Qh /vendor/maplibre-gl.mjs:5",
+    "135 ms  updateBucketOpacities /vendor/maplibre-gl.mjs:5",
+    "122 ms  Cl /vendor/maplibre-gl.mjs:5",
+    "121 ms  zu /vendor/maplibre-gl.mjs:5",
+    "84 ms  Sl /vendor/maplibre-gl.mjs:5",
+    "81 ms  placeLayerBucketPart /vendor/maplibre-gl.mjs:5",
+    "76 ms  getImageData :0",
+    "66 ms  check :0",
+    "64 ms  _updatePlacement /vendor/maplibre-gl.mjs:847",
+    "49 ms  placeCollisionBox /vendor/maplibre-gl.mjs:5",
+    "45 ms  _render /vendor/maplibre-gl.mjs:849",
+    "44 ms  (anon) /vendor/maplibre-gl.mjs:5",
+    "39 ms  vd /vendor/maplibre-gl.mjs:5",
+    "38 ms  markUsedOrientation /vendor/maplibre-gl.mjs:5",
+    "38 ms  n /vendor/maplibre-gl.mjs:5",
+    "37 ms  _updateMaxContentElevation /vendor/maplibre-gl.mjs:5",
+    "32 ms  deStack /js/live.js:671"
+   ]
+  }
+ ],
+ "entering": [],
+ "failures": [
+  "live z14.5: pan2: 3 long task(s) from our scripts, longest 279 ms (vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "live z14.5: zoomIn: 1 long task(s) from our scripts, longest 311 ms (vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "live z14.5: zoomOut: 1 long task(s) from our scripts, longest 253 ms (vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "live refresh: p90 45.8 ms of main-thread time in handlers and timers (budget 16 ms), median 21.1 ms"
+ ],
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "transit": {
+  "gestures": 1807,
+  "refresh": 1807
+ }
+}
