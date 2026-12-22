@@ -1,0 +1,1658 @@
+{
+ "url": "http://127.0.0.1:8788/",
+ "generated": "2026-12-22T02:46:00.147Z",
+ "runs": [
+  {
+   "profile": "typical",
+   "theme": "light",
+   "rep": 1,
+   "ready": 2151,
+   "ttfb": 55,
+   "fcp": 512,
+   "marks": [
+    [
+     "rtd:main",
+     835
+    ],
+    [
+     "rtd:map-made",
+     1287
+    ],
+    [
+     "rtd:load",
+     2151
+    ],
+    [
+     "rtd:idle",
+     2199
+    ]
+   ],
+   "measures": [],
+   "paint": [
+    [
+     "first-paint",
+     304
+    ],
+    [
+     "first-contentful-paint",
+     512
+    ]
+   ],
+   "longTasks": [
+    [
+     240,
+     56
+    ],
+    [
+     345,
+     113
+    ],
+    [
+     1197,
+     109
+    ],
+    [
+     1306,
+     159
+    ],
+    [
+     1467,
+     52
+    ],
+    [
+     1869,
+     62
+    ],
+    [
+     2201,
+     103
+    ]
+   ],
+   "tbt": 182,
+   "requests": [
+    {
+     "url": "/",
+     "type": "Document",
+     "cat": "document",
+     "init": "",
+     "itype": "other",
+     "priority": null,
+     "range": null,
+     "s": 0,
+     "resp": 187,
+     "e": 211,
+     "kb": 29.1,
+     "bytes": 29818,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/maplibre-gl.mjs",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "parser",
+     "priority": null,
+     "range": null,
+     "s": 234,
+     "resp": 745,
+     "e": 740,
+     "kb": 293.9,
+     "bytes": 300910,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/sheets/first.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "parser",
+     "priority": null,
+     "range": null,
+     "s": 236,
+     "resp": 528,
+     "e": 526,
+     "kb": 59.8,
+     "bytes": 61270,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/maplibre-gl.css",
+     "type": "Stylesheet",
+     "cat": "style",
+     "init": "/",
+     "itype": "parser",
+     "priority": null,
+     "range": null,
+     "s": 236,
+     "resp": 458,
+     "e": 438,
+     "kb": 10.4,
+     "bytes": 10617,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+     "type": "Fetch",
+     "cat": "glyphs",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 757,
+     "resp": 930,
+     "e": 965,
+     "kb": 13.9,
+     "bytes": 14187,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+     "type": "Fetch",
+     "cat": "glyphs",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 757,
+     "resp": 934,
+     "e": 966,
+     "kb": 14.2,
+     "bytes": 14544,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+     "type": "Fetch",
+     "cat": "glyphs",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 757,
+     "resp": 934,
+     "e": 969,
+     "kb": 14.7,
+     "bytes": 15084,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/overpass-latin.woff2",
+     "type": "Font",
+     "cat": "font",
+     "init": "",
+     "itype": "other",
+     "priority": null,
+     "range": null,
+     "s": 764,
+     "resp": 1009,
+     "e": 1006,
+     "kb": 38.8,
+     "bytes": 39738,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/js/sheets/address.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 834,
+     "resp": 1021,
+     "e": 1009,
+     "kb": 2.4,
+     "bytes": 2508,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "other",
+     "priority": null,
+     "range": null,
+     "s": 843,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/data/meta.json",
+     "type": "Fetch",
+     "cat": "data",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 843,
+     "resp": 1022,
+     "e": 1019,
+     "kb": 3.5,
+     "bytes": 3571,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/data/sheets.json",
+     "type": "Fetch",
+     "cat": "data",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 843,
+     "resp": 1143,
+     "e": 1157,
+     "kb": 16.8,
+     "bytes": 17208,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/sheets/times.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/address.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1023,
+     "resp": 1196,
+     "e": 1196,
+     "kb": 1.4,
+     "bytes": 1469,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1288,
+     "resp": 1520,
+     "e": 1554,
+     "kb": 47.8,
+     "bytes": 48948,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": "bytes=1391337-1418039",
+     "s": 1289,
+     "resp": 1663,
+     "e": 1694,
+     "kb": 26.3,
+     "bytes": 26908,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-1-overview-4a3c44def608.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1289,
+     "resp": 1521,
+     "e": 1645,
+     "kb": 140.9,
+     "bytes": 144295,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-1-overview-4a3c44def608.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": "bytes=386389-427882",
+     "s": 1289,
+     "resp": 1664,
+     "e": 1710,
+     "kb": 40.7,
+     "bytes": 41696,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/js/live-phrases.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1296,
+     "resp": 1520,
+     "e": 1469,
+     "kb": 0.8,
+     "bytes": 769,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/loadlog.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2153,
+     "resp": 2397,
+     "e": 2352,
+     "kb": 7.4,
+     "bytes": 7616,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "blob:http://127.0.0.1:8788/4f506ac6-59b1-4e60-aee5-102119a2bc0f",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "other",
+     "priority": null,
+     "range": null,
+     "s": 2154,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/js/sheets/faults.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2154,
+     "resp": 2396,
+     "e": 2345,
+     "kb": 4.1,
+     "bytes": 4195,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/locate.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2155,
+     "resp": 2396,
+     "e": 2351,
+     "kb": 6.4,
+     "bytes": 6591,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-0-overview-2ae2d1d126d7.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": "bytes=0-16383",
+     "s": 2429,
+     "resp": 2645,
+     "e": 2654,
+     "kb": 16.2,
+     "bytes": 16580,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": "bytes=0-16383",
+     "s": 2431,
+     "resp": 2646,
+     "e": 2656,
+     "kb": 16.2,
+     "bytes": 16581,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/deploy-manifest.json",
+     "type": "Fetch",
+     "cat": "data",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2450,
+     "resp": 2646,
+     "e": 2677,
+     "kb": 29.1,
+     "bytes": 29818,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/lang.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/loadlog.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2451,
+     "resp": 2682,
+     "e": 2661,
+     "kb": 11.7,
+     "bytes": 11935,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2715,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2715,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2716,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2716,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-0-overview-2ae2d1d126d7.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2717,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-0-overview-2ae2d1d126d7.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2717,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-0-overview-2ae2d1d126d7.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2717,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-0-overview-2ae2d1d126d7.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2717,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    }
+   ],
+   "beforeReady": 17,
+   "bytes": {
+    "total": 773540,
+    "byType": {
+     "document": 29818,
+     "script": 366926,
+     "style": 10617,
+     "glyphs": 43815,
+     "font": 39738,
+     "data": 20779,
+     "tiles": 261847
+    },
+    "countByType": {
+     "document": 1,
+     "script": 5,
+     "style": 1,
+     "glyphs": 3,
+     "font": 1,
+     "data": 2,
+     "tiles": 4
+    }
+   },
+   "coverage": null,
+   "coverageDetail": null,
+   "cpu": {
+    "byUrl": [
+     {
+      "name": "/vendor/maplibre-gl.mjs",
+      "ms": 818
+     },
+     {
+      "name": "((idle))",
+      "ms": 731
+     },
+     {
+      "name": "((program))",
+      "ms": 405
+     },
+     {
+      "name": "/js/sheets/first.js",
+      "ms": 165
+     },
+     {
+      "name": "/",
+      "ms": 87
+     },
+     {
+      "name": "((garbage collector))",
+      "ms": 68
+     },
+     {
+      "name": "(native)",
+      "ms": 13
+     },
+     {
+      "name": "(fetch)",
+      "ms": 5
+     },
+     {
+      "name": "(addEventListener)",
+      "ms": 3
+     },
+     {
+      "name": "(dispatchEvent)",
+      "ms": 3
+     },
+     {
+      "name": "(removeEventListener)",
+      "ms": 2
+     },
+     {
+      "name": "(getElementById)",
+      "ms": 2
+     },
+     {
+      "name": "(querySelector)",
+      "ms": 2
+     },
+     {
+      "name": "(InjectedScript)",
+      "ms": 1
+     },
+     {
+      "name": "(evaluate)",
+      "ms": 1
+     },
+     {
+      "name": "(getComputedStyle)",
+      "ms": 1
+     },
+     {
+      "name": "(__export)",
+      "ms": 1
+     },
+     {
+      "name": "(RegExp: uniform ([\\w]+) ([\\w]+)([\\s]*)([\\w]*))",
+      "ms": 1
+     },
+     {
+      "name": "(__toCommonJS)",
+      "ms": 1
+     },
+     {
+      "name": "(_setupGlobalListenersRemovalDetection)",
+      "ms": 1
+     }
+    ],
+    "byFn": [
+     {
+      "name": "(idle) ((idle)):0",
+      "ms": 731
+     },
+     {
+      "name": "(program) ((program)):0",
+      "ms": 405
+     },
+     {
+      "name": "receive /vendor/maplibre-gl.mjs:5",
+      "ms": 95
+     },
+     {
+      "name": "(garbage collector) ((garbage collector)):0",
+      "ms": 68
+     },
+     {
+      "name": "CM /vendor/maplibre-gl.mjs:847",
+      "ms": 64
+     },
+     {
+      "name": "Cl /vendor/maplibre-gl.mjs:5",
+      "ms": 57
+     },
+     {
+      "name": "(anon) /:749",
+      "ms": 36
+     },
+     {
+      "name": "(anon) /vendor/maplibre-gl.mjs:5",
+      "ms": 28
+     },
+     {
+      "name": "(anon) /js/sheets/first.js:2",
+      "ms": 28
+     },
+     {
+      "name": "_setupPainter /vendor/maplibre-gl.mjs:849",
+      "ms": 21
+     },
+     {
+      "name": "updateBucketOpacities /vendor/maplibre-gl.mjs:5",
+      "ms": 19
+     },
+     {
+      "name": "parse /vendor/maplibre-gl.mjs:5",
+      "ms": 19
+     },
+     {
+      "name": "Ar /js/sheets/first.js:2",
+      "ms": 18
+     },
+     {
+      "name": "xp /js/sheets/first.js:2",
+      "ms": 18
+     },
+     {
+      "name": "e /vendor/maplibre-gl.mjs:5",
+      "ms": 17
+     },
+     {
+      "name": "placeLayerBucketPart /vendor/maplibre-gl.mjs:5",
+      "ms": 17
+     },
+     {
+      "name": "(anon) /js/sheets/first.js:1",
+      "ms": 15
+     },
+     {
+      "name": "(anon) /vendor/maplibre-gl.mjs:1",
+      "ms": 15
+     },
+     {
+      "name": "A /vendor/maplibre-gl.mjs:5",
+      "ms": 14
+     },
+     {
+      "name": "commit /vendor/maplibre-gl.mjs:5",
+      "ms": 14
+     },
+     {
+      "name": "(anon) /:614",
+      "ms": 13
+     },
+     {
+      "name": "Sl /vendor/maplibre-gl.mjs:5",
+      "ms": 12
+     },
+     {
+      "name": "draw /vendor/maplibre-gl.mjs:849",
+      "ms": 11
+     },
+     {
+      "name": "Fr /js/sheets/first.js:2",
+      "ms": 9
+     },
+     {
+      "name": "Be /js/sheets/first.js:2",
+      "ms": 8
+     },
+     {
+      "name": "possiblyEvaluate /vendor/maplibre-gl.mjs:5",
+      "ms": 8
+     },
+     {
+      "name": "_parse /vendor/maplibre-gl.mjs:5",
+      "ms": 8
+     },
+     {
+      "name": "i /js/sheets/first.js:2",
+      "ms": 8
+     },
+     {
+      "name": "update /vendor/maplibre-gl.mjs:5",
+      "ms": 8
+     },
+     {
+      "name": "infl /:794",
+      "ms": 8
+     }
+    ]
+   },
+   "earlyWarmedTiles": 12,
+   "warmedRanges": 4,
+   "shaderWarm": null,
+   "shot": "qa/1131-load-after-ready/after-shots/typical-light-r1.png"
+  },
+  {
+   "profile": "typical",
+   "theme": "dark",
+   "rep": 1,
+   "ready": 1991,
+   "ttfb": 5,
+   "fcp": 260,
+   "marks": [
+    [
+     "rtd:main",
+     740
+    ],
+    [
+     "rtd:map-made",
+     1181
+    ],
+    [
+     "rtd:load",
+     1990
+    ],
+    [
+     "rtd:idle",
+     2042
+    ]
+   ],
+   "measures": [],
+   "paint": [
+    [
+     "first-paint",
+     260
+    ],
+    [
+     "first-contentful-paint",
+     260
+    ]
+   ],
+   "longTasks": [
+    [
+     1114,
+     76
+    ],
+    [
+     1191,
+     144
+    ],
+    [
+     1718,
+     54
+    ]
+   ],
+   "tbt": 124,
+   "requests": [
+    {
+     "url": "/",
+     "type": "Document",
+     "cat": "document",
+     "init": "",
+     "itype": "other",
+     "priority": null,
+     "range": null,
+     "s": 0,
+     "resp": 173,
+     "e": 198,
+     "kb": 29.1,
+     "bytes": 29818,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/maplibre-gl.mjs",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "parser",
+     "priority": null,
+     "range": null,
+     "s": 183,
+     "resp": 691,
+     "e": 687,
+     "kb": 293.9,
+     "bytes": 300910,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/sheets/first.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "parser",
+     "priority": null,
+     "range": null,
+     "s": 184,
+     "resp": 475,
+     "e": 474,
+     "kb": 59.8,
+     "bytes": 61249,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/maplibre-gl.css",
+     "type": "Stylesheet",
+     "cat": "style",
+     "init": "/",
+     "itype": "parser",
+     "priority": null,
+     "range": null,
+     "s": 184,
+     "resp": 359,
+     "e": 386,
+     "kb": 10.4,
+     "bytes": 10610,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/glyphs/Overpass%20Medium/0-255.pbf",
+     "type": "Fetch",
+     "cat": "glyphs",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 701,
+     "resp": 879,
+     "e": 922,
+     "kb": 13.9,
+     "bytes": 14187,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/glyphs/Overpass%20SemiBold/0-255.pbf",
+     "type": "Fetch",
+     "cat": "glyphs",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 702,
+     "resp": 880,
+     "e": 925,
+     "kb": 14.2,
+     "bytes": 14544,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/glyphs/Overpass%20ExtraBold/0-255.pbf",
+     "type": "Fetch",
+     "cat": "glyphs",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 702,
+     "resp": 881,
+     "e": 930,
+     "kb": 14.7,
+     "bytes": 15084,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/overpass-latin.woff2",
+     "type": "Font",
+     "cat": "font",
+     "init": "",
+     "itype": "other",
+     "priority": null,
+     "range": null,
+     "s": 706,
+     "resp": 962,
+     "e": 961,
+     "kb": 38.8,
+     "bytes": 39746,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/js/sheets/address.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 740,
+     "resp": 923,
+     "e": 923,
+     "kb": 2.4,
+     "bytes": 2508,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/vendor/maplibre-gl-worker.mjs?v=6.19.0",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "other",
+     "priority": null,
+     "range": null,
+     "s": 742,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/data/meta.json",
+     "type": "Fetch",
+     "cat": "data",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 742,
+     "resp": 933,
+     "e": 938,
+     "kb": 3.5,
+     "bytes": 3571,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/data/sheets.json",
+     "type": "Fetch",
+     "cat": "data",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 742,
+     "resp": 1097,
+     "e": 1112,
+     "kb": 16.8,
+     "bytes": 17208,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/sheets/times.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/address.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 924,
+     "resp": 1099,
+     "e": 1098,
+     "kb": 1.4,
+     "bytes": 1469,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1182,
+     "resp": 1388,
+     "e": 1443,
+     "kb": 47.8,
+     "bytes": 48948,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": "bytes=1391337-1418039",
+     "s": 1182,
+     "resp": 1543,
+     "e": 1584,
+     "kb": 26.3,
+     "bytes": 26908,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-1-overview-4a3c44def608.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1182,
+     "resp": 1388,
+     "e": 1539,
+     "kb": 140.9,
+     "bytes": 144295,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-1-overview-4a3c44def608.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": "bytes=386389-427882",
+     "s": 1183,
+     "resp": 1544,
+     "e": 1599,
+     "kb": 40.7,
+     "bytes": 41696,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/js/live-phrases.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1187,
+     "resp": 1389,
+     "e": 1361,
+     "kb": 0.8,
+     "bytes": 769,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "blob:http://127.0.0.1:8788/0f9200a8-adb1-4db8-b1f2-8c3ac4172882",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "other",
+     "priority": null,
+     "range": null,
+     "s": 1992,
+     "resp": null,
+     "e": null,
+     "kb": 0,
+     "bytes": 0,
+     "status": null,
+     "proto": null,
+     "fail": null
+    },
+    {
+     "url": "/js/loadlog.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1992,
+     "resp": 2220,
+     "e": 2190,
+     "kb": 7.4,
+     "bytes": 7616,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/sheets/faults.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1993,
+     "resp": 2219,
+     "e": 2182,
+     "kb": 4.1,
+     "bytes": 4195,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/locate.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 1994,
+     "resp": 2219,
+     "e": 2188,
+     "kb": 6.4,
+     "bytes": 6591,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/tiles/sheet-0-overview-2ae2d1d126d7.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2253,
+     "resp": 2442,
+     "e": 2476,
+     "kb": 16.2,
+     "bytes": 16580,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/tiles/ground-overview-8251e1f7a9f5.pmtiles",
+     "type": "Fetch",
+     "cat": "tiles",
+     "init": "/js/sheets/first.js",
+     "itype": "script",
+     "priority": null,
+     "range": "bytes=0-16383",
+     "s": 2255,
+     "resp": 2464,
+     "e": 2480,
+     "kb": 16.2,
+     "bytes": 16581,
+     "status": 206,
+     "proto": "http/1.1",
+     "enc": "",
+     "fail": null
+    },
+    {
+     "url": "/deploy-manifest.json",
+     "type": "Fetch",
+     "cat": "data",
+     "init": "/js/sheets/faults.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2268,
+     "resp": 2465,
+     "e": 2497,
+     "kb": 29.1,
+     "bytes": 29818,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    },
+    {
+     "url": "/js/lang.js",
+     "type": "Script",
+     "cat": "script",
+     "init": "/js/loadlog.js",
+     "itype": "script",
+     "priority": null,
+     "range": null,
+     "s": 2270,
+     "resp": 2502,
+     "e": 2482,
+     "kb": 11.7,
+     "bytes": 11935,
+     "status": 200,
+     "proto": "http/1.1",
+     "enc": "gzip",
+     "fail": null
+    }
+   ],
+   "beforeReady": 17,
+   "bytes": {
+    "total": 773520,
+    "byType": {
+     "document": 29818,
+     "script": 366905,
+     "style": 10610,
+     "glyphs": 43815,
+     "font": 39746,
+     "data": 20779,
+     "tiles": 261847
+    },
+    "countByType": {
+     "document": 1,
+     "script": 5,
+     "style": 1,
+     "glyphs": 3,
+     "font": 1,
+     "data": 2,
+     "tiles": 4
+    }
+   },
+   "coverage": null,
+   "coverageDetail": null,
+   "cpu": {
+    "byUrl": [
+     {
+      "name": "((idle))",
+      "ms": 951
+     },
+     {
+      "name": "/vendor/maplibre-gl.mjs",
+      "ms": 745
+     },
+     {
+      "name": "((program))",
+      "ms": 169
+     },
+     {
+      "name": "/js/sheets/first.js",
+      "ms": 90
+     },
+     {
+      "name": "((garbage collector))",
+      "ms": 52
+     },
+     {
+      "name": "/",
+      "ms": 26
+     },
+     {
+      "name": "(native)",
+      "ms": 4
+     },
+     {
+      "name": "(fetch)",
+      "ms": 2
+     },
+     {
+      "name": "(dispatchEvent)",
+      "ms": 1
+     },
+     {
+      "name": "(removeEventListener)",
+      "ms": 1
+     },
+     {
+      "name": "(InjectedScript)",
+      "ms": 1
+     },
+     {
+      "name": "(setTimeout)",
+      "ms": 1
+     },
+     {
+      "name": "(addEventListener)",
+      "ms": 1
+     },
+     {
+      "name": "(evaluate)",
+      "ms": 1
+     },
+     {
+      "name": "(getElementById)",
+      "ms": 0
+     },
+     {
+      "name": "(UtilityScript)",
+      "ms": 0
+     },
+     {
+      "name": "(querySelector)",
+      "ms": 0
+     },
+     {
+      "name": "(requestAnimationFrame)",
+      "ms": 0
+     }
+    ],
+    "byFn": [
+     {
+      "name": "(idle) ((idle)):0",
+      "ms": 951
+     },
+     {
+      "name": "(program) ((program)):0",
+      "ms": 169
+     },
+     {
+      "name": "receive /vendor/maplibre-gl.mjs:5",
+      "ms": 96
+     },
+     {
+      "name": "Cl /vendor/maplibre-gl.mjs:5",
+      "ms": 61
+     },
+     {
+      "name": "(garbage collector) ((garbage collector)):0",
+      "ms": 52
+     },
+     {
+      "name": "CM /vendor/maplibre-gl.mjs:847",
+      "ms": 42
+     },
+     {
+      "name": "(anon) /vendor/maplibre-gl.mjs:5",
+      "ms": 21
+     },
+     {
+      "name": "parse /vendor/maplibre-gl.mjs:5",
+      "ms": 20
+     },
+     {
+      "name": "updateBucketOpacities /vendor/maplibre-gl.mjs:5",
+      "ms": 15
+     },
+     {
+      "name": "(anon) /:749",
+      "ms": 15
+     },
+     {
+      "name": "e /vendor/maplibre-gl.mjs:5",
+      "ms": 14
+     },
+     {
+      "name": "Sl /vendor/maplibre-gl.mjs:5",
+      "ms": 13
+     },
+     {
+      "name": "A /vendor/maplibre-gl.mjs:5",
+      "ms": 13
+     },
+     {
+      "name": "updateLayerOpacities /vendor/maplibre-gl.mjs:5",
+      "ms": 12
+     },
+     {
+      "name": "n /vendor/maplibre-gl.mjs:5",
+      "ms": 11
+     },
+     {
+      "name": "(anon) /js/sheets/first.js:1",
+      "ms": 11
+     },
+     {
+      "name": "(anon) /js/sheets/first.js:2",
+      "ms": 10
+     },
+     {
+      "name": "commit /vendor/maplibre-gl.mjs:5",
+      "ms": 10
+     },
+     {
+      "name": "xp /js/sheets/first.js:2",
+      "ms": 10
+     },
+     {
+      "name": "xl /vendor/maplibre-gl.mjs:5",
+      "ms": 9
+     },
+     {
+      "name": "i /js/sheets/first.js:2",
+      "ms": 9
+     },
+     {
+      "name": "Lt /vendor/maplibre-gl.mjs:5",
+      "ms": 9
+     },
+     {
+      "name": "_setupPainter /vendor/maplibre-gl.mjs:849",
+      "ms": 9
+     },
+     {
+      "name": "draw /vendor/maplibre-gl.mjs:849",
+      "ms": 8
+     },
+     {
+      "name": "update /vendor/maplibre-gl.mjs:5",
+      "ms": 8
+     },
+     {
+      "name": "possiblyEvaluate /vendor/maplibre-gl.mjs:5",
+      "ms": 8
+     },
+     {
+      "name": "zu /vendor/maplibre-gl.mjs:5",
+      "ms": 8
+     },
+     {
+      "name": "_markDuplicates /vendor/maplibre-gl.mjs:5",
+      "ms": 8
+     },
+     {
+      "name": "_parse /vendor/maplibre-gl.mjs:5",
+      "ms": 8
+     },
+     {
+      "name": "markUsedOrientation /vendor/maplibre-gl.mjs:5",
+      "ms": 7
+     }
+    ]
+   },
+   "earlyWarmedTiles": 12,
+   "warmedRanges": 4,
+   "shaderWarm": null,
+   "shot": "qa/1131-load-after-ready/after-shots/typical-dark-r1.png"
+  }
+ ]
+}

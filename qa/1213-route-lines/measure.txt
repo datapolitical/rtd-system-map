@@ -1,0 +1,30 @@
+sheet 0 (z8.75): 110 picked routes with RTD shapes; points over 1.5 px: 557 (0 where no guide runs within 40 px)
+  120X   worst 8.25 px from a guide that exists; 15 points over 1.5 px, 0 with no guide near
+  LX2    worst 8.25 px from a guide that exists; 20 points over 1.5 px, 0 with no guide near
+  LD1    worst 8.25 px from a guide that exists; 14 points over 1.5 px, 0 with no guide near
+  80     worst 7.82 px from a guide that exists; 10 points over 1.5 px, 0 with no guide near
+  76     worst 6.79 px from a guide that exists; 2 points over 1.5 px, 0 with no guide near
+sheet 1 (z10): 110 picked routes with RTD shapes; points over 1.5 px: 679 (0 where no guide runs within 40 px)
+  Bound  worst 6.76 px from a guide that exists; 3 points over 1.5 px, 0 with no guide near
+  225    worst 6.66 px from a guide that exists; 11 points over 1.5 px, 0 with no guide near
+  JUMP   worst 6.66 px from a guide that exists; 7 points over 1.5 px, 0 with no guide near
+  NB     worst 6.50 px from a guide that exists; 6 points over 1.5 px, 0 with no guide near
+  153    worst 6.32 px from a guide that exists; 16 points over 1.5 px, 0 with no guide near
+sheet 2 (z12): 110 picked routes with RTD shapes; points over 1.5 px: 1145 (0 where no guide runs within 40 px)
+  1      worst 13.09 px from a guide that exists; 10 points over 1.5 px, 0 with no guide near
+  10     worst 13.05 px from a guide that exists; 12 points over 1.5 px, 0 with no guide near
+  23     worst 13.05 px from a guide that exists; 5 points over 1.5 px, 0 with no guide near
+  169L   worst 8.01 px from a guide that exists; 5 points over 1.5 px, 0 with no guide near
+  16     worst 6.87 px from a guide that exists; 7 points over 1.5 px, 0 with no guide near
+sheet 3 (z14): 110 picked routes with RTD shapes; points over 1.5 px: 4463 (0 where no guide runs within 40 px)
+  1      worst 20.15 px from a guide that exists; 30 points over 1.5 px, 0 with no guide near
+  153    worst 16.88 px from a guide that exists; 59 points over 1.5 px, 0 with no guide near
+  37     worst 16.88 px from a guide that exists; 77 points over 1.5 px, 0 with no guide near
+  45     worst 16.88 px from a guide that exists; 45 points over 1.5 px, 0 with no guide near
+  121    worst 16.88 px from a guide that exists; 39 points over 1.5 px, 0 with no guide near
+sheet 4 (z16): 110 picked routes with RTD shapes; points over 1.5 px: 16886 (5 where no guide runs within 40 px)
+  19     worst 39.15 px from a guide that exists; 102 points over 1.5 px, 1 with no guide near
+  7      worst 39.15 px from a guide that exists; 176 points over 1.5 px, 0 with no guide near
+  112    worst 39.15 px from a guide that exists; 50 points over 1.5 px, 0 with no guide near
+  AL     worst 31.11 px from a guide that exists; 502 points over 1.5 px, 0 with no guide near
+  104L   worst 23.47 px from a guide that exists; 301 points over 1.5 px, 0 with no guide near

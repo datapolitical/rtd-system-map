@@ -13,8 +13,14 @@ export const browserFamily = (ua = '') =>
   /SamsungBrowser/.test(ua) ? 'samsung' : /CriOS|Chrome\//.test(ua) ? 'chrome' :
   /FxiOS|Firefox\//.test(ua) ? 'firefox' : /Safari\//.test(ua) ? 'safari' : 'other';
 
-export const faultsOff = (search = typeof location !== 'undefined' ? location.search : '') =>
-  new URLSearchParams(search).get('faults') === 'off';
+/** The pre-load switch scripted checks set (`qa/lib/faults.mjs`). A flag, not
+ * the address: a check's query string also selects what it is measuring. */
+export const OFF_FLAG = '__rtdFaultsOff';
+
+export const faultsOff = (
+  search = typeof location !== 'undefined' ? location.search : '',
+  flagged = typeof window !== 'undefined' ? window[OFF_FLAG] === true : false,
+) => flagged || new URLSearchParams(search).get('faults') === 'off';
 
 /** Issue #304's rule, verbatim: the base map is drawn but no transit is.
  * Callers pass this frame's counts (base = ground/streets/labels drawn). */
@@ -50,8 +56,25 @@ export function createReporter({ send, context, max = MAX_PER_LOAD }) {
   };
 }
 
-/** Watch fetch for tile requests: a failure or >SLOW_TILE_MS is a report.
- * Observes only; the original promise is returned untouched. */
+/** What a fetch is for, from its address: a map tile, one of the map's data
+ * files, or something else. The fault kind follows it, so an alert names the
+ * file that failed instead of calling every failure a tile. */
+export const requestKind = (url) => {
+  let path = String(url);
+  try { path = new URL(path, 'https://map.invalid/').pathname; } catch { /* keep the text */ }
+  if (/\.pmtiles$/i.test(path) || /(^|\/)tiles\//i.test(path)) return 'tile';
+  if (/(^|\/)data\//i.test(path) || /(^|\/)deploy-manifest\.json$/i.test(path)) return 'data';
+  return 'other';
+};
+
+/** The last parts of a fetch's path, without query or hash: what a report names. */
+const fileOf = (url) => {
+  try { return new URL(String(url), 'https://map.invalid/').pathname.split('/').filter(Boolean).slice(-3).join('/'); }
+  catch { return String(url).split('/').slice(-3).join('/'); }
+};
+
+/** Watch fetch for tile and data requests: a failure or >SLOW_TILE_MS is a
+ * report. Observes only; the original promise is returned untouched. */
 export function watchTiles(reporter, { fetchImpl, now = () => performance.now(), slowMs = SLOW_TILE_MS } = {}) {
   const base = fetchImpl ?? globalThis.fetch.bind(globalThis);
   const wrapped = (input, options) => {
@@ -59,8 +82,8 @@ export function watchTiles(reporter, { fetchImpl, now = () => performance.now(),
     const start = now();
     const done = (failed, status) => {
       const ms = now() - start;
-      if (failed) reporter.report('tile-failed', { detail: url.split('/').slice(-3).join('/'), ms });
-      else if (ms > slowMs) reporter.report('tile-slow', { detail: url.split('/').slice(-3).join('/'), ms });
+      if (failed) reporter.report(requestKind(url) === 'data' ? 'data-failed' : 'tile-failed', { detail: fileOf(url), ms });
+      else if (ms > slowMs) reporter.report('tile-slow', { detail: fileOf(url), ms });
     };
     let p;
     try { p = base(input, options); } catch (e) { done(true); throw e; }

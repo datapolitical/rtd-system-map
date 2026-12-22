@@ -33,6 +33,27 @@ export function addDays(date, days) {
   return d.toISOString().slice(0, 10).replaceAll('-', '');
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** A 'YYYYMMDD' date as a rider reads it: "March 27, 2027". Empty when it is not a date. */
+export function dateText(ymd) {
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(ymd ?? ''));
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return '';
+  return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`;
+}
+
+/** The last date these stops' timetable services run ('YYYYMMDD'), or null when they name none. */
+export function timetableEnd(index, records) {
+  let end = null;
+  for (const record of records ?? []) {
+    for (const [pattern] of record?.d ?? []) {
+      const to = index.services?.[index.patterns?.[pattern]?.[3]]?.to;
+      if (to && (end === null || to > end)) end = to;
+    }
+  }
+  return end;
+}
+
 /**
  * The services that run on a date, from the feed's calendar and its exceptions (a holiday on a
  * Sunday timetable): `index.services` is `{ id: { days: 'MTWTFSS' as 0s and 1s, from, to } }`,
@@ -84,9 +105,11 @@ const SERVICE_DAY_START = 3 * 60;
  * the trips RTD says will not call there. A predicted departure takes its scheduled one's place
  * at its predicted time and is marked `live`; a skipped one is left out; the rest stay scheduled.
  *
- * Returns `{ rows, known, ends, live, next }`: `ends` says trips only end at these stops; `live` that
+ * Returns `{ rows, known, ends, live, next, through }`: `ends` says trips only end at these stops; `live` that
  * at least one time shown is a prediction; `next` the first scheduled departure past the hours
  * shown (null when none is left today), for a card with no rows to say when service returns;
+ * `through` the date the timetable runs to when it has ended ('YYYYMMDD', rows empty), so the
+ * card says the schedule may be out of date instead of reading as a quiet hour;
  * `rows` are `[{ route, name, headsign, times: [{ minutes,
  * scheduled, trip, clock, in, live }] }]` (`scheduled` the timetable minutes the time replaces,
  * `trip` its trip when predictions were matched, for a vehicle's lateness, #13), one per route
@@ -102,6 +125,10 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
   const here = now.minutes + (now.seconds ?? 0) / 60;
   // Every stop given is one where trips only end: nothing boards there on any day.
   const ends = records.length > 0 && records.every((r) => r?.end);
+  // The service day in progress: before 3 a.m. it is yesterday's, so its late trips are still to come.
+  const serviceDate = now.minutes < SERVICE_DAY_START ? addDays(now.date, -1) : now.date;
+  const through = timetableEnd(index, records);
+  if (through && serviceDate > through) return { rows: [], known: false, ends, live: false, next: null, through };
   if (!today && !yesterday) return { rows: [], known: false, ends, live: false, next: null };
   const rows = new Map();
   // The first departure past the hours shown, so an empty card can still say when service returns.
@@ -211,7 +238,8 @@ export const accessible = (record) => (record?.a === 1 ? 'Wheelchair accessible'
  * no rows it says why, in plain words: nothing more in the hours ahead, or a date the timetable
  * doesn't cover.
  */
-export function departuresHtml({ rows, known, ends = false, next = null }, { chip = (row) => `<b>${esc(row.name)}</b>`, within = 180, most = 6, eachRoute = false } = {}) {
+export function departuresHtml({ rows, known, ends = false, next = null, through = null }, { chip = (row) => `<b>${esc(row.name)}</b>`, within = 180, most = 6, eachRoute = false } = {}) {
+  if (through) return `<p class="none out-of-date">The schedule may be out of date: this map’s timetable runs through ${esc(dateText(through))}. Check RTD’s site for current times.</p>`;
   if (ends && !rows.length) return '<p class="none">Trips end here. Nothing boards at this stop.</p>';
   if (!known) return '<p class="none">RTD’s timetable here doesn’t cover today. See RTD’s site for times.</p>';
   if (!rows.length) return `<p class="none">No departures in the next ${Math.round(within / 60)} hours${next === null || next === undefined ? '' : `. Next trip ${esc(clock(next))}`}</p>`;
@@ -232,7 +260,8 @@ export function departuresHtml({ rows, known, ends = false, next = null }, { chi
 }
 
 /** What a screen reader hears: "Route 15 to Union Station, 9:41pm and 9:56pm". At most `most` rows, then how many more. */
-export function departuresSaid({ rows, known, ends = false, next = null }, { routeName = (row) => `Route ${row.name}`, most = 3, within = 180 } = {}) {
+export function departuresSaid({ rows, known, ends = false, next = null, through = null }, { routeName = (row) => `Route ${row.name}`, most = 3, within = 180 } = {}) {
+  if (through) return `The schedule may be out of date: this map’s timetable runs through ${dateText(through)}. Check RTD’s site for current times`;
   if (ends && !rows.length) return 'Trips end here. Nothing boards at this stop';
   if (!known) return 'No timetable for today';
   if (!rows.length) return `No departures in the next ${Math.round(within / 60)} hours${next === null || next === undefined ? '' : `, next trip at ${clock(next)}`}`;

@@ -1,0 +1,350 @@
+{
+ "0": {
+  "url": "http://127.0.0.1:8794/#13/39.705/-104.99444/bus/0",
+  "card": {
+   "title": "Broadway",
+   "line": "Union Station – Englewood·Every 15 min",
+   "headline": "Every 15 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 15 min",
+    "Weekdays, 3 to 6pm: Every 15 min",
+    "Weekdays, 7 to 10pm: Every 15 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 15 min"
+   ],
+   "trips": "First trip 4:01am, last 12:31am on weekdays"
+  },
+  "data": {
+   "title": "Broadway",
+   "headline": "Every 15 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 15 min",
+    "Weekdays, 3 to 6pm: Every 15 min",
+    "Weekdays, 7 to 10pm: Every 15 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 15 min"
+   ],
+   "trips": "First trip 4:01am, last 12:31am on weekdays"
+  },
+  "matches": true
+ },
+ "139": {
+  "url": "http://127.0.0.1:8794/#13/39.633625/-104.79312/bus/139",
+  "card": {
+   "title": "Quincy Avenue",
+   "line": "Nine Mile – Smoky Hill Picadilly Park-n-Ride·Every 60 min",
+   "headline": "Every 60 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 60 min",
+    "Weekdays, 3 to 6pm: Every 60 min",
+    "Weekdays, 7 to 10pm: Every 60 min",
+    "Saturday, 9am to 3pm: Every 60 min",
+    "Sunday, 9am to 3pm: Every 60 min"
+   ],
+   "trips": "First trip 4:56am, last 10:59pm on weekdays"
+  },
+  "data": {
+   "title": "Quincy Avenue",
+   "headline": "Every 60 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 60 min",
+    "Weekdays, 3 to 6pm: Every 60 min",
+    "Weekdays, 7 to 10pm: Every 60 min",
+    "Saturday, 9am to 3pm: Every 60 min",
+    "Sunday, 9am to 3pm: Every 60 min"
+   ],
+   "trips": "First trip 4:56am, last 10:59pm on weekdays"
+  },
+  "matches": true
+ },
+ "206": {
+  "url": "http://127.0.0.1:8794/#13/39.99395/-105.23956/bus/206",
+  "card": {
+   "title": "Conestoga/ Arapahoe / Fairview H.S.",
+   "line": "Fairview HS – Conestoga/Arapahoe·Every 60 min",
+   "headline": "Every 60 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 39 min",
+    "Weekdays, 3 to 6pm: Every 31 min",
+    "Weekdays, 7 to 10pm: No trips",
+    "Saturday: No service",
+    "Sunday: No service"
+   ],
+   "trips": "First trip 5:57am, last 6:30pm on weekdays"
+  },
+  "data": {
+   "title": "Conestoga/ Arapahoe / Fairview H.S.",
+   "headline": "Every 60 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 39 min",
+    "Weekdays, 3 to 6pm: Every 31 min",
+    "Weekdays, 7 to 10pm: No trips",
+    "Saturday: No service",
+    "Sunday: No service"
+   ],
+   "trips": "First trip 5:57am, last 6:30pm on weekdays"
+  },
+  "matches": true
+ },
+ "225": {
+  "url": "http://127.0.0.1:8794/#13/40.00219/-105.17568499999999/bus/225",
+  "card": {
+   "title": "Boulder / Lafayette via Baseline",
+   "line": "Lafayette Park-n-Ride – Downtown Boulder·Every 25 min",
+   "headline": "Every 25 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 21 min",
+    "Weekdays, 3 to 6pm: Every 15 min",
+    "Weekdays, 7 to 10pm: Every 33 min",
+    "Saturday, 9am to 3pm: Every 30 min",
+    "Sunday, 9am to 3pm: Every 30 min"
+   ],
+   "trips": "First trip 5:59am, last 9:53pm on weekdays"
+  },
+  "data": {
+   "title": "Boulder / Lafayette via Baseline",
+   "headline": "Every 25 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 21 min",
+    "Weekdays, 3 to 6pm: Every 15 min",
+    "Weekdays, 7 to 10pm: Every 33 min",
+    "Saturday, 9am to 3pm: Every 30 min",
+    "Sunday, 9am to 3pm: Every 30 min"
+   ],
+   "trips": "First trip 5:59am, last 9:53pm on weekdays"
+  },
+  "matches": true
+ },
+ "A": {
+  "url": "http://127.0.0.1:8794/#13/39.800388/-104.83719099999999/rail/A",
+  "card": {
+   "title": "A Line",
+   "line": "Union Station – Denver Airport·Every 15 min",
+   "headline": "Every 15 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 15 min",
+    "Weekdays, 3 to 6pm: Every 15 min",
+    "Weekdays, 7 to 10pm: Every 24 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 15 min"
+   ],
+   "trips": "First trip 3am, last 1:27am on weekdays"
+  },
+  "data": {
+   "title": "A Line",
+   "headline": "Every 15 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 15 min",
+    "Weekdays, 3 to 6pm: Every 15 min",
+    "Weekdays, 7 to 10pm: Every 24 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 15 min"
+   ],
+   "trips": "First trip 3am, last 1:27am on weekdays"
+  },
+  "matches": true
+ },
+ "B": {
+  "url": "http://127.0.0.1:8794/#13/39.788284000000004/-105.0119665/rail/B",
+  "card": {
+   "title": "B Line",
+   "line": "Union Station – Westminster·Every 60 min",
+   "headline": "Every 60 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 30 min",
+    "Weekdays, 3 to 6pm: Every 30 min",
+    "Weekdays, 7 to 10pm: Every 60 min",
+    "Saturday, 9am to 3pm: Every 60 min",
+    "Sunday, 9am to 3pm: Every 60 min"
+   ],
+   "trips": "First trip 5:13am, last 11:09pm on weekdays"
+  },
+  "data": {
+   "title": "B Line",
+   "headline": "Every 60 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 30 min",
+    "Weekdays, 3 to 6pm: Every 30 min",
+    "Weekdays, 7 to 10pm: Every 60 min",
+    "Saturday, 9am to 3pm: Every 60 min",
+    "Sunday, 9am to 3pm: Every 60 min"
+   ],
+   "trips": "First trip 5:13am, last 11:09pm on weekdays"
+  },
+  "matches": true
+ },
+ "15L": {
+  "url": "http://127.0.0.1:8794/#13/39.731515/-104.90997/bus/15L",
+  "card": {
+   "title": "East Colfax Limited",
+   "line": "Union Station – Aurora Metro Center·Every 10 min",
+   "headline": "Every 10 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 10 min",
+    "Weekdays, 3 to 6pm: Every 8 min",
+    "Weekdays, 7 to 10pm: Every 22 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 15 min"
+   ],
+   "trips": "First trip 4:22am, last 12:15am on weekdays"
+  },
+  "data": {
+   "title": "East Colfax Limited",
+   "headline": "Every 10 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 10 min",
+    "Weekdays, 3 to 6pm: Every 8 min",
+    "Weekdays, 7 to 10pm: Every 22 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 15 min"
+   ],
+   "trips": "First trip 4:22am, last 12:15am on weekdays"
+  },
+  "matches": true
+ },
+ "AB": {
+  "url": "http://127.0.0.1:8794/#13/39.928200000000004/-104.974475/bus/AB",
+  "card": {
+   "title": "Boulder / Denver Airport",
+   "line": "Denver Airport – Downtown Boulder·Every 41 min",
+   "headline": "Every 41 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 30 min",
+    "Weekdays, 3 to 6pm: Every 30 min",
+    "Weekdays, 7 to 10pm: Every 60 min",
+    "Saturday, 9am to 3pm: Every 60 min",
+    "Sunday, 9am to 3pm: Every 60 min"
+   ],
+   "trips": "First trip 3:26am, last 1:33am on weekdays"
+  },
+  "data": {
+   "title": "Boulder / Denver Airport",
+   "headline": "Every 41 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 30 min",
+    "Weekdays, 3 to 6pm: Every 30 min",
+    "Weekdays, 7 to 10pm: Every 60 min",
+    "Saturday, 9am to 3pm: Every 60 min",
+    "Sunday, 9am to 3pm: Every 60 min"
+   ],
+   "trips": "First trip 3:26am, last 1:33am on weekdays"
+  },
+  "matches": true
+ },
+ "MetroRide": {
+  "url": "http://127.0.0.1:8794/#13/39.74799/-104.99443/bus/MetroRide",
+  "card": {
+   "title": "Free MetroRide",
+   "line": "Union Station – Civic Center·A few trips a day",
+   "headline": "A few trips a day",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 10 min",
+    "Weekdays, 3 to 6pm: Every 10 min",
+    "Weekdays, 7 to 10pm: No trips",
+    "Saturday: No service",
+    "Sunday: No service"
+   ],
+   "trips": "First trip 5:59am, last 6:09pm on weekdays"
+  },
+  "data": {
+   "title": "Free MetroRide",
+   "headline": "A few trips a day",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 10 min",
+    "Weekdays, 3 to 6pm: Every 10 min",
+    "Weekdays, 7 to 10pm: No trips",
+    "Saturday: No service",
+    "Sunday: No service"
+   ],
+   "trips": "First trip 5:59am, last 6:09pm on weekdays"
+  },
+  "matches": true
+ },
+ "LD1": {
+  "url": "http://127.0.0.1:8794/#13/39.976455/-105.05634/bus/LD1",
+  "card": {
+   "title": "Longmont / Denver",
+   "line": "Union Station – 8th & Coffman Park-n-Ride·A few trips a day",
+   "headline": "A few trips a day",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 60 min",
+    "Weekdays, 3 to 6pm: Every 78 min",
+    "Weekdays, 7 to 10pm: 1 trip",
+    "Saturday: No service",
+    "Sunday: No service"
+   ],
+   "trips": "First trip 6:06am, last 6:40pm on weekdays"
+  },
+  "data": {
+   "title": "Longmont / Denver",
+   "headline": "A few trips a day",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 60 min",
+    "Weekdays, 3 to 6pm: Every 78 min",
+    "Weekdays, 7 to 10pm: 1 trip",
+    "Saturday: No service",
+    "Sunday: No service"
+   ],
+   "trips": "First trip 6:06am, last 6:40pm on weekdays"
+  },
+  "matches": true
+ },
+ "HOP": {
+  "url": "http://127.0.0.1:8794/#13/40.01458/-105.267615/bus/HOP",
+  "card": {
+   "title": "HOP",
+   "line": "Every 12 min",
+   "headline": "Every 12 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 12 min",
+    "Weekdays, 3 to 6pm: Every 12 min",
+    "Weekdays, 7 to 10pm: Every 22 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 23 min"
+   ],
+   "trips": "First trip 7am, last 9:22pm on weekdays"
+  },
+  "data": {
+   "title": "HOP",
+   "headline": "Every 12 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 12 min",
+    "Weekdays, 3 to 6pm: Every 12 min",
+    "Weekdays, 7 to 10pm: Every 22 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 23 min"
+   ],
+   "trips": "First trip 7am, last 9:22pm on weekdays"
+  },
+  "matches": true
+ },
+ "FF": {
+  "url": "http://127.0.0.1:8794/#13/39.882485/-105.053845/bus/FF",
+  "card": {
+   "title": "Flatiron Flyer",
+   "line": "Union Station – Downtown Boulder·Every 15 min",
+   "headline": "Every 15 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 9 min",
+    "Weekdays, 3 to 6pm: Every 9 min",
+    "Weekdays, 7 to 10pm: Every 30 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 30 min"
+   ],
+   "trips": "First trip 5:13am, last 12:25am on weekdays"
+  },
+  "data": {
+   "title": "Flatiron Flyer",
+   "headline": "Every 15 min weekdays, 9am to 3pm",
+   "rows": [
+    "Weekdays, 6 to 9am: Every 9 min",
+    "Weekdays, 3 to 6pm: Every 9 min",
+    "Weekdays, 7 to 10pm: Every 30 min",
+    "Saturday, 9am to 3pm: Every 15 min",
+    "Sunday, 9am to 3pm: Every 30 min"
+   ],
+   "trips": "First trip 5:13am, last 12:25am on weekdays"
+  },
+  "matches": true
+ }
+}

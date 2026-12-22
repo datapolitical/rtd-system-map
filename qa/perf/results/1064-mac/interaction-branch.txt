@@ -1,0 +1,9 @@
+serve /: WARNING stale tile stamp: #poster stamp names 24 archive files but public/tiles/archives.json lists 24; not on disk: ground-overview-824c4947abbe.pmtiles, ground-mid-4c13a6bc7ac8.pmtiles, ground-street-nw-3ac165de0d36.pmtiles and 21 more; not stamped: ground-overview-8675ae169b66.pmtiles, ground-mid-5941ce27898d.pmtiles, ground-street-nw-210addab78f6.pmtiles and 21 more; stripping data-archives/data-ranges/data-early so the page uses this build's archives.json
+serve /: WARNING stale tile stamp: #poster stamp names 24 archive files but public/tiles/archives.json lists 24; not on disk: ground-overview-824c4947abbe.pmtiles, ground-mid-4c13a6bc7ac8.pmtiles, ground-street-nw-3ac165de0d36.pmtiles and 21 more; not stamped: ground-overview-8675ae169b66.pmtiles, ground-mid-5941ce27898d.pmtiles, ground-street-nw-210addab78f6.pmtiles and 21 more; stripping data-archives/data-ranges/data-early so the page uses this build's archives.json
+serve /: WARNING stale tile stamp: #poster stamp names 24 archive files but public/tiles/archives.json lists 24; not on disk: ground-overview-824c4947abbe.pmtiles, ground-mid-4c13a6bc7ac8.pmtiles, ground-street-nw-3ac165de0d36.pmtiles and 21 more; not stamped: ground-overview-8675ae169b66.pmtiles, ground-mid-5941ce27898d.pmtiles, ground-street-nw-210addab78f6.pmtiles and 21 more; stripping data-archives/data-ranges/data-early so the page uses this build's archives.json
+interaction check, CPU x4, 583 recorded vehicles, theme: light
+  network z11   frame gap p95 50 ms, worst 116.7 ms; long tasks 8 (ours 0, longest 106 ms)
+  network z14.5 frame gap p95 83.3 ms, worst 166.6 ms; long tasks 32 (ours 0, longest 83 ms)
+  network z16   frame gap p95 100 ms, worst 116.7 ms; long tasks 398 (ours 0, longest 116 ms)
+PASSED: every budget holds
+result: /tmp/interaction-branch.json

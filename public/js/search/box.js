@@ -26,9 +26,12 @@ function mark(m) {
  * Wires the search box in `root` (index.html, #finder). `open(result)` is called with what was
  * chosen (find.js, result) and the box, so whatever opens can hand the focus back. `dismiss()`
  * is called when Escape has closed the list and emptied the box and there is nothing left for
- * the box itself to do (Go folds its search back to a round button there).
+ * the box itself to do (Go folds its search back to a round button there). `onOpenChange(on)`
+ * is told whenever the list opens or closes, so the page can keep it in its history entry
+ * (#1139). The returned `close()` shuts the list for a Back, and drops the focus so a phone
+ * puts its keyboard away.
  */
-export function initSearch({ root, open, dismiss = () => {} }) {
+export function initSearch({ root, open, dismiss = () => {}, onOpenChange = () => {} }) {
   const input = root.querySelector('input');
   const clear = root.querySelector('.clear');
   const pop = root.querySelector('.pop');
@@ -93,6 +96,7 @@ export function initSearch({ root, open, dismiss = () => {} }) {
 
   const isOpen = () => !pop.hidden;
   function setOpen(on) {
+    const changed = isOpen() !== on;
     pop.hidden = !on;
     root.classList.toggle('open', on);
     input.setAttribute('aria-expanded', String(on));
@@ -102,6 +106,7 @@ export function initSearch({ root, open, dismiss = () => {} }) {
       clearTimeout(announceTimer);
       live.textContent = '';
     }
+    if (changed) onOpenChange(on);
   }
 
   // The count is said once typing settles, not on every key.
@@ -173,4 +178,7 @@ export function initSearch({ root, open, dismiss = () => {} }) {
   input.addEventListener('click', () => { if (input.value.trim() && items.length && lastQuery === input.value) setOpen(true); });
   // The script loads when the box is first used, so the box may already have the focus, and letters in it.
   if (document.activeElement === input) { start(); refresh(); }
+  // What a Back closes: the list, and the focus (a phone's keyboard with it). The text stays,
+  // so tapping the box again shows the same results.
+  return { close() { setOpen(false); input.blur(); } };
 }
