@@ -4843,7 +4843,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       }
       return false;
     };
-    for (const seed of [...runs].sort(busier)) {
+    for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
       if (set.some((o) => Math.abs(o.at - (seed.at + seed.len / 2)) < every)) continue;
       grownPlace(seed);
     }
@@ -4851,7 +4851,7 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
     // homeless (#321): the spacing leaves it nowhere, though its own stretch may
     // carry its whole list clear of the neighbour's glyph. It is set grown, with
     // coverage (place, above), only after every spaced label is placed.
-    for (const seed of [...runs].sort(busier)) {
+    for (const seed of [...runs].sort((a, b) => b.len - a.len)) {
       if (glyphs.some(([a, b]) => a < seed.at + seed.len && seed.at < b)) continue;
       if (!set.some((o) => Math.abs(o.at - (seed.at + seed.len / 2)) < every)) continue;
       grownPlace(seed, { coverage: true });
@@ -6206,7 +6206,7 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   // The wider drawing's anchors for route lists and street names (#331), so a shared copy
   // keeps its place across the band edge. Null on the widest drawing, which has none.
   const listPrior = wider ? listPriors(wider, sheet.zoom) : null;
-  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows, own) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path) && !crossesStreet(path, rows, own), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior, slide: true, gap: SIZES.busLabelGap, measure, avoid: nameBoxes })) {
+  for (const run of labelRuns(toLabel, SIZES.busLabelEvery[sheet.id], width, (path, rows, own) => side(path, rows) !== 0 && !onSquare(path, rows) && !onHall(path, rows) && straightEnough(path) && !crossesStreet(path, rows, own), { shorter: common.shorter, expand: common.full, clear: homelessClear, repeats: { apart: SIZES.nameScreen, share: 1 }, prior: listPrior, gap: SIZES.busLabelGap, measure, avoid: nameBoxes })) {
     listedRuns.push(run.path);
     const below = side(run.path, run.rows) < 0 ? { side: -1 } : {};
     const whySide = sideWhyFor(run.path, run.rows);
