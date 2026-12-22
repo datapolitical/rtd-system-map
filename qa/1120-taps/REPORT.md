@@ -99,9 +99,16 @@ not by a browser test.
   found and fixed, not that the issue is complete.
 - A physical phone was not checked (Chromium's phone profile only; no
   VoiceOver pass).
-- Bus-only halls name the station but list no routes and no departures: the
-  timetable index has no station entry for them, and the routes read from
-  drawn lines were incomplete at z16, so I did not invent a list.
+- Follow-up (2026-12-22): a hall with no drawn station name used to say only
+  "Bus station", a dead end. It now opens RTD's stop or station from the
+  directory: the hall's own id first, then its name, then the nearest stop
+  within 250 m. A rail entry opens its station card (lines and station
+  departures); any other opens a stop card with its routes and next
+  departures. `qa/1120-taps/scan.mjs` finds whatever hall and stop group are
+  actually drawn, taps each mark's middle and asserts the card: the hall at
+  Union Station Transit Center opened Union Station with 7 route buttons and
+  scheduled departures, and the 17th St & Arapahoe St stop group opened
+  itself, not its neighbour.
 - Station-name taps are resolved by the name's anchor, not by its
   collision-shifted text box; in a crowded corner the anchor can be a few
   pixels from the drawn words.
