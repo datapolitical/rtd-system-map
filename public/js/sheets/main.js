@@ -293,6 +293,13 @@ function mapStyle(t, only = null) {
 // slices finish, before any drawing they carry can be needed on screen.
 async function addOtherSheets() {
   const all = mapStyle(theme()).layers;
+  // The last layer of each drawing in style order: once it is in, all of that drawing's
+  // layers are (they are installed in order), so the handoff may paint it (#1064).
+  lastLayerOf = new Map();
+  for (const spec of all) {
+    const id = drawingId(spec);
+    if (id !== undefined) lastLayerOf.set(id, spec.id);
+  }
   await installDrawingLayersSoon(map, all, { afterSlice: () => handoff.attachLayers(all) });
   // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
   // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
@@ -389,9 +396,15 @@ watchWebglContext(map, document.querySelector('#map-error'));
 // (namesOffChrome, below) the station names the marks cannot hold back.
 const chromeElements = () => [document.querySelector('#finder .bar'), document.querySelector('#steps'), document.querySelector('#theme-toggle'), document.querySelector('#locate-toggle'), document.querySelector('#mode-control'), document.querySelector('#locate-status'), document.querySelector('#live-status'), document.querySelector('#live-button'), document.querySelector('#go-line'), document.querySelector('.go-panel'), document.querySelector('#key'), document.querySelector('#key-toggle'), document.querySelector('#key-panel'), document.querySelector('#credit')];
 watchKeepout(map, chromeElements);
+// Which layers are in, for "can this drawing paint": installDrawingLayersSoon adds the other
+// drawings a slice at a time, and a drawing is complete once its last layer (in style order)
+// is in the map. Null until addOtherSheets computes it; the opening's drawings are complete
+// before then, and the handoff treats every drawing as complete.
+let lastLayerOf = null;
 const handoff = drawingHandoff(map, initialDrawing, {
   canWarm: () => initialDrawing.whole || window.sheetsReady,
   routesVisible: () => routeLines,
+  isComplete: ({ id }) => !lastLayerOf || map.getLayer(lastLayerOf.get(id)) !== undefined,
 });
 const activeDrawing = handoff.active;
 window.__handoffDebug = () => handoff.debug();
