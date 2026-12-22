@@ -120,13 +120,19 @@ try {
       await settled();
       await page.waitForTimeout(900);
       const transit = await assertTransitRendered(page, { label: `qa/1122 ${tag} ${theme} ${v.slug}` });
-      const renderedPlaces = await page.evaluate(() => {
-        const map = window.sheetsMap;
-        const layers = (map.getStyle().layers ?? []).filter((l) => l.source === 'ground' && l['source-layer'] === 'place').map((l) => l.id);
-        return [...new Set(map.queryRenderedFeatures({ layers }).map((f) => String(f.properties?.name ?? '').toUpperCase()))];
-      });
-      if (!renderedPlaces.includes(v.text)) {
-        throw new Error(`qa/1122 ${tag} ${theme} ${v.slug}: ${v.text} not rendered (saw: ${renderedPlaces.join(', ')})`);
+      // Poll until the planned name has actually been placed (symbol placement
+      // runs after the tiles load, and the first pass at a new zoom can lag).
+      const renderedPlaces = () => page.evaluate(() => [...new Set(window.sheetsMap.queryRenderedFeatures()
+        .filter((f) => /^place-/.test(String(f.layer?.id ?? '')))
+        .map((f) => String(f.properties?.name ?? '').toUpperCase()))]);
+      let places = [];
+      for (let i = 0; i < 60 && !places.includes(v.text); i++) {
+        places = await renderedPlaces();
+        if (!places.includes(v.text)) await page.waitForTimeout(500);
+      }
+      if (!places.includes(v.text)) {
+        const layers = await page.evaluate(() => (window.sheetsMap.getStyle().layers ?? []).filter((l) => /^place-/.test(l.id)).map((l) => l.id));
+        throw new Error(`qa/1122 ${tag} ${theme} ${v.slug}: ${v.text} not rendered (saw: ${places.join(', ')}; place layers: ${layers.join(', ')})`);
       }
       const file = new URL(`${tag}-${theme}-${v.slug}-z${v.zoom}.png`, out).pathname;
       await page.screenshot({ path: file });
