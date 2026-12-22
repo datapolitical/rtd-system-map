@@ -149,6 +149,11 @@ try {
   for (const theme of ['light', 'dark']) {
     const session = await openPage(browser, { url, theme, viewport: 'phone' });
     await session.page.waitForFunction(() => window.sheetsReady && Boolean(window.sheetsMap), null, { timeout: 120_000 });
+    // One throwaway move before measuring: drawings and their label layers install on demand,
+    // and the very first move after ready can draw its lines before its labels are there
+    // (which would count every route on that view as unnamed).
+    await session.page.evaluate(({ lat, lon }) => { location.hash = `#15/${lat}/${lon}`; }, PLACES[0]);
+    await session.page.waitForTimeout(4000);
     const bs = bands(session.zooms, session.zooms.max);
     const sizes = await session.page.evaluate(layerSizes);
     const views = {};
