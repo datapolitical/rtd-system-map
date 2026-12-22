@@ -1,0 +1,13 @@
+weekday 2026-12-16: 119 GTFS route short names, 95 agree exactly with the drawn route tier/headway
+  differs: 12: independent every30 30 (avg 24), drawn every30 24 (12)
+  differs: 145X: independent none null (avg null), drawn peak null (145X)
+  differs: 169L: independent hourly 60 (avg 60), drawn infrequent null (169L)
+  differs: 204: independent every30 30 (avg 25), drawn every30 25 (204)
+  differs: 23: independent none null (avg null), drawn peak null (23)
+  differs: 37: independent hourly 60 (avg 51), drawn hourly 51 (37)
+  differs: BOLT: independent hourly 60 (avg 47), drawn hourly 47 (BOLT)
+  differs: GS: independent none null (avg null), drawn infrequent null (GS)
+  differs: LD1: independent none null (avg null), drawn infrequent null (LD1)
+  differs: LX2: independent none null (avg null), drawn peak null (LX2)
+  differs: MetroRide: independent none null (avg null), drawn infrequent null (MetroRide)
+not judged here (drawn as one family line): 225, 225D, 225T, 228A, 228F, AB1, AB2, AT, FF1, FF2, FF4, FF5, NB1

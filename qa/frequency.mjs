@@ -13,7 +13,9 @@
 // with what the built data carries, level by level:
 //
 // - route:   routes.geojson `route_tier`/`route_wk` against routeFrequency's
-//            weekday tier/headway for that route (exact);
+//            weekday tier/headway for that route (exact). A route the build
+//            draws from another agency's feed (meta.json sources' `drawn`, the
+//            HOP) is not judged: this check reads RTD's feed only;
 // - stretch: each bus stretch's `tier` against busStretches re-run on the
 //            shipped stretches' geometry, sampled along the stretch (a
 //            mismatch needs most samples to disagree: stretch joins move);
@@ -21,7 +23,10 @@
 //            (buses per hour merged from actual departures, so the class
 //            agrees to within one class; two or more classes out is a fault),
 //            plus `cls` within one class of classOf(`bph`) (`bph` is written
-//            rounded, which alone can move it one class at a boundary). A
+//            rounded, which alone can move it one class at a boundary), and
+//            only on a street at least CLASS_MIN metres long: shorter pieces
+//            may take a neighbour's class by the drawing's smoothing rule
+//            (scripts/lib/streets.mjs, smoothClasses). A
 //            street with fewer than two samples (under about 500 m) is not
 //            judged against the re-run: re-cutting the shipped stretches
 //            shifts run boundaries by more than that; its routes are still
@@ -51,7 +56,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadGtfs, readCsv, representativeDates, routeFrequency, tierOf } from '../scripts/lib/gtfs.mjs';
 import { busStretches } from '../scripts/lib/stretches.mjs';
-import { buildStreets } from '../scripts/lib/streets.mjs';
+import { buildStreets, CLASS_MIN } from '../scripts/lib/streets.mjs';
 import { airportRoutes, mergeMetresAt, metresPerPixel, SIZES } from '../scripts/lib/sheets.mjs';
 import { classOf, STREET_CLASSES } from '../public/js/frequency.js';
 import { DRAWINGS } from '../public/js/sheets/style.js';
@@ -233,7 +238,7 @@ const majority = (xs) => {
  */
 export function checkData(data, implied) {
   const mismatches = [];
-  const counts = { route: 0, stretch: 0, street: 0, sheet: 0, pair: 0, skipped: 0 };
+  const counts = { route: 0, stretch: 0, street: 0, sheet: 0, pair: 0, skipped: 0, extra: 0 };
   const { xy, lat0 } = projector(data.routes);
   const partsCache = new Map();
   const parts = (f) => partsCache.get(f) ?? partsCache.set(f, projectedParts(f.geometry, xy)).get(f);
@@ -244,10 +249,15 @@ export function checkData(data, implied) {
   for (const f of data.routes) if (!uniq.has(f.properties.route)) uniq.set(f.properties.route, f.properties);
   const groupedTo = new Map();
   for (const [id, route] of implied.groupOf) (groupedTo.get(route) ?? groupedTo.set(route, []).get(route)).push(id);
+  // Lines the build draws from another agency's feed (the City of Boulder's
+  // HOP): this check reads RTD's feed only, so it cannot judge them. They are
+  // named in the build's meta.json sources, each with the lines it draws.
+  const extraDrawn = new Set(Object.values(data.meta?.sources ?? {}).flatMap((s) => s?.drawn ?? []));
   for (const [route, p] of uniq) {
     counts.route++;
     const found = groupedTo.get(route) ?? [];
     const day = implied.freq.get(route)?.weekday;
+    if (!found.length && extraDrawn.has(route)) { counts.extra++; continue; }
     const impliedTier = found.length ? tierOf(day) : 'unknown';
     const impliedWk = day?.headway ?? null;
     const carriedTier = p.route_tier ?? p.tier;
@@ -311,8 +321,12 @@ export function checkData(data, implied) {
     counts.street++;
     const len = Math.round(lengthOf(f.geometry, xy));
     // `bph` is written rounded to a tenth, so classOf(it) can sit one class
-    // out at a boundary; two classes out is a fault.
-    if (p.bph != null && Math.abs((CLASS_RANK[p.cls] ?? 0) - (CLASS_RANK[classOf(p.bph)] ?? 0)) >= 2) {
+    // out at a boundary; two classes out is a fault. A piece shorter than
+    // CLASS_MIN is not judged: the drawing smooths a class holding under
+    // CLASS_MIN metres into its neighbour's (scripts/lib/streets.mjs,
+    // smoothClasses), so a short piece may carry a class several steps from
+    // its own bph by design. The street-level re-run below still compares it.
+    if (len >= CLASS_MIN && p.bph != null && Math.abs((CLASS_RANK[p.cls] ?? 0) - (CLASS_RANK[classOf(p.bph)] ?? 0)) >= 2) {
       mismatches.push({
         level: 'street', target: `street ${p.routes}`, len,
         carried: p.cls, implied: classOf(p.bph),
@@ -547,7 +561,7 @@ async function main(args) {
   const implied = impliedFromGtfs(gtfs.text, dates, data);
   const ran = (d, what) => {
     const r = checkData(d, implied);
-    console.log(`${what}: ${r.counts.route} routes, ${r.counts.stretch} stretches, ${r.counts.street} streets, ${r.counts.sheet} sheet bus lines + ${r.counts.pair} pairs checked, ${r.counts.skipped} skipped (too short to judge there, or no street at hand); ${r.mismatches.length} mismatches`);
+    console.log(`${what}: ${r.counts.route} routes (${r.counts.extra} from extra feeds, not judged here), ${r.counts.stretch} stretches, ${r.counts.street} streets, ${r.counts.sheet} sheet bus lines + ${r.counts.pair} pairs checked, ${r.counts.skipped} skipped (too short to judge there, or no street at hand); ${r.mismatches.length} mismatches`);
     for (const m of r.mismatches.slice(0, 50)) console.log(`  ${m.text}`);
     if (r.mismatches.length > 50) console.log(`  …and ${r.mismatches.length - 50} more`);
     return r;
