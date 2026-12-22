@@ -25,3 +25,8 @@ Decided:
   8 px above it, so the pill covered its own button. The Go line, when the list
   says the same thing, is for screen readers only; its own pill styles used to
   leave a clipped 16 px strip on the map.
+- **The Go lift belongs to the Go list, not to Go itself.** The locate controls
+  ride above the list, so `--go-lift` is the list's height when it is shown and
+  0 otherwise. A standing 150 px lift pushed the locate status into the mode and
+  Go status stack on a phone on its side (found when the merged build was
+  recaptured, 844x390 Go).

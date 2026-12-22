@@ -119,6 +119,38 @@ other cards.
   and both themes. All 112 were measured by script for overlaps, off-screen
   boxes, clipped text and scroll.
 
+## Rechecked on the merged build (2026-12-22)
+
+`main` moved while this branch was open (#1110 changed the desktop and tablet
+layout in `public/index.html`). The branch was merged with `origin/main`
+(`2d1b91628`), and the whole matrix was captured again on the merged build in
+one GitHub Actions command job, with the real Live relay: 4 sizes x 2 themes x 7
+states.
+
+- **Every one of the 56 after captures was looked at** (not a sample). Each
+  page asserts that transit is actually drawn before it saves the picture:
+  1832 to 2803 rendered features from the per-sheet sources.
+- **No control overlaps** in any state, except the search dropdown over the
+  mode control while it is open (the expected dropdown, as before).
+- **Nothing clipped** except `#credit` (its lines by design, #1062) and
+  `#inview` (1x1 by design).
+- **390x844 baseline:** outside Go, no box moves except for content that
+  changes between runs (the mode button's width from its words, the card's
+  height from its departures) and a 0.6 px change to the Key pill's width from
+  wrapping its word in a span. In Go the changes are the two fixes above
+  (finding 5's status and finding 6's screen-reader line), which were wrong at
+  this size too.
+- **One new overlap was found and fixed in this pass:** on 844x390 Go, the
+  locate status pill painted over the Go status line. `--go-lift` stood at 150
+  px even when the Go list was not up, lifting the locate controls into the top
+  status stack. It now defaults to 0 and `go-view.js` sets it to the list's own
+  height when the list is shown (`test/phone-chrome.test.mjs` covers it).
+
+The full `npm test` suite passed in that job (2364 pass, 0 fail) once
+`scripts/vendor.mjs` had run: the job's `npm ci --ignore-scripts` skips the
+project's postinstall, so `public/vendor` otherwise keeps the older live copy
+and the first-frame bundle check compares against it.
+
 ## Reproducing
 
 ```sh

@@ -1,6 +1,7 @@
 {
   "size": "360x740",
   "theme": "dark",
+  "drawn": 2180,
   "states": {
     "opening": {
       "vw": 360,
@@ -23,15 +24,15 @@
         "#mode-control": {
           "x": 12,
           "y": 66,
-          "w": 201.5,
+          "w": 204,
           "h": 50,
-          "right": 213.5,
+          "right": 216,
           "bottom": 116,
           "shown": true,
           "scrollH": 50,
           "clientH": 50,
-          "scrollW": 202,
-          "clientW": 202,
+          "scrollW": 204,
+          "clientW": 204,
           "overflowY": "visible"
         },
         "#steps": {
@@ -63,17 +64,17 @@
           "overflowY": "visible"
         },
         "#key-toggle": {
-          "x": 220.6,
+          "x": 220,
           "y": 656,
-          "w": 75.4,
+          "w": 76,
           "h": 44,
           "right": 296,
           "bottom": 700,
           "shown": true,
           "scrollH": 44,
           "clientH": 44,
-          "scrollW": 75,
-          "clientW": 75,
+          "scrollW": 76,
+          "clientW": 76,
           "overflowY": "visible"
         },
         "#theme-toggle": {
@@ -114,7 +115,7 @@
           "shown": true,
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1,
           "overflowY": "hidden"
         }
@@ -133,7 +134,7 @@
           "id": "#inview",
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1
         }
       ]
@@ -159,15 +160,15 @@
         "#mode-control": {
           "x": 12,
           "y": 66,
-          "w": 201.5,
+          "w": 204,
           "h": 50,
-          "right": 213.5,
+          "right": 216,
           "bottom": 116,
           "shown": true,
           "scrollH": 50,
           "clientH": 50,
-          "scrollW": 202,
-          "clientW": 202,
+          "scrollW": 204,
+          "clientW": 204,
           "overflowY": "visible"
         },
         "#steps": {
@@ -199,17 +200,17 @@
           "overflowY": "visible"
         },
         "#key-toggle": {
-          "x": 220.6,
+          "x": 220,
           "y": 656,
-          "w": 75.4,
+          "w": 76,
           "h": 44,
           "right": 296,
           "bottom": 700,
           "shown": true,
           "scrollH": 44,
           "clientH": 44,
-          "scrollW": 75,
-          "clientW": 75,
+          "scrollW": 76,
+          "clientW": 76,
           "overflowY": "visible"
         },
         "#theme-toggle": {
@@ -250,7 +251,7 @@
           "shown": true,
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1,
           "overflowY": "hidden"
         }
@@ -269,7 +270,7 @@
           "id": "#inview",
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1
         }
       ]
@@ -309,15 +310,15 @@
         "#mode-control": {
           "x": 12,
           "y": 66,
-          "w": 201.5,
+          "w": 204,
           "h": 50,
-          "right": 213.5,
+          "right": 216,
           "bottom": 116,
           "shown": true,
           "scrollH": 50,
           "clientH": 50,
-          "scrollW": 202,
-          "clientW": 202,
+          "scrollW": 204,
+          "clientW": 204,
           "overflowY": "visible"
         },
         "#steps": {
@@ -349,17 +350,17 @@
           "overflowY": "visible"
         },
         "#key-toggle": {
-          "x": 220.6,
+          "x": 220,
           "y": 656,
-          "w": 75.4,
+          "w": 76,
           "h": 44,
           "right": 296,
           "bottom": 700,
           "shown": true,
           "scrollH": 44,
           "clientH": 44,
-          "scrollW": 75,
-          "clientW": 75,
+          "scrollW": 76,
+          "clientW": 76,
           "overflowY": "visible"
         },
         "#theme-toggle": {
@@ -400,7 +401,7 @@
           "shown": true,
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1,
           "overflowY": "hidden"
         }
@@ -409,7 +410,7 @@
         {
           "a": "#finder .pop",
           "b": "#mode-control",
-          "w": 201.5,
+          "w": 204,
           "h": 50,
           "dropdown": true
         }
@@ -427,7 +428,7 @@
           "id": "#inview",
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1
         }
       ]
@@ -453,15 +454,15 @@
         "#mode-control": {
           "x": 12,
           "y": 66,
-          "w": 201.5,
+          "w": 204,
           "h": 50,
-          "right": 213.5,
+          "right": 216,
           "bottom": 116,
           "shown": true,
           "scrollH": 50,
           "clientH": 50,
-          "scrollW": 202,
-          "clientW": 202,
+          "scrollW": 204,
+          "clientW": 204,
           "overflowY": "visible"
         },
         "#steps": {
@@ -493,17 +494,17 @@
           "overflowY": "visible"
         },
         "#key-toggle": {
-          "x": 220.6,
+          "x": 220,
           "y": 656,
-          "w": 75.4,
+          "w": 76,
           "h": 44,
           "right": 296,
           "bottom": 700,
           "shown": true,
           "scrollH": 44,
           "clientH": 44,
-          "scrollW": 75,
-          "clientW": 75,
+          "scrollW": 76,
+          "clientW": 76,
           "overflowY": "visible"
         },
         "#theme-toggle": {
@@ -542,7 +543,7 @@
           "right": 348,
           "bottom": 644,
           "shown": true,
-          "scrollH": 1628,
+          "scrollH": 1713,
           "clientH": 514,
           "scrollW": 336,
           "clientW": 336,
@@ -558,7 +559,7 @@
           "shown": true,
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1,
           "overflowY": "hidden"
         }
@@ -577,7 +578,7 @@
           "id": "#inview",
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1
         }
       ]
@@ -603,15 +604,15 @@
         "#mode-control": {
           "x": 12,
           "y": 66,
-          "w": 201.5,
+          "w": 204,
           "h": 50,
-          "right": 213.5,
+          "right": 216,
           "bottom": 116,
           "shown": true,
           "scrollH": 50,
           "clientH": 50,
-          "scrollW": 202,
-          "clientW": 202,
+          "scrollW": 204,
+          "clientW": 204,
           "overflowY": "visible"
         },
         "#steps": {
@@ -643,17 +644,17 @@
           "overflowY": "visible"
         },
         "#key-toggle": {
-          "x": 220.6,
+          "x": 220,
           "y": 656,
-          "w": 75.4,
+          "w": 76,
           "h": 44,
           "right": 296,
           "bottom": 700,
           "shown": true,
           "scrollH": 44,
           "clientH": 44,
-          "scrollW": 75,
-          "clientW": 75,
+          "scrollW": 76,
+          "clientW": 76,
           "overflowY": "visible"
         },
         "#key-panel": {
@@ -708,7 +709,7 @@
           "shown": true,
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1,
           "overflowY": "hidden"
         }
@@ -727,7 +728,7 @@
           "id": "#inview",
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1
         }
       ]
@@ -753,15 +754,15 @@
         "#mode-control": {
           "x": 12,
           "y": 66,
-          "w": 262,
+          "w": 263,
           "h": 50,
-          "right": 274,
+          "right": 275,
           "bottom": 116,
           "shown": true,
           "scrollH": 50,
           "clientH": 50,
-          "scrollW": 262,
-          "clientW": 262,
+          "scrollW": 263,
+          "clientW": 263,
           "overflowY": "visible"
         },
         "#steps": {
@@ -793,17 +794,17 @@
           "overflowY": "visible"
         },
         "#key-toggle": {
-          "x": 220.6,
+          "x": 220,
           "y": 656,
-          "w": 75.4,
+          "w": 76,
           "h": 44,
           "right": 296,
           "bottom": 700,
           "shown": true,
           "scrollH": 44,
           "clientH": 44,
-          "scrollW": 75,
-          "clientW": 75,
+          "scrollW": 76,
+          "clientW": 76,
           "overflowY": "visible"
         },
         "#theme-toggle": {
@@ -844,7 +845,7 @@
           "shown": true,
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1,
           "overflowY": "hidden"
         }
@@ -863,7 +864,7 @@
           "id": "#inview",
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1
         }
       ]
@@ -889,15 +890,15 @@
         "#mode-control": {
           "x": 12,
           "y": 12,
-          "w": 262,
+          "w": 263,
           "h": 50,
-          "right": 274,
+          "right": 275,
           "bottom": 62,
           "shown": true,
           "scrollH": 50,
           "clientH": 50,
-          "scrollW": 262,
-          "clientW": 262,
+          "scrollW": 263,
+          "clientW": 263,
           "overflowY": "visible"
         },
         "#go-line": {
@@ -910,17 +911,17 @@
           "shown": true,
           "scrollH": 18,
           "clientH": 1,
-          "scrollW": 381,
+          "scrollW": 339,
           "clientW": 1,
           "overflowY": "hidden"
         },
         "#locate-wrap": {
           "x": 12,
-          "y": 506,
+          "y": 656,
           "w": 44,
           "h": 44,
           "right": 56,
-          "bottom": 550,
+          "bottom": 700,
           "shown": true,
           "scrollH": 44,
           "clientH": 44,
@@ -930,11 +931,11 @@
         },
         "#locate-status": {
           "x": 12,
-          "y": 448.9,
+          "y": 598.9,
           "w": 274,
           "h": 49.1,
           "right": 286,
-          "bottom": 498,
+          "bottom": 648,
           "shown": true,
           "scrollH": 49,
           "clientH": 49,
@@ -966,7 +967,7 @@
           "shown": true,
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1,
           "overflowY": "hidden"
         }
@@ -978,7 +979,7 @@
           "id": "#go-line",
           "scrollH": 18,
           "clientH": 1,
-          "scrollW": 381,
+          "scrollW": 339,
           "clientW": 1
         },
         {
@@ -992,7 +993,7 @@
           "id": "#inview",
           "scrollH": 17,
           "clientH": 1,
-          "scrollW": 117,
+          "scrollW": 116,
           "clientW": 1
         }
       ]
