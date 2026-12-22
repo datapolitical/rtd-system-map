@@ -71,3 +71,21 @@ letter's core pixels were `#ffffff` (3.39:1) and are `#10151d` (5.40:1).
   and a rider can still clear the pick to read them.
 - The halo reasoning covers a line under a label; a label drawn over another
   label is the `label-overlap` fault, not a contrast one.
+
+## Rendered screen sample
+
+Two screen-suite runs on the local build (real RTD data, Chromium, phone
+viewport, light and dark) measured 53 views: the `smoke` set (18 views) and
+the `pins` set (35 views). Commands:
+
+```sh
+node qa/screen/run.mjs --url http://127.0.0.1:8792 --set smoke --theme both --out qa/.scratch/1127/screen
+node qa/screen/run.mjs --url http://127.0.0.1:8792 --set pins  --theme both --out qa/.scratch/1127/pins
+```
+
+Across every stable station-name, bus route-number and place-name label in
+those records, the share of landed glyph pixels under 3:1 against their
+surround (the suite's `faint`) is at most 0.084 (Edgewater, light). The one
+larger reading is Ball Arena / Elitch Gardens (0.71-0.81 dark), whose whole
+box is covered by what the page holds over it (`covered` 1.0), a coverage
+case rather than a contrast one.
