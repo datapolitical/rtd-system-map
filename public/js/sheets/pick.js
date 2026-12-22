@@ -76,6 +76,15 @@ export function unknownCard({ mode, route } = {}) {
 }
 
 /**
+ * The card an address naming a station this build doesn't know opens on (#1162): say so plainly,
+ * naming the id the link carried, instead of leaving a blank map. `{ title, note }`, the shape
+ * tell() draws for a plain card.
+ */
+export function unknownStationCard(id) {
+  return { title: `Station ${esc(id)} isn’t on this map`, note: 'It may have been removed or renamed. Search for what runs there now.' };
+}
+
+/**
  * The card an address naming a family now drawn as separate routes opens on (main.js): nothing is
  * picked, and each of them is offered. `{ title, note, bus: 'list' }`.
  */
