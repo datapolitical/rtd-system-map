@@ -198,6 +198,8 @@ export function buildIndex({ directory = null, facilities = null, stops = null, 
     variants: [...new Set([...(r.aliases ?? []), ...[...(published.get(String(r.route)) ?? [])].filter((c) => c !== String(r.route) && c !== r.code)])]
       .map((a) => ({ text: String(a), fold: fold(a) })),
     words: wordsOf(`${r.route} ${(r.aliases ?? []).join(' ')} ${[...(published.get(String(r.route)) ?? [])].join(' ')} ${r.mode === 'rail' ? 'line light rail' : ''} ${r.name ?? ''}`),
+    // The name alone: a route's number is an identifier, not a word of its name (#1167).
+    nameWords: wordsOf(r.name ?? ''),
     goes: wordsOf((r.goes ?? []).map((g) => g.name).join(' ')),
   }));
   const stations = (directory?.stations ?? []).map((s) => ({
@@ -249,7 +251,12 @@ export function find(index, query) {
     else if (via && tokens.length > 1) score = match(tokens, e.words) === null ? null : -9;
     else if (tokens.length === 1 && e.code.startsWith(compact)) score = -5 + e.code.length * 0.01;
     else {
-      const own = match(tokens, e.words);
+      // A route's number is not a word of its name: match the name alone as well as the whole
+      // line, so "Broadway" finds the Broadway route as strongly as a place that starts with it
+      // (#1167), while "15 Colfax" still matches the number and the name together.
+      const byName = match(tokens, e.nameWords);
+      const byWords = match(tokens, e.words);
+      const own = byName === null ? byWords : byWords === null ? byName : Math.min(byName, byWords);
       // A crossing is matched by name, never by where a route ends: "Broadway 27th" is not 17th.
       const far = own === null && !crossing ? match(tokens, e.goes) : null;
       score = own ?? (far === null ? null : 4 + far);

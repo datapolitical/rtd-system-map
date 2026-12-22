@@ -189,6 +189,25 @@ test('searching Downtown finds downtown Denver first, the aquarium still below i
   });
 });
 
+// #1167: a route's number is not a word of its name. Typing a route's name ("Broadway") must
+// find the route by that name at the same strength as a place whose name starts with it, so the
+// route leads rather than sitting behind Broadway Marketplace and Broadway & Dartmouth.
+test('a route typed by its name leads places of the same name (#1167)', () => {
+  const named = buildIndex({
+    directory: { routes: [{ route: '0', name: 'Broadway', mode: 'bus', tier: 'frequent', wk: 15, goes: [] }], stations: [] },
+    facilities: { features: [] },
+    stops: { features: [] },
+    landmarks: { features: [
+      point([-104.98, 39.74], { name: 'Broadway Marketplace', address: '1 Broadway' }),
+      point([-104.99, 39.73], { name: 'Broadway & Dartmouth', address: '2 Broadway' }),
+    ] },
+  });
+  const groups = shortList(find(named, 'Broadway'));
+  assert.equal(groups[0][0], 'routes', 'the route named Broadway leads');
+  assert.equal(describe(groups[0][1][0]).main, 'Broadway');
+  assert.deepEqual(groups.map(([g]) => g), ['routes', 'places'], 'the places are still found below it');
+});
+
 test('the list is never longer than eight, and every group that matched keeps a row', () => {
   const many = { ...directory, routes: Array.from({ length: 12 }, (_, i) => ({ route: `9${i}`, name: 'Station Loop', mode: 'bus', tier: 'hourly', wk: 60 })) };
   const big = buildIndex({ directory: { ...many, stations: Array.from({ length: 9 }, (_, i) => ({ id: i, name: `Station ${i}`, label: `Station ${i}`, at: [0, i], served: true, lines: '' })) },

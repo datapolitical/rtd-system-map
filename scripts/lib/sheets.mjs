@@ -6528,6 +6528,11 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     }];
     return [];
   }) : null;
+  // Every feature's feature id (#1137): a station's `nid` where it has one (its name, letters,
+  // chips and arrow share it, as the held states do), else an id of its own. `nid` alone left
+  // the allow-overlap labels (route numbers, a rail letter with no station) with no id at all,
+  // so feature-state could not keep them off the page's controls; style.js promotes `fid`.
+  features.forEach((f, i) => { const p = f.properties; if (p.fid == null) p.fid = p.nid != null && p.nid !== '' ? p.nid : `f${i}`; });
   return { type: 'FeatureCollection', hub: hub ? back(lerp(hub.ends[0], hub.ends[1], 0.5)) : null, features,
     nameOptions, ...(labelOptions ? { labelOptions } : {}), ...(nameHandover ? { nameHandover } : {}) };
 }
