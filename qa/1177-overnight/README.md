@@ -53,21 +53,27 @@ Tests: `test/panel-departures.test.mjs` covers both. Without the fix, 2 of
 19 fail ("expected: 480", and "expected '12:40am', actual '1:30am'"); with it,
 19 pass.
 
-## Decision for Chris: what Live should say when nothing runs
+## What Live says when nothing runs: built
 
-Today, between the last trip and the first, every line is a hairline and the
-Key says only "Live, next 90 minutes"; a rider learns when service resumes
-only by tapping a line. Options:
+The options weighed were: **A**, say it once in the Key's Live line; **B**,
+keep the normal drawing with a note (contradicts #12's hairline rule); **C**,
+do not restore Live at night; **D**, leave it. The issue's rule settles it:
+say plainly that no vehicles run and when service starts, never look like a
+load failure, stay calm. Only **A** does that, so its wording is built, in
+the one place a rider sees it without opening anything: the status line under
+the mode control.
 
-- **A. Say it once, in the Key's Live line:** "No lines running now, first
-  trips at 4:22am", from the earliest `next` across the tiers. Smallest
-  change; no new layout. (This is what I would do.)
-- **B. Keep the normal map drawing when nothing is running,** with a "no
-  service now" note. This contradicts #12's hairline rule and needs a
-  decision.
-- **C. Do not restore Live at night on a return visit:** open on Network and
-  remember only where the rider was (the "Remembering Live" open question in
-  DESIGN.md).
-- **D. Leave it:** it matches #12, and Network is one tap away.
+With a healthy feed and no vehicles, it reads *"No live vehicles right now.
+Next line starts 3:33am."* (2:30am) or *5:32am* (4:30am): the next start of a
+line that is not running now, from the same tiers that draw the map
+(`nextLineStart`, `live-now.js`). It says *live vehicles*, not *no lines*:
+some all-night routes are still drawn running (3 routes at 1:30am, 7 at
+2:30am on a Tuesday), so "nothing is running" would be false. When the feed
+is down, its existing failure line still comes first and this line is not
+shown. After #1176 a next trip on another day is named with its day
+("tomorrow at 5:00am"), not a bare clock time.
 
-Nothing in this section is built.
+Captures, 390x844, both themes, fixed clock, empty relay snapshot:
+`live-empty-0230-{light,dark}.png`, `live-empty-0430-{light,dark}.png`;
+`summary.json` has the line and the drawn transit count (2,070-2,252
+features) for each. The Dec 25 overnight lines were checked in the same run.
