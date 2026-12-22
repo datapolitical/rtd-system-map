@@ -1,0 +1,114 @@
+{
+ "at": "2026-12-22T15:06:22.551Z",
+ "cpu": 4,
+ "theme": "light",
+ "base": "",
+ "budgets": {
+  "longTaskMs": 50,
+  "refreshMs": 16,
+  "cameraMoves": 1
+ },
+ "vehiclesInFeed": 583,
+ "scenarios": [
+  {
+   "mode": "live",
+   "zoom": 14.5,
+   "gestures": {
+    "pan1": {
+     "frames": 120,
+     "p50": 283.3,
+     "p95": 333.3,
+     "max": 383.2,
+     "over50": 118,
+     "longTasks": 121,
+     "longOurs": 1,
+     "longestMs": 337,
+     "longestOursMs": 264,
+     "culprits": [
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ]
+    },
+    "pan2": {
+     "frames": 119,
+     "p50": 283.4,
+     "p95": 333.4,
+     "max": 383.4,
+     "over50": 117,
+     "longTasks": 119,
+     "longOurs": 2,
+     "longestMs": 338,
+     "longestOursMs": 288,
+     "culprits": [
+      "vendor/maplibre-gl.mjs FrameRequestCallback"
+     ]
+    },
+    "pan3": {
+     "frames": 122,
+     "p50": 283.2,
+     "p95": 316.6,
+     "max": 350,
+     "over50": 120,
+     "longTasks": 121,
+     "longOurs": 0,
+     "longestMs": 333,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomIn": {
+     "frames": 30,
+     "p50": 300,
+     "p95": 416.6,
+     "max": 516.6,
+     "over50": 21,
+     "longTasks": 22,
+     "longOurs": 0,
+     "longestMs": 501,
+     "longestOursMs": 0,
+     "culprits": []
+    },
+    "zoomOut": {
+     "frames": 26,
+     "p50": 300,
+     "p95": 400,
+     "max": 466.6,
+     "over50": 21,
+     "longTasks": 23,
+     "longOurs": 0,
+     "longestMs": 398,
+     "longestOursMs": 0,
+     "culprits": []
+    }
+   },
+   "offscreen": {
+    "ring": 47,
+    "missing": 0
+   },
+   "moved": {
+    "duringPan": 583,
+    "afterPan": 583,
+    "vehicles": 583
+   }
+  }
+ ],
+ "refresh": [
+  {
+   "mode": "live",
+   "refreshes": 6,
+   "medianMs": 25.9,
+   "p90Ms": 43.1,
+   "maxMs": 43.1,
+   "rendersPerUpdate": 3.7
+  }
+ ],
+ "entering": [],
+ "failures": [
+  "live z14.5: pan1: 1 long task(s) from our scripts, longest 264 ms (vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "live z14.5: pan2: 2 long task(s) from our scripts, longest 288 ms (vendor/maplibre-gl.mjs FrameRequestCallback)",
+  "live refresh: p90 43.1 ms of main-thread time in handlers and timers (budget 16 ms), median 25.9 ms"
+ ],
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "transit": {
+  "gestures": 1807,
+  "refresh": 1807
+ }
+}
