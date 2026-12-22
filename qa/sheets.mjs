@@ -72,6 +72,16 @@ try {
       assert.match(await page.locator('#card-title').textContent(), /NOPE99/);
       assert.match(await page.locator('#card').textContent(), /isn’t on this map/);
     });
+    await check('#1149 a cold deep link naming an undrawn route says so, naming it', async () => {
+      // The issue's repro: the address is opened fresh, not edited after the map loaded,
+      // so this covers the first-load path (#138 above covers the in-place one).
+      await visit('#14/39.75430/-105.00178/bus/NOPE99');
+      await page.waitForFunction(() => !document.querySelector('#card').hidden && /NOPE99/.test(document.querySelector('#card').textContent));
+      assert.match(await page.locator('#card-title').textContent(), /NOPE99/);
+      assert.match(await page.locator('#card').textContent(), /isn’t on this map/);
+      assert.doesNotMatch(await page.evaluate(() => location.hash), /NOPE99/);
+      await page.screenshot({ path: path.join(OUT, `${theme}-unknown-route-cold.png`) });
+    });
     await check('#139 route hints describe highlighting without promising a fitted view', async () => {
       await visit('#14/39.7407/-104.9660');
       const point = await page.evaluate(() => {
