@@ -1,0 +1,8 @@
+# After the tolerance fixes (clean control + planted faults):
+clean control: 119 routes (1 from extra feeds, not judged here), 163 stretches, 4610 streets, 19914 sheet bus lines + 209 pairs checked, 12876 skipped (too short to judge there, or no street at hand); 0 mismatches
+clean control: PASS
+plants picked: 3 (need 3)
+plant "frequent route FF stretch drawn hourly": CAUGHT — route FF stretch 0: drawn hourly, GTFS along this stretch gives frequent (518/518 samples)
+plant "hourly street "NB" drawn frequent (sheet 4 class c15)": CAUGHT — sheet 4 "NB": street class drawn c15, GTFS along this street gives c60
+plant "part-time street "PD" drawn all-day (sheet 4)": CAUGHT — sheet 4 "PD": street class drawn c15, GTFS along this street gives c60
+frequency --plant: ok (clean passes, 3/3 caught)

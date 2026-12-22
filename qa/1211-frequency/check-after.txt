@@ -1,0 +1,6 @@
+# After the tolerance fixes:
+
+> check:frequency
+> node qa/frequency.mjs
+
+frequency: 119 routes (1 from extra feeds, not judged here), 163 stretches, 4610 streets, 19914 sheet bus lines + 209 pairs checked, 12876 skipped (too short to judge there, or no street at hand); 0 mismatches

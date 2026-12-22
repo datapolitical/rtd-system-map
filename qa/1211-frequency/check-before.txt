@@ -1,0 +1,24 @@
+# Before the #1211 checker tolerance fixes (run on 42e3fd0 + qa data of 2026-12-22)
+clean control: 119 routes, 163 stretches, 4610 streets, 19914 sheet bus lines + 209 pairs checked, 12876 skipped (too short to judge there, or no street at hand); 21 mismatches
+  route HOP: drawn frequent (12 min), GTFS weekday 9am-3pm gives unknown (no min)
+  street "0L 8 19 32 44 48 116X CV EV RX": drawn class c5 but its 5.1 buses/hour class c15
+  street "1 16 RX": drawn class c15 but its 1 buses/hour class c60
+  street "8 19 32 44 48 116X EV RX": drawn class c5 but its 3.3 buses/hour class c30
+  street "15 19": drawn class c30 but its 6 buses/hour class c10
+  street "15L 153": drawn class c3 but its 7.5 buses/hour class c10
+  street "15L": drawn class c10 but its 3 buses/hour class c30
+  street "8 19 44 48": drawn class c5 but its 3.3 buses/hour class c30
+  street "3": drawn class c10 but its 2 buses/hour class c30
+  street "42 65 73": drawn class c5 but its 4 buses/hour class c15
+  street "AB BOLT": drawn class c15 but its 1 buses/hour class c60
+  street "AB BOLT": drawn class c15 but its 1 buses/hour class c60
+  street "FF RX": drawn class c60 but its 4 buses/hour class c15
+  street "FF RX": drawn class c60 but its 4 buses/hour class c15
+  street "FF RX": drawn class c60 but its 4 buses/hour class c15
+  street "FF": drawn class c60 but its 4 buses/hour class c15
+  street "3 100 116X CV EV GS": drawn class c10 but its 3.5 buses/hour class c30
+  street "15 19": drawn class c30 but its 6 buses/hour class c10
+  street "204 205 AB NB": drawn class c10 but its 3.1 buses/hour class c30
+  street "204 206": drawn class c10 but its 2 buses/hour class c30
+  street "204": drawn class c10 but its 2 buses/hour class c30
+clean control: FAIL
