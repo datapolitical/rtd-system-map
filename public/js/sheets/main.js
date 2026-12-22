@@ -1263,20 +1263,30 @@ map.on('click', async (e) => {
   if (hall) {
     const at = stationOfHall(hall.properties);
     if (at) return placeCard({ station: at });
-    // A bus-only hall is still somewhere a rider waits: name it from RTD's directory
-    // (its GTFS stop) and list its routes and next departures like a stop card, rather
-    // than a "Bus station" dead end (#1120). Its drawn name is the fallback.
+    // A hall with no drawn station name is still somewhere a rider waits: open RTD's
+    // stop or station for it (named by GTFS) with its routes and next departures,
+    // rather than a "Bus station" dead end (#1120). Match its id, then its name,
+    // then the nearest stop within a short walk; the drawn name is the last fallback.
     const hallId = hall.properties.station ?? hall.properties.id;
+    const hallName = String(hall.properties.name ?? '');
     const mark = { ...hall, properties: { ...hall.properties, id: hallId } };
+    const [hx, hy] = markCenter(hall);
+    const metres = (s) => Math.hypot(((s.at?.[0] ?? Infinity) - hx) * 85000, ((s.at?.[1] ?? Infinity) - hy) * 111000);
+    const open = (entry) => {
+      const lines = String(entry.lines ?? '').trim();
+      const busRoutes = String(entry.buses ?? '').trim().split(/\s+/).filter(Boolean).join(', ');
+      if (lines) return placeCard({ station: entry, feature: mark });
+      if (busRoutes) return placeCard({ stop: { ...entry, name: entry.name ?? entry.label, routes: busRoutes, mode: 'bus', heading: '' }, feature: mark });
+      return placeCard({ station: entry, feature: mark });
+    };
     readDirectory().then((d) => {
       const all = d.stations ?? [];
+      const near = all.slice().sort((a, b) => metres(a) - metres(b))[0];
       const entry = all.find((s) => String(s.id) === String(hallId))
-        ?? all.find((s) => String(s.name ?? s.label ?? '').replace(/ Station$/, '') === String(hall.properties.name ?? '').replace(/ Station$/, ''));
-      if (!entry) { tell({ title: esc(hall.properties.name), note: 'Bus station' }); return; }
-      const busRoutes = String(entry.buses ?? '').trim().split(/\s+/).filter(Boolean).join(', ');
-      if (busRoutes) placeCard({ stop: { ...entry, name: entry.name ?? entry.label, routes: busRoutes, mode: 'bus', heading: '' }, feature: mark });
-      else placeCard({ station: entry, feature: mark });
-    }).catch(() => tell({ title: esc(hall.properties.name), note: 'Bus station' }));
+        ?? all.find((s) => String(s.name ?? s.label ?? '').replace(/ Station$/, '') === hallName.replace(/ Station$/, ''))
+        ?? (near && metres(near) < 250 ? near : null);
+      if (entry) open(entry); else tell({ title: esc(hallName), note: 'Bus station' });
+    }).catch(() => tell({ title: esc(hallName), note: 'Bus station' }));
     return;
   }
   const what = pickFrom({
