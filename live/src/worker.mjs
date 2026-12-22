@@ -42,6 +42,8 @@ const gzipped = async (text) =>
 const WIRE_GZIP_MIN = 512;
 // /snapshot answers 404 for a state older than this (nobody has been watching; the socket path refreshes it).
 const SNAPSHOT_MAX_AGE_MS = 60_000;
+// How long GET /snapshot waits for the poll it started when nobody was watching, before answering 404.
+const SNAPSHOT_WAIT_MS = 2_500;
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -195,15 +197,39 @@ export class LiveRoom extends DurableObject {
 
   // GET /snapshot: the same bytes a new socket's first message carries, for a page that wants vehicles
   // on screen before its WebSocket has finished connecting (it fetches this and the socket together and
-  // drops whichever is older; the frame's own seq and at say which). Read-only: it starts no polling, so
-  // a state too old to be worth drawing (no viewer for a while) is a 404 and the page waits for the socket.
+  // drops whichever is older; the frame's own seq and at say which). When nobody has been watching, it
+  // starts one poll (wake), so the socket following it finds fresh positions. A state too old to be worth
+  // drawing waits for that poll; if it does not come in time the answer is a 404 and the page waits for the socket.
   async snapshot(url) {
     const q = url.searchParams;
     const gz = q.get('gz') === '1';
-    const state = await this.state();
-    if (!state.seq || Date.now() - state.at > SNAPSHOT_MAX_AGE_MS) return json({ error: 'No current snapshot' }, 404);
+    // `at` moves on every poll, failed ones too: after a failed vehicle poll the positions may be any age.
+    const tooOld = (s) => !s.seq || Date.now() - s.at > SNAPSHOT_MAX_AGE_MS || !!s.problem?.feeds?.includes('vehicles');
+    let state = await this.state();
+    if (Date.now() - state.at > POLL_MS) {
+      const polled = this.wake();
+      if (tooOld(state)) {
+        let timer;
+        await Promise.race([polled, new Promise((done) => { timer = setTimeout(done, SNAPSHOT_WAIT_MS); })]);
+        clearTimeout(timer);
+        state = await this.state();
+      }
+    }
+    if (tooOld(state)) return json({ error: 'No current snapshot' }, 404);
     const frame = await this.snapshotFrame(state, gz, q.get('all') === '1');
     return new Response(frame, { headers: { 'content-type': typeof frame === 'string' ? 'application/json; charset=utf-8' : 'application/octet-stream', 'cache-control': 'no-store', 'x-snapshot-seq': String(state.seq), 'x-snapshot-at': String(state.at) } });
+  }
+
+  // One poll with nobody connected, for a page whose socket is still on its way. Resolves when that poll's
+  // state is stored. At most one per POLL_MS, so requests can't make the relay ask RTD more often than a
+  // viewer would, even while RTD is failing. In memory only: if the object restarts first, the alarm finds
+  // nobody and stops, as before.
+  wake() {
+    if (this._wake && Date.now() - this._wake.at < POLL_MS) return this._wake.polled;
+    let done;
+    const polled = new Promise((resolve) => { done = resolve; });
+    this._wake = { at: Date.now(), polled, done, pending: true };
+    return this.ctx.storage.setAlarm(Date.now()).then(() => polled);
   }
 
   // The stops each card's page is watching, kept on its socket so it survives hibernation.
@@ -266,10 +292,13 @@ export class LiveRoom extends DurableObject {
     // Nobody watching: stop. The next page's connect() or watch starts it again.
     const viewers = this.ctx.getWebSockets('viewer');
     const watchers = this.watching();
-    if (!viewers.length && !watchers.length) return;
-    if (!viewers.length) await this.refreshAlertsOnly();
+    // A snapshot request asked for one poll (wake): it runs as if a viewer were here, and only once.
+    const woken = this._wake?.pending ? this._wake : null;
+    if (woken) woken.pending = false;
+    if (!viewers.length && !watchers.length && !woken) return;
+    if (!viewers.length && !woken) await this.refreshAlertsOnly();
     await this.sendPredictions(watchers);
-    if (!viewers.length) {
+    if (!viewers.length && !woken) {
       await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
       return;
     }
@@ -290,6 +319,7 @@ export class LiveRoom extends DurableObject {
     // Stored before anyone sees it, so a viewer connecting now can't get a
     // snapshot older than the update everyone else just got.
     await this.ctx.storage.put(STATE_KEY, next);
+    woken?.done();
     // Deltas only (#544): changed vehicles + changed alerts. A full snapshot
     // every 30 seqs (and on connect) bounds any drift; a seq gap resyncs too.
     const allRows = [...(next.vehicles?.list ?? []), ...nextNoTrip];
@@ -329,7 +359,7 @@ export class LiveRoom extends DurableObject {
     await this.ctx.storage.setAlarm(Date.now() + VEHICLE_POLL_MS);
     // Delays and route inference, after the snapshot is out and the next alarm is set: the answer rides the next
     // cycle's rows. Every cycle while any page is connected (a new `?all=1` page's first snapshot has it).
-    if (!current.length) { this._inferred = Object.assign(new Map(), { known: new Map() }); this._delays = new Map(); this._derivedReady = false; }
+    if (!current.length && !woken) { this._inferred = Object.assign(new Map(), { known: new Map() }); this._delays = new Map(); this._derivedReady = false; }
     else await this.refreshDerived(allRows, this.bundle(next.vehicles?.uncertain).uncertain);
     // After publishing, so a slow or stuck push can never delay this cycle's
     // vehicles (and attemptSend is time-boxed anyway). Persisted because the
