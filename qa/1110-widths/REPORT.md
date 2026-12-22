@@ -2,11 +2,10 @@
 
 The map at 1280, 1920, 1024 and 820 widths (and 390x844 as a phone control),
 light and dark, in its opening, whole-district, Key, search and card views.
-Each picture is here with the chrome's boxes measured from the page. No broken
-layout was found at these widths: no control overlaps another, none leaves the
-screen, and the whole-district frame fits and is centred as the page's own fit
-asks. The three things below that are worth a look are recorded with the
-pictures and numbers; none was changed.
+Each picture is here with the chrome's boxes measured from the page. No control
+overlaps another and none leaves the screen at these widths. Three borderline
+things were worth a look; the first run recorded them, and they are now fixed
+and re-captured (see "Fixed" below and `captures-after/`).
 
 ## Captures
 
@@ -48,31 +47,39 @@ From `manifest.json` (all 26 shots):
 Read as pictures: the opening at every width in both themes, and the whole,
 Key, search and card views at 1920, 1280 and 820.
 
-## Not changed
+## Fixed
 
-Recorded for a decision, not fixed:
+The three borderline items above are now fixed and re-captured in
+`captures-after/` (same script, same views, plus a `whole-key` view). The
+opening zoom in the after run is 10.08 / 9.55 / 9.47 / 10.23 at 1920 / 1280 /
+1024 / 820 and still 10.25 at 390.
 
-1. **The opening view is the same on a phone and on a 1920 desktop.**
-   `DESIGN.md` ("Opening state", item 4) still says wider screens open on the
-   whole network beside the open Key, at about zoom 9.4. The comparison is in
-   the captures: `1920x1080-opening-light.png` is at 10.25 and
-   `1920x1080-whole-light.png` at 9.41 - the whole-network view is the smaller
-   of the two, so following that sentence would make the desktop map smaller,
-   not larger. Changing the desktop opening is a product choice.
-2. **The south end sits on the bottom edge** at 1920x1080 and 1280x800
-   (RidgeGate Parkway's name and station letter are half cut). That is the
-   ordinary edge of a map centred a little south of the hub, not a name
-   clipped by a control; the whole-district view shows the frame whole.
-3. **With the Key panel open**, the whole-district frame is partly behind it at
-   1024 and 820 (the panel's right edge is at 460; the frame's left edge is at
-   353 and 143). The fit reserves only the search bar and the sheet buttons
-   (`fit.js`, `roomFrom`), and the panel is a dismissible overlay - on a phone
-   it covers most of the map - so this is by design rather than a fault.
+1. **The opening is now fitted to the screen.** On a wide screen it zooms out
+   only as far as needed to keep the network's southern end above the bottom
+   controls (`openingZoomFor`, `public/js/sheets/fit.js`), so RidgeGate
+   Parkway is whole with margin at 1920 and 1280 instead of half cut. The
+   phone is unchanged: the fitting starts at 768 px. It is not the whole
+   network at 9.4 - the reason and the trade-off are in
+   `docs/decisions/2026-12-22-1110-opening-widths.md`, and `DESIGN.md`
+   "Opening state" item 4 now says what the map does.
+2. **The whole-district frame accounts for the open Key panel.** `roomFrom`
+   gives the panel's right edge as the frame's left inset, so the frame is
+   fitted to its right, never behind it: the after `whole-key` shots at 1024
+   and 820 show the network clear of the panel (820 zooms to 8.72 to make
+   room). Closed, the panel costs nothing. `captures-before-key-panel/` holds
+   the same view before the fix (old fit) for comparison.
+3. **The phone opening does not change.** The 390x844 captures are the same
+   framing and zoom (10.25) before and after; the after files differ from the
+   before ones only in bytes, from the different runner and render, not
+   layout.
 
 ## Checks
 
-- `npm test`: 2292 tests, 2287 pass, 1 fail, 4 skipped. The failure is
-  `test/load-speed.test.mjs` "the first-frame bundle is fresh...": the committed
-  `public/js/sheets/first.js` does not match a fresh bundle of the sources with
-  this checkout's esbuild. It is not caused by this work (no source file is
-  modified here) and it reproduces in a clean export of the same commit.
+- `npm test` on GitHub after the change: 2294 tests, 2293 pass, 0 fail, 1
+  skipped. The first-frame bundle test is one of them and passes after
+  `node scripts/bundle-first.mjs` was run for the source change.
+- Side check (job 2577): the Mac saw `test/load-speed.test.mjs` "first-frame
+  bundle is fresh" fail on the unchanged evidence commit while CI passed on
+  main. On this branch the same test fails only when the source change has not
+  been rebundled; after rebundling it passes on GitHub. The Mac-only failure
+  did not reproduce here and is not chased further.
