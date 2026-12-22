@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { departureTables, sign } from '../scripts/lib/departures.mjs';
-import { upcoming, servicesOn, clockIn, addDays, clock, chunkOf, accessible, departuresHtml, departuresSaid, departureSource, lastTripTonight, lastTripHtml, lastTripSaid } from '../public/js/panel/departures.js';
+import { upcoming, servicesOn, clockIn, addDays, clock, chunkOf, accessible, departuresHtml, departuresSaid, departureSource, lastTripTonight, lastTripHtml, lastTripSaid, dateText } from '../public/js/panel/departures.js';
 
 const csv = (rows) => rows.map((r) => r.join(',')).join('\n');
 // Two bus routes and a rail line. Route 9 has a variant, 9L, that the map draws as route 9.
@@ -155,7 +155,30 @@ test('nothing beyond the hours ahead; a date outside the timetable is said, not 
   assert.deepEqual(flat(upcoming([record('100')], index, at('20261130', 4), { within: 300 })), ['9 Downtown 8:00am,8:30am', '9 Uptown 8:12am', '9L Downtown 8:15am']);
   const out = upcoming([record('100')], index, at('20270301', 8));
   assert.equal(out.known, false);
-  assert.match(departuresHtml(out), /doesn’t cover today/);
+  assert.equal(out.through, '20261231', 'past the end: the card names the last date instead of a generic no-timetable line');
+  assert.match(departuresHtml(out), /The schedule may be out of date/);
+  const before = upcoming([record('100')], index, at('20250101', 8));
+  assert.equal(before.known, false);
+  assert.match(departuresHtml(before), /doesn’t cover today/);
+});
+
+test('a timetable that has ended says the schedule may be out of date, with the date it runs to', () => {
+  // Another service in the feed still covers the date (the HOP feed does, beside RTD's):
+  // the stop's own lines are over, and the card must not read as a quiet hour.
+  const masked = { ...index, services: { ...index.services, LONG: { days: '1111111', from: '20260101', to: '20271231' } } };
+  const u = upcoming([record('100')], masked, at('20270105', 8));
+  assert.equal(u.known, false);
+  assert.equal(u.through, '20261231');
+  assert.deepEqual(u.rows, []);
+  assert.match(departuresHtml(u), /The schedule may be out of date: this map’s timetable runs through December 31, 2026/);
+  assert.doesNotMatch(departuresHtml(u), /No departures/);
+  assert.equal(departuresSaid(u), 'The schedule may be out of date: this map’s timetable runs through December 31, 2026. Check RTD’s site for current times');
+  // Before 3 a.m. the service day in progress is yesterday's: its last trips are still to come, not out of date.
+  assert.deepEqual(flat(upcoming([record('100')], index, at('20270101', 0, 2))), ['9 Downtown 12:10am']);
+  assert.equal(upcoming([record('100')], index, at('20270101', 0, 2)).through, undefined);
+  assert.equal(upcoming([record('100')], index, at('20270101', 4)).through, '20261231');
+  // A stop where trips only end has no timetable of its own to be out of date.
+  assert.match(departuresHtml(upcoming([record('300')], masked, at('20270105', 8))), /Trips end here/);
 });
 
 test('between the last trip and the first, the card names the next trip', () => {
@@ -201,6 +224,8 @@ test('times and dates', () => {
   assert.equal(clock(21 * 60 + 41), '9:41pm');
   assert.equal(addDays('20261201', -1), '20261130');
   assert.equal(addDays('20261231', 1), '20270101');
+  assert.equal(dateText('20270327'), 'March 27, 2027');
+  assert.equal(dateText('2026-12-31'), '');
   // Denver's clock, whatever the device's: 2026-11-28 02:30 UTC is 7:30pm on the 27th there.
   assert.deepEqual(clockIn(new Date('2026-11-28T02:30:00Z'), 'America/Denver'), { date: '20261127', minutes: 19 * 60 + 30, seconds: 0 });
   assert.deepEqual(clockIn(new Date('2026-07-01T06:05:41Z'), 'America/Denver'), { date: '20260701', minutes: 5, seconds: 41 }); // daylight time

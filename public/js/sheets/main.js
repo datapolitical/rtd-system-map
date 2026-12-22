@@ -332,17 +332,51 @@ async function addOtherSheets() {
     const id = drawingId(spec);
     if (id !== undefined) lastLayerOf.set(id, spec.id);
   }
+  // #1154: install a drawing only when the camera first needs it, rather than every
+  // drawing at ready: installing all 421 layers right after ready put a tap in the
+  // first seconds behind MapLibre's re-placement of them (input delay 79-108 ms).
+  // handoff.needed() already works out which drawings each frame needs, in style
+  // order, and the cover drawing stays drawn through every move, so a drawing's
+  // layers are installed (in slices, #970) only when needed, and its tiles start
+  // loading then too. A drawing never visited installs nothing.
   // The build and each install slice run in idle time, never while the camera moves
   // (#1185). A drawing installed this way is not shown until it is complete (#1064).
-  await installDrawingLayersSoon(map, all, { afterSlice: () => handoff.attachLayers(all), schedule: whenIdle });
-  // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
-  // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
-  // in replaces them with the wide-band copies the button path gets. No-op until Live's route
-  // data has landed (install guards on it), and Live-off pages have no liveView.
-  liveView?.styleChanged({ replaced: false });
-  locateView?.raise(); // layers added after the dot never cover it (#467)
+  const byDrawing = new Map();
+  const shared = [];
+  for (const spec of all) {
+    const id = drawingId(spec);
+    if (id === undefined) { shared.push(spec); continue; }
+    if (!byDrawing.has(id)) byDrawing.set(id, []);
+    byDrawing.get(id).push(spec);
+  }
+  const installed = new Set();
+  for (const layer of map.getStyle().layers) {
+    const id = drawingId(layer);
+    if (id !== undefined) installed.add(id);
+  }
+  let chain = Promise.resolve();
+  const installDrawing = (id) => {
+    if (installed.has(id)) return;
+    const specs = byDrawing.get(id);
+    if (!specs) return;
+    installed.add(id);
+    chain = chain.then(async () => {
+      await installDrawingLayersSoon(map, specs, { afterSlice: () => handoff.attachLayers(specs), schedule: whenIdle });
+      // #424 gate Q4: copies Live made before this sheet was in carry narrow per-drawing bands and
+      // lose tag placement (alert route text at z10). Re-running its install now that the sheet is
+      // in replaces them with the wide-band copies the button path gets. No-op until Live's route
+      // data has landed (install guards on it), and Live-off pages have no liveView.
+      liveView?.styleChanged({ replaced: false });
+      locateView?.raise(); // layers added after the dot never cover it (#467)
+      programWarm.schedule(handoff.active(), true);
+    });
+  };
+  const installNeeded = () => { for (const id of handoff.needed()) installDrawing(id); };
+  if (shared.some((spec) => !map.getLayer(spec.id))) await installDrawingLayersSoon(map, shared, { afterSlice: () => handoff.attachLayers(shared), schedule: whenIdle });
+  installNeeded();
+  map.on('moveend', installNeeded);
+  map.on('idle', installNeeded);
   map._update(true);
-  programWarm.schedule(handoff.active(), true);
 }
 
 // On a fast visit the sketch may still be drawing in. Show its finished lines before the map
@@ -821,6 +855,10 @@ function hintFor(routes) {
 }
 // A visual separator gets its spacing from layout; speech uses punctuation (say.js).
 const detail = (text) => esc(text).replace(/\s*·\s*/g, '<span class="sep" aria-hidden="true">·</span>');
+// The rider's date and the timetable's end, for a card that says the schedule may be out of date (#1198).
+const todayYmd = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+const scheduleThrough = () => meta.sources?.gtfs?.end ?? null;
+const routePanelOf = (entry) => panelCode.routePanel(entry, timeWindows, { today: todayYmd(), through: scheduleThrough() });
 function keepVisible() {
   if (!selectedAt || card.hidden || !map.isStyleLoaded()) return;
   const box = map.getContainer().getBoundingClientRect();
@@ -864,13 +902,14 @@ function tell(what, { pick = null, announce = true } = {}) {
   if (what.kind === 'route') {
     // The route panel (js/panel/route.js): how often it runs through the week, its first and
     // last trips and RTD's timetable, folded under the card's two lines until asked for.
-    const panel = what.entry && panelCode ? panelCode.routePanel(what.entry, timeWindows) : null;
+    const panel = what.entry && panelCode ? routePanelOf(what.entry) : null;
     if (what.entry && !panelCode) loadPanel().then(() => { if (shown === what) tell(what, { announce: false }); }, () => {});
     card.classList.toggle('open', Boolean(panel) && panelOpen);
     card.innerHTML = `<div class="head"><div class="routes">${routes.map(chip).join('')}</div><b id="card-title" role="heading" aria-level="2">${esc(what.name)}</b></div>`
       + `${what.line ? `<span class="line">${detail(what.line)}</span>` : ''}`
       + '<div class="route-alerts" hidden></div><div class="route-vehicles" hidden></div>'
       + `<span class="hint" data-stop-hint>${stopHint()}</span>`
+      + (panel?.stale ? panelCode.outOfDateHtml(panel.stale) : '')
       + (panel ? `<button type="button" class="more" aria-expanded="${panelOpen}" aria-controls="route-more">Times through the week<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5.5 8 4.5 4.5L14.5 8"/></svg></button>`
         + `<div id="route-more"${panelOpen ? '' : ' hidden'}>${panelCode.routePanelHtml(panel)}</div>` : '')
       + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
@@ -952,7 +991,7 @@ card.addEventListener('click', (e) => {
     more.setAttribute('aria-expanded', String(panelOpen));
     card.querySelector('#route-more').hidden = !panelOpen;
     card.classList.toggle('open', panelOpen);
-    if (panelOpen && shown?.entry) say(panelCode.routePanelSaid(panelCode.routePanel(shown.entry, timeWindows)));
+    if (panelOpen && shown?.entry) say(panelCode.routePanelSaid(routePanelOf(shown.entry)));
     return;
   }
   // Back to where the card was opened from; not to the search box after a touch, which would raise a phone's keyboard.
@@ -1523,6 +1562,11 @@ async function showDepartures(what) {
   box.innerHTML = '<p class="none">Loading departures…</p>';
   box.hidden = false;
   liveWatch?.watch([]);
+  // #1154: the card paints first. Its departures (RTD's timetable read, then the
+  // rows built) ran in the same frames as the card's first paint, and at 4x CPU
+  // that put the card's paint over 100 ms. One frame later the card is on screen
+  // and the placeholder fills in.
+  await new Promise((resolve) => requestAnimationFrame(resolve));
   try {
     const { upcoming, clockIn, departuresHtml, accessible, lastTripTonight, lastTripHtml } = await loadDepartures();
     const { index, records, ids } = await departures.stops({ stops: what.stops ?? [], station: what.station ?? null });
@@ -1571,7 +1615,7 @@ async function showDepartures(what) {
       const heldMore = box.contains(document.activeElement) && document.activeElement.matches('button.all-departures');
       what.focusChip = null;
       // A stop's own last trip tonight (#333, C3): the next-departures rows stop three hours out, so this reads the whole day.
-      const lastTrip = what.stops?.length === 1 && records.length ? lastTripTonight(records, index, clockIn(new Date(now), index.tz)) : null;
+      const lastTrip = what.stops?.length === 1 && records.length && !next?.through ? lastTripTonight(records, index, clockIn(new Date(now), index.tz)) : null;
       box.innerHTML = `<span class="head" role="heading" aria-level="3">Next departures${what.departureRoute ? ` · ${esc(what.departureRoute)}` : ''}, ${next?.live ? 'live' : 'scheduled'}</span>`
         + (next ? departuresHtml(next, { chip: departureChip, most, eachRoute: !what.moreDepartures }) : '<p class="none">RTD’s timetable lists no trips here.</p>')
         + alertsSegment
@@ -2572,10 +2616,17 @@ map.once('load', () => {
   window.sheetsReady = true;
   window.dispatchEvent(new Event('sheetsready'));
   requestAnimationFrame(() => requestAnimationFrame(() => whenIdle(addOtherSheets)));
-  // Load speed: the deferred modules land now, after the first frame, so a
-  // tap right after first paint finds them already loading (and awaits them).
+  // #1154: the tap-time words start with the first frame, not in idle time. While
+  // the map streams its opening tiles, requestIdleCallback ran only at its 2 s
+  // timeout, so a tap at 1 s still waited for pick/say to download and run
+  // (measured input delay 51-114 ms). Loading them now gives a whole second of
+  // margin before the first likely tap, and costs the opening two small fetches.
+  loadPick().catch(() => {});
+  loadSay().catch(() => {});
+  // The rest can wait for idle: the Key panel and locate are used far less often,
+  // and locate replays a tap that lands before it is ready.
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 0);
-  idle(() => { loadPick().catch(() => {}); loadSay().catch(() => {}); loadKey().catch(() => {}); loadKeySlot().catch(() => {}); loadLocate().catch(() => {}); });
+  idle(() => { loadKey().catch(() => {}); loadKeySlot().catch(() => {}); loadLocate().catch(() => {}); });
 });
 map.once('idle', () => {
   performance.mark('rtd:idle');

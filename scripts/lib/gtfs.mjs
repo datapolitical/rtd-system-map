@@ -367,11 +367,21 @@ export function routeFrequency(text, dates, groupOf = (id) => id, { stopTimes = 
     for (const [key, byStop] of byDirection) {
       const route = key.slice(0, key.lastIndexOf('|'));
       const stops = [...byStop.values()].map((all) => ({ all, midday: all.filter((t) => within(t, MIDDAY)).length }));
-      const { all: busiest } = stops.sort((a, b) => b.midday - a.midday || b.all.length - a.all.length)[0];
+      // The midday stop, and among stops tied for it the one whose direction is least frequent: the
+      // figure is a promise a rider at any of them keeps.
+      const most = Math.max(...stops.map((s) => s.midday));
+      const busiest = stops
+        .filter((s) => s.midday === most)
+        .map((s) => ({ s, d: directionSummary(s.all) }))
+        .reduce((a, b) => (worse(b.d, a.d) ? b : a)).s.all;
       // Each other window at its own busiest stop: a route's rush-hour trips may not pass its midday one.
+      // Stops tied for busiest are settled by the least frequent of them, as a day's are by its less
+      // frequent direction, so "Every N min" is a promise every busiest stop keeps.
       const windows = Object.fromEntries(Object.entries(WINDOWS).map(([name, window]) => {
-        const best = stops.reduce((a, b) => (countIn(b.all, window) > countIn(a.all, window) ? b : a));
-        return [name, headwayIn(best.all, window)];
+        const at = stops.map((s) => ({ ...headwayIn(s.all, window), count: countIn(s.all, window) }));
+        const most = Math.max(...at.map((h) => h.count));
+        const worst = at.filter((h) => h.count === most).reduce((a, b) => ((b.headway ?? Infinity) > (a.headway ?? Infinity) ? b : a));
+        return [name, { departures: worst.departures, headway: worst.headway }];
       }));
       directions.set(route, [...(directions.get(route) ?? []), { ...directionSummary(busiest), windows }]);
     }
