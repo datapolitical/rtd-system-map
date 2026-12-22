@@ -1,11 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KEEP, MAX_BYTES, MAX_FILES, addRun, asJson, formatAll, formatRun, makeRun, parseRuns, pathOf } from '../public/js/loadlog.js';
+import { KEEP, MAX_BYTES, MAX_FILES, addRun, asJson, formatAll, formatRun, makeRun, parseRuns, pathOf, readyFromMark } from '../public/js/loadlog.js';
 
 const seen = (n = 3, extra = {}) => ({
   at: '2026-11-28T12:00Z', ready: 4200, paint: 800, nav: { responseEnd: 300, domInteractive: 500 },
   resources: Array.from({ length: n }, (_, i) => ({ name: `https://example.test/data/f${i}.json?token=secret`, startTime: i * 10, responseEnd: 100 + i * 20, transferSize: 2048 })),
   net: { type: '4g', downlink: 1.5, rtt: 300, saveData: false }, screen: '390×664 @3x', theme: 'dark', repeat: false, agent: 'UA', build: 'abc1234', ...extra,
+});
+
+test('the ready time is the page\'s rtd:load mark, for a module started after the event (#1131)', () => {
+  const marks = [{ name: 'rtd:main', startTime: 500 }, { name: 'rtd:load', startTime: 2200 }];
+  assert.equal(readyFromMark(marks, 2300), 2200);
+  assert.equal(readyFromMark([], 2300), 2300, 'without the mark it falls back to now');
+  assert.equal(readyFromMark(undefined, 2300), 2300);
 });
 
 test('addRun keeps the newest five, newest first', () => {

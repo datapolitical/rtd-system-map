@@ -80,7 +80,10 @@ test('maplibre downloads first; the early work that can wait for it starts after
   for (const href of ['/data/meta.json', '/data/sheets.json', '/vendor/overpass-latin.woff2']) {
     assert.ok(!preloads.includes(href), `${href} is not preloaded ahead of maplibre`);
   }
-  assert.match(link('/vendor/maplibre-gl.css'), /disabled/, 'maplibre css starts disabled, enabled when maplibre lands');
+  assert.match(link('/vendor/maplibre-gl.css'), /rel="preload"[^>]*as="style"/, 'maplibre css is preloaded, not applied, in the head');
+  assert.match(link('/vendor/maplibre-gl.css'), /fetchpriority="low"/, 'the css preload is low priority, not ahead of maplibre');
+  assert.match(html, /if \(css\) css\.rel = 'stylesheet'/, 'the preloaded css becomes the stylesheet when maplibre lands (one fetch, #1131)');
+  assert.doesNotMatch(html, /css\.disabled/, 'clearing disabled is not how it is enabled (it fetched the css twice, #1131)');
   assert.match(html, /window\.maplibreLoaded = new Promise/, 'the gate is defined in the head');
   assert.match(html, /e\.name\.endsWith\('\/vendor\/maplibre-gl\.mjs'\)/, 'the gate resolves on maplibre downloading (not on the bundle: first.js lands long before maplibre, and opening the gate then lets glyphs/tiles steal its bandwidth — measured +540 ms, #587)');
   assert.match(html, /window\.maplibreLoaded\.then\(\(\) => \{[^}]*fonts-ready/, 'the UI font class is added when maplibre lands');
@@ -102,9 +105,14 @@ test('maplibre downloads first; the early work that can wait for it starts after
   assert.match(main, /performance\.mark\('rtd:map-made'\);\s*\/\/[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*window\.__startEarlyTiles\?\.\(\);/, 'main.js starts the stamped ranges at rtd:map-made');
   assert.match(html, /early\[path\] = fetch\(path, \{ priority: 'default' \}\)/, 'the loose tile fetch is normal priority, not low');
   assert.match(html, /font-display: swap/, 'the UI font swaps in, it does not block');
-  assert.match(html, /import\('\/js\/loadlog\.js'\)/, 'loadlog loads dynamically after the gate, not as a head script');
+  assert.match(html, /import\('\/js\/loadlog\.js'\)/, 'loadlog loads dynamically, not as a head script');
   assert.doesNotMatch(html, /<script type="module" src="\/js\/loadlog\.js">/, 'loadlog is not a parser-time script');
+  assert.match(html, /addEventListener\('sheetsready', startLoadlog/, 'loadlog starts at the first drawn sheet, not before it (#1131)');
+  assert.doesNotMatch(html, /maplibreLoaded[\s\S]{0,200}loadlog/, 'loadlog does not ride the maplibre gate (its lang.js import came before the map was ready, #1131)');
+  assert.doesNotMatch(html, /^import \{[^}]*\} from '\/js\/sheets\/startup\.js';/m, 'startup.js is not a static import of the boot module (#1131)');
+  assert.match(html, /import\('\/js\/sheets\/startup\.js'\)/, 'startup.js loads on the failure path that uses it (#1131)');
   assert.match(html, /fetch\(`\$\{site\}\/data\/programs\.json`, \{ priority: 'low' \}\)/, 'the shader warm-up fetch is low priority');
+  assert.match(html, /addEventListener\('sheetsready', startWarm/, 'the shader warm-up (and its programs.json) starts after the opening sheet is ready (#1131): an interleaved A/B showed no change in map-made->ready, qa/1131-load-after-ready');
 });
 
 test('main.js loads the deferred modules dynamically, not statically', () => {
