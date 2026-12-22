@@ -10,7 +10,7 @@
 // Planted control: hiding bus-stack-4 must make the reconciliation report
 // the dropped stack (a detector that misses a known drop is broken).
 // z14 controls: sheet-3 lists still render at z14.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './quiet-fixture.mjs';
 
 test.use({ serviceWorkers: 'block' });
 

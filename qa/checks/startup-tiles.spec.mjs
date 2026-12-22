@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './quiet-fixture.mjs';
 import { DRAWINGS, drawingAt } from '../../public/js/sheets/style.js';
 
 // The build publishes its tiles packed into PMTiles archives (#297), so the

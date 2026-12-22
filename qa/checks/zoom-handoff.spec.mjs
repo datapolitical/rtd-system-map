@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './quiet-fixture.mjs';
 import { DRAWINGS, drawingAt } from '../../public/js/sheets/style.js';
 
 const start = 8.75;

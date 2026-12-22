@@ -8,6 +8,7 @@
 // window.sheetsMap + sheetsReady, NOT qa/lib/page.mjs (Classic-only guard).
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { stubAnalytics } from '../lib/analytics.mjs';
 
 // Prototype guard (from main's harness): the rider-journey harness must not grade a map
@@ -54,6 +55,7 @@ const errors = [];
 try {
   const context = await browser.newContext({ ...phone, colorScheme: 'light', baseURL: BASE });
   const page = await context.newPage();
+  await quietFaults(page);
   page.on('pageerror', (e) => errors.push(e.message));
   await stubAnalytics(page);
   const settled = () => page.waitForFunction(() => {

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 
 // Issue #305: each injected fault reaches the collector (GET /faults, the
 // same store the page POSTs to); a healthy zoom sends nothing. Runs against
@@ -60,7 +61,7 @@ test('healthy zoom 8.75 to 16 and back sends no report @deep', async ({ page }, 
   // the signal that all of them have arrived.
   await page.waitForLoadState('networkidle');
   const after = await kinds(page);
-  for (const kind of ['transit-gap', 'tile-failed', 'tile-slow', 'js-error', 'stall']) {
+  for (const kind of ['transit-gap', 'tile-failed', 'tile-slow', 'data-failed', 'js-error', 'stall']) {
     expect(count(after, kind, commit), `${kind} on a healthy zoom`).toBe(count(before, kind, commit));
   }
 });
@@ -136,4 +137,30 @@ test('faults=off sends nothing @deep', async ({ page }) => {
   // that nothing was posted for this build.
   await page.waitForLoadState('networkidle');
   expect(count(await kinds(page), 'js-error', commit)).toBe(count(before, 'js-error', commit));
+});
+test('a blocked data file reaches the collector as data-failed, and not at all with the check switch @deep', async ({ page }, testInfo) => {
+  // The failure #1183 saw: a data file blocked, reported like a tile. The
+  // control proves the block is real; the second half proves the shared
+  // switch the scripted checks set keeps it out of /faults entirely.
+  const failures = async () => (await kinds(page)).filter((r) => r.kind === 'data-failed');
+  const before = await failures();
+  await page.route('**/data/departures/index.json', (route) => route.abort());
+  const control = 'blocked-data-' + testInfo.project.name + '-' + RUN_ID;
+  await open(page, 'light', control);
+  await page.evaluate(() => fetch('/data/departures/index.json').catch(() => {}));
+  await expect.poll(async () => (await failures()).length).toBeGreaterThan(before.length);
+  const reported = (await failures()).find((r) => r.commit === control);
+  expect(reported?.detail).toBe('data/departures/index.json');
+
+  const quietBefore = (await failures()).length;
+  await page.unroute('**/data/departures/index.json');
+  await quietFaults(page);
+  await page.goto(`${BASE}/?theme=light`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.sheetsReady);
+  await page.route('**/data/departures/index.json', (route) => route.abort());
+  await page.evaluate(() => fetch('/data/departures/index.json').catch(() => {}));
+  // Long enough for a posted report to arrive, without waiting on the page's
+  // own retries (a blocked file can keep the network busy, never idle).
+  await page.waitForTimeout(1500);
+  expect((await failures()).length, 'a scripted check sends nothing').toBe(quietBefore);
 });

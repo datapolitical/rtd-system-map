@@ -10,6 +10,7 @@
 // writes map-<theme>-<suffix>.png beside this file. Needs the local server on
 // RTD_SITE_URL (default http://localhost:8788).
 import { chromium, devices } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +26,7 @@ delete phone.defaultBrowserType;
 for (const theme of ['light', 'dark']) {
   const context = await browser.newContext({ ...phone, colorScheme: theme, deviceScaleFactor: phone.deviceScaleFactor });
   const page = await context.newPage();
+  await quietFaults(page);
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === '/' || url.pathname === '/index.html') {

@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { quietFaults } from '../lib/faults.mjs';
 import { compareToSource } from './compare.mjs';
 import { auditSheet, sampleStations } from './checks.mjs';
 import { limitsFor } from './rubric.mjs';
@@ -89,6 +90,7 @@ try {
   report.sample = views.map((v) => ({ view: v.name, id: v.station.properties.id, station: v.station.properties.label || v.station.properties.name, zoom: v.zoom }));
   for (const theme of ['light', 'dark']) {
     const page = await context.newPage();
+    await quietFaults(page);
     await page.emulateMedia({ colorScheme: theme });
     await stubAnalytics(page);
     page.on('pageerror', (e) => report.errors.push({ theme, kind: 'page', message: e.message }));
