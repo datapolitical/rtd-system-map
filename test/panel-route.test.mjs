@@ -44,11 +44,25 @@ test('rush hours, evening, Saturday and Sunday each get a row that says when', (
 test('a window with one trip or none says so, and one-way rush service is not given as both ways', () => {
   const express = { ...bus, tier: 'peak', wk: null, sa: null, su: null, sa_trips: 0, su_trips: 0, wk_am: 30, wk_pm: 30, wk_eve: undefined, wk_eve_trips: 0, wk_one: 'am pm' };
   const p = routePanel(express, windows);
-  assert.deepEqual(p.headline, { figure: 'Rush hours only', when: '' });
+  assert.deepEqual(p.headline, { figure: 'Every 30 min at rush hours', when: '' });
   assert.deepEqual(p.rows, [{ label: 'Weekdays, 6 to 9am', value: 'Every 30 min, one direction' }, { label: 'Weekdays, 3 to 6pm', value: 'Every 30 min, one direction' }, { label: 'Weekdays, 7 to 10pm', value: 'No trips' },
     { label: 'Saturday', value: 'No service' }, { label: 'Sunday', value: 'No service' }]);
   assert.equal(routePanel({ ...bus, wk_eve: undefined, wk_eve_trips: 1 }, windows).rows[2].value, '1 trip');
   assert.deepEqual(routePanel({ ...bus, sa: null, sa_trips: 4 }, windows).rows[3], { label: 'Saturday', value: 'A few trips' });
+});
+
+test('the headline never understates a route that runs often in a period: it names that period and its frequency', () => {
+  // MetroRide: 73 weekday trips, every 10 minutes at both rush hours, but one midday trip
+  // leaves its midday interval unmeasurable, so its tier is "infrequent" (#1210).
+  const metroRide = { route: 'MetroRide', name: 'Free MetroRide', mode: 'bus', tier: 'infrequent', wk: null, sa: null, su: null,
+    wk_trips: 73, sa_trips: 0, su_trips: 0, wk_am: 10, wk_pm: 10, wk_eve_trips: 0 };
+  assert.deepEqual(routePanel(metroRide, windows).headline, { figure: 'Every 10 min at rush hours', when: '' });
+  // A morning-only route names the morning, and the figure holds in every period it names.
+  assert.deepEqual(routePanel({ ...metroRide, wk_pm: null, wk_am: 12 }, windows).headline, { figure: 'Every 12 min in the morning peak', when: '' });
+  // Differing periods give the least frequent of them, never the best.
+  assert.deepEqual(routePanel({ ...metroRide, wk_am: 10, wk_pm: 35 }, windows).headline, { figure: 'Every 35 min at rush hours', when: '' });
+  // No interval anywhere: the trip count is said, not "A few trips a day".
+  assert.deepEqual(routePanel({ ...metroRide, wk_am: null, wk_pm: null, wk_trips: 5 }, windows).headline, { figure: '5 trips a day', when: '' });
 });
 
 test('data built before the rows existed leaves them out, never guessed', () => {

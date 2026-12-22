@@ -3793,6 +3793,11 @@ describes.
 ### Route panel wording
 
 The headline is the midday figure with "weekdays, 9am to 3pm" beside it.
+Where there is no midday interval, it comes from the periods the route
+actually runs in, at the least frequent of them ("Every 10 min at rush
+hours", "Every 12 min in the morning peak"), and a route with no interval
+anywhere gives its trip count rather than "A few trips a day": the headline
+never understates a route that runs often in one period (#1210).
 Under it are Weekdays, Saturday and Sunday rows. First and last trip go on a
 separate line, never beside the midday figure: the old popup read "Every 10
 min midday on weekdays, 3:12am to 1:19am", which looked like a span of
