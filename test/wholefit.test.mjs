@@ -80,7 +80,7 @@ test('the check and the page frame from one source', () => {
 });
 
 test('an open Key panel narrows the room from the left, and wholeFit keeps the frame right of it', opts, () => {
-  const box = { top: 0, bottom: 768, width: 1024, height: 768 };
+  const box = { top: 0, left: 0, bottom: 768, width: 1024, height: 768 };
   const closed = roomFrom(box, { bottom: 100 }, { top: 700 });
   const open = roomFrom(box, { bottom: 100 }, { top: 700 }, { right: 460 });
   assert.equal(closed.left, WHOLE_SIDE);
@@ -103,7 +103,7 @@ test('the opening zoom is the base until a short screen would cut the southern e
   // The fitted zoom puts the south end just above the bottom controls.
   const y = (lat) => 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
   const at = 300 + (y(south) - y(centre)) * 512 * 2 ** short;
-  assert.ok(Math.abs(at - (300 - 92 - WHOLE_PAD)) < 0.01, `south end at ${at}, above the controls`);
+  assert.ok(Math.abs(at - (600 - 92 - WHOLE_PAD)) < 0.01, `south end at ${at}, above the controls`);
   assert.equal(openingZoomFor({ height: 600, bottom: 92 }, 40.5, centre, base), base, 'a south end already above the middle does not zoom out');
 });
 
