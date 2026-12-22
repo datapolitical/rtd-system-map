@@ -80,6 +80,8 @@ letters and numbers, operator and agency names, street names, `OpenStreetMap` /
 `OpenFreeMap`), clock times, file/URL lines in Load details, or the screen-reader
 route letters. No clipped or wrapped controls were reported in either theme.
 
+`npm test` at the end of the job: 2,393 tests, 2,388 pass, 0 fail, 5 skipped.
+
 Not covered: screens that need live vehicle positions (vehicle card, live alert
 popup) and the Go list, which is hidden (`SHOW_LIST = false`); the Live relay
 could not start in this job because it needs `live/src/trip-inference.json`
