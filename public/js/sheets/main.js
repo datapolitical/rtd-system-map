@@ -932,9 +932,12 @@ function tell(what, { pick = null, announce = true } = {}) {
     + (directions ? `<div class="directions">${directions}</div>` : '')
     + '<div class="departures" hidden></div>'
     + '<button type="button" class="close" aria-label="Close">\u00d7</button>';
-  showDepartures(what);
+  // The card is shown before anything else that can wait (its departures, what it
+  // says): its first paint is the rider's answer, and each of those costs time in
+  // the same task (#1216).
   card.classList.remove('list');
   card.hidden = false;
+  showDepartures(what);
   sayCard({ title: card.querySelector('#card-title').textContent, note, lead });
   keepFocus();
   requestAnimationFrame(keepVisible);
@@ -1325,7 +1328,14 @@ map.on('click', async (e) => {
     feature: selectedStop, departureRoute: picked?.route });
   const reach = 9;
   const box = [[e.point.x - reach, e.point.y - reach], [e.point.x + reach, e.point.y + reach]];
-  const hit = (ids) => map.queryRenderedFeatures(box, { layers: ids.map((id) => `${id}-${n}`).filter((id) => map.getLayer(id)) });
+  // Every mark family the tap below may ask for, read in one query: the queries
+  // used to walk the same tiles eight times over (the tap's own frame, #1216).
+  const markIds = ['rail', 'letter', 'station', 'name', 'group-stop', 'pick-letter', 'stop-letter', 'bus', 'stop', 'pick-stop', 'hall', 'hall-label', 'picked-number', 'picked-stack', 'bus-number', 'bus-stack'];
+  const marks = map.queryRenderedFeatures(box, { layers: markIds.map((id) => `${id}-${n}`).filter((id) => map.getLayer(id)) });
+  const hit = (ids) => {
+    const wanted = new Set(ids.map((id) => `${id}-${n}`));
+    return marks.filter((f) => wanted.has(f.layer.id));
+  };
   // One box can hold several stops, names or letters in a crowded corner: the
   // one under the finger is the nearest drawn mark, not the first listed.
   const nearest = (ids) => nearestMark(hit(ids), e.point, (at) => map.project(at));
