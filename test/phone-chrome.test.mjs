@@ -117,6 +117,29 @@ test('Go keeps the locate status above its button', () => {
   assert.equal(statusN - rowN, 52, 'the same on narrow phones');
 });
 
+// #1204: the credit line was taller than its box at 320 px and in landscape
+// (scrollHeight 34 vs 30, 21 vs 17): the Details button keeps 6 px of vertical
+// padding for a thumb, and its border box reaches below the line box, so the
+// credit's ground band stopped short of its own content.
+const sides = (value) => {
+  const v = value.split(/\s+/);
+  const [top, right = top, bottom = top, left = right] = v;
+  return { top, right, bottom, left };
+};
+
+test('the credit ground band covers its Details button', () => {
+  const band = sides(cssValue('#credit', 'padding'));
+  // The credit's own rule; a missing margin shorthand is zero (the old rule had only margin-left).
+  const creditRule = STYLE.match(/#credit\s*\{([^}]*)\}/)[1];
+  const pull = sides(creditRule.match(/(?:^|;)\s*margin:\s*([^;]+)/)?.[1] ?? '0px');
+  const button = sides(cssValue('#credit-details', 'padding'));
+  // The button's margin box is its line box; its border box reaches padding-bottom below it.
+  // The band reaches padding-bottom plus the (negative) bottom margin below the line box.
+  const reach = px(band.bottom) - px(pull.bottom);
+  assert.ok(reach >= px(button.bottom),
+    `the band reaches ${reach} px under the line box, the button's box ${px(button.bottom)} px`);
+});
+
 test('the Go line is only for screen readers while the list says it', () => {
   const rule = html.match(/#go-line\.sr\s*\{([^}]*)\}/);
   assert.ok(rule, '#go-line.sr rule in index.html');
