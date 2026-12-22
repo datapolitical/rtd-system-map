@@ -21,7 +21,9 @@ and reports only what is new.
    result folder (`nightly-results/`: `nightly.json`, `summary.json`, `report.html` and the worst-instance crop of each
    fault group, `crops/<id>.png`) to the job's own branch. Nothing is pushed anywhere.
 3. **When the job is done**, the script runs `qa/screen/nightly-after.sh BRANCH`: it reads that branch from the results
-   repository, runs the findings list on `nightly.json`, and prints `N new, N gone, N standing`. **Only when N new is not 0**
+   repository, re-summarises the pack with the findings store (`nightly.mjs --from-pack ... --store ...`, since the store
+   lives on the server, not the Mac, so `summary.json` counts quiet groups apart from new ones), runs the findings list on
+   `nightly.json`, and prints `N new, N gone, N standing`. **Only when N new is not 0**
    it messages the coordinator, once, with where `new.md` is. A night with nothing new says nothing.
 4. **If the job failed, was cancelled or timed out**, or the list step failed, or the pull or the submit failed, the
    coordinator gets one message that says so, with the job number.
