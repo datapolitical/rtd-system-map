@@ -141,7 +141,7 @@ test('the other drawings install in short slices, not one long task (#970)', asy
 });
 
 // A MapLibre stand-in with just what drawingHandoff reaches into.
-function fakeMap(zoom, initial, { moving = true, covered = null, from = null, now = null } = {}) {
+function fakeMap(zoom, initial, { moving = true, covered = null, from = null, now = null, incomplete = null } = {}) {
   const sets = ['ground', 'sheet', 'routes'];
   const isCovered = (id) => covered === null || covered.includes(id);
   const managers = Object.fromEntries(DRAWINGS.flatMap(({ id }) => sets.map((set) => [`${set}-${id}`, {
@@ -177,7 +177,7 @@ function fakeMap(zoom, initial, { moving = true, covered = null, from = null, no
     getStyle: () => ({ layers: layers.map((l) => l.spec) }), isMoving: () => state.moving,
     easeTo: (options) => { state.eased = options; },
   };
-  const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false, ...(now ? { now } : {}) });
+  const handoff = drawingHandoff(map, initial, { canWarm: () => true, routesVisible: () => false, ...(now ? { now } : {}), ...(incomplete !== null ? { isComplete: ({ id }) => id !== incomplete } : {}) });
   handlers['style.load']();
   return { map, managers, style, handoff, queried, layers, paintWrites, setMoving: (v) => { state.moving = v; }, fire: (type) => { handlers[type]?.(); return type === 'render' ? Promise.resolve() : undefined; },
     update: (z) => style._updateSources({ zoom: z }, []) };
@@ -405,6 +405,18 @@ test('#331: inside the fade window the neighbouring drawing\'s fading layers sho
   const pastById = Object.fromEntries(past.layers.map((l) => [l.id, l]));
   assert.equal(pastById[`name-${third.id}`].minzoom, 0, 'the next drawing is active past its edge');
   assert.equal(pastById['name-1'].minzoom, third.zoom - LETTER_FADE, 'outgoing names keep their fade-out gate');
+});
+
+test('#1064: a drawing whose layers are still installing is not shown, even with its tiles loaded', () => {
+  // The other drawings install in slices, and the install pauses while the camera
+  // moves. Activating one before its lines exist leaves the map blank for the whole
+  // pinch; the complete drawing must stay until the incoming one is whole.
+  const zoom = 14.25;
+  const active = DRAWINGS.find((d) => d.id === 2.5);
+  const target = DRAWINGS.find((d) => d.id === 3);
+  const { handoff, update } = fakeMap(zoom, active, { moving: true, covered: [active.id, target.id], incomplete: target.id });
+  update(zoom);
+  assert.equal(handoff.debug().activeAfter, active.id, 'the complete drawing stays on screen');
 });
 
 test('#891: an uncovered incoming drawing never replaces the one on screen', () => {

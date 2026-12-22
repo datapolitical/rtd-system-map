@@ -1,0 +1,68 @@
+{
+ "probe": "qa/handoff-1064/cold-pinch.mjs --place Alameda --ready load",
+ "build": "after the #1064 gate",
+ "runner": "macOS 26.5, Apple Silicon (arm64), Chromium with Playwright iPhone 14 profile on the real GPU",
+ "runs": [
+  {
+   "theme": "light",
+   "rep": 1,
+   "frames": 86,
+   "blank": 0
+  },
+  {
+   "theme": "light",
+   "rep": 2,
+   "frames": 89,
+   "blank": 0
+  },
+  {
+   "theme": "light",
+   "rep": 3,
+   "frames": 86,
+   "blank": 0
+  },
+  {
+   "theme": "light",
+   "rep": 4,
+   "frames": 81,
+   "blank": 0
+  },
+  {
+   "theme": "light",
+   "rep": 5,
+   "frames": 82,
+   "blank": 0
+  },
+  {
+   "theme": "dark",
+   "rep": 1,
+   "frames": 84,
+   "blank": 0
+  },
+  {
+   "theme": "dark",
+   "rep": 2,
+   "frames": 84,
+   "blank": 0
+  },
+  {
+   "theme": "dark",
+   "rep": 3,
+   "frames": 86,
+   "blank": 0
+  },
+  {
+   "theme": "dark",
+   "rep": 4,
+   "frames": 86,
+   "blank": 0
+  },
+  {
+   "theme": "dark",
+   "rep": 5,
+   "frames": 87,
+   "blank": 0
+  }
+ ],
+ "order": "reps 1-5 phone-light, then 1-5 phone-dark; each rep is a fresh page, cold cache, 9 Mbps throttled network, pinch z8.75 to z16 at Alameda Station"
+}
