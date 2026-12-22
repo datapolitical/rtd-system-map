@@ -9,7 +9,7 @@ import { themePlan, applyThemeOps } from './theme-switch.js';
 import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
 import { withLandmarks } from './zoomin.js';
-import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
+import { routeStopSource, routeStopLayers, nearestStop, nearestMark, markCenter } from '../route-stops.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
@@ -1141,6 +1141,19 @@ map.on('idle', () => {
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
+// A hall's station: its name beside it (the label carries no id) names the hall,
+// and a rail station's hall carries that station's own id.
+const hallNamed = (label) => {
+  if (!label) return null;
+  const text = String(label.properties.text ?? '');
+  const halls = sourceFeatures(`sheet-${activeDrawing().id}`, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'hall'] });
+  return halls.find((f) => String(f.properties.name ?? '').replace(/ Station$/, '') === text) ?? null;
+};
+const stationOfHall = (hall) => {
+  const source = `sheet-${activeDrawing().id}`;
+  return sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] })
+    .find((f) => String(f.properties.id) === String(hall.id))?.properties ?? null;
+};
 map.on('click', async (e) => {
   if (liveView?.alertTap?.(e)) return;
   const vehicleHit = liveView?.vehicleTap?.(e);
@@ -1159,22 +1172,33 @@ map.on('click', async (e) => {
   const reach = 9;
   const box = [[e.point.x - reach, e.point.y - reach], [e.point.x + reach, e.point.y + reach]];
   const hit = (ids) => map.queryRenderedFeatures(box, { layers: ids.map((id) => `${id}-${n}`).filter((id) => map.getLayer(id)) });
+  // One box can hold several stops, names or letters in a crowded corner: the
+  // one under the finger is the nearest drawn mark, not the first listed.
+  const nearest = (ids) => nearestMark(hit(ids), e.point, (at) => map.project(at));
   for (const f of hit(['rail', 'letter'])) if (f.properties.color) colorOf.set(f.properties.route, f.properties.color);
   // RTD's stop groups first: a lettered stop, or a street whose stops are lettered, lists its
   // routes by the letter of the stop each one uses (the table itself is the key, below).
-  const station = hit(['station', 'name'])[0]?.properties;
-  const lettered = station ? null : hit(['group-stop', 'pick-letter', 'stop-letter'])[0]?.properties;
+  const station = nearest(['station', 'name'])?.properties;
+  const lettered = station ? null : nearest(['group-stop', 'pick-letter', 'stop-letter'])?.properties;
   if (lettered?.letter) return placeCard({ lettered });
   const bus = hit(['bus']).map((f) => f.properties).sort((a, b) => b.n - a.n)[0];
   const stopMark = nearestStop(hit(['stop', 'pick-stop']), e.point, (at) => map.project(at));
   const stop = stopMark?.properties;
   if (stop) return placeCard({ stop, feature: stopMark });
+  // A hall is a station's room, not the street it stands on (DESIGN.md, "Terminals"):
+  // a rail station's hall carries that station's id, and a bus-only hall names itself.
+  // Its name beside it counts as the hall.
+  const hall = nearest(['hall']) ?? hallNamed(nearest(['hall-label']));
+  if (hall) {
+    const at = stationOfHall(hall.properties);
+    return at ? placeCard({ station: at }) : tell({ title: esc(hall.properties.name), note: 'Bus station' });
+  }
   const what = pickFrom({
     station,
-    letter: hit(['letter'])[0]?.properties,
+    letter: nearest(['letter'])?.properties,
     rail: [...new Map(hit(['rail']).map((f) => [f.properties.route, f.properties])).values()],
     stop,
-    label: hit(['picked-number', 'picked-stack', 'bus-number', 'bus-stack'])[0]?.properties,
+    label: nearest(['picked-number', 'picked-stack', 'bus-number', 'bus-stack'])?.properties,
     bus,
   });
   if (!what) {
