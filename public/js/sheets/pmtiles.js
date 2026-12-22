@@ -60,6 +60,7 @@ const toArrayBuffer = (data) => (
 // stops that attempt only.
 function readRange(url, range, { signal, fetchImpl = globalThis.fetch, attemptMs = 30_000, ...retry } = {}) {
   return retrying(async () => {
+    if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
     const attempt = new AbortController();
     const stop = () => attempt.abort(signal?.reason);
     signal?.addEventListener?.('abort', stop, { once: true });
