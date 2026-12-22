@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate } from '../public/js/evaluate.js';
 import { SHEETS, sheetStyle, PALETTES, STATE, mix } from '../public/js/sheets/style.js';
-import { pickFrom, pickCard, routeList, busFallback } from '../public/js/sheets/pick.js';
+import { pickFrom, pickCard, routeList, busFallback, unknownCard, unknownStationCard } from '../public/js/sheets/pick.js';
 import fs from 'node:fs';
 import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 
@@ -270,4 +270,23 @@ test('a bus hall keeps its name when a route through it is picked (issue #160, B
     assert.ok(at(`hall-label-${n}`) > at(`keep-off-pick-${n}`), `sheet ${n}: the hall name is set after keep-off-pick`);
     assert.ok(at(`hall-label-${n}`) < at(`picked-number-${n}`), `sheet ${n}: the hall name still gives way to the picked numbers`);
   }
+});
+
+test('an address naming no drawn route says so, naming it, instead of opening a blank map (issue #1118)', () => {
+  // Red before the message existed: main.js dropped the id from the address and opened nothing.
+  assert.deepEqual(unknownCard({ mode: 'bus', route: 'NOPE99' }), {
+    title: 'Route NOPE99 isn’t on this map',
+    note: 'It may have been removed or renamed. Search for what runs there now.',
+  });
+  assert.equal(unknownCard({ mode: 'rail', route: 'Q' }).title, 'Q Line isn’t on this map');
+  // The route name is text, never markup: an id that looks like a tag is escaped like any other.
+  assert.doesNotMatch(unknownCard({ mode: 'bus', route: '<b>' }).title, /<b>/);
+});
+
+test('an address naming no known station says so, naming it (#1162)', () => {
+  assert.deepEqual(unknownStationCard('99999'), {
+    title: 'Station 99999 isn’t on this map',
+    note: 'It may have been removed or renamed. Search for what runs there now.',
+  });
+  assert.doesNotMatch(unknownStationCard('<b>').title, /<b>/);
 });

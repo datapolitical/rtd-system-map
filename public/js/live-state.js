@@ -22,16 +22,20 @@ export const positionAge = (latest, now) => latest?.vehicles?.at > 0 ? Math.max(
  * `stale` after that, a last snapshot that is no longer live; with no snapshot at all,
  * `waiting` inside the first WAIT_MS and `down` after it. `offline` (the browser says
  * there is no network) comes first, as in Live's status (#1020), and keeps the age when
- * there was a snapshot. `age` is in seconds, or null.
+ * there was a snapshot. `trouble` (the feed itself says it is not loading: its connection
+ * dropped, its message cannot be read, or RTD's vehicle feed is failing) is never current
+ * either, however recent the snapshot is: `trouble` with its age, or `down` with none
+ * (#1142). `age` is in seconds, or null.
  */
-export function positionsState(feedAt, now, waited, offline = false) {
+export function positionsState(feedAt, now, waited, offline = false, trouble = false) {
   const age = feedAt > 0 ? Math.max(0, now / 1000 - feedAt) : null;
   if (offline) return { state: 'offline', age };
+  if (trouble) return { state: age == null ? 'down' : 'trouble', age };
   if (age != null) return { state: age > STALE_S ? 'stale' : 'current', age };
   return { state: waited < WAIT_MS ? 'waiting' : 'down', age: null };
 }
 
-export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false, preparing = false, offline = false }) {
+export function liveStatus({ latest, now, waited, failed = false, incompatible = false, unavailable = false, preparing = false, offline = false, nextLine = null }) {
   const age = positionAge(latest, now);
   const stale = age != null && age > STALE_S;
   const problem = failed || latest?.problem?.feeds?.includes('vehicles');
@@ -49,7 +53,9 @@ export function liveStatus({ latest, now, waited, failed = false, incompatible =
   // Last, and only with alerts on the map to go stale: a feed hiccup that leaves nothing to
   // draw is not worth a line, and positions being late or missing matter more.
   else if (alertsProblem && latest.alerts?.list?.length) line = 'Live alerts aren’t loading right now. Positions are unaffected.';
-  else if (!latest.vehicles.list.length) line = 'No live positions reported right now.';
+  // An empty feed at night is not a load failure: say no vehicle runs and when a line next
+  // starts (#1177). A feed problem above still says that instead, never this.
+  else if (!latest.vehicles.list.length) line = nextLine ? `No live vehicles right now. Next line starts ${nextLine}.` : 'No live positions reported right now.';
   return { age, stale, line, pulse: age != null && !stale && !problem && !incompatible && !unavailable && !preparing && !offline, text: pillText(age) };
 }
 

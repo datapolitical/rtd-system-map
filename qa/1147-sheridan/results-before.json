@@ -1,0 +1,183 @@
+{
+  "base": "http://127.0.0.1:8790",
+  "tag": "before",
+  "capturedAt": "2026-12-22T06:52:17.152Z",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "views": [
+    {
+      "slug": "sheridan-z10",
+      "text": "SHERIDAN",
+      "cls": "town",
+      "zoom": 10
+    },
+    {
+      "slug": "sheridan-z12",
+      "text": "SHERIDAN",
+      "cls": "town",
+      "zoom": 12
+    },
+    {
+      "slug": "union-station-z14",
+      "text": "UNION STATION",
+      "cls": "neighbourhood",
+      "zoom": 14
+    },
+    {
+      "slug": "englewood-z12",
+      "text": "ENGLEWOOD",
+      "cls": "town",
+      "zoom": 12
+    },
+    {
+      "slug": "westminster-z12",
+      "text": "WESTMINSTER",
+      "cls": "city",
+      "zoom": 12
+    }
+  ],
+  "themes": [
+    {
+      "theme": "light",
+      "url": "http://127.0.0.1:8790/?theme=light",
+      "errors": [],
+      "captures": [
+        {
+          "capture": "before-sheridan-z10-light.png",
+          "view": "sheridan-z10",
+          "zoom": 10,
+          "transitRendered": 2049,
+          "targetDrawn": false,
+          "placeNames": [
+            "Arvada",
+            "Denver",
+            "Edgewater",
+            "Greenwood Village",
+            "Highlands Ranch",
+            "Lakewood",
+            "Littleton",
+            "Wheat Ridge"
+          ]
+        },
+        {
+          "capture": "before-sheridan-z12-light.png",
+          "view": "sheridan-z12",
+          "zoom": 12,
+          "transitRendered": 129,
+          "targetDrawn": false,
+          "placeNames": [
+            "Littleton"
+          ]
+        },
+        {
+          "capture": "before-union-station-z14-light.png",
+          "view": "union-station-z14",
+          "zoom": 14,
+          "transitRendered": 492,
+          "targetDrawn": false,
+          "placeNames": [
+            "Auraria",
+            "Central Business District",
+            "East Highland",
+            "Highland",
+            "Lower Highland",
+            "Riverfront",
+            "Theatre District",
+            "Union Station North",
+            "Upper Downtown"
+          ]
+        },
+        {
+          "capture": "before-englewood-z12-light.png",
+          "view": "englewood-z12",
+          "zoom": 12,
+          "transitRendered": 468,
+          "targetDrawn": false,
+          "placeNames": []
+        },
+        {
+          "capture": "before-westminster-z12-light.png",
+          "view": "westminster-z12",
+          "zoom": 12,
+          "transitRendered": 346,
+          "targetDrawn": false,
+          "placeNames": [
+            "Thornton"
+          ]
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "url": "http://127.0.0.1:8790/?theme=dark",
+      "errors": [],
+      "captures": [
+        {
+          "capture": "before-sheridan-z10-dark.png",
+          "view": "sheridan-z10",
+          "zoom": 10,
+          "transitRendered": 1889,
+          "targetDrawn": false,
+          "placeNames": [
+            "Arvada",
+            "Denver",
+            "Edgewater",
+            "Greenwood Village",
+            "Highlands Ranch",
+            "Lakewood",
+            "Littleton",
+            "Wheat Ridge"
+          ]
+        },
+        {
+          "capture": "before-sheridan-z12-dark.png",
+          "view": "sheridan-z12",
+          "zoom": 12,
+          "transitRendered": 127,
+          "targetDrawn": false,
+          "placeNames": [
+            "Littleton"
+          ]
+        },
+        {
+          "capture": "before-union-station-z14-dark.png",
+          "view": "union-station-z14",
+          "zoom": 14,
+          "transitRendered": 457,
+          "targetDrawn": false,
+          "placeNames": [
+            "Auraria",
+            "Central Business District",
+            "East Highland",
+            "Highland",
+            "Lower Highland",
+            "Riverfront",
+            "Theatre District",
+            "Union Station North",
+            "Upper Downtown"
+          ]
+        },
+        {
+          "capture": "before-englewood-z12-dark.png",
+          "view": "englewood-z12",
+          "zoom": 12,
+          "transitRendered": 422,
+          "targetDrawn": false,
+          "placeNames": []
+        },
+        {
+          "capture": "before-westminster-z12-dark.png",
+          "view": "westminster-z12",
+          "zoom": 12,
+          "transitRendered": 328,
+          "targetDrawn": false,
+          "placeNames": [
+            "Thornton"
+          ]
+        }
+      ]
+    }
+  ]
+}

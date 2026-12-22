@@ -1,0 +1,66 @@
+{
+ "ranAt": "2026-12-22T05:50:00.209Z",
+ "site": "",
+ "results": [
+  {
+   "label": "before",
+   "scenario": "normal",
+   "ms": [
+    472,
+    473,
+    474
+   ],
+   "median": 473
+  },
+  {
+   "label": "before",
+   "scenario": "blocked",
+   "theme": "light",
+   "blocked": "before/blocked-light.png",
+   "restored": "before/restored-light.png",
+   "blockedState": {
+    "sheetsReady": true,
+    "notice": "",
+    "noticeShown": false,
+    "poster": ""
+   },
+   "restoredState": {
+    "sheetsReady": true,
+    "notice": "",
+    "noticeShown": false,
+    "poster": ""
+   },
+   "blockedTiles": 1,
+   "firstTileMs": null,
+   "sheetsReadyMs": 20049,
+   "restoredAlike": 83.7,
+   "restoredTiles": 0,
+   "errors": []
+  },
+  {
+   "label": "before",
+   "scenario": "blocked",
+   "theme": "dark",
+   "blocked": "before/blocked-dark.png",
+   "restored": "before/restored-dark.png",
+   "blockedState": {
+    "sheetsReady": true,
+    "notice": "",
+    "noticeShown": false,
+    "poster": ""
+   },
+   "restoredState": {
+    "sheetsReady": true,
+    "notice": "",
+    "noticeShown": false,
+    "poster": ""
+   },
+   "blockedTiles": 1,
+   "firstTileMs": null,
+   "sheetsReadyMs": 20050,
+   "restoredAlike": 84.6,
+   "restoredTiles": 0,
+   "errors": []
+  }
+ ]
+}

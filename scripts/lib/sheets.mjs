@@ -12,7 +12,8 @@ import { sideLines } from './pairs.mjs';
 import { commonNames } from './common-names.mjs';
 import { ANCHORS } from './labels.mjs';
 import { textWidth } from '../glyphs.mjs';
-import { DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT, AIRPORT_PLANE } from '../../public/js/sheets/style.js';
+import { DARK_INK, DRAWINGS, LOWEST, HIGHEST, RAIL_KEEPOUT, AIRPORT_PLANE } from '../../public/js/sheets/style.js';
+import { contrast } from '../../public/js/color.js';
 import { routeLine } from './routeline.mjs';
 import { stopBearing } from './stops.mjs';
 import { routeStopRadius, ROUTE_STOP_STROKE } from '../../public/js/route-stops.js';
@@ -3208,10 +3209,9 @@ function wrapped(name, compact = false) {
   return `${text.slice(0, at)}\n${text.slice(at + 1)}`;
 }
 
-/** Dark or white lettering, whichever reads on this colour. */
+/** Dark or white lettering, whichever reads on this colour (the renderer's rule, style.js inkOn). */
 export function inkOn(color) {
-  const [r, g, b] = [1, 3, 5].map((at) => parseInt(String(color).slice(at, at + 2), 16) / 255);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#10151d' : '#ffffff';
+  return contrast(color, DARK_INK) >= contrast(color, '#ffffff') ? DARK_INK : '#ffffff';
 }
 
 // --- Bus streets ---------------------------------------------------------------
@@ -6528,6 +6528,11 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
     }];
     return [];
   }) : null;
+  // Every feature's feature id (#1137): a station's `nid` where it has one (its name, letters,
+  // chips and arrow share it, as the held states do), else an id of its own. `nid` alone left
+  // the allow-overlap labels (route numbers, a rail letter with no station) with no id at all,
+  // so feature-state could not keep them off the page's controls; style.js promotes `fid`.
+  features.forEach((f, i) => { const p = f.properties; if (p.fid == null) p.fid = p.nid != null && p.nid !== '' ? p.nid : `f${i}`; });
   return { type: 'FeatureCollection', hub: hub ? back(lerp(hub.ends[0], hub.ends[1], 0.5)) : null, features,
     nameOptions, ...(labelOptions ? { labelOptions } : {}), ...(nameHandover ? { nameHandover } : {}) };
 }

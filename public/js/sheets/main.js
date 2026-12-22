@@ -1,6 +1,6 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '/vendor/maplibre-gl.mjs';
-import { wholeFit, roomFrom, latShift } from './fit.js';
+import { wholeFit, roomFrom, latShift, openingZoomFor } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
 import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
@@ -8,9 +8,10 @@ import { drawingHandoff, drawingId, installDrawingLayersSoon } from './drawing-h
 import { themePlan, applyThemeOps } from './theme-switch.js';
 import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
+import { createNetNotice, createPulse, retrying } from './net-retry.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale, heldLabelPart, heldLabelEntries, heldLabelChanges } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
 import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
@@ -112,6 +113,11 @@ const zooms = SHEETS.map((s) => s.zoom);
 // Both at once: neither needs the other (index.html has already asked for them).
 const search = new URLSearchParams(location.search);
 const usePmtiles = search.get('tiles') !== 'loose';
+// Tiles waiting for the network say so, once, under the loading line (#1141):
+// the notice counts waiting reads, and each read retries with a backoff, on
+// the browser's online event, or as soon as any other read succeeds.
+const netNotice = createNetNotice(document.querySelector('#tile-status'));
+const netRead = { pulse: createPulse(), onTrouble: () => netNotice.trouble(), onFine: () => netNotice.fine() };
 const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, groups: stopGroups = [], lists = {}, drawingLists, routes: drawnRoutes = null } = {}, pmtilesLoader] = await Promise.all([
   fetch(new URL('../../data/meta.json', import.meta.url)).then((r) => r.json()),
   fetch(new URL('../../data/sheets.json', import.meta.url)).then((r) => r.json()).catch(() => ({})),
@@ -120,7 +126,7 @@ const [meta, { hub, stations, colors, drawing, district, frame: wholeFrame, grou
     // archives.json round-trip before the first tile range (#297); fall back to fetching it.
     let stamped = [];
     try { stamped = JSON.parse(document.getElementById('poster')?.dataset.archives || '[]'); } catch { stamped = []; }
-    return stamped.length ? createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href) : createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href);
+    return stamped.length ? createLoaderFromManifest({ version: 1, archives: stamped }, new URL('../../tiles/', import.meta.url).href, null, undefined, netRead) : createPmtilesLoader(new URL('../../tiles/archives.json', import.meta.url).href, netRead);
   }).catch(() => null) : null,
 ]);
 window.sheetsDrawing = drawing;
@@ -153,16 +159,31 @@ const asked = view?.center && !onMap(view.center) ? null : view;
 // picks another in the Key; the map never switches to the current time on its own.
 let chosenTime = isMapTime(asked?.time) ? asked.time : 'weekday';
 const clampZoom = (z) => Math.max(LOWEST, Math.min(HIGHEST, z));
-const start = clampZoom(asked?.zoom ?? OPENING_ZOOM);
-const initialDrawing = drawingAt(start);
-let routeLines = asked?.pick?.mode === 'bus';
-let openingZoom = !asked;
+// The width of the search bar's one breakpoint: from here a screen is a tablet or a desktop.
+const WIDE_SCREEN = 768;
 // The opening view sits below the search bar, not under it (#114 19): the bar's height in
 // ground, at the opening zoom, moves the centre north so the N line's end and letter show.
 const topBar = () => (document.querySelector('#finder .bar')?.getBoundingClientRect().bottom ?? 0) + 4;
 const home = hub
   ? [hub[0], hub[1] - 0.035 + latShift(topBar(), hub[1], OPENING_ZOOM)]
   : [(west + east) / 2, (south + north) / 2];
+// The southern end of the drawn network, from the build's own extent (never a place named here).
+const southEnd = meta.bounds.network?.[0]?.[1] ?? meta.bounds.stations?.[0]?.[1];
+// The opening zoom: on a wide screen it is fitted so that southern end clears the bottom
+// controls instead of being cut by the edge. A phone keeps the opening sheet's own zoom,
+// where its southern end runs off the screen on purpose.
+const startZoom = () => {
+  if (asked?.zoom != null || innerWidth < WIDE_SCREEN || southEnd == null) return OPENING_ZOOM;
+  const box = document.getElementById('map')?.getBoundingClientRect();
+  if (!box) return OPENING_ZOOM;
+  const steps = document.querySelector('#steps')?.getBoundingClientRect();
+  const bottom = steps ? Math.max(0, box.bottom - steps.top) : 0;
+  return openingZoomFor({ height: box.height, bottom }, southEnd, home[1], OPENING_ZOOM);
+};
+const start = clampZoom(startZoom());
+const initialDrawing = drawingAt(start);
+let routeLines = asked?.pick?.mode === 'bus';
+let openingZoom = !asked;
 
 // The glyphs and tiles of the opening view, fetched by the page's head (index.html, early) as it
 // loads, are handed to the map here, so the first drawing doesn't wait for requests the map makes
@@ -173,7 +194,7 @@ const isTile = (path) => path.startsWith('/tiles/');
 const notTile = (data) => new Uint8Array(data)[0] === 0x3c;
 const readEarly = async (plain, signal) => {
   const path = new URL(plain).pathname;
-  const response = await fetch(plain, { signal });
+  const response = await retrying(() => fetch(plain, { signal }), { signal, ...netRead });
   if (isTile(path) && !response.ok) return new ArrayBuffer(0);
   if (!response.ok) throw new Error(`${response.status} ${plain}`);
   const data = await response.arrayBuffer();
@@ -532,7 +553,13 @@ const frameCentre = wholeFrame && (() => {
 })();
 function wholeRoom() {
   const box = document.getElementById('map').getBoundingClientRect();
-  return roomFrom(box, document.querySelector('#finder .bar')?.getBoundingClientRect(), document.querySelector('#steps')?.getBoundingClientRect());
+  const panel = document.querySelector('#key-panel');
+  return roomFrom(
+    box,
+    document.querySelector('#finder .bar')?.getBoundingClientRect(),
+    document.querySelector('#steps')?.getBoundingClientRect(),
+    panel && !panel.hidden ? panel.getBoundingClientRect() : null,
+  );
 }
 function showDistrict(duration = 380) {
   if (!wholeFrame) return;
@@ -779,6 +806,9 @@ function keepVisible() {
 }
 function tell(what, { pick = null, announce = true } = {}) {
   shown = what;
+  // What is open is what the address shares: a station card puts its id there (a route card
+  // clears it), so a link copied now reopens this card (#1162).
+  remember();
   syncOverlays();
   // A card redrawn while the keyboard is in it (a route's, when RTD's name for it arrives) keeps the focus.
   // It goes back to the same route's button when the redrawn card has one, not to the card's first.
@@ -871,6 +901,8 @@ function close({ focus = false } = {}) {
   foundPlace = null;
   clearInterval(departuresTimer);
   if (picked) { setPick(null); say(pickSaid(null)); }
+  // Nothing is open now: the address goes back to the view alone (#1162).
+  remember();
   if (focus) (opener ?? map.getCanvas()).focus({ preventScroll: true });
   syncOverlays();
 }
@@ -1100,6 +1132,7 @@ function namesOffChrome() {
     // The query is one step and the name work the next: a step holds one map query.
     enqueueSettle(() => namesOf(drawing), `namesOf:${drawing.id}`);
     enqueueSettle(() => namesOffChromeFor(drawing, rects, box), `namesOff:${drawing.id}`);
+    enqueueSettle(() => labelsOffChromeFor(drawing, rects), `labelsOff:${drawing.id}`);
   }
   // After every drawing's pass, one frame applies all their changes (the passes above
   // only gather them), so one placement serves the whole gesture.
@@ -1107,6 +1140,43 @@ function namesOffChrome() {
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
+// Route numbers and rail letters allow overlap (style.js), so the unseen keepout marks cannot
+// hold them back and a control can cover them whole (#1137). They read a held state on the
+// feature id the build gives every feature (fid): each control's box is asked which of these
+// labels it meets, and those are hidden. A held label is no longer drawn, so it cannot be asked
+// about again; its stored geometry is re-tested against the controls every pass and its state
+// cleared once it is clear of them.
+let heldLabels = new Map(); // `${source}\0${part}\0${id}` -> { source, sourceLayer, id, part, geometry }
+const underBox = (box, r) => box.left < r.right && box.right > r.left && box.top < r.bottom && box.bottom > r.top;
+/** The on-screen box of a held label's geometry, with the air its text needs. */
+function labelBox(geometry) {
+  if (!geometry) return null;
+  const g = geometry, pts = g.type === 'Point' ? [g.coordinates] : g.type === 'MultiPoint' ? g.coordinates
+    : g.type === 'LineString' ? g.coordinates : g.type === 'MultiLineString' ? g.coordinates.flat()
+      : g.type === 'Polygon' ? g.coordinates.flat() : g.type === 'MultiPolygon' ? g.coordinates.flat(2) : [];
+  if (!pts.length) return null;
+  const xy = pts.map((c) => map.project(c)), pad = 8;
+  return { left: Math.min(...xy.map((p) => p.x)) - pad, top: Math.min(...xy.map((p) => p.y)) - pad,
+    right: Math.max(...xy.map((p) => p.x)) + pad, bottom: Math.max(...xy.map((p) => p.y)) + pad };
+}
+function labelsOffChromeFor(drawing, rects) {
+  const source = `sheet-${drawing.id}`;
+  const layers = map.getStyle().layers.filter((l) => l.source === source && heldLabelPart(l.id) && map.getLayer(l.id)?.minzoom < 24).map((l) => l.id);
+  if (!layers.length) return;
+  const was = new Map([...heldLabels].filter(([, v]) => v.source === source));
+  const now = new Map();
+  for (const [k, v] of was) if (rects.some((r) => { const b = labelBox(v.geometry); return b && underBox(b, r); })) now.set(k, v);
+  for (const r of rects) {
+    let found = [];
+    try { found = map.queryRenderedFeatures([[r.left, r.top], [r.right, r.bottom]], { layers }); } catch { /* a layer not drawn yet answers nothing */ }
+    for (const [k, v] of heldLabelEntries(found)) if (!now.has(k)) now.set(k, v);
+  }
+  const { set, clear } = heldLabelChanges(was, now);
+  for (const [target, state] of set) map.setFeatureState(target, state);
+  for (const [target, state] of clear) map.setFeatureState(target, state);
+  for (const k of was.keys()) heldLabels.delete(k);
+  for (const [k, v] of now) heldLabels.set(k, v);
+}
 // A street our own lettering names on the screen (a bus street's name, or the name leading its
 // route list) is not named again beside it by the ground's tiles (#174: "E 17th Ave" twice). The
 // two are matched in the short form the sheets set ("W Alameda Ave"), without a direction before
@@ -1148,16 +1218,17 @@ map.on('idle', () => { if (streetView !== settleView) { streetView = settleView;
 new ResizeObserver(keepVisible).observe(card);
 // Each line's colour, as the sheets draw it (a station lists its lines by letter only).
 const colorOf = new Map();
+function readRailColours() {
+  const source = `sheet-${activeDrawing().id}`;
+  if (!map.getSource(source)) return;
+  for (const f of sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
+}
 let railView = -1;
 map.on('idle', () => {
   if (railView === settleView) return;
   railView = settleView;
   // One source query, in its own step with the names' (settle queue, #979).
-  enqueueSettle(() => {
-    const source = `sheet-${activeDrawing().id}`;
-    if (!map.getSource(source)) return;
-    for (const f of sourceFeatures(source, { sourceLayer: TILE_LAYER, filter: ['==', ['get', 'kind'], 'rail'] })) colorOf.set(f.properties.route, f.properties.color);
-  }, 'railColors');
+  enqueueSettle(readRailColours, 'railColors');
 });
 const rails = (list) => list.map((route) => ({ mode: 'rail', route, color: colorOf.get(route) ?? '#888888' }));
 const buses = (text) => routeList(text).map((route) => ({ mode: 'bus', route }));
@@ -2125,7 +2196,9 @@ function remember(e) {
   // sits on the blue dot must not write that centre. Pan away and the chosen
   // view is written normally again.
   if (own && Math.abs(centreNow[0] - own[0]) < 1e-4 && Math.abs(centreNow[1] - own[1]) < 1e-4) return;
-  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked, mode, time: chosenTime });
+  // A station card that is open is part of what the address shares (#1162), with any route
+  // picked on it: the link reopens the same card instead of only its view.
+  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked, station: shown?.station ?? null, mode, time: chosenTime });
   if (hash === location.hash || (!location.hash && hash === opening)) return;
   history.replaceState(history.state, '', hash);
 }
@@ -2147,7 +2220,8 @@ addEventListener('hashchange', (event) => {
   openingZoom = false;
   selectedAt = null;
   map.jumpTo({ zoom: clampZoom(v.zoom), ...(v.center ? { center: v.center } : {}) });
-  applyAddressPick(v.pick);
+  if (v.station) applyAddressStation(v.station, v.pick);
+  else applyAddressPick(v.pick);
   if (v.time && v.time !== chosenTime) setChosenTime(v.time);
   if (v.mode !== mode) setMode(v.mode, { ask: false });
 });
@@ -2302,14 +2376,41 @@ function applyAddressPick(p) {
     if (asking !== addresses || picked || !card.hidden) return;
     const names = renamedRoutes(d.routes, drawnRoutes, p);
     if (names.length === 1) return open({ mode: p.mode, route: names[0] });
-    if (!names.length) return;
     if (!pickCode) { loadPick().then(() => { if (asking === addresses) applyAddressPick(p); }); return; }
+    // A route the sheets do not draw and the directory knows no new name for: say
+    // so on a card, naming it, instead of leaving a blank map (#1118).
+    if (!names.length) { tell(pickCode.unknownCard(p)); return; }
     const what = pickCode.familyCard(p.route, names);
     selectedAt = null;
     tell({ ...what, routes: buses(what.bus) });
   });
 }
-if (asked?.pick) map.once('load', () => applyAddressPick(asked.pick));
+// A station the address names opens its card, as a tap on it would (#1162), and the camera
+// stays where the address put it. A route the address also names is picked on that card,
+// not opened as a card of its own. An id this build doesn't know says so, like an unknown route.
+function applyAddressStation(id, pick = null) {
+  const asking = ++addresses;
+  readDirectory().then((d) => {
+    if (asking !== addresses) return;
+    const station = (d.stations ?? []).find((s) => String(s.id) === String(id)) ?? null;
+    if (!station) {
+      close();
+      setPick(null);
+      if (!pickCode) { loadPick().then(() => { if (asking === addresses) applyAddressStation(id, pick); }); return; }
+      tell(pickCode.unknownStationCard(id));
+      return;
+    }
+    close();
+    const onRoute = pick && drawsRoute(drawnRoutes, pick) ? pick : null;
+    if (onRoute) setPick(onRoute);
+    // The card's letter chips take their colours from the drawing, read now rather than
+    // waiting for the idle pass that fills them after the opening view.
+    try { readRailColours(); } catch { /* the idle pass fills them */ }
+    placeCard({ station, departureRoute: onRoute?.route ?? null });
+  });
+}
+if (asked?.station) map.once('load', () => applyAddressStation(asked.station, asked.pick));
+else if (asked?.pick) map.once('load', () => applyAddressPick(asked.pick));
 
 // --- Search (js/search/) -----------------------------------------------------------
 // Search reads RTD's data and knows nothing of the sheets. This is the part that does: it moves

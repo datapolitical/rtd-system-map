@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { readPack } from './lib/basemap.mjs';
-import { ALL_PLACE_CLASSES, checkPlan, drawingsNeeded, intermediateFrames, placeBaseNames, placeId, placeSize, planOf, readPlaces, roomOfPlan, roomOfSheet } from './lib/basenames.mjs';
+import { ALL_PLACE_CLASSES, checkPlan, drawingsNeeded, intermediateFrames, markSharedStations, placeBaseNames, placeId, placeSize, planOf, readPlaces, roomOfPlan, roomOfSheet } from './lib/basenames.mjs';
 import { SHEETS } from './lib/sheets.mjs';
 import { DRAWINGS, placeClassesAt } from '../public/js/sheets/style.js';
 
@@ -61,8 +61,17 @@ const letteringPlan = existsSync(planPath) ? JSON.parse(readFileSync(planPath, '
 const sheetsDoc = existsSync(path.join(DATA, 'sheets.json')) ? JSON.parse(readFileSync(path.join(DATA, 'sheets.json'), 'utf8')) : null;
 const districtFrame = sheetsDoc?.frame ?? null;
 const frames = [];
+// Where each station's name is drawn, by uppercased name: a place whose own
+// station stands at it gives its name to the station (#1147).
+const stationPoints = new Map();
 for (const sheet of sheets) {
   const drawn = JSON.parse(readFileSync(path.join(DATA, `sheet-${sheet.id}.geojson`), 'utf8'));
+  for (const f of drawn.features) {
+    const p = f.properties ?? {};
+    if (p.kind !== 'station' || p.shape !== 'name' || p.alt || p.edge || f.geometry?.type !== 'Point') continue;
+    const key = String(p.name).toUpperCase();
+    stationPoints.set(key, [...(stationPoints.get(key) ?? []), f.geometry.coordinates]);
+  }
   const room = roomOfSheet(drawn, sheet);
   if (letteringPlan) roomOfPlan(letteringPlan, sheet.zoom, room);
   frames.push({ zoom: sheet.zoom, size: placeSize(sheet), classes: placeClassesAt(sheet.id, true), room, ...(sheet.whole && districtFrame ? { frame: districtFrame } : {}) });
@@ -76,7 +85,8 @@ if (letteringPlan) {
 }
 
 const withIds = names.map((r) => ({ ...r, id: placeId(r) }));
-const placed = placeBaseNames(withIds, frames);
+const marked = markSharedStations(withIds, stationPoints);
+const placed = placeBaseNames(marked, frames);
 
 const plan = planOf({
   ...placed,
@@ -107,6 +117,8 @@ const byClass = (list) => list.reduce((m, n) => ((m[n.cls] = (m[n.cls] ?? 0) + 1
 const countsOf = (list) => Object.entries(byClass(list)).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${v} ${k}`).join(', ');
 const inventory = Object.entries(counts).sort(([a], [b]) => a - b).map(([z, c]) => `${z}: ${c.names} (${Object.entries(c.classes).sort().map(([k, v]) => `${v} ${k}`).join(', ')})`).join('; ');
 console.log(`basenames: ground holds ${inventory}`);
+const shared = placed.names.filter((n) => n.sharedStation).map((n) => n.name).sort();
+console.log(`basenames: ${shared.length} place name(s) share a station's name at the place${shared.length ? `: ${shared.join(', ')}` : ''}`);
 console.log(`basenames: ${placed.names.length} names placed (${countsOf(placed.names)}), ${placed.names.filter((n) => n.moved).length} moved, ${placed.dropped.length} with no room`);
 // The placement table: per class, what the plan kept and what it could not fit.
 // A class is checked only on the drawings that letter it (style.js

@@ -3,7 +3,8 @@
 // replays its recorded feed), so both cases are exact and repeatable:
 //
 //   never  the feed never connects: after the wait Go says it is unavailable
-//   cut    one real snapshot, then the feed drops: Go ages it and fades its markers
+//   cut    one real snapshot, then the feed drops: Go stops counting it (says it
+//          is not loading, or ages it) and fades its markers
 //
 // Real RTD positions and alerts come from qa/screen/fixtures/live-feed.json (a
 // recording of the Live relay, not invented or moved); only their timestamps are
@@ -181,15 +182,17 @@ async function cut(browser, theme) {
   await shot(page, fileEmpty);
   await page.evaluate(() => { const m = window.sheetsMap; for (const id of ['live-go-pill', 'live-go-tip']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', 'visible'); });
   // The feed drops: no more messages, and the page's clock moves past the stale boundary.
+  // #1142: a dropped connection is known at once, so Go may say it is not loading (with
+  // the last positions shown) instead of giving their age; both are honest, neither counts.
   dropped = true; first?.close();
   await page.evaluate(() => { window.__skewMs = 5 * 60 * 1000; });
-  await waitLine(page, /last updated \d+ min ago/, 20_000);
+  await waitLine(page, /last updated \d+ min ago|aren’t loading\. Showing the last positions/, 20_000);
   const after = await read(page);
   const fileAfter = path.join(dir, 'cut-after.png');
   await shot(page, fileAfter);
   const fail = [];
   if (/heading this way/.test(after.line)) fail.push(`the line still counts: ${after.line}`);
-  if (!/last updated \d+ min ago/.test(after.line)) fail.push(`the line gives no age: ${after.line}`);
+  if (!/last updated \d+ min ago|aren’t loading\. Showing the last positions/.test(after.line)) fail.push(`the line is not honest about the last positions: ${after.line}`);
   if (after.visuallyHidden) fail.push('the age line is hidden from sight (sr)');
   if (!(before.transit > 0 && after.transit > 0)) fail.push(`no transit drawn on the map (${before.transit} -> ${after.transit})`);
   if (before.go.length !== after.go.length) fail.push(`markers changed: ${before.go.length} -> ${after.go.length}`);

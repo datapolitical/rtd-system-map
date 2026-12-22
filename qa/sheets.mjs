@@ -30,14 +30,68 @@ try {
       await page.waitForFunction(() => !window.sheetsMap.isMoving() && window.sheetsMap.isStyleLoaded() && window.sheetsMap.areTilesLoaded(), null, { timeout: 60000 });
     };
     await visit();
-    await check('#145 every rail line in the opening view is lettered', async () => {
-      const { rails, letters } = await page.evaluate(() => {
-        const m = window.sheetsMap;
-        return { rails: [...new Set(m.queryRenderedFeatures({ layers: ['rail-1'] }).map((f) => f.properties.route))],
-          letters: [...new Set(m.queryRenderedFeatures({ layers: ['letter-1'] }).map((f) => f.properties.route))] };
+    // #951 (docs/decisions/2026-12-21-951-letter-repeats.md) accepts a line with no
+    // letter in a phone view where a letter cannot be placed without breaking its
+    // rules: a pair of one line's letters must not fit the 380 x 422 exclusion box
+    // (SIZES.letterApart), and no view may hold three (390 x 844, SIZES.letterView).
+    // So a visible line must be lettered unless every point of its visible rail is
+    // blocked by those rules; an unlettered line that could take a letter still fails.
+    await check('#145 every rail line in the opening view is lettered, or cannot be', async () => {
+      const { rails, letters, forced } = await page.evaluate(async () => {
+        const m = window.sheetsMap, c = m.getContainer();
+        // The rule's pixels are the opening drawing's own (style.js, SIZES in scripts/lib/sheets.mjs);
+        // the page may draw it larger, so scale the boxes from the drawing's zoom (sheet 1 is z10).
+        const scale = 2 ** (m.getZoom() - 10);
+        const VIEW = { w: 390 * scale, h: 844 * scale }, APART = { w: 380 * scale, h: 422 * scale };
+        const plan = await (await fetch('/data/lettering-plan.json')).json();
+        const rails = [...new Set(m.queryRenderedFeatures({ layers: ['rail-1'] }).map((f) => f.properties.route))];
+        const letters = [...new Set(m.queryRenderedFeatures({ layers: ['letter-1'] }).map((f) => f.properties.route))];
+        // Every line letter the plan puts on the opening drawing (sheet 1). Letters
+        // outside the view are not queryable, and they are what a view edge misses.
+        const planned = {};
+        for (const l of plan.labels) {
+          if (l.kind !== 'line-letter') continue;
+          for (const s of l.stops ?? []) if (s.sheet === 1 && s.at) (planned[l.text] ??= []).push(m.project(s.at));
+        }
+        const railPoints = (route) => {
+          const pts = [];
+          for (const f of m.queryRenderedFeatures({ layers: ['rail-1'] })) {
+            if (f.properties.route !== route) continue;
+            const g = f.geometry;
+            for (const part of g.type === 'LineString' ? [g.coordinates] : g.coordinates) {
+              const p = part.map((xy) => m.project(xy));
+              for (let i = 1; i < p.length; i++) {
+                const [a, b] = [p[i - 1], p[i]], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 10));
+                for (let k = 0; k <= n; k++) {
+                  const q = { x: a.x + (b.x - a.x) * k / n, y: a.y + (b.y - a.y) * k / n };
+                  if (q.x >= 0 && q.y >= 0 && q.x <= c.clientWidth && q.y <= c.clientHeight) pts.push(q);
+                }
+              }
+            }
+          }
+          return pts;
+        };
+        const blocked = (p, list) => {
+          if (list.some((q) => Math.abs(p.x - q.x) <= APART.w && Math.abs(p.y - q.y) <= APART.h)) return true;
+          for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+            const xs = [p.x, list[i].x, list[j].x], ys = [p.y, list[i].y, list[j].y];
+            if (Math.max(...xs) - Math.min(...xs) <= VIEW.w && Math.max(...ys) - Math.min(...ys) <= VIEW.h) return true;
+          }
+          return false;
+        };
+        const forced = {};
+        for (const route of rails) {
+          if (letters.includes(route)) continue;
+          const list = planned[route] ?? [], pts = railPoints(route);
+          forced[route] = { points: pts.length, blocked: pts.filter((p) => blocked(p, list)).length, planned: list.length };
+        }
+        return { rails, letters, forced };
       });
-      assert.deepEqual(rails.filter((r) => !letters.includes(r)), []);
-      return { rails, letters };
+      for (const [route, f] of Object.entries(forced)) {
+        assert.ok(f.points, `${route} has rail in the view to letter`);
+        assert.equal(f.blocked, f.points, `${route} could take a letter at ${f.points - f.blocked} of ${f.points} rail points`);
+      }
+      return { rails, letters, forced };
     });
     await check('#146 zoom buttons keep the hub on screen', async () => {
       for (let i = 0; i < 3; i++) {
@@ -65,10 +119,12 @@ try {
       assert.equal(await page.evaluate(() => window.sheetsPick), null);
       assert.ok(await page.locator('#card').isHidden());
     });
-    await check('#138 an invalid in-place route is dropped', async () => {
+    await check('#138 #1118 an invalid in-place route is dropped from the address and said on a card', async () => {
       await page.evaluate(() => { location.hash = '#14/39.7530/-105.0000/bus/NOPE99'; });
       await page.waitForFunction(() => !window.sheetsPick && !location.hash.includes('NOPE99'));
-      assert.ok(await page.locator('#card').isHidden());
+      await page.waitForFunction(() => !document.querySelector('#card').hidden && /NOPE99/.test(document.querySelector('#card').textContent));
+      assert.match(await page.locator('#card-title').textContent(), /NOPE99/);
+      assert.match(await page.locator('#card').textContent(), /isn’t on this map/);
     });
     await check('#139 route hints describe highlighting without promising a fitted view', async () => {
       await visit('#14/39.7407/-104.9660');
@@ -96,7 +152,13 @@ try {
       await page.waitForFunction(() => document.querySelector('#card.route'));
       await page.waitForTimeout(250);
       assert.doesNotMatch(await page.locator('#say').textContent(), /·/);
-      assert.equal(await page.locator('#credit .sep[aria-hidden="true"]').count(), 2);
+      // Every visual separator is hidden from speech, however many the credit has
+      // grown (the count was 2 when the check was written; the HOP credit and the
+      // Details button each added one). A raw dot anywhere would be the fault.
+      const seps = await page.evaluate(() => [...document.querySelectorAll('.sep')].map((e) => ({ text: e.textContent, hidden: e.getAttribute('aria-hidden') })));
+      assert.ok(seps.length, 'the page has visual separators');
+      assert.deepEqual(seps.filter((s) => s.hidden !== 'true'), []);
+      assert.ok(seps.every((s) => s.text === '·'));
     });
     await check('#142 a tap on a rail letter names the line', async () => {
       await visit('#12/39.7542/-105.0018');

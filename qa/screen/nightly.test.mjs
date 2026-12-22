@@ -1,12 +1,12 @@
 // The nightly run: grouping and keys, the findings list (night to night, on a file store), and the guarantee that no model is reachable.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { groupFindings, groupKey } from './nightly.mjs';
-import { emptyStore, main as listMain, newMarkdown, night, quiet, standingMarkdown, titleOf } from './findings-list.mjs';
+import { groupFindings, groupKey, main as nightlyMain } from './nightly.mjs';
+import { emptyStore, main as listMain, newMarkdown, night, placeOf, quiet, standingMarkdown, titleOf } from './findings-list.mjs';
 import { NIGHTLY } from './nightly-config.mjs';
 import { journeyTrusted, weeklyGroups } from './weekly-groups.mjs';
 
@@ -81,6 +81,61 @@ test('standing list: baselined groups are listed, not reported; one list, no new
   assert.equal(r2.standing.length, 4, 'a group gone once is still open'); assert.equal(r2.goneCount, 1);
   assert.equal(Object.keys(store.groups).length, 4);
   assert.match(standingMarkdown(r2.standing, r2.changes), /4 open groups/);
+});
+
+/** The 12-22 nightly's not-baselined groups (issue #1179): the 7 already-quiet shape-direction groups and #1173's label-covered one. */
+const twelveTwentyTwo = () => {
+  const shape = (target) => finding({ kind: 'shape-direction', rule: 'SHAPE', family: 'shape', target, theme: null });
+  const targets = ['39.78819,-104.94291', '39.85569,-104.98689', '39.87303,-104.97971', '39.93029,-105.13481', '39.93665,-105.12690', '39.98614,-105.23728', '40.01555,-105.31971'];
+  const findings = [...targets.map(shape), finding({ kind: 'label-covered', rule: 'LB-02', target: 'Jefferson CO Govt-Golden#184', drawing: '0' })];
+  const quietIds = ['f9ddbaafb404', 'f0a096915878', '9e4139634c94', '9da7c764ec3f', 'ab0832a98ffe', '6e29025e2c18', 'dab3b78dbddd'];
+  const all = groupFindings(findings);
+  const store = emptyStore();
+  for (const g of all) if (quietIds.includes(g.id)) store.groups[g.id] = { id: g.id, key: g.key, kind: g.kind, state: 'quiet', reason: 'by design', place: placeOf(g), text: '' };
+  return { findings, quietIds, all, store };
+};
+
+test('quiet: the 12-22 pack leaves only #1173 new once the store\'s quiet groups are marked', () => {
+  // The ids are the real ones: the 7 quiet groups are the store's (docs/decisions/2026-12-21-screen-nightly-2478.md).
+  const { findings, quietIds, all, store } = twelveTwentyTwo();
+  assert.deepEqual(all.map((g) => g.id).sort(), [...quietIds, '3c30b3f92381'].sort(), 'the fixture is the real 12-22 groups');
+  const pack = groupFindings(findings, { store });
+  assert.equal(pack.filter((g) => g.quiet).length, 7);
+  assert.deepEqual(pack.filter((g) => !g.baselined && !g.quiet).map((g) => g.id), ['3c30b3f92381'], 'only #1173 is new');
+  const list = night({ input: mk(findings, '22'), store });
+  assert.equal(list.fresh, 1);
+  assert.deepEqual(list.changes.new.map((n) => n.id), ['3c30b3f92381'], 'the findings list agrees');
+});
+
+test('from-pack: a made pack re-summarised with the store counts its quiet groups apart', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'nightly-')), packDir = path.join(dir, 'pack');
+  mkdirSync(packDir, { recursive: true });
+  const { findings, all, store } = twelveTwentyTwo();
+  writeFileSync(path.join(packDir, 'nightly.json'), JSON.stringify({ version: 1, made: '2026-12-22T08:30:00Z', run: { site: 'https://site.example' }, summary: { groups: all.length, baselined: 0, notBaselined: all.length }, groups: all }));
+  const storeFile = path.join(dir, 'findings.json');
+  writeFileSync(storeFile, JSON.stringify(store));
+  const out = path.join(dir, 'out'), log = console.log, lines = [];
+  console.log = (...a) => lines.push(a.join(' '));
+  try {
+    assert.equal(await nightlyMain(['--from-pack', packDir, '--store', storeFile, '--out', out]), 0);
+  } finally { console.log = log; }
+  assert.match(lines[1], /8 groups \(0 in the baseline, 7 quiet\)/);
+  const sum = JSON.parse(readFileSync(path.join(out, 'pack', 'summary.json'), 'utf8'));
+  assert.equal(sum.groups, 8); assert.equal(sum.quiet, 7); assert.equal(sum.notBaselined, 1);
+  const doc = JSON.parse(readFileSync(path.join(out, 'pack', 'nightly.json'), 'utf8'));
+  assert.deepEqual(doc.groups.filter((g) => !g.baselined && !g.quiet).map((g) => g.id), ['3c30b3f92381']);
+  assert.equal(doc.made, '2026-12-22T08:30:00Z', 'the pack keeps when its checks ran');
+  assert.ok(doc.summarised, 'and says when it was re-summarised');
+});
+
+test('quiet: a store entry under another id is honoured by its key or its place', () => {
+  const f = many(1)[0], g = groupFindings([f])[0];
+  const byKey = emptyStore();
+  byKey.groups.deadbeef = { id: 'deadbeef', key: g.key, kind: g.kind, state: 'quiet', reason: 'by key' };
+  assert.equal(groupFindings([f], { store: byKey })[0].quiet, true);
+  const byPlace = emptyStore();
+  byPlace.groups.beefdead = { id: 'beefdead', key: 'other|key|x', kind: g.kind, state: 'quiet', reason: 'by place', place: placeOf(g) };
+  assert.equal(groupFindings([f], { store: byPlace })[0].quiet, true);
 });
 
 test('still there: no change while the numbers hold; one when the count moves by the margin', () => {

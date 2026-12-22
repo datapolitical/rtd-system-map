@@ -11,6 +11,9 @@ function protocol(early, fetch) {
   const registration = main.match(/maplibregl\.addProtocol\('early', [\s\S]*?\n\}\);/)[0];
   vm.runInNewContext(declarations + registration, {
     URL, Uint8Array, ArrayBuffer, Error, fetch, window: { early },
+    // The page's retry wrapper and its options (net-retry.js): this test is
+    // about the protocol's sharing, so a failure is passed straight through.
+    retrying: (run) => run(), netRead: {},
     maplibregl: { addProtocol: (_, handler) => { request = handler; } },
   });
   return (path, signal = new AbortController().signal) => request({ url: `early://https://map.test${path}` }, { signal });

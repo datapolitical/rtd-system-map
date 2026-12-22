@@ -96,6 +96,21 @@ export function placeOfEntry(e) {
 }
 
 /**
+ * The quiet entry that covers a group in the store, the way one night matches it: the same id, else the same
+ * key (when no entry has the id), else the same place and control. Null when no quiet entry does. The nightly
+ * pack uses it to mark a group quiet before the findings list applies the store.
+ */
+export function quietEntry(store, g) {
+  const direct = store?.groups?.[g.id];
+  if (direct?.state === 'quiet') return direct;
+  if (direct?.state === 'open') return null;
+  const entries = Object.values(store?.groups ?? {});
+  if (!direct && g.key) { const same = entries.find((e) => e.state === 'quiet' && e.key === g.key); if (same) return same; }
+  const place = placeOf(g);
+  return (place && entries.find((e) => e.state === 'quiet' && placeOfEntry(e) === place)) || null;
+}
+
+/**
  * One night. Pure: changes `store` in place and returns what happened. The store holds, per group id: key, kind, family,
  * title, text, state (open, closed, quiet), listed ('new' the night it was reported, then 'standing' when it went on the
  * standing list at once), count, rank, gone, firstSeen, lastSeen, reason.

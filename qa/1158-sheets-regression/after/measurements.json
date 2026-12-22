@@ -1,0 +1,210 @@
+{
+  "light": {
+    "zoom": 10.25,
+    "rails": [
+      "N",
+      "W",
+      "G",
+      "T",
+      "R",
+      "E",
+      "C",
+      "B",
+      "A"
+    ],
+    "letters": [
+      "E",
+      "C",
+      "T",
+      "A",
+      "B",
+      "N",
+      "G"
+    ],
+    "lines": {
+      "N": {
+        "lettered": true,
+        "railPoints": 984,
+        "blockedByRule": 984,
+        "freeIfLettersLost": 984
+      },
+      "W": {
+        "lettered": false,
+        "railPoints": 332,
+        "blockedByRule": 332,
+        "freeIfLettersLost": 332
+      },
+      "G": {
+        "lettered": true,
+        "railPoints": 624,
+        "blockedByRule": 624,
+        "freeIfLettersLost": 624
+      },
+      "T": {
+        "lettered": true,
+        "railPoints": 485,
+        "blockedByRule": 485,
+        "freeIfLettersLost": 485
+      },
+      "R": {
+        "lettered": false,
+        "railPoints": 188,
+        "blockedByRule": 188,
+        "freeIfLettersLost": 188
+      },
+      "E": {
+        "lettered": true,
+        "railPoints": 609,
+        "blockedByRule": 609,
+        "freeIfLettersLost": 609
+      },
+      "C": {
+        "lettered": true,
+        "railPoints": 952,
+        "blockedByRule": 952,
+        "freeIfLettersLost": 952
+      },
+      "B": {
+        "lettered": true,
+        "railPoints": 248,
+        "blockedByRule": 248,
+        "freeIfLettersLost": 248
+      },
+      "A": {
+        "lettered": true,
+        "railPoints": 239,
+        "blockedByRule": 239,
+        "freeIfLettersLost": 239
+      }
+    },
+    "credit": {
+      "say": "W Line shown, the rest faded. W Line. Rail. W Line",
+      "seps": [
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        }
+      ]
+    }
+  },
+  "dark": {
+    "zoom": 10.25,
+    "rails": [
+      "N",
+      "W",
+      "G",
+      "T",
+      "R",
+      "E",
+      "C",
+      "B",
+      "A"
+    ],
+    "letters": [
+      "E",
+      "C",
+      "T",
+      "A",
+      "B",
+      "N",
+      "G"
+    ],
+    "lines": {
+      "N": {
+        "lettered": true,
+        "railPoints": 984,
+        "blockedByRule": 984,
+        "freeIfLettersLost": 984
+      },
+      "W": {
+        "lettered": false,
+        "railPoints": 332,
+        "blockedByRule": 332,
+        "freeIfLettersLost": 332
+      },
+      "G": {
+        "lettered": true,
+        "railPoints": 624,
+        "blockedByRule": 624,
+        "freeIfLettersLost": 624
+      },
+      "T": {
+        "lettered": true,
+        "railPoints": 485,
+        "blockedByRule": 485,
+        "freeIfLettersLost": 485
+      },
+      "R": {
+        "lettered": false,
+        "railPoints": 188,
+        "blockedByRule": 188,
+        "freeIfLettersLost": 188
+      },
+      "E": {
+        "lettered": true,
+        "railPoints": 609,
+        "blockedByRule": 609,
+        "freeIfLettersLost": 609
+      },
+      "C": {
+        "lettered": true,
+        "railPoints": 952,
+        "blockedByRule": 952,
+        "freeIfLettersLost": 952
+      },
+      "B": {
+        "lettered": true,
+        "railPoints": 248,
+        "blockedByRule": 248,
+        "freeIfLettersLost": 248
+      },
+      "A": {
+        "lettered": true,
+        "railPoints": 239,
+        "blockedByRule": 239,
+        "freeIfLettersLost": 239
+      }
+    },
+    "credit": {
+      "say": "W Line shown, the rest faded. W Line. Rail. W Line",
+      "seps": [
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        },
+        {
+          "text": "·",
+          "hidden": "true"
+        }
+      ]
+    }
+  }
+}

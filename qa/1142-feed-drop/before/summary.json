@@ -1,0 +1,102 @@
+{
+ "version": 1,
+ "made": "2026-12-22T05:37:51.405Z",
+ "url": "http://127.0.0.1:8788",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "dpr": 2,
+ "results": [
+  {
+   "view": "light/drop",
+   "pass": false,
+   "fail": [
+    "the line still counts after the drop: From here (map centre) · nothing heading this way · 3 alerts nearby",
+    "the line is not Live's honest words: From here (map centre) · nothing heading this way · 3 alerts nearby",
+    "the honest line is hidden from sight (sr)",
+    "the feed does not report its trouble to Go",
+    "marker 20261214_A_A_1 is not marked not current",
+    "marker 3624 is not marked not current",
+    "marker 6073 is not marked not current",
+    "marker 6097 is not marked not current",
+    "marker 6307 is not marked not current",
+    "marker 6329 is not marked not current",
+    "marker 6547 is not marked not current",
+    "marker 3602 is not marked not current",
+    "marker 20261214_A_A_1 is not faded to Live's stale strength (median 1)"
+   ],
+   "before": "From here (map centre) · nothing heading this way · 3 alerts nearby",
+   "after": "From here (map centre) · nothing heading this way · 3 alerts nearby",
+   "markers": 8,
+   "transit": 440,
+   "fade": {
+    "id": "20261214_A_A_1",
+    "at": [
+     194,
+     457
+    ],
+    "px": 1437,
+    "median": 1,
+    "p10": 1,
+    "p90": 1
+   },
+   "ageAtDrop": 46,
+   "lineInk": {
+    "share": 0.07249466950959488,
+    "sum": 534179,
+    "px": 3672,
+    "ground": [
+     245,
+     243,
+     239
+    ]
+   }
+  },
+  {
+   "view": "dark/drop",
+   "pass": false,
+   "fail": [
+    "the line still counts after the drop: From here (map centre) · nothing heading this way · 3 alerts nearby",
+    "the line is not Live's honest words: From here (map centre) · nothing heading this way · 3 alerts nearby",
+    "the honest line is hidden from sight (sr)",
+    "the feed does not report its trouble to Go",
+    "marker 20261214_A_A_1 is not marked not current",
+    "marker 3624 is not marked not current",
+    "marker 6073 is not marked not current",
+    "marker 6097 is not marked not current",
+    "marker 6307 is not marked not current",
+    "marker 6329 is not marked not current",
+    "marker 6547 is not marked not current",
+    "marker 3602 is not marked not current",
+    "marker 20261214_A_A_1 is not faded to Live's stale strength (median 1)"
+   ],
+   "before": "From here (map centre) · nothing heading this way · 3 alerts nearby",
+   "after": "From here (map centre) · nothing heading this way · 3 alerts nearby",
+   "markers": 8,
+   "transit": 418,
+   "fade": {
+    "id": "20261214_A_A_1",
+    "at": [
+     194,
+     457
+    ],
+    "px": 1463,
+    "median": 1,
+    "p10": 1,
+    "p90": 1
+   },
+   "ageAtDrop": 73,
+   "lineInk": {
+    "share": 0.0662165363657901,
+    "sum": 386913,
+    "px": 3354,
+    "ground": [
+     14,
+     20,
+     29
+    ]
+   }
+  }
+ ]
+}

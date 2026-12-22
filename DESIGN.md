@@ -1339,7 +1339,7 @@ that does not know them ignores.
 | 17 | tripSource | null = the trip (or absence of one) is as RTD's vehicle feed gave it; `"vehicle-position"` or `"trip-update"` = the row had no trip and the named feed says which running trip this fleet number has. The row's route and trip (columns 1, 2) are then that trip's, and it is **known, not inferred**: no "?" |
 | 18 | atGarage | true when the bus is at a facility (below) |
 | 19 | garageName | `"Platte"` for the Platte yard (the page draws one count), else null |
-| 20 | freeRideTarget | `"union"` or `"civic"` for a FREE vehicle, else null |
+| 20 | freeRideTarget | `"union"` or `"civic"`: the end a FreeRide is heading for. For a FREE vehicle RTD gave the route for, and for a bus with no route that is *guessed* to be a FreeRide (column 14 is `FREE`) once the relay is fairly sure; else null |
 | 21 | delaySec | seconds late (negative: early) for the bus's own trip, else null |
 | 22 | positionUncertain | true when the position carries no real fix time (the row is dated to the snapshot) |
 
@@ -1373,6 +1373,29 @@ stays on the map; there is no density rule.
 from the bus's last six positions (kept in the object, five minutes after it
 leaves): the end it moved at least 25 m closer to, by at least 10 m more than the
 other. Kept while the bus sits.
+
+A bus RTD sends with no route can be guessed to be a FreeRide (columns 14-16), but
+the guessed trip's headsign alone is not trusted: a bus that has finished that trip
+and sits at a terminal can only leave toward the other end. For such a row column 20
+is filled only when the relay is fairly sure, in this order, and is null when none holds:
+
+1. *Recent real movement.* The rule above, measured against the guessed trip's own
+   two terminals (the first and last points of its shape in the schedule index, so
+   no stop is named in code), over the positions since the bus last paused for a
+   minute, and only while its position is still changing (changed within the last
+   minute). Movement beats the guess.
+2. *At a terminal* (within 90 m of a terminal point: RTD's terminal stops lie up to
+   52 m from it, and the nearest ordinary stop on the street is 125 m from the Civic
+   end). The other end, once the guessed trip should be over by the schedule, or has
+   not begun, or the bus has sat there (within 15 m for a minute); while the trip is
+   under way and the bus is still arriving at that trip's end, the end it is
+   arriving at.
+3. *Mid-street, no movement yet.* The guessed trip's headsign, only if the schedule
+   index says that trip is under way now.
+
+Rows with RTD's own `FREE` route are worked out exactly as before. The answer costs
+about ten microseconds a cycle and no new request (the schedule index and the
+guesses are already in the object).
 
 **Delay (21).** RTD's TripUpdate gives predicted times and no delay figures
 (0 of 421 trips on 2026-12-21), so the delay is the prediction at the first call
@@ -3047,8 +3070,9 @@ How it is built:
   whole-zoom redraw allows) a bus station that is not a rail
   station's (Civic Center, Downtown Boulder) is named beside its hall, as a
   station is, on whichever side has room once the route numbers are
-  placed (#578; below 13 the hall stays unnamed). A place the ground map names the same as a station
-  is not lettered twice. Places are named by rank: cities and towns on
+  placed (#578; below 13 the hall stays unnamed). A place that shares a station's name is not
+  lettered twice where that station stands at it (within 2 km); a station of the same name
+  elsewhere is another place, and the town keeps its name (#1147). Places are named by rank: cities and towns on
   sheets 1 and 2, a city's neighbourhoods on 3 and 4 (its own statistical
   neighbourhoods before smaller ones), the most important first. A place's
   name gives way to rail, line letters and station names, but not to bus
@@ -3624,9 +3648,13 @@ Live is off. Where the map opens is the first of these that applies:
    Denver and west Aurora, about Wadsworth to Peoria, at about zoom 10: close
    enough to tell stations apart and read their names. It is framed between
    the search bar and key above and the buttons below.
-4. **Wider screens open on the whole network** drawn at full strength (rail
-   and buses every 30 minutes or better), beside the open key, at about zoom
-   9.4, where stations and signs already read.
+4. **Wider screens open on the opening view, fitted to the screen.** The
+   same opening drawing a phone gets, zoomed out only as far as a short
+   screen needs so the network's southern end clears the bottom controls
+   (never further out than the whole network). The Key stays one tap away
+   on its button rather than opening with the map. A phone keeps the
+   opening sheet's zoom unchanged. Why not the whole network at about 9.4:
+   [docs/decisions/2026-12-22-1110-opening-widths.md](docs/decisions/2026-12-22-1110-opening-widths.md).
 
 **Whole network** is one tap from any of these. On a phone it frames the
 full-strength network with 36 px of room each side for the names of the
@@ -3812,13 +3840,18 @@ on today's sheets it is the address below, so any view can be
 shared or bookmarked.
 
 The address is the share link (#14). It holds the current fractional zoom,
-centre and picked route, such as `#14.35/39.72264/-104.99487/bus/ART`.
-The page rewrites it in place when movement ends or a route is picked.
-What the rider opens over the map (a card, the search results, the Key, Go or
-Live) is one history entry, so Back closes it and keeps the view; with nothing
-open, Back leaves the page as before (#1139).
-Opening it restores the same view and optional route card. Closing the card
-clears the pick. A plain visit keeps its plain address until the view changes.
+centre, open station and picked route, such as
+`#14.35/39.72264/-104.99487/bus/ART` or
+`#16/39.75360/-105.00067/station/89`. The station is named by RTD's id,
+not its name, which can change; a route picked on an open station card
+follows it (`…/station/89/bus/15`). The page rewrites it in place when
+movement ends, a card opens or closes, or a route is picked. What the rider
+opens over the map (a card, the search results, the Key, Go or Live) is one
+history entry, so Back closes it and keeps the view; with nothing open, Back
+leaves the page as before (#1139). Opening it restores the same view and the
+optional station or route card, without moving the view. Closing the card
+clears it. A plain visit keeps its plain address until the view changes. An
+id the build does not know says so on a card, naming it.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider

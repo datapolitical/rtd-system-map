@@ -44,7 +44,7 @@ export function capsuleImage(text, { fill, ink, theme, size, ring = null }, rati
   // Principles 2 and 5: hug the route without reducing its type; keep equal room on both sides.
   const tw = probe.measureText(text).width, h = Math.round(size * 1.6), w = Math.max(h, Math.ceil(tw + h * 0.56)), m = 5;
   const canvas = document.createElement('canvas'); canvas.width = Math.round((w + 2 * m) * ratio); canvas.height = Math.round((h + 2 * m) * ratio);
-  const ctx = canvas.getContext('2d'); ctx.scale(ratio, ratio);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.scale(ratio, ratio);
   const r = h / 2, y = m + r;
   ctx.beginPath(); ctx.arc(m + r, y, r, Math.PI / 2, -Math.PI / 2); ctx.arc(m + w - r, y, r, -Math.PI / 2, Math.PI / 2); ctx.closePath(); // two arcs (roundRect is missing from older Safari)
   ctx.shadowColor = SHADOW; ctx.shadowOffsetY = 1.5 * ratio; ctx.shadowBlur = 2.5 * ratio; // shadow units are image px
@@ -59,7 +59,7 @@ export function capsuleImage(text, { fill, ink, theme, size, ring = null }, rati
  * Principles 2 and 5: a softer dark rim balances the field without fading the fill; one joined silhouette avoids detached white grit. */
 export function dotImage(fill, r = 4.5, { theme = 'light', heading = false } = {}) {
   const box = 20, canvas = document.createElement('canvas'); canvas.width = canvas.height = box * 2;
-  const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.scale(2, 2);
   const c = box / 2;
   ctx.beginPath();
   if (heading) {
@@ -78,7 +78,7 @@ export function dotImage(fill, r = 4.5, { theme = 'light', heading = false } = {
  * on the side the vehicle is heading, and rotates it with the vehicle's bearing. */
 export function tipImage() {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 40;
-  const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.scale(2, 2);
   ctx.beginPath(); ctx.moveTo(10, 5.5); ctx.lineTo(4.5, 14); ctx.lineTo(15.5, 14); ctx.closePath();
   ctx.lineJoin = 'round'; ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(12,18,26,0.9)'; ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.fill();
   return ctx.getImageData(0, 0, 40, 40);
