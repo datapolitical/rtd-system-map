@@ -212,7 +212,10 @@ test('the first-frame bundle is fresh, keeps deferred imports dynamic, and leave
     import('../scripts/bundle-first.mjs'),
     fs.promises.readFile(path.join(PUBLIC, 'js/sheets/first.js'), 'utf8'),
   ]);
-  assert.equal(committed, await bundleFirst(), 'first.js is the current bundle of the sources (run node scripts/bundle-first.mjs)');
+  const built = await bundleFirst();
+  let at = 0;
+  while (at < Math.min(committed.length, built.length) && committed[at] === built[at]) at++;
+  assert.equal(committed, built, `first.js is the current bundle of the sources (run node scripts/bundle-first.mjs) [committed ${committed.length} chars, built ${built.length} chars, first difference at ${at}: committed ${JSON.stringify(committed.slice(at, at + 40))} built ${JSON.stringify(built.slice(at, at + 40))}]`);
   assert.ok(committed.length < 200000, 'the bundle is minified (the unbundled graph is ~230 KB raw)');
   assert.match(committed, /vendor\/maplibre-gl\.mjs/, 'maplibre stays an external import (its worker URL derives from its own location)');
   for (const frag of ['"./pick.js"', '"./say.js"', '"../locate.js"', '"./key.js"', '"./key-slot.js"', '"./faults.js"']) {
