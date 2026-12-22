@@ -1,0 +1,36 @@
+interaction check, CPU x4, 583 recorded vehicles, theme: dark
+  network z11   frame gap p95 116.6 ms, worst 166.6 ms; long tasks 34 (ours 0, longest 103 ms)
+  network z14.5 frame gap p95 83.4 ms, worst 183.3 ms; long tasks 60 (ours 1, longest 119 ms)
+    dump network z14.5 zoomOut +2168 ms: task 51 ms; first overlapping frame 50 ms ours, largest 50 ms (/js/sheets/first.js Xu)
+  network z16   frame gap p95 100 ms, worst 183.4 ms; long tasks 278 (ours 0, longest 107 ms)
+  live    z11   frame gap p95 216.7 ms, worst 400 ms; long tasks 56 (ours 0, longest 404 ms); off-screen missing 0/266; moved in pan 583/583
+  live    z14.5 frame gap p95 166.6 ms, worst 216.5 ms; long tasks 105 (ours 3, longest 169 ms); off-screen missing 0/48; moved in pan 583/583
+    dump live z14.5 pan1 +512 ms: task 123 ms; first overlapping frame 25 ms ours, largest 25 ms (/js/sheets/first.js i)
+    dump live z14.5 pan1 +6960 ms: task 56 ms; first overlapping frame 55 ms ours, largest 55 ms (/js/sheets/first.js Xu)
+    dump live z14.5 pan2 +2786 ms: task 99 ms; first overlapping frame 83 ms ours, largest 83 ms (/js/live-feed.js EventTargetImpl.onmessage)
+  live    z16   frame gap p95 116.7 ms, worst 233.3 ms; long tasks 337 (ours 1, longest 132 ms); off-screen missing 0/24; moved in pan 583/583
+    dump live z16 pan2 +237 ms: task 132 ms; first overlapping frame 29 ms ours, largest 29 ms (/js/sheets/first.js Xu)
+  go      z11   frame gap p95 133.4 ms, worst 216.7 ms; long tasks 46 (ours 0, longest 143 ms); off-screen missing 0/272; moved in pan 583/583
+  go      z14.5 frame gap p95 116.7 ms, worst 183.4 ms; long tasks 61 (ours 3, longest 155 ms); off-screen missing 0/46; moved in pan 583/583
+    dump go z14.5 zoomOut +0 ms: task 52 ms; first overlapping frame 26 ms ours, largest 26 ms (/js/sheets/first.js Xu)
+    dump go z14.5 zoomOut +52 ms: task 51 ms; first overlapping frame 26 ms ours, largest 26 ms (/js/sheets/first.js Xu)
+    dump go z14.5 zoomOut +104 ms: task 106 ms; first overlapping frame 26 ms ours, largest 26 ms (/js/sheets/first.js Xu)
+  go      z16   frame gap p95 150 ms, worst 199.9 ms; long tasks 339 (ours 3, longest 161 ms); off-screen missing 0/23; moved in pan 583/583
+    dump go z16 pan1 +6974 ms: task 88 ms; first overlapping frame 40 ms ours, largest 40 ms (/js/live.js TimerHandler:setInterval)
+    dump go z16 pan2 +4162 ms: task 75 ms; first overlapping frame 26 ms ours, largest 26 ms (/js/live-feed.js EventTargetImpl.onmessage; /js/live.js TimerHandler:setInterval)
+    dump go z16 pan2 +8912 ms: task 68 ms; first overlapping frame 67 ms ours, largest 67 ms (/js/sheets/first.js Xu)
+  live refresh (message + timers, 2.5 s after a push): median 19.8 ms, p90 32.2 ms, max 33.6 ms, 3.9 redraws per update
+  go refresh (message + timers, 2.5 s after a push): median 23.6 ms, p90 32.3 ms, max 35.4 ms, 5 redraws per update
+  entering Go, location on: 1 camera move(s)
+  entering Go, location off: 0 camera move(s)
+FAILED (9):
+  - network z14.5: zoomOut: 1 long task(s) from our scripts, longest 51 ms (sheets/first.js Xu)
+  - live z14.5: pan1: 2 long task(s) from our scripts, longest 123 ms (vendor/maplibre-gl.mjs FrameRequestCallback; sheets/first.js Xu)
+  - live z14.5: pan2: 1 long task(s) from our scripts, longest 99 ms (js/live-feed.js EventTargetImpl.onmessage)
+  - live z16: pan2: 1 long task(s) from our scripts, longest 132 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - go z14.5: zoomOut: 3 long task(s) from our scripts, longest 106 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - go z16: pan1: 1 long task(s) from our scripts, longest 88 ms (vendor/maplibre-gl.mjs FrameRequestCallback)
+  - go z16: pan2: 2 long task(s) from our scripts, longest 75 ms (vendor/maplibre-gl.mjs FrameRequestCallback; sheets/first.js Xu)
+  - live refresh: p90 32.2 ms of main-thread time in handlers and timers (budget 16 ms), median 19.8 ms
+  - go refresh: p90 32.3 ms of main-thread time in handlers and timers (budget 16 ms), median 23.6 ms
+result: /Users/myagent/mac-jobs.noindex/2474/wt/qa/.scratch/1063/dark-3.json

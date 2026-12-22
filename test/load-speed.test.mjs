@@ -161,7 +161,7 @@ test('slotSourceEntries binds the key-slot entry builders it calls (#573)', () =
   // appears at a lettered stop.
   const fnAt = main.indexOf('function slotSourceEntries()');
   assert.ok(fnAt >= 0, 'slotSourceEntries exists');
-  const nextAt = main.indexOf('function slotScores()', fnAt);
+  const nextAt = main.indexOf('function slotScores(', fnAt);
   const body = main.slice(fnAt, nextAt > fnAt ? nextAt : undefined);
   for (const name of ['stationEntries', 'placeEntries', 'hallEntries', 'landmarkEntries', 'routeEntries']) {
     const bound = new RegExp(`const \\{[^}]*\\b${name}\\b[^}]*\\} = keySlotCode`).test(body);
