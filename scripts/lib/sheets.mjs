@@ -333,7 +333,7 @@ export const SIZES = {
   // Bus streets closer together than this can't be told apart: they are drawn as one.
   busMerge: { 0: 4, 1: 4, 2: 7, 3: 7, 4: 24 },
   // Along one street, the blocks that carry its label are at least this far apart.
-  busLabelEvery: { 0: 150, 1: 150, 2: 170, 3: 160, 4: 200 },
+  busLabelEvery: { 0: 150, 1: 150, 2: 170, 3: 160, 4: 160 },
   busLabelSize: { 0: 8.5, 1: 8.5, 2: 8.5, 3: 10, 4: 11.5 },
   // Clear air at each end of a labelled block: the figures' halo and a little more, so they stop short of the cross streets.
   busLabelAir: 4,
@@ -6207,7 +6207,13 @@ export function drawSheet(data, sheet, { continuous = false, wider = null, nameS
   const measure = (path, rows, text, need) => {
     const [a, b] = [path[0], path.at(-1)];
     const [x, y] = rows > 1 ? pointAlong(path, length(path) / 2) : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    return { x, y, w: need, h: rows * size * 1.15, angle: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    // The page sets a list off its line (style.js, text-offset): this far, on the side the
+    // street had room. Without it the box is on the line, and two lists on crossing streets
+    // look farther apart here than they do on screen.
+    const lift = (size / 2 + 1.5) + (0.36 - (rows > 1 ? 1.15 / 2 : 0)) * size;
+    const off = (side(path, rows) < 0 ? lift : -lift);
+    return { x: x - Math.sin(angle) * off, y: y + Math.cos(angle) * off, w: need, h: rows * size * 1.15, angle };
   };
   // The wider drawing's anchors for route lists and street names (#331), so a shared copy
   // keeps its place across the band edge. Null on the widest drawing, which has none.
