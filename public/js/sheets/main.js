@@ -1,6 +1,6 @@
 // The production drawings on one continuous camera.
 import * as maplibregl from '/vendor/maplibre-gl.mjs';
-import { wholeFit, roomFrom, latShift } from './fit.js';
+import { wholeFit, roomFrom, latShift, openingZoomFor } from './fit.js';
 import { SHEETS, DRAWINGS, OPENING, OPENING_ZOOM, LOWEST, HIGHEST, drawingAt, TILE_LAYER, sample, NAME_SIZE, NUMBER_SIZE, numberOffset, ROW_HEIGHT, busStreetWidth, RAIL_GAP, sheetStyle, PALETTES, GROUP, GROUP_INK, PLACE_SIZE, PLACE_MAJOR_RANK, AREA_SPACING, AREA_MAX_WIDTH, expressInk, airportInk, shortStreet, EXPRESS_SHIELD, AIRPORT_PLANE, PLANE_PATH, routeEndLayers } from './style.js';
 import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeEndRoom, withoutStationEnds } from './route-ends.js';
 import { clearPoint } from './view.js';
@@ -135,16 +135,31 @@ const asked = view?.center && !onMap(view.center) ? null : view;
 // picks another in the Key; the map never switches to the current time on its own.
 let chosenTime = isMapTime(asked?.time) ? asked.time : 'weekday';
 const clampZoom = (z) => Math.max(LOWEST, Math.min(HIGHEST, z));
-const start = clampZoom(asked?.zoom ?? OPENING_ZOOM);
-const initialDrawing = drawingAt(start);
-let routeLines = asked?.pick?.mode === 'bus';
-let openingZoom = !asked;
+// The width of the search bar's one breakpoint: from here a screen is a tablet or a desktop.
+const WIDE_SCREEN = 768;
 // The opening view sits below the search bar, not under it (#114 19): the bar's height in
 // ground, at the opening zoom, moves the centre north so the N line's end and letter show.
 const topBar = () => (document.querySelector('#finder .bar')?.getBoundingClientRect().bottom ?? 0) + 4;
 const home = hub
   ? [hub[0], hub[1] - 0.035 + latShift(topBar(), hub[1], OPENING_ZOOM)]
   : [(west + east) / 2, (south + north) / 2];
+// The southern end of the drawn network, from the build's own extent (never a place named here).
+const southEnd = meta.bounds.network?.[0]?.[1] ?? meta.bounds.stations?.[0]?.[1];
+// The opening zoom: on a wide screen it is fitted so that southern end clears the bottom
+// controls instead of being cut by the edge. A phone keeps the opening sheet's own zoom,
+// where its southern end runs off the screen on purpose.
+const startZoom = () => {
+  if (asked?.zoom != null || innerWidth < WIDE_SCREEN || southEnd == null) return OPENING_ZOOM;
+  const box = document.getElementById('map')?.getBoundingClientRect();
+  if (!box) return OPENING_ZOOM;
+  const steps = document.querySelector('#steps')?.getBoundingClientRect();
+  const bottom = steps ? Math.max(0, box.bottom - steps.top) : 0;
+  return openingZoomFor({ height: box.height, bottom }, southEnd, home[1], OPENING_ZOOM);
+};
+const start = clampZoom(startZoom());
+const initialDrawing = drawingAt(start);
+let routeLines = asked?.pick?.mode === 'bus';
+let openingZoom = !asked;
 
 // The glyphs and tiles of the opening view, fetched by the page's head (index.html, early) as it
 // loads, are handed to the map here, so the first drawing doesn't wait for requests the map makes
@@ -514,7 +529,13 @@ const frameCentre = wholeFrame && (() => {
 })();
 function wholeRoom() {
   const box = document.getElementById('map').getBoundingClientRect();
-  return roomFrom(box, document.querySelector('#finder .bar')?.getBoundingClientRect(), document.querySelector('#steps')?.getBoundingClientRect());
+  const panel = document.querySelector('#key-panel');
+  return roomFrom(
+    box,
+    document.querySelector('#finder .bar')?.getBoundingClientRect(),
+    document.querySelector('#steps')?.getBoundingClientRect(),
+    panel && !panel.hidden ? panel.getBoundingClientRect() : null,
+  );
 }
 function showDistrict(duration = 380) {
   if (!wholeFrame) return;
@@ -2248,8 +2269,10 @@ function applyAddressPick(p) {
     if (asking !== addresses || picked || !card.hidden) return;
     const names = renamedRoutes(d.routes, drawnRoutes, p);
     if (names.length === 1) return open({ mode: p.mode, route: names[0] });
-    if (!names.length) return;
     if (!pickCode) { loadPick().then(() => { if (asking === addresses) applyAddressPick(p); }); return; }
+    // A route the sheets do not draw and the directory knows no new name for: say
+    // so on a card, naming it, instead of leaving a blank map (#1118).
+    if (!names.length) { tell(pickCode.unknownCard(p)); return; }
     const what = pickCode.familyCard(p.route, names);
     selectedAt = null;
     tell({ ...what, routes: buses(what.bus) });
