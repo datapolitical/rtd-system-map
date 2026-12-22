@@ -78,6 +78,18 @@ try {
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(`${url}/?theme=${theme}`, { waitUntil: 'domcontentloaded' });
       await ready(page);
+      // A capture is only evidence if transit is actually drawn on it: count the
+      // features the transit layers render, and fail rather than save a blank map.
+      const drawn = await page.evaluate(() => {
+        const m = window.sheetsMap;
+        const transit = /^(c\d+|rail-solid|stops|station-mark|route-stops|route-ends|frequency|buses|trains|bus-numbers|express-shield|other-agencies|part-time.*|marked-dash|letter-square)$/;
+        const ids = m.getStyle().layers.map((l) => l.id).filter((id) => transit.test(id) && m.getLayer(id));
+        let count = 0;
+        for (const id of ids) { try { count += m.queryRenderedFeatures({ layers: [id] }).length; } catch {} }
+        return count;
+      });
+      if (!drawn) throw new Error(`no transit features drawn at ${size.id} ${theme}`);
+      console.log(`${size.id} ${theme}: ${drawn} transit features drawn`);
       const states = {};
       const shot = async (state) => {
         await settle(page);
@@ -129,7 +141,7 @@ try {
       const goMode = await page.waitForFunction(() => document.documentElement.classList.contains('go'), null, { timeout: 30_000 }).then(() => true).catch(() => false);
       await page.waitForTimeout(2500);
       await shot('go');
-      const result = { size: size.id, theme, states, errors, liveMode, goMode };
+      const result = { size: size.id, theme, drawn, states, errors, liveMode, goMode };
       results.push(result);
       // One file per page as well, so an interrupted run keeps what it has measured.
       await writeFile(`${out}/measure-${size.id}-${theme}.json`, JSON.stringify(result, null, 2));
