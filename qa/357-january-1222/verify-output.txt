@@ -1,0 +1,19 @@
+live build: 2026-12-22T06:34:18.847Z  dates {"weekday":"2026-12-21","saturday":"2026-12-26","sunday":"2026-12-27"}
+live GTFS: Sep26-37484-25-26-20261211-135420 20260927..20270327
+ok   GTFS zip sha256 f10f761ad8f7… matches the live build's source
+feed periods: 20260927 (5 services, ends 20270102..20270102), 20270103 (5 services, ends 20270327..20270327)
+ok   the feed carries a period starting 20270103
+ok   representativeDates sweep 182 build days 20260927..20270327 stays in the day's period
+  build 2027-01-01: {"weekday":"2026-12-31","saturday":"2027-01-02","sunday":"2026-12-27"} -> period 20260927
+  build 2027-01-02: {"weekday":"2026-12-31","saturday":"2027-01-02","sunday":"2026-12-27"} -> period 20260927
+  build 2027-01-03: {"weekday":"2027-01-04","saturday":"2027-01-09","sunday":"2027-01-03"} -> period 20270103
+  build 2027-01-04: {"weekday":"2027-01-04","saturday":"2027-01-09","sunday":"2027-01-10"} -> period 20270103
+ok   a 2027-01-03 build samples only the January period
+ok   a 2027-01-02 build still samples only the December period
+ok   scheduleDue at 2026-12-22T12:00:00Z: null
+ok   scheduleDue at 2027-01-03T06:59:00Z: null
+ok   scheduleDue at 2027-01-03T07:00:00Z: a service period starting 2027-01-03 is now in effect (map built 2026-12-21)
+ok   route 131's 187 trips all run in the 20270103 period
+note: route 131 on the live map's layers? no (listed unmatched; rebuild again when the layers flip)
+
+ALL CHECKS PASS
