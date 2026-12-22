@@ -1,6 +1,6 @@
 {
  "version": 1,
- "made": "2026-12-21T05:37:01.971Z",
+ "made": "2026-12-22T05:39:57.720Z",
  "url": "http://127.0.0.1:8788",
  "viewport": {
   "width": 390,
@@ -14,9 +14,9 @@
    "fail": [],
    "line": "From here (map centre) · Live positions aren’t loading right now",
    "ink": {
-    "share": 0.0911077806918946,
-    "sum": 1436826,
-    "px": 5836,
+    "share": 0.09785187960534532,
+    "sum": 1644625,
+    "px": 6268,
     "ground": [
      255,
      255,
@@ -24,29 +24,29 @@
     ]
    },
    "markers": 0,
-   "transit": 441
+   "transit": 432
   },
   {
    "view": "light/cut",
    "pass": true,
    "fail": [],
    "before": "From here (map centre) · nothing heading this way · 3 alerts nearby",
-   "after": "From here (map centre) · Live positions last updated 5 min ago",
+   "after": "From here (map centre) · Live positions aren’t loading. Showing the last positions",
    "markers": 8,
-   "transit": 438,
+   "transit": 440,
    "fade": {
     "id": "20261214_A_A_1",
     "at": [
      194,
      457
     ],
-    "px": 1329,
+    "px": 1437,
     "median": 0.45,
     "p10": 0.45,
     "p90": 0.46
    },
-   "feedAt": 1797831385,
-   "now": 1797831703.042
+   "feedAt": 1797917950,
+   "now": 1797918269.618
   },
   {
    "view": "dark/never",
@@ -54,9 +54,9 @@
    "fail": [],
    "line": "From here (map centre) · Live positions aren’t loading right now",
    "ink": {
-    "share": 0.07919632821281379,
-    "sum": 1345724,
-    "px": 5073,
+    "share": 0.08736105907331085,
+    "sum": 1672089,
+    "px": 5596,
     "ground": [
      26,
      34,
@@ -64,29 +64,29 @@
     ]
    },
    "markers": 0,
-   "transit": 419
+   "transit": 412
   },
   {
    "view": "dark/cut",
    "pass": true,
    "fail": [],
    "before": "From here (map centre) · nothing heading this way · 3 alerts nearby",
-   "after": "From here (map centre) · Live positions last updated 6 min ago",
+   "after": "From here (map centre) · Live positions aren’t loading. Showing the last positions",
    "markers": 8,
-   "transit": 416,
+   "transit": 418,
    "fade": {
     "id": "20261214_A_A_1",
     "at": [
      194,
      457
     ],
-    "px": 1394,
+    "px": 1463,
     "median": 0.45,
     "p10": 0.45,
     "p90": 0.46
    },
-   "feedAt": 1797831385,
-   "now": 1797831721.366
+   "feedAt": 1797917950,
+   "now": 1797918297.135
   }
  ]
 }

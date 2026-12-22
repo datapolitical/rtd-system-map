@@ -22,11 +22,15 @@ export const positionAge = (latest, now) => latest?.vehicles?.at > 0 ? Math.max(
  * `stale` after that, a last snapshot that is no longer live; with no snapshot at all,
  * `waiting` inside the first WAIT_MS and `down` after it. `offline` (the browser says
  * there is no network) comes first, as in Live's status (#1020), and keeps the age when
- * there was a snapshot. `age` is in seconds, or null.
+ * there was a snapshot. `trouble` (the feed itself says it is not loading: its connection
+ * dropped, its message cannot be read, or RTD's vehicle feed is failing) is never current
+ * either, however recent the snapshot is: `trouble` with its age, or `down` with none
+ * (#1142). `age` is in seconds, or null.
  */
-export function positionsState(feedAt, now, waited, offline = false) {
+export function positionsState(feedAt, now, waited, offline = false, trouble = false) {
   const age = feedAt > 0 ? Math.max(0, now / 1000 - feedAt) : null;
   if (offline) return { state: 'offline', age };
+  if (trouble) return { state: age == null ? 'down' : 'trouble', age };
   if (age != null) return { state: age > STALE_S ? 'stale' : 'current', age };
   return { state: waited < WAIT_MS ? 'waiting' : 'down', age: null };
 }
