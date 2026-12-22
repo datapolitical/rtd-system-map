@@ -56,6 +56,9 @@ test('data built before the rows existed leaves them out, never guessed', () => 
   const p = routePanel(old, {});
   assert.deepEqual(p.rows, [{ label: 'Saturday', value: 'Every 15 min' }, { label: 'Sunday', value: 'Every 15 min' }]);
   assert.deepEqual(p.headline, { figure: 'Every 10 min', when: 'weekdays' });
+  // A weekend the data does not carry is left out too, not shown as "No service".
+  const { sa, su, sa_trips, su_trips, ...noWeekend } = bus;
+  assert.deepEqual(routePanel(noWeekend, windows).rows.map((row) => row.label), ['Weekdays, 6 to 9am', 'Weekdays, 3 to 6pm', 'Weekdays, 7 to 10pm']);
 });
 
 test('a rail line is named as a line; a route with no weekday service says so', () => {

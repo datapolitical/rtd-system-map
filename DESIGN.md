@@ -832,7 +832,9 @@ service. The peak rows are RTD's own periods, 6 to 9am and 3 to 6pm, and the
 evening row is 7 to 10pm (`WINDOWS` in `scripts/lib/gtfs.mjs`; #22). Each is
 measured as midday is (the typical gap, the bunching rule, the less frequent
 direction), at the stop with the most departures in that window, since a
-route's rush-hour trips may not pass its busiest midday stop. Rush-hour
+route's rush-hour trips may not pass its busiest midday stop; where several
+stops tie for busiest, the least frequent of them sets the figure, so the
+stated frequency holds at every one (#1210). Rush-hour
 service often runs one way only, in to the city in the morning and out in
 the afternoon. Where only one direction comes twice or more in a window, the
 row gives that direction's frequency and says "one direction"; a window with

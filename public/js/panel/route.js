@@ -57,8 +57,10 @@ export function routePanel(r, windows = {}) {
       value: `${often(r[key], r[`${key}_trips`] ?? (r[key] ? 2 : 0), 'No trips')}${r[key] && one.has(name) ? ', one direction' : ''}`,
     }));
   // Saturday and Sunday are measured in the same hours as the headline, and say so where they give a frequency.
-  const weekend = [['Saturday', r.sa, r.sa_trips], ['Sunday', r.su, r.su_trips]]
-    .map(([day, minutes, trips]) => ({ label: minutes && midday ? `${day}, ${midday}` : day, value: often(minutes, trips ?? 0, 'No service') }));
+  // A day the data does not carry at all is left out, never shown as "No service".
+  const weekend = [['Saturday', 'sa', 'sa_trips'], ['Sunday', 'su', 'su_trips']]
+    .filter(([, key, trips]) => key in r || trips in r)
+    .map(([day, key, trips]) => ({ label: r[key] && midday ? `${day}, ${midday}` : day, value: often(r[key], r[trips] ?? 0, 'No service') }));
   return {
     title: rail ? `${r.route} Line` : String(r.name || `Route ${r.route}`),
     goes: (r.goes ?? []).map((g) => end(g.name)).join(' – '),
