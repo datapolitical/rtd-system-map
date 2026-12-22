@@ -332,17 +332,51 @@ async function addOtherSheets() {
     const id = drawingId(spec);
     if (id !== undefined) lastLayerOf.set(id, spec.id);
   }
+  // #1154: install a drawing only when the camera first needs it, rather than every
+  // drawing at ready: installing all 421 layers right after ready put a tap in the
+  // first seconds behind MapLibre's re-placement of them (input delay 79-108 ms).
+  // handoff.needed() already works out which drawings each frame needs, in style
+  // order, and the cover drawing stays drawn through every move, so a drawing's
+  // layers are installed (in slices, #970) only when needed, and its tiles start
+  // loading then too. A drawing never visited installs nothing.
   // The build and each install slice run in idle time, never while the camera moves
   // (#1185). A drawing installed this way is not shown until it is complete (#1064).
-  await installDrawingLayersSoon(map, all, { afterSlice: () => handoff.attachLayers(all), schedule: whenIdle });
-  // #424 gate Q4: copies Live made before the sheets were in carry narrow per-drawing bands and
-  // lose tag placement (alert route text at z10). Re-running its install now that every sheet is
-  // in replaces them with the wide-band copies the button path gets. No-op until Live's route
-  // data has landed (install guards on it), and Live-off pages have no liveView.
-  liveView?.styleChanged({ replaced: false });
-  locateView?.raise(); // layers added after the dot never cover it (#467)
+  const byDrawing = new Map();
+  const shared = [];
+  for (const spec of all) {
+    const id = drawingId(spec);
+    if (id === undefined) { shared.push(spec); continue; }
+    if (!byDrawing.has(id)) byDrawing.set(id, []);
+    byDrawing.get(id).push(spec);
+  }
+  const installed = new Set();
+  for (const layer of map.getStyle().layers) {
+    const id = drawingId(layer);
+    if (id !== undefined) installed.add(id);
+  }
+  let chain = Promise.resolve();
+  const installDrawing = (id) => {
+    if (installed.has(id)) return;
+    const specs = byDrawing.get(id);
+    if (!specs) return;
+    installed.add(id);
+    chain = chain.then(async () => {
+      await installDrawingLayersSoon(map, specs, { afterSlice: () => handoff.attachLayers(specs), schedule: whenIdle });
+      // #424 gate Q4: copies Live made before this sheet was in carry narrow per-drawing bands and
+      // lose tag placement (alert route text at z10). Re-running its install now that the sheet is
+      // in replaces them with the wide-band copies the button path gets. No-op until Live's route
+      // data has landed (install guards on it), and Live-off pages have no liveView.
+      liveView?.styleChanged({ replaced: false });
+      locateView?.raise(); // layers added after the dot never cover it (#467)
+      programWarm.schedule(handoff.active(), true);
+    });
+  };
+  const installNeeded = () => { for (const id of handoff.needed()) installDrawing(id); };
+  if (shared.some((spec) => !map.getLayer(spec.id))) await installDrawingLayersSoon(map, shared, { afterSlice: () => handoff.attachLayers(shared), schedule: whenIdle });
+  installNeeded();
+  map.on('moveend', installNeeded);
+  map.on('idle', installNeeded);
   map._update(true);
-  programWarm.schedule(handoff.active(), true);
 }
 
 // On a fast visit the sketch may still be drawing in. Show its finished lines before the map
@@ -1523,6 +1557,11 @@ async function showDepartures(what) {
   box.innerHTML = '<p class="none">Loading departures…</p>';
   box.hidden = false;
   liveWatch?.watch([]);
+  // #1154: the card paints first. Its departures (RTD's timetable read, then the
+  // rows built) ran in the same frames as the card's first paint, and at 4x CPU
+  // that put the card's paint over 100 ms. One frame later the card is on screen
+  // and the placeholder fills in.
+  await new Promise((resolve) => requestAnimationFrame(resolve));
   try {
     const { upcoming, clockIn, departuresHtml, accessible, lastTripTonight, lastTripHtml } = await loadDepartures();
     const { index, records, ids } = await departures.stops({ stops: what.stops ?? [], station: what.station ?? null });
@@ -2572,10 +2611,17 @@ map.once('load', () => {
   window.sheetsReady = true;
   window.dispatchEvent(new Event('sheetsready'));
   requestAnimationFrame(() => requestAnimationFrame(() => whenIdle(addOtherSheets)));
-  // Load speed: the deferred modules land now, after the first frame, so a
-  // tap right after first paint finds them already loading (and awaits them).
+  // #1154: the tap-time words start with the first frame, not in idle time. While
+  // the map streams its opening tiles, requestIdleCallback ran only at its 2 s
+  // timeout, so a tap at 1 s still waited for pick/say to download and run
+  // (measured input delay 51-114 ms). Loading them now gives a whole second of
+  // margin before the first likely tap, and costs the opening two small fetches.
+  loadPick().catch(() => {});
+  loadSay().catch(() => {});
+  // The rest can wait for idle: the Key panel and locate are used far less often,
+  // and locate replays a tap that lands before it is ready.
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 0);
-  idle(() => { loadPick().catch(() => {}); loadSay().catch(() => {}); loadKey().catch(() => {}); loadKeySlot().catch(() => {}); loadLocate().catch(() => {}); });
+  idle(() => { loadKey().catch(() => {}); loadKeySlot().catch(() => {}); loadLocate().catch(() => {}); });
 });
 map.once('idle', () => {
   performance.mark('rtd:idle');
