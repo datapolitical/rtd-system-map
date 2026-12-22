@@ -37,7 +37,7 @@ export function goLayers(go = false) {
   // its reported position and heading remain exact (Principle 1). Live keeps its existing name placement. Secondary
   // markers (not heading the rider's way) are smaller, not fainter, so every marker reads at full colour. The number's size (`size`)
   // and the pointer's (`tip`) come with each point (go.js bubbleData); the capsules shrink a little when the map is zoomed out.
-  const draw = { 'icon-allow-overlap': true, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones
+  const draw = { 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': ['case', ['boolean', ['get', 'rest'], false], 0, 1] }; // main markers draw over secondary ones; a marker never reserves space or waits on placement (Chris 2026-12-11)
   // A last position that is no longer current fades like Live's stale dot (#1019): still drawn, never read as live.
   const opacity = ['case', ['boolean', ['get', 'stale'], false], GO_STALE_OPACITY, 1];
   return [
@@ -45,7 +45,7 @@ export function goLayers(go = false) {
       layout: { ...draw, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(BUS_CAP_RAMP, ['get', 'tip']) },
       paint: { 'icon-opacity': opacity } },
     { id: 'live-go-pill', type: 'symbol', source: GO_SOURCE, minzoom: GO_FROM, filter: ['has', 'pill'],
-      layout: { ...draw, 'icon-ignore-placement': go, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
+      layout: { ...draw, 'icon-image': ['get', 'pill'], 'icon-size': scaled(BUS_CAP_RAMP, 1) }, // the route's text is in the capsule's image (live-markers.js capsuleImage)
       paint: { 'icon-opacity': opacity } },
   ];
 }
@@ -56,18 +56,19 @@ const PILL_SLOTS = ['#1f6fd1', '#0b7a73', '#6a4fc2', '#a0527a', '#566474'];
  * separate pointer that sits past the capsule's edge on the vehicle's bearing. Below `NUMBERS_FROM` a bus is a small round
  * body in its service colour (no text) with an attached heading nose from z10; trains take their capsule from `TRAINS_FROM`. Every vehicle at every zoom, at its true place.
  * Bodies are copied per drawing above its lines and under all its labels (#622): a name or badge paints over a vehicle.
- * A body also takes part in label placement (icon-ignore-placement false) and always draws (allow-overlap), so neither the
- * vehicle nor a reported position ever moves or hides. */
+ * A vehicle marker never takes part in placement (icon-ignore-placement), only always draws (allow-overlap): Chris's rule
+ * of 2026-12-11 is that a marker is never moved or hidden to tidy the map, so a position update must not make other
+ * labels wait on a placement pass either. Station names and route numbers still avoid each other; only vehicles ignore. */
 export function vehicleLayers() {
-  const draws = { 'icon-allow-overlap': true };
+  const draws = { 'icon-allow-overlap': true, 'icon-ignore-placement': true };
   const base = (id, extra) => ({ id, type: 'symbol', source: 'live-vehicles', ...extra });
   const hasMode = (mode, key) => ['all', ['==', ['get', 'mode'], mode], ['has', key]];
   // A round body: its own image per service colour (`dot` on the point).
   const dot = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'dot'),
-    layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['get', 'dot'], 'icon-size': scaled(ramp, 1) }, paint: { 'icon-opacity': offOpacity } });
+    layout: { ...draws, 'icon-image': ['get', 'dot'], 'icon-size': scaled(ramp, 1) }, paint: { 'icon-opacity': offOpacity } });
   // A bus dot at z10–12: one joined silhouette with a small heading nose; an unknown heading keeps the plain circle.
   const busHeading = base('live-bus-dot-headings', { minzoom: DOT_TIPS_FROM, maxzoom: NUMBERS_FROM, filter: hasMode('bus', 'dot'),
-    layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['case', ['has', 'dotHeading'], ['get', 'dotHeading'], ['get', 'dot']],
+    layout: { ...draws, 'icon-image': ['case', ['has', 'dotHeading'], ['get', 'dotHeading'], ['get', 'dot']],
       'icon-rotate': ['case', ['has', 'dotHeading'], ['get', 'bearing'], 0], 'icon-rotation-alignment': 'map', 'icon-size': scaled(BUS_DOT_RAMP, 1) },
     paint: { 'icon-opacity': offOpacity } });
   // A train's round body keeps its separate pointer below its capsule threshold.
@@ -79,7 +80,7 @@ export function vehicleLayers() {
     layout: { ...draws, 'icon-ignore-placement': true, 'icon-image': TIP_IMAGE, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-offset': ['array', 'number', 2, ['semiliteral', [['get', 'tipOffX'], ['get', 'tipOffY']]]], 'icon-size': scaledBy(ramp, ['get', 'tip']) },
     paint: { 'icon-opacity': offOpacity } });
   const capsule = (id, mode, ramp, extra) => base(id, { ...extra, filter: hasMode(mode, 'pill'),
-    layout: { ...draws, 'icon-ignore-placement': false, 'icon-image': ['get', 'pill'], 'icon-size': scaled(ramp, 1), 'symbol-sort-key': ['get', 'z'] }, // the route's text is in the image
+    layout: { ...draws, 'icon-image': ['get', 'pill'], 'icon-size': scaled(ramp, 1), 'symbol-sort-key': ['get', 'z'] }, // the route's text is in the image
     paint: { 'icon-opacity': offOpacity } });
   return [
     // Buses. Below NUMBERS_FROM a small round body, from there the capsule with its number in it.
@@ -174,7 +175,7 @@ export function alertPopupContent(p) {
 
 function badge(kind, ground) {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 56;
-  const ctx = canvas.getContext('2d'); ctx.scale(2, 2);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.scale(2, 2);
   ctx.beginPath(); ctx.arc(14, 14, 10, 0, Math.PI * 2);
   ctx.fillStyle = '#d97706'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = ground; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
