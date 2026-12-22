@@ -276,6 +276,15 @@ test('misspellings and shorthand find their place (#445)', () => {
   assert.deepEqual(shortList(find(index, 'zzzzqq')), []);
 });
 
+// #1209: a swapped pair of letters ("Unino" for "Union") is one slip, not two, so it is
+// forgiven like a missing or wrong letter in a word of four or more.
+test('two letters typed the other way round are one slip (#1209)', () => {
+  assert.equal(top('Unino Station')[0][0], 'stations');
+  assert.equal(top('Unino Station')[0][1][0].e.s.label, 'Union Station');
+  assert.equal(top('Poeria')[0][0], 'stations');
+  assert.equal(top('Poeria')[0][1][0].e.s.label, 'Peoria');
+});
+
 // #1163: the data prints an abbreviation as often as the rider types it ("Nat'l Western Ctr",
 // "Aurora Metro Center Stn Gate F"): a typed word matches a name word as itself or as what
 // either stands for, in both directions, so the name finds itself and its long form too.

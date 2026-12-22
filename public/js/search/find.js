@@ -43,14 +43,18 @@ export function metres(a, b) {
 function editWithin(a, b, cap) {
   if (Math.abs(a.length - b.length) > cap) return cap + 1;
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  let prev2 = null;
   for (let i = 1; i <= a.length; i++) {
     const cur = [i];
     let min = i;
     for (let j = 1; j <= b.length; j++) {
       cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      // Two letters typed the other way round are one slip, not two ("Unino" for "Union").
+      if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], prev2[j - 2] + 1);
       min = Math.min(min, cur[j]);
     }
     if (min > cap) return cap + 1;
+    prev2 = prev;
     prev = cur;
   }
   return prev[b.length];
