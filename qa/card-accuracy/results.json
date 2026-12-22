@@ -1,0 +1,1711 @@
+{
+  "day": "20261221",
+  "minutes": 480,
+  "tz": "America/Denver",
+  "generated": "2026-12-22T02:06:41.887Z",
+  "base": "http://127.0.0.1:8788",
+  "results": [
+    {
+      "kind": "station",
+      "id": 7,
+      "label": "40th / Airport - Gateway Park",
+      "at": [
+        -104.787644,
+        39.769933
+      ],
+      "lines": "A",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "A Line",
+          "headsign": "Denver Airport",
+          "times": [
+            "8:07am",
+            "8:22am"
+          ]
+        },
+        {
+          "chip": "A Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:10am",
+            "8:25am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "A Line",
+          "headsign": "Denver Airport",
+          "times": [
+            "8:07am",
+            "8:22am"
+          ]
+        },
+        {
+          "chip": "A Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:10am",
+            "8:25am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "A Line to Denver Airport 8:07am, 8:22am",
+        "A Line to Union Station 8:10am, 8:25am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 228,
+      "label": "Westminster",
+      "at": [
+        -105.029517,
+        39.822968
+      ],
+      "lines": "B",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "B Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:13am",
+            "8:43am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "B Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:13am",
+            "8:43am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "B Line to Union Station 8:13am, 8:43am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 60,
+      "label": "Englewood",
+      "at": [
+        -104.999954,
+        39.655436
+      ],
+      "lines": "C",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "C Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:01am",
+            "8:16am"
+          ]
+        },
+        {
+          "chip": "C Line",
+          "headsign": "Mineral",
+          "times": [
+            "8:10am",
+            "8:25am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "C Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:01am",
+            "8:16am"
+          ]
+        },
+        {
+          "chip": "C Line",
+          "headsign": "Mineral",
+          "times": [
+            "8:10am",
+            "8:25am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "C Line to Union Station 8:01am, 8:16am",
+        "C Line to Mineral 8:10am, 8:25am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 43,
+      "label": "Southmoor",
+      "at": [
+        -104.916058,
+        39.648231
+      ],
+      "lines": "E T",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "E Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:02am",
+            "8:17am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Lincoln Station",
+          "times": [
+            "8:04am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Alameda Station",
+          "times": [
+            "8:05am",
+            "8:20am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "E Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:02am",
+            "8:17am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Lincoln Station",
+          "times": [
+            "8:04am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Alameda Station",
+          "times": [
+            "8:05am",
+            "8:20am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "E Line to Union Station 8:02am, 8:17am",
+        "T Line to Lincoln Station 8:04am, 8:19am",
+        "T Line to Alameda Station 8:05am, 8:20am",
+        "E Line to RidgeGate 8:10am, 8:25am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 34,
+      "label": "Olde Town Arvada",
+      "at": [
+        -105.080247,
+        39.798988
+      ],
+      "lines": "G",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "G Line",
+          "headsign": "Wheat Ridge Ward Station",
+          "times": [
+            "8:04am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "G Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "G Line",
+          "headsign": "Wheat Ridge Ward Station",
+          "times": [
+            "8:04am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "G Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "G Line to Wheat Ridge Ward Station 8:04am, 8:19am",
+        "G Line to Union Station 8:12am, 8:27am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 251,
+      "label": "48th Ave/Brighton Blvd@Nat'l Western Ctr",
+      "at": [
+        -104.96828,
+        39.784871
+      ],
+      "lines": "N",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "N Line",
+          "headsign": "124th – Eastlake",
+          "times": [
+            "8:04am",
+            "8:34am"
+          ]
+        },
+        {
+          "chip": "N Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:04am",
+            "8:34am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "N Line",
+          "headsign": "124th – Eastlake",
+          "times": [
+            "8:04am",
+            "8:34am"
+          ]
+        },
+        {
+          "chip": "N Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:04am",
+            "8:34am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "N Line to 124th – Eastlake 8:04am, 8:34am",
+        "N Line to Union Station 8:04am, 8:34am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 32,
+      "label": "Nine Mile",
+      "at": [
+        -104.845125,
+        39.657589
+      ],
+      "lines": "R",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "R Line",
+          "headsign": "RidgeGate Station",
+          "times": [
+            "8:02am",
+            "8:17am"
+          ]
+        },
+        {
+          "chip": "R Line",
+          "headsign": "Peoria Station",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "R Line",
+          "headsign": "RidgeGate Station",
+          "times": [
+            "8:02am",
+            "8:17am"
+          ]
+        },
+        {
+          "chip": "R Line",
+          "headsign": "Peoria Station",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "R Line to RidgeGate Station 8:02am, 8:17am",
+        "R Line to Peoria Station 8:12am, 8:27am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 126,
+      "label": "Yale",
+      "at": [
+        -104.927074,
+        39.668664
+      ],
+      "lines": "E T",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "E Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:05am",
+            "8:20am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Lincoln Station",
+          "times": [
+            "8:01am",
+            "8:16am"
+          ]
+        },
+        {
+          "chip": "E Line",
+          "headsign": "RidgeGate",
+          "times": [
+            "8:07am",
+            "8:22am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "E Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:05am",
+            "8:20am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Lincoln Station",
+          "times": [
+            "8:01am",
+            "8:16am"
+          ]
+        },
+        {
+          "chip": "E Line",
+          "headsign": "RidgeGate",
+          "times": [
+            "8:07am",
+            "8:22am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "T Line to Lincoln Station 8:01am, 8:16am",
+        "E Line to Union Station 8:05am, 8:20am",
+        "E Line to RidgeGate 8:07am, 8:22am",
+        "T Line to Alameda Station 8:08am, 8:23am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 175,
+      "label": "Decatur-Federal",
+      "at": [
+        -105.024012,
+        39.737253
+      ],
+      "lines": "W",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "W Line",
+          "headsign": "Jeffco",
+          "times": [
+            "8:03am",
+            "8:18am"
+          ]
+        },
+        {
+          "chip": "W Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:09am",
+            "8:24am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "W Line",
+          "headsign": "Jeffco",
+          "times": [
+            "8:03am",
+            "8:18am"
+          ]
+        },
+        {
+          "chip": "W Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:09am",
+            "8:24am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "W Line to Jeffco 8:03am, 8:18am",
+        "W Line to Union Station 8:09am, 8:24am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 89,
+      "label": "Union Station",
+      "at": [
+        -105.00067,
+        39.7536
+      ],
+      "lines": "A B C E G N W",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "A Line",
+          "headsign": "Denver Airport",
+          "times": [
+            "8:00am",
+            "8:15am"
+          ]
+        },
+        {
+          "chip": "B Line",
+          "headsign": "Westminster Station",
+          "times": [
+            "8:09am",
+            "9:09am"
+          ]
+        },
+        {
+          "chip": "C Line",
+          "headsign": "Mineral",
+          "times": [
+            "8:04am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "E Line",
+          "headsign": "RidgeGate",
+          "times": [
+            "8:11am",
+            "8:26am"
+          ]
+        },
+        {
+          "chip": "G Line",
+          "headsign": "Wheat Ridge Ward Station",
+          "times": [
+            "8:01am",
+            "8:16am"
+          ]
+        },
+        {
+          "chip": "N Line",
+          "headsign": "124th – Eastlake",
+          "times": [
+            "8:26am",
+            "8:56am"
+          ]
+        },
+        {
+          "chip": "W Line",
+          "headsign": "Jeffco",
+          "times": [
+            "8:07am",
+            "8:22am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "A Line",
+          "headsign": "Denver Airport",
+          "times": [
+            "8:00am",
+            "8:15am"
+          ]
+        },
+        {
+          "chip": "B Line",
+          "headsign": "Westminster Station",
+          "times": [
+            "8:09am",
+            "9:09am"
+          ]
+        },
+        {
+          "chip": "C Line",
+          "headsign": "Mineral",
+          "times": [
+            "8:04am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "E Line",
+          "headsign": "RidgeGate",
+          "times": [
+            "8:11am",
+            "8:26am"
+          ]
+        },
+        {
+          "chip": "G Line",
+          "headsign": "Wheat Ridge Ward Station",
+          "times": [
+            "8:01am",
+            "8:16am"
+          ]
+        },
+        {
+          "chip": "N Line",
+          "headsign": "124th – Eastlake",
+          "times": [
+            "8:26am",
+            "8:56am"
+          ]
+        },
+        {
+          "chip": "W Line",
+          "headsign": "Jeffco",
+          "times": [
+            "8:07am",
+            "8:22am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "A Line to Denver Airport 8:00am, 8:15am",
+        "G Line to Wheat Ridge Ward Station 8:01am, 8:16am",
+        "C Line to Mineral 8:04am, 8:19am",
+        "W Line to Jeffco 8:07am, 8:22am",
+        "B Line to Westminster Station 8:09am, 9:09am",
+        "E Line to RidgeGate 8:11am, 8:26am",
+        "N Line to 124th – Eastlake 8:26am, 8:56am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 2,
+      "label": "Arapahoe at Village Center",
+      "at": [
+        -104.888535,
+        39.600322
+      ],
+      "lines": "E R T",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "E Line",
+          "headsign": "RidgeGate",
+          "times": [
+            "8:04am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "R Line",
+          "headsign": "Peoria Station",
+          "times": [
+            "8:00am",
+            "8:15am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Alameda Station",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "E Line",
+          "headsign": "RidgeGate",
+          "times": [
+            "8:04am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "R Line",
+          "headsign": "Peoria Station",
+          "times": [
+            "8:00am",
+            "8:15am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Alameda Station",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "R Line to Peoria Station 8:00am, 8:15am",
+        "R Line to RidgeGate Station 8:00am, 8:15am",
+        "E Line to RidgeGate 8:04am, 8:19am",
+        "E Line to Union Station 8:09am, 8:24am",
+        "T Line to Alameda Station 8:12am, 8:27am",
+        "T Line to Lincoln Station 8:12am, 8:27am"
+      ]
+    },
+    {
+      "kind": "station",
+      "id": 122,
+      "label": "Dry Creek",
+      "at": [
+        -104.876779,
+        39.579065
+      ],
+      "lines": "E R T",
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "E Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:06am",
+            "8:21am"
+          ]
+        },
+        {
+          "chip": "R Line",
+          "headsign": "RidgeGate Station",
+          "times": [
+            "8:03am",
+            "8:18am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Lincoln Station",
+          "times": [
+            "8:00am",
+            "8:15am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "E Line",
+          "headsign": "Union Station",
+          "times": [
+            "8:06am",
+            "8:21am"
+          ]
+        },
+        {
+          "chip": "R Line",
+          "headsign": "RidgeGate Station",
+          "times": [
+            "8:03am",
+            "8:18am"
+          ]
+        },
+        {
+          "chip": "T Line",
+          "headsign": "Lincoln Station",
+          "times": [
+            "8:00am",
+            "8:15am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "T Line to Lincoln Station 8:00am, 8:15am",
+        "R Line to RidgeGate Station 8:03am, 8:18am",
+        "E Line to Union Station 8:06am, 8:21am",
+        "E Line to RidgeGate 8:07am, 8:22am",
+        "T Line to Alameda Station 8:09am, 8:24am",
+        "R Line to Peoria Station 8:13am, 8:28am"
+      ]
+    },
+    {
+      "kind": "stop",
+      "id": "17717",
+      "label": "17th St & Lawrence St",
+      "at": [
+        -104.99554,
+        39.7495
+      ],
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "Route 0",
+          "headsign": "Englewood Station",
+          "times": [
+            "8:00am",
+            "8:15am"
+          ]
+        },
+        {
+          "chip": "Route 1",
+          "headsign": "Civic Center Stn",
+          "times": [
+            "8:01am",
+            "9:01am"
+          ]
+        },
+        {
+          "chip": "Route 6",
+          "headsign": "CCA via 6th Ave",
+          "times": [
+            "8:01am",
+            "8:32am"
+          ]
+        },
+        {
+          "chip": "Route 9",
+          "headsign": "Lakewood Commons",
+          "times": [
+            "8:07am",
+            "9:07am"
+          ]
+        },
+        {
+          "chip": "Route 10",
+          "headsign": "Colfax & Billings",
+          "times": [
+            "8:14am",
+            "9:14am"
+          ]
+        },
+        {
+          "chip": "Route 15",
+          "headsign": "Tower Rd",
+          "times": [
+            "8:01am",
+            "8:31am"
+          ]
+        },
+        {
+          "chip": "Route 15L",
+          "headsign": "Aurora Metro Center Station",
+          "times": [
+            "8:05am",
+            "8:15am"
+          ]
+        },
+        {
+          "chip": "Route 19",
+          "headsign": "Civic Center Station",
+          "times": [
+            "8:20am",
+            "8:50am"
+          ]
+        },
+        {
+          "chip": "Route 20",
+          "headsign": "Colfax & Billings",
+          "times": [
+            "8:25am",
+            "8:55am"
+          ]
+        },
+        {
+          "chip": "Route 28",
+          "headsign": "Central Park",
+          "times": [
+            "8:18am",
+            "9:18am"
+          ]
+        },
+        {
+          "chip": "Route 32",
+          "headsign": "Civic Center",
+          "times": [
+            "8:14am",
+            "9:14am"
+          ]
+        },
+        {
+          "chip": "Route 38",
+          "headsign": "Central Park Station",
+          "times": [
+            "8:21am",
+            "8:53am"
+          ]
+        },
+        {
+          "chip": "Route 43",
+          "headsign": "Central Park via MLK Blvd",
+          "times": [
+            "8:02am",
+            "8:10am"
+          ]
+        },
+        {
+          "chip": "Route 44",
+          "headsign": "Civic Center Station",
+          "times": [
+            "8:28am",
+            "8:53am"
+          ]
+        },
+        {
+          "chip": "Route 52",
+          "headsign": "Alameda Stn",
+          "times": [
+            "8:08am",
+            "8:38am"
+          ]
+        },
+        {
+          "chip": "Route 83L",
+          "headsign": "Nine Mile",
+          "times": [
+            "8:06am",
+            "8:36am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "Route 0",
+          "headsign": "Englewood Station",
+          "times": [
+            "8:00am",
+            "8:15am"
+          ]
+        },
+        {
+          "chip": "Route 1",
+          "headsign": "Civic Center Stn",
+          "times": [
+            "8:01am",
+            "9:01am"
+          ]
+        },
+        {
+          "chip": "Route 6",
+          "headsign": "CCA via 6th Ave",
+          "times": [
+            "8:01am",
+            "8:32am"
+          ]
+        },
+        {
+          "chip": "Route 9",
+          "headsign": "Lakewood Commons",
+          "times": [
+            "8:07am",
+            "9:07am"
+          ]
+        },
+        {
+          "chip": "Route 10",
+          "headsign": "Colfax & Billings",
+          "times": [
+            "8:14am",
+            "9:14am"
+          ]
+        },
+        {
+          "chip": "Route 15",
+          "headsign": "Tower Rd",
+          "times": [
+            "8:01am",
+            "8:31am"
+          ]
+        },
+        {
+          "chip": "Route 15L",
+          "headsign": "Aurora Metro Center Station",
+          "times": [
+            "8:05am",
+            "8:15am"
+          ]
+        },
+        {
+          "chip": "Route 19",
+          "headsign": "Civic Center Station",
+          "times": [
+            "8:20am",
+            "8:50am"
+          ]
+        },
+        {
+          "chip": "Route 20",
+          "headsign": "Colfax & Billings",
+          "times": [
+            "8:25am",
+            "8:55am"
+          ]
+        },
+        {
+          "chip": "Route 28",
+          "headsign": "Central Park",
+          "times": [
+            "8:18am",
+            "9:18am"
+          ]
+        },
+        {
+          "chip": "Route 32",
+          "headsign": "Civic Center",
+          "times": [
+            "8:14am",
+            "9:14am"
+          ]
+        },
+        {
+          "chip": "Route 38",
+          "headsign": "Central Park Station",
+          "times": [
+            "8:21am",
+            "8:53am"
+          ]
+        },
+        {
+          "chip": "Route 43",
+          "headsign": "Central Park via MLK Blvd",
+          "times": [
+            "8:02am",
+            "8:10am"
+          ]
+        },
+        {
+          "chip": "Route 44",
+          "headsign": "Civic Center Station",
+          "times": [
+            "8:28am",
+            "8:53am"
+          ]
+        },
+        {
+          "chip": "Route 52",
+          "headsign": "Alameda Stn",
+          "times": [
+            "8:08am",
+            "8:38am"
+          ]
+        },
+        {
+          "chip": "Route 83L",
+          "headsign": "Nine Mile",
+          "times": [
+            "8:06am",
+            "8:36am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "Route 0 to Englewood Station 8:00am, 8:15am",
+        "Route 1 to Civic Center Stn 8:01am, 9:01am",
+        "Route 6 to CCA via 6th Ave 8:01am, 8:32am",
+        "Route 15 to Tower Rd 8:01am, 8:31am",
+        "Route 43 to Central Park via MLK Blvd 8:02am, 8:10am",
+        "Route 15L to Aurora Metro Center Station 8:05am, 8:15am",
+        "Route 83L to Nine Mile 8:06am, 8:36am",
+        "Route 9 to Lakewood Commons 8:07am, 9:07am",
+        "Route 52 to Alameda Stn 8:08am, 8:38am",
+        "Route 15 to Billings via E Colfax Ave 8:11am, 8:21am",
+        "Route 10 to Colfax & Billings 8:14am, 9:14am",
+        "Route 32 to Civic Center 8:14am, 9:14am",
+        "Route 28 to Central Park 8:18am, 9:18am",
+        "Route 19 to Civic Center Station 8:20am, 8:50am",
+        "Route 38 to Central Park Station 8:21am, 8:53am",
+        "Route 15L to Billings via E Colfax Ave 8:25am, 8:55am",
+        "Route 20 to Colfax & Billings 8:25am, 8:55am",
+        "Route 44 to Civic Center Station 8:28am, 8:53am",
+        "Route 10 to 9th Clermont via 12th Ave 8:34am, 8:54am"
+      ]
+    },
+    {
+      "kind": "stop",
+      "id": "12432",
+      "label": "Broadway & Euclid Ave",
+      "at": [
+        -105.27308,
+        40.00648
+      ],
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "Route 204",
+          "headsign": "Front Range/Broadway",
+          "times": [
+            "8:05am",
+            "8:20am"
+          ]
+        },
+        {
+          "chip": "Route 225",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "8:29am",
+            "8:59am"
+          ]
+        },
+        {
+          "chip": "Route 225D",
+          "headsign": "Dtwn Bldr 225D Dmd Circle",
+          "times": [
+            "9:14am",
+            "9:42am"
+          ]
+        },
+        {
+          "chip": "Route 225T",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "8:11am",
+            "8:44am"
+          ]
+        },
+        {
+          "chip": "Route AB1",
+          "headsign": "Downtown Boulder via E-470",
+          "times": [
+            "8:15am",
+            "9:15am"
+          ]
+        },
+        {
+          "chip": "Route DASH",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "8:02am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "Route FF1",
+          "headsign": "Downtown Boulder All-Station",
+          "times": [
+            "8:14am",
+            "8:29am"
+          ]
+        },
+        {
+          "chip": "Route FF2",
+          "headsign": "Downtown Boulder Express",
+          "times": [
+            "8:21am",
+            "8:28am"
+          ]
+        },
+        {
+          "chip": "Route FF5",
+          "headsign": "Downtown Boulder",
+          "times": [
+            "9:01am"
+          ]
+        },
+        {
+          "chip": "Route GS",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "9:28am"
+          ]
+        },
+        {
+          "chip": "Route SKIP",
+          "headsign": "Front Range/Broadway",
+          "times": [
+            "8:08am",
+            "8:18am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "Route 204",
+          "headsign": "Front Range/Broadway",
+          "times": [
+            "8:05am",
+            "8:20am"
+          ]
+        },
+        {
+          "chip": "Route 225",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "8:29am",
+            "8:59am"
+          ]
+        },
+        {
+          "chip": "Route 225D",
+          "headsign": "Dtwn Bldr 225D Dmd Circle",
+          "times": [
+            "9:14am",
+            "9:42am"
+          ]
+        },
+        {
+          "chip": "Route 225T",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "8:11am",
+            "8:44am"
+          ]
+        },
+        {
+          "chip": "Route AB1",
+          "headsign": "Downtown Boulder via E-470",
+          "times": [
+            "8:15am",
+            "9:15am"
+          ]
+        },
+        {
+          "chip": "Route DASH",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "8:02am",
+            "8:19am"
+          ]
+        },
+        {
+          "chip": "Route FF1",
+          "headsign": "Downtown Boulder All-Station",
+          "times": [
+            "8:14am",
+            "8:29am"
+          ]
+        },
+        {
+          "chip": "Route FF2",
+          "headsign": "Downtown Boulder Express",
+          "times": [
+            "8:21am",
+            "8:28am"
+          ]
+        },
+        {
+          "chip": "Route FF5",
+          "headsign": "Downtown Boulder",
+          "times": [
+            "9:01am"
+          ]
+        },
+        {
+          "chip": "Route GS",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "9:28am"
+          ]
+        },
+        {
+          "chip": "Route SKIP",
+          "headsign": "Front Range/Broadway",
+          "times": [
+            "8:08am",
+            "8:18am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "Route DASH to Dtwn Boulder 8:02am, 8:19am",
+        "Route 204 to Front Range/Broadway 8:05am, 8:20am",
+        "Route SKIP to Front Range/Broadway 8:08am, 8:18am",
+        "Route 225T to Dtwn Boulder 8:11am, 8:44am",
+        "Route FF1 to Downtown Boulder All-Station 8:14am, 8:29am",
+        "Route AB1 to Downtown Boulder via E-470 8:15am, 9:15am",
+        "Route FF2 to Downtown Boulder Express 8:21am, 8:28am",
+        "Route 225 to Dtwn Boulder 8:29am, 8:59am",
+        "Route FF5 to Downtown Boulder 9:01am",
+        "Route 225D to Dtwn Bldr 225D Dmd Circle 9:14am, 9:42am",
+        "Route GS to Dtwn Boulder 9:28am"
+      ]
+    },
+    {
+      "kind": "stop",
+      "id": "12479",
+      "label": "Broadway & Baseline Rd",
+      "at": [
+        -105.26311,
+        39.99958
+      ],
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "Route AB1",
+          "headsign": "Downtown Boulder via E-470",
+          "times": [
+            "8:11am",
+            "9:11am"
+          ]
+        },
+        {
+          "chip": "Route Bound",
+          "headsign": "Broadway 27th via 30th",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        },
+        {
+          "chip": "Route DASH",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "8:15am",
+            "8:28am"
+          ]
+        },
+        {
+          "chip": "Route FF1",
+          "headsign": "Downtown Boulder All-Station",
+          "times": [
+            "8:10am",
+            "8:25am"
+          ]
+        },
+        {
+          "chip": "Route FF2",
+          "headsign": "Downtown Boulder Express",
+          "times": [
+            "8:17am",
+            "8:24am"
+          ]
+        },
+        {
+          "chip": "Route FF5",
+          "headsign": "Downtown Boulder",
+          "times": [
+            "8:57am"
+          ]
+        },
+        {
+          "chip": "Route GS",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "9:24am"
+          ]
+        },
+        {
+          "chip": "Route SKIP",
+          "headsign": "Front Range/Broadway",
+          "times": [
+            "8:04am",
+            "8:14am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "Route AB1",
+          "headsign": "Downtown Boulder via E-470",
+          "times": [
+            "8:11am",
+            "9:11am"
+          ]
+        },
+        {
+          "chip": "Route Bound",
+          "headsign": "Broadway 27th via 30th",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        },
+        {
+          "chip": "Route DASH",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "8:15am",
+            "8:28am"
+          ]
+        },
+        {
+          "chip": "Route FF1",
+          "headsign": "Downtown Boulder All-Station",
+          "times": [
+            "8:10am",
+            "8:25am"
+          ]
+        },
+        {
+          "chip": "Route FF2",
+          "headsign": "Downtown Boulder Express",
+          "times": [
+            "8:17am",
+            "8:24am"
+          ]
+        },
+        {
+          "chip": "Route FF5",
+          "headsign": "Downtown Boulder",
+          "times": [
+            "8:57am"
+          ]
+        },
+        {
+          "chip": "Route GS",
+          "headsign": "Dtwn Boulder",
+          "times": [
+            "9:24am"
+          ]
+        },
+        {
+          "chip": "Route SKIP",
+          "headsign": "Front Range/Broadway",
+          "times": [
+            "8:04am",
+            "8:14am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "Route SKIP to Front Range/Broadway 8:04am, 8:14am",
+        "Route FF1 to Downtown Boulder All-Station 8:10am, 8:25am",
+        "Route AB1 to Downtown Boulder via E-470 8:11am, 9:11am",
+        "Route Bound to Broadway 27th via 30th 8:12am, 8:27am",
+        "Route DASH to Dtwn Boulder 8:15am, 8:28am",
+        "Route FF2 to Downtown Boulder Express 8:17am, 8:24am",
+        "Route FF5 to Downtown Boulder 8:57am",
+        "Route GS to Dtwn Boulder 9:24am"
+      ]
+    },
+    {
+      "kind": "stop",
+      "id": "22352",
+      "label": "16th Street & Lawrence St",
+      "at": [
+        -104.99678,
+        39.74854
+      ],
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "Route FreeRide",
+          "headsign": "Free MallRide Civic Center",
+          "times": [
+            "8:00am",
+            "8:03am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "Route FreeRide",
+          "headsign": "Free MallRide Civic Center",
+          "times": [
+            "8:00am",
+            "8:03am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "Route FreeRide to Free MallRide Civic Center 8:00am, 8:03am"
+      ]
+    },
+    {
+      "kind": "stop",
+      "id": "12849",
+      "label": "Colfax & Broadway Civic Center Station",
+      "at": [
+        -104.98667,
+        39.73995
+      ],
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "Route 6",
+          "headsign": "CCA via 6th Ave",
+          "times": [
+            "8:08am",
+            "8:39am"
+          ]
+        },
+        {
+          "chip": "Route 15",
+          "headsign": "Tower Rd",
+          "times": [
+            "8:08am",
+            "8:38am"
+          ]
+        },
+        {
+          "chip": "Route 15L",
+          "headsign": "Billings via E Colfax Ave",
+          "times": [
+            "8:03am",
+            "8:33am"
+          ]
+        },
+        {
+          "chip": "Route 16",
+          "headsign": "Broadway",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "Route 6",
+          "headsign": "CCA via 6th Ave",
+          "times": [
+            "8:08am",
+            "8:39am"
+          ]
+        },
+        {
+          "chip": "Route 15",
+          "headsign": "Tower Rd",
+          "times": [
+            "8:08am",
+            "8:38am"
+          ]
+        },
+        {
+          "chip": "Route 15L",
+          "headsign": "Billings via E Colfax Ave",
+          "times": [
+            "8:03am",
+            "8:33am"
+          ]
+        },
+        {
+          "chip": "Route 16",
+          "headsign": "Broadway",
+          "times": [
+            "8:12am",
+            "8:27am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "Route 15L to Billings via E Colfax Ave 8:03am, 8:33am",
+        "Route 6 to CCA via 6th Ave 8:08am, 8:39am",
+        "Route 15 to Tower Rd 8:08am, 8:38am",
+        "Route 16 to Broadway 8:12am, 8:27am",
+        "Route 15L to Aurora Metro Center Station 8:13am, 8:23am",
+        "Route 15 to Billings via E Colfax Ave 8:18am, 8:28am"
+      ]
+    },
+    {
+      "kind": "stop",
+      "id": "17707",
+      "label": "15th St & Larimer St",
+      "at": [
+        -104.99846,
+        39.74825
+      ],
+      "zoom": "opened",
+      "head": "Next departures, scheduled",
+      "expected": [
+        {
+          "chip": "Route 6",
+          "headsign": "Auraria via 6th",
+          "times": [
+            "8:05am",
+            "8:35am"
+          ]
+        },
+        {
+          "chip": "Route 9",
+          "headsign": "Union Station",
+          "times": [
+            "8:47am",
+            "9:47am"
+          ]
+        },
+        {
+          "chip": "Route 10",
+          "headsign": "Decatur Station",
+          "times": [
+            "8:00am",
+            "8:20am"
+          ]
+        },
+        {
+          "chip": "Route 19",
+          "headsign": "Nrthglnn & 112th Station",
+          "times": [
+            "8:12am",
+            "8:38am"
+          ]
+        },
+        {
+          "chip": "Route 28",
+          "headsign": "Wadsworth",
+          "times": [
+            "8:17am",
+            "9:17am"
+          ]
+        },
+        {
+          "chip": "Route 32",
+          "headsign": "Clear Creek Xing",
+          "times": [
+            "8:34am",
+            "9:34am"
+          ]
+        },
+        {
+          "chip": "Route 43",
+          "headsign": "Auraria Downtown",
+          "times": [
+            "8:01am",
+            "8:09am"
+          ]
+        },
+        {
+          "chip": "Route 44",
+          "headsign": "Wheat Ridge Ward Station",
+          "times": [
+            "8:54am",
+            "9:53am"
+          ]
+        }
+      ],
+      "shown": [
+        {
+          "chip": "Route 6",
+          "headsign": "Auraria via 6th",
+          "times": [
+            "8:05am",
+            "8:35am"
+          ]
+        },
+        {
+          "chip": "Route 9",
+          "headsign": "Union Station",
+          "times": [
+            "8:47am",
+            "9:47am"
+          ]
+        },
+        {
+          "chip": "Route 10",
+          "headsign": "Decatur Station",
+          "times": [
+            "8:00am",
+            "8:20am"
+          ]
+        },
+        {
+          "chip": "Route 19",
+          "headsign": "Nrthglnn & 112th Station",
+          "times": [
+            "8:12am",
+            "8:38am"
+          ]
+        },
+        {
+          "chip": "Route 28",
+          "headsign": "Wadsworth",
+          "times": [
+            "8:17am",
+            "9:17am"
+          ]
+        },
+        {
+          "chip": "Route 32",
+          "headsign": "Clear Creek Xing",
+          "times": [
+            "8:34am",
+            "9:34am"
+          ]
+        },
+        {
+          "chip": "Route 43",
+          "headsign": "Auraria Downtown",
+          "times": [
+            "8:01am",
+            "8:09am"
+          ]
+        },
+        {
+          "chip": "Route 44",
+          "headsign": "Wheat Ridge Ward Station",
+          "times": [
+            "8:54am",
+            "9:53am"
+          ]
+        }
+      ],
+      "pass": true,
+      "allExpected": [
+        "Route 10 to Decatur Station 8:00am, 8:20am",
+        "Route 43 to Auraria Downtown 8:01am, 8:09am",
+        "Route 6 to Auraria via 6th 8:05am, 8:35am",
+        "Route 19 to Nrthglnn & 112th Station 8:12am, 8:38am",
+        "Route 28 to Wadsworth 8:17am, 9:17am",
+        "Route 32 to Clear Creek Xing 8:34am, 9:34am",
+        "Route 9 to Union Station 8:47am, 9:47am",
+        "Route 44 to Wheat Ridge Ward Station 8:54am, 9:53am"
+      ]
+    }
+  ],
+  "errors": []
+}
