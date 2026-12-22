@@ -10,7 +10,7 @@ import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, markCenter } from '../route-stops.js';
-import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale } from './keepout.js';
+import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale, heldLabelPart, heldLabelEntries, heldLabelChanges } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
 import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
@@ -1106,6 +1106,7 @@ function namesOffChrome() {
     // The query is one step and the name work the next: a step holds one map query.
     enqueueSettle(() => namesOf(drawing), `namesOf:${drawing.id}`);
     enqueueSettle(() => namesOffChromeFor(drawing, rects, box), `namesOff:${drawing.id}`);
+    enqueueSettle(() => labelsOffChromeFor(drawing, rects), `labelsOff:${drawing.id}`);
   }
   // After every drawing's pass, one frame applies all their changes (the passes above
   // only gather them), so one placement serves the whole gesture.
@@ -1113,6 +1114,43 @@ function namesOffChrome() {
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
+// Route numbers and rail letters allow overlap (style.js), so the unseen keepout marks cannot
+// hold them back and a control can cover them whole (#1137). They read a held state on the
+// feature id the build gives every feature (fid): each control's box is asked which of these
+// labels it meets, and those are hidden. A held label is no longer drawn, so it cannot be asked
+// about again; its stored geometry is re-tested against the controls every pass and its state
+// cleared once it is clear of them.
+let heldLabels = new Map(); // `${source}\0${part}\0${id}` -> { source, sourceLayer, id, part, geometry }
+const underBox = (box, r) => box.left < r.right && box.right > r.left && box.top < r.bottom && box.bottom > r.top;
+/** The on-screen box of a held label's geometry, with the air its text needs. */
+function labelBox(geometry) {
+  if (!geometry) return null;
+  const g = geometry, pts = g.type === 'Point' ? [g.coordinates] : g.type === 'MultiPoint' ? g.coordinates
+    : g.type === 'LineString' ? g.coordinates : g.type === 'MultiLineString' ? g.coordinates.flat()
+      : g.type === 'Polygon' ? g.coordinates.flat() : g.type === 'MultiPolygon' ? g.coordinates.flat(2) : [];
+  if (!pts.length) return null;
+  const xy = pts.map((c) => map.project(c)), pad = 8;
+  return { left: Math.min(...xy.map((p) => p.x)) - pad, top: Math.min(...xy.map((p) => p.y)) - pad,
+    right: Math.max(...xy.map((p) => p.x)) + pad, bottom: Math.max(...xy.map((p) => p.y)) + pad };
+}
+function labelsOffChromeFor(drawing, rects) {
+  const source = `sheet-${drawing.id}`;
+  const layers = map.getStyle().layers.filter((l) => l.source === source && heldLabelPart(l.id) && map.getLayer(l.id)?.minzoom < 24).map((l) => l.id);
+  if (!layers.length) return;
+  const was = new Map([...heldLabels].filter(([, v]) => v.source === source));
+  const now = new Map();
+  for (const [k, v] of was) if (rects.some((r) => { const b = labelBox(v.geometry); return b && underBox(b, r); })) now.set(k, v);
+  for (const r of rects) {
+    let found = [];
+    try { found = map.queryRenderedFeatures([[r.left, r.top], [r.right, r.bottom]], { layers }); } catch { /* a layer not drawn yet answers nothing */ }
+    for (const [k, v] of heldLabelEntries(found)) if (!now.has(k)) now.set(k, v);
+  }
+  const { set, clear } = heldLabelChanges(was, now);
+  for (const [target, state] of set) map.setFeatureState(target, state);
+  for (const [target, state] of clear) map.setFeatureState(target, state);
+  for (const k of was.keys()) heldLabels.delete(k);
+  for (const [k, v] of now) heldLabels.set(k, v);
+}
 // A street our own lettering names on the screen (a bus street's name, or the name leading its
 // route list) is not named again beside it by the ground's tiles (#174: "E 17th Ave" twice). The
 // two are matched in the short form the sheets set ("W Alameda Ave"), without a direction before
