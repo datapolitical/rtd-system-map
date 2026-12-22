@@ -80,7 +80,7 @@ test('alert marks stay under planned names, one copy per drawing band', () => {
 });
 
 test('the pack owes only the fields the planet tiles hold; the bake supplies the rest', () => {
-  assert.deepEqual(BAKED_PLACE_FIELDS, ['side', 'place_lon', 'place_lat', 'place_moved']);
+  assert.deepEqual(BAKED_PLACE_FIELDS, ['side', 'place_lon', 'place_lat', 'place_moved', 'place_station']);
   const needs = groundNeeds();
   for (const f of BAKED_PLACE_FIELDS) {
     assert.ok(!needs.place?.includes(f), `basemap/ never holds ${f}: bakePlaces writes it at unpack (scripts/tiles.mjs)`);
