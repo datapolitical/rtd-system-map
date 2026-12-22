@@ -608,7 +608,10 @@ export const listKey = (list) => list.join(',');
  * (sheets.json), which the tiles name by listKey.
  */
 export function sheetStyle(theme, stations = [], colors = [], { district = null, routeLines = false, lists = {}, drawingLists, continuous = false, only = null, bridge = 'under' } = {}) {
-  // A place that shares a station's name is not lettered twice: the station's own name says it.
+  // A place that shares a station's name is not lettered twice where the station stands at it:
+  // the station's own name says it. The ground's bake records that as `place_station`
+  // (scripts/lib/basenames.mjs); a station of the same name elsewhere is another place, and
+  // the town keeps its name (#1147). A tile with no bake keeps the old name-only rule.
   const named = stations.map((s) => s.toUpperCase());
   const c = PALETTES[theme];
   // Each line's ink in this theme, from the colours the build found in RTD's data (sheets.json).
@@ -1024,7 +1027,14 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     const area = ['in', ['get', 'class'], ['literal', ['suburb', 'quarter', 'neighbourhood']]];
     const areaDrawing = !classes.includes('city');
     const major = ['all', ['==', ['get', 'class'], 'city'], ['<=', ['to-number', ['get', 'rank'], 99], PLACE_MAJOR_RANK]];
-    const placeFilter = ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', ['in', ['upcase', ['get', 'name']], ['literal', named]]],
+    // Baked places carry `side`; `place_station` says a station of this name stands at the
+    // place. Only unbaked tiles still hide every same-named station's place.
+    const baked = ['has', 'side'];
+    const stationSaysIt = ['==', ['coalesce', ['get', 'place_station'], false], true];
+    const placeNamedTwice = ['any',
+      ['all', baked, stationSaysIt],
+      ['all', ['!', baked], ['in', ['upcase', ['get', 'name']], ['literal', named]]]];
+    const placeFilter = ['all', ['in', ['get', 'class'], ['literal', classes]], ['!', placeNamedTwice],
       ['!', ['in', 'historic district', ['downcase', ['get', 'name']]]],
       // The whole district names its own towns, not the next county's (#152): district is from sheets.json.
       ...(sheet.whole && district ? [['within', district]] : [])];
@@ -1319,9 +1329,10 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
     glyphs: new URL('../../vendor/glyphs/{fontstack}/{range}.pbf', import.meta.url).href.replace(/%7B/g, '{').replace(/%7D/g, '}'),
     sources: {
       ground: { type: 'vector', tiles: [tilesUrl('ground')], maxzoom: 14 },
-      // `promoteId` gives each sheet feature its station placing (`nid`) as its feature id, so
-      // feature-state can hold a name, its letters, its chips and its arrow together (#1076).
-      ...Object.fromEntries(drawings.flatMap((s, i) => ['sheet', 'routes'].map((set) => [`${set}-${s.id}`, { type: 'vector', tiles: [tilesUrl(`${set}-${s.id}`)], ...(set === 'sheet' ? { promoteId: 'nid' } : {}), ...(continuous ? drawingTileZooms(s) : tileZooms(i)) }]))),
+      // `promoteId` gives each sheet feature its feature id (#1076, #1137): a station's `nid` for
+      // its name, letters, chips and arrow (held together), and an id of its own for every other
+      // feature (the route numbers and loose letters the keepout holds by the same state).
+      ...Object.fromEntries(drawings.flatMap((s, i) => ['sheet', 'routes'].map((set) => [`${set}-${s.id}`, { type: 'vector', tiles: [tilesUrl(`${set}-${s.id}`)], ...(set === 'sheet' ? { promoteId: 'fid' } : {}), ...(continuous ? drawingTileZooms(s) : tileZooms(i)) }]))),
     },
     // Every sheet's layers read their tiles' one layer; a list is looked up by its text (listKey).
     // The route lines' layers show, and so load their tiles, only for a pick (routeLines).
@@ -1335,21 +1346,26 @@ export function sheetStyle(theme, stations = [], colors = [], { district = null,
 }
 /** The one layer each sheet tile holds (vt-pbf's name for a cut GeoJSON's). */
 export const TILE_LAYER = '_geojsonTileLayer';
-// Which feature-state key each station-name layer reads to stay off the controls and the
+// Which feature-state keys each station-name layer reads to stay off the controls and the
 // screen's edge (#1076). One key per part, set once on the station's `nid`, so a change hides
 // every layer that reads it in one state update - no filter, no tile reload, no placement pass.
-const CHROME_HELD = { name: 'offName', letter: 'offLetter', 'letter-chip': 'offChip', 'letter-square': 'offChip', pointer: 'offPointer' };
+// `offLabel` is the same hold for the allow-overlap labels that have no station `nid` (route
+// numbers, a rail letter with no station, #1137): it is read alongside the name's own keys,
+// never in their place, so the two passes cannot overwrite each other's decisions.
+const CHROME_HELD = { name: ['offName'], letter: ['offLetter', 'offLabel'], 'letter-chip': ['offChip', 'offLabel'], 'letter-square': ['offChip', 'offLabel'], pointer: ['offPointer'],
+  'bus-number': ['offLabel'], 'bus-stack': ['offLabel'], 'bus-number-homeless': ['offLabel'], 'bus-stack-homeless': ['offLabel'], 'picked-number': ['offLabel'], 'picked-stack': ['offLabel'], 'express-shield': ['offLabel'] };
 const CHROME_PAINT = ['text-color', 'text-halo-color', 'icon-color', 'icon-halo-color'];
 /** Hide a name layer's ink and halo while its feature-state says it is held off. Colour, not
  * opacity, so the drawing handoff's crossfade (which owns text- and icon-opacity) is untouched. */
 function heldByChrome(layer) {
   const base = layer.id.slice(0, layer.id.lastIndexOf('-'));
-  const key = layer.source?.startsWith('sheet-') ? CHROME_HELD[base] : undefined;
-  if (!key || !layer.paint) return layer;
+  const keys = layer.source?.startsWith('sheet-') ? CHROME_HELD[base] : undefined;
+  if (!keys?.length || !layer.paint) return layer;
+  const held = keys.length === 1 ? ['boolean', ['feature-state', keys[0]], false] : ['any', ...keys.map((key) => ['boolean', ['feature-state', key], false])];
   const paint = { ...layer.paint };
   for (const prop of CHROME_PAINT) {
     if (paint[prop] === undefined) continue;
-    paint[prop] = ['case', ['boolean', ['feature-state', key], false], 'rgba(0,0,0,0)', paint[prop]];
+    paint[prop] = ['case', held, 'rgba(0,0,0,0)', paint[prop]];
     paint[`${prop}-transition`] = { duration: 0 };
   }
   return { ...layer, paint };
