@@ -122,6 +122,23 @@ export function nowPhrase(tier) {
 }
 
 /**
+ * When the next line that is not running now starts, as nowPhrase says it without its
+ * "Not running now, starts" lead: "3:33am", or a day first ("tomorrow at 5:00am", #1176)
+ * when the next trip is not today. Null when every line runs or no line has a next trip.
+ * It lets an empty Live say when service returns without claiming nothing is running.
+ */
+export function nextLineStart(tiers) {
+  let best = null;
+  for (const tier of tiers?.values?.() ?? []) {
+    if (tier.running || tier.next === null || tier.next === undefined) continue;
+    if (best === null || tier.next < best.next) best = tier;
+  }
+  if (!best) return null;
+  const said = nowPhrase(best);
+  return said.replace(/^Not running now, starts /, '');
+}
+
+/**
  * The ten-minute hold (DESIGN.md, "Live window", #12): at the edges of the day a line can
  * flip between tiers minute to minute, so a change is drawn only once the new tier has held
  * about ten minutes. The first tiers seen, a change within the same tier (a fresher wait),

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeTiers, patternTimes, nowPhrase, applyLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand, createTierHold } from '../public/js/live-now.js';
+import { routeTiers, patternTimes, nowPhrase, nextLineStart, applyLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand, createTierHold } from '../public/js/live-now.js';
 import { sheetStyle, STATE } from '../public/js/sheets/style.js';
 import { evaluate } from '../public/js/evaluate.js';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
@@ -32,6 +32,19 @@ const byPattern = new Map([
   [4, every(600, 1200, 60)],
 ]);
 const now = { date: '20261207', minutes: 21 * 60 }; // 9pm Monday
+
+test('an empty Live names when the next line that is not running starts', () => {
+  const tiers = new Map([
+    ['A', { running: true, wait: 15, next: 300 }],
+    ['15', { running: false, next: 420 }],
+    ['99', { running: false, next: 480 }],
+    ['7', { running: false, next: null }],
+  ]);
+  assert.equal(nextLineStart(tiers), '7:00am', 'the soonest idle line, said as a time');
+  assert.equal(nextLineStart(new Map([['A', { running: true, next: 300 }]])), null, 'every line running: nothing to promise');
+  assert.equal(nextLineStart(new Map([['7', { running: false, next: null }]])), null, 'no next trip: nothing to name');
+  assert.equal(nextLineStart(null), null);
+});
 
 test('tiers at 9pm: running waits, and an idle route says when it starts', () => {
   const tiers = routeTiers(index(), byPattern, now, { stopped: new Set() });
