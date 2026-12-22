@@ -80,7 +80,7 @@ const CLOSE_ANY = 15;
 // the same buses read a little differently (a trip at the window's edge), and
 // takes its neighbour's class (DESIGN.md, "Bus routes": `CLASS_MIN`). It only
 // ever changes a street's width, never where it is drawn.
-const CLASS_MIN = 200;
+export const CLASS_MIN = 200;
 const CLASS_STEP = { c60: 0, c30: 1, c15: 2, c10: 3, c5: 4, c3: 5 };
 // A part-time street takes the strongest part-time tier on it: rush hours
 // (dashed) before a few trips (dotted).

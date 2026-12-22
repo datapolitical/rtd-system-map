@@ -117,3 +117,26 @@ test('wrong whole-route tier and street weight are caught', () => {
   assert.ok(levels(r).includes('route'), JSON.stringify(r.mismatches));
   assert.ok(levels(r).includes('street'), JSON.stringify(r.mismatches));
 });
+
+test('a short piece may carry a neighbour’s class (the drawing smooths it)', () => {
+  const d = data();
+  d.streets.push({
+    type: 'Feature',
+    geometry: { type: 'LineString', coordinates: [[-104.5, 40.5], [-104.499, 40.5]] },
+    properties: { mode: 'bus', routes: '9', n: 1, bph: 6, hw: 10, cls: 'c60', len: 85 },
+  });
+  const r = check(d);
+  assert.deepEqual(r.mismatches, [], JSON.stringify(r.mismatches));
+});
+
+test('a route drawn from an extra feed is not judged against RTD’s feed', () => {
+  const d = data();
+  d.meta = { sources: { hop: { drawn: ['HOP'] } } };
+  d.routes.push({
+    type: 'Feature',
+    geometry: { type: 'LineString', coordinates: line(40.03) },
+    properties: { route: 'HOP', gtfs: 'HOP', mode: 'bus', tier: 'frequent', wk: 12, route_tier: 'frequent', route_wk: 12, stretch: 0 },
+  });
+  const r = check(d);
+  assert.deepEqual(r.mismatches, [], JSON.stringify(r.mismatches));
+});
