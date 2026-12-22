@@ -2,8 +2,7 @@
 
 The cold-pinch check can end on frames with no transit drawn. This records the
 instrumented check, the cause found on the software-GL runner, and the one
-change made. The Mac GPU confirmation the issue asks for first is still
-**not done** (see "What is not done").
+change made, with the Mac GPU confirmation (see "The Mac GPU run").
 
 ## The instrumented check
 
@@ -86,18 +85,14 @@ listener queries, though the frame still painted it. The paired table above
 uses the same method on both builds, so the difference is the change's, but
 the absolute count overstates the rider-visible blanks.
 
-## What is not done
+## The Mac GPU run
 
-- **The Mac GPU run.** This job ran on a Linux software-GL runner; no Mac GPU
-  was available. Done-when 1 (Mac GPU, both themes, 5 runs) is unmet, so the
-  issue's "if it reproduces" branch has not been decided.
-- To run it where the issue asks:
-
-  ```sh
-  npm run dev
-  node qa/handoff-1064/cold-pinch.mjs --theme light --reps 5
-  node qa/handoff-1064/cold-pinch.mjs --theme dark  --reps 5
-  ```
-
-  A zero blank count there confirms it does not reproduce on the GPU; a
-  non-zero one is the red case, with the saved PNGs as the frames.
+Done on the Mac's real GPU (macOS 26.5, Apple Silicon, Chromium, iPhone 14
+profile): both themes, 5 reps each, before the fix (`origin/main be8c0d91a`)
+and after, with the same probe. **No blank frame reproduced**: 0 in all 20 reps
+(1,711 frames), and every saved final frame draws transit. The counts are in
+`results/mac-before-fix-5x2.json` and `results/mac-after-fix-5x2.json`, the
+frames in `captures/mac-1064/`, and the summary in `results/mac-gpu-run.md`.
+That matches the issue's "it does not reproduce on the GPU" branch: the blank
+was seen only under software GL and a CPU throttle, so no further fix is
+implied.
