@@ -22,6 +22,25 @@ export const DEFAULT_TREATMENT = 'ringfade';
 
 const BADGE = /^letter(-disc|-square)?-\d+(\.\d+)?$/;
 const OPACITY = { symbol: ['icon-opacity', 'text-opacity'], circle: ['circle-opacity', 'circle-stroke-opacity'] };
+const ZOOM_CURVES = new Set(['interpolate', 'interpolate-hcl', 'interpolate-lab', 'step']);
+
+/** Scale an opacity by `factor`, keeping a zoom curve's ['zoom'] at the top level (#1226).
+ * A drawing crossfade sets a letter layer's opacity to a zoom interpolate, and MapLibre only
+ * accepts ['zoom'] as the input of a top-level step/interpolate: ['*', curve, factor] is
+ * rejected. So the curve's output stops are scaled instead (the stops after the input in an
+ * interpolate, the base output and every step's output in a step), and anything else multiplies. */
+function scaledOpacity(value, factor) {
+  if (typeof value === 'number') return value * factor;
+  if (factor === 1 || !Array.isArray(value)) return value;
+  const [op] = value;
+  const input = op === 'step' ? value[1] : value[2];
+  if (ZOOM_CURVES.has(op) && Array.isArray(input) && input[0] === 'zoom') {
+    // Both forms alternate stop, output from index 3.
+    const stops = value.slice(3).map((v, i) => (i % 2 ? scaledOpacity(v, factor) : v));
+    return op === 'step' ? [op, input, scaledOpacity(value[2], factor), ...stops] : [op, value[1], input, ...stops];
+  }
+  return ['*', value, factor];
+}
 
 let saved = null; // layerId -> { type, paint, layout }
 
@@ -57,8 +76,7 @@ export function applyBadges(map, name) {
     saved.set(layer.id, o);
     try {
       if (opacity !== undefined) for (const p of props) {
-        const base = o.paint[p] ?? 1;
-        o.applied[p] = typeof base === 'number' ? base * opacity : ['*', base, opacity];
+        o.applied[p] = scaledOpacity(o.paint[p] ?? 1, opacity);
         map.setPaintProperty(layer.id, p, o.applied[p]);
       }
     } catch { /* a layer that lacks the property keeps its look */ }
