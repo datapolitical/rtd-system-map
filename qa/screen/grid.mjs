@@ -3,6 +3,8 @@
 
 export const VIEWPORTS = {
   phone: { w: 402, h: 874, dpr: 3 },
+  // The issue profile (#1137, #1152): a 390 x 844 phone, the size a name under a control is judged at.
+  'phone-390': { w: 390, h: 844, dpr: 3 },
   // Safari with its bars showing: the page on the reviewer's phone was 402 x 654 css px.
   'phone-bars': { w: 402, h: 654, dpr: 3 },
 };

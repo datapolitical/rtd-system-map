@@ -984,9 +984,12 @@ const nameChromeState = new Map();
 // Held-state changes gathered this pass, sent together in one frame (flushNameChrome).
 let pendingNameChrome = [];
 // The station names one drawing's source holds in view, asked once per view (a
-// moveend and the idle after it share the answer).
+// moveend and the idle after it each ask; one query is 6-7 ms at a dense phone view).
 const namesOf = (drawing) => sourceFeatures(`sheet-${drawing.id}`, { sourceLayer: TILE_LAYER,
   filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] });
+// Names already read this view, so the settling step after the immediate pass reuses
+// them instead of asking the map a second time (a new tile throws them away).
+const nameRead = new Map();
 /** Keep one drawing's station names and their letters off the controls.
  * Every drawing the handoff keeps drawn is judged, not just the active one: at a band
  * edge the neighbouring drawing's names are still drawn (fadesAtEdge), and filtering only
@@ -999,7 +1002,12 @@ const namesOf = (drawing) => sourceFeatures(`sheet-${drawing.id}`, { sourceLayer
 function namesOffChromeFor(drawing, rects, box) {
   const n = drawing.id;
   if (!map.getLayer(`name-${n}`)) return;
-  const names = namesOf(drawing);
+  const read = nameRead.get(n);
+  holdNamesFor(drawing, read && read.view === settleView && read.epoch === settleEpoch ? read.names : namesOf(drawing), rects, box);
+}
+/** Judge one drawing's station names against the controls and gather the state changes. */
+function holdNamesFor(drawing, names, rects, box) {
+  const n = drawing.id;
   // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
   // far as the lettering grows across the band (keepout.js, letteringScale), never by the
   // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
@@ -1087,6 +1095,26 @@ function namesOffChrome() {
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
+/** Apply the held states at once on the move's own end, so the first frame after a pan
+ * never shows a name under a control (#1152). The settling pass that follows asks again
+ * in idle time and corrects anything the tiles brought in since. One source query is
+ * 6-7 ms at a dense phone view: well under a long task, while the idle steps can take
+ * long enough for a covered name to show. */
+function holdNamesNow() {
+  if (!map.isStyleLoaded() || map.isMoving() || !map.areTilesLoaded()) return;
+  const box = map.getContainer().getBoundingClientRect();
+  const rects = controlRects(chromeElements(), box);
+  for (const id of new Set([activeDrawing().id, ...handoff.needed()])) {
+    const drawing = DRAWINGS.find((d) => d.id === id);
+    if (!drawing || !map.getLayer(`name-${drawing.id}`)) continue;
+    const names = namesOf(drawing);
+    nameRead.set(id, { view: settleView, epoch: settleEpoch, names });
+    holdNamesFor(drawing, names, rects, box);
+  }
+  flushNameChrome();
+}
+map.on('moveend', holdNamesNow);
+map.on('idle', holdNamesNow);
 // A street our own lettering names on the screen (a bus street's name, or the name leading its
 // route list) is not named again beside it by the ground's tiles (#174: "E 17th Ave" twice). The
 // two are matched in the short form the sheets set ("W Alameda Ave"), without a direction before
