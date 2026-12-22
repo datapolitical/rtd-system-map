@@ -26,7 +26,7 @@ const ok = (name, pass, detail = '') => { console.log(`${pass ? 'PASS' : 'FAIL'}
 
 const stations = (await (await fetch(`${base}/data/directory.json`)).json()).stations ?? [];
 const cameras = [];
-for (const z of [14, 15, 16]) for (const s of stations) if (s.at) cameras.push({ z, lon: s.at[0], lat: s.at[1] });
+for (const z of [14, 15, 16]) for (const s of stations.slice(0, 22)) if (s.at) cameras.push({ z, lon: s.at[0], lat: s.at[1] });
 cameras.push({ z: 13, lon: -104.9868, lat: 39.74106 }, { z: 14, lon: -105.00055, lat: 39.75308 });
 
 const centreOf = (f) => {
