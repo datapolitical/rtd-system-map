@@ -156,8 +156,9 @@ try {
       for (const zoom of [14, 15, 16]) {
         const id = `${place.name.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 28)}-z${zoom}`;
         const band = bandAt(bs, zoom);
-        // A measurement sweep: the harness goTo, capped at 10 s a view instead of 60, and
-        // with the settle frames goTo ends on, so labels are placed before they are read.
+        // A measurement sweep: the harness goTo, capped at 60 s a view, and with the settle
+        // frames goTo ends on, so labels are placed before they are read. A view that never
+        // arrives fails below instead of counting the opening drawing as if it were this one.
         const at = await session.page.evaluate(async ({ lat, lon, zoom, expectId }) => {
           const map = window.sheetsMap;
           const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
@@ -168,15 +169,19 @@ try {
             const c = map.getCenter();
             const there = Math.abs(map.getZoom() - zoom) < 0.01 && Math.abs(c.lat - lat) < 1e-4 && Math.abs(c.lng - lon) < 1e-4;
             if (there && !map.isMoving() && map.isStyleLoaded() && map.areTilesLoaded() && map.loaded()) break;
-            if (performance.now() - t0 > 10000) break;
+            if (performance.now() - t0 > 60000) break;
             await new Promise((ok) => setTimeout(ok, 50));
           }
           await new Promise((ok) => { const t = setTimeout(ok, 4000); map.once('idle', () => { clearTimeout(t); ok(); }); map.triggerRepaint(); });
           await frames();
           const c = map.getCenter();
           const layer = expectId != null && map.getLayer(`name-${expectId}`);
-          return { zoom: map.getZoom(), lat: c.lat, lon: c.lng, drawn: expectId == null || Boolean(layer && layer.minzoom < 24) };
+          const arrived = Math.abs(map.getZoom() - zoom) < 0.01 && Math.abs(c.lat - lat) < 1e-4 && Math.abs(c.lng - lon) < 1e-4;
+          return { zoom: map.getZoom(), lat: c.lat, lon: c.lng, arrived, drawn: expectId == null || Boolean(layer && layer.minzoom < 24) };
         }, { lat: place.lat, lon: place.lon, zoom, expectId: band?.id ?? null });
+        // The camera must be at the view being measured: the opening drawing would count every
+        // route of the network as if none were labelled at this place.
+        if (!at.arrived) throw new Error(`${id} ${theme}: the camera did not reach z${zoom} at ${place.name} (at ${at.zoom} ${at.lat.toFixed(5)},${at.lon.toFixed(5)})`);
         let n = await session.page.evaluate(countTransitFeatures);
         for (let tries = 0; n < 1 && tries < 10; tries++) {
           await session.page.evaluate(() => { window.sheetsMap.triggerRepaint(); });
