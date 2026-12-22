@@ -70,7 +70,7 @@ A route the build does not draw: the page must say so, clearly, instead of showi
 
 ## Faults
 
-- unknown NOPE99: no message: the card stayed shut (light capture: captures/unknown-NOPE99-light.png)
+- unknown NOPE99: no message: the card stayed shut (light capture: captures/unknown-NOPE99-light.png). Tracked as #1149; the fix is in #1150.
 
 ## Console
 
