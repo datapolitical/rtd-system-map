@@ -505,6 +505,30 @@ test('#922/#923: at rest inside a fade band the labels settle on the active draw
   assert.equal(activeName.minzoom, 0, 'the active drawing stays visible');
 });
 
+test('#1185: a moving frame that changes nothing in the fade walk reads no layer gates again', () => {
+  // show() is O(layers) and runs on every moving frame. Its gates depend only on
+  // the drawing, the settle state and which fade windows the zoom is in; a pinch
+  // changes those a handful of times, not every frame. Counting gate reads shows
+  // the second identical frame does no walk.
+  const { layers, update } = fakeMap(third.zoom + 0.1, third, { moving: true });
+  let reads = 0;
+  for (const layer of layers) {
+    for (const prop of ['minzoom', 'maxzoom']) {
+      let value = layer[prop];
+      Object.defineProperty(layer, prop, {
+        configurable: true,
+        get() { reads++; return value; },
+        set(next) { value = next; },
+      });
+    }
+  }
+  update(third.zoom + 0.6); // outside the fade window, so this frame walks every layer
+  const firstFrame = reads;
+  assert.ok(firstFrame > 0, 'the frame that changes the window walks the layers');
+  update(third.zoom + 0.62); // same drawing, same window, same settle state
+  assert.equal(reads, firstFrame, 'the next frame in the same window and drawing walks none');
+});
+
 test('#922/#923: the crossfade returns only while the camera zooms, and a pan keeps the rest state', async () => {
   const { layers, update, setMoving, fire } = fakeMap(third.zoom, third, { moving: true });
   update(third.zoom);
