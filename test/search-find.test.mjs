@@ -257,6 +257,31 @@ test('misspellings and shorthand find their place (#445)', () => {
   assert.deepEqual(shortList(find(index, 'zzzzqq')), []);
 });
 
+// #1163: the data prints an abbreviation as often as the rider types it ("Nat'l Western Ctr",
+// "Aurora Metro Center Stn Gate F"): a typed word matches a name word as itself or as what
+// either stands for, in both directions, so the name finds itself and its long form too.
+test('a name that uses an abbreviation is found as typed and spelled out (#1163)', () => {
+  const abbr = buildIndex({
+    directory: { routes: [], stations: [{ id: 1, name: "Nat'l Western Ctr Station", label: "Nat'l Western Ctr", at: [-105, 39.75], served: true, lines: 'A', buses: '' }] },
+    stops: { features: [point([-105.001, 39.7501], { id: '30001', name: 'Aurora Metro Center Stn Gate F', lines: '15', heading: 'Eastbound' })] },
+  });
+  assert.equal(find(abbr, "Nat'l Western Ctr").stations[0]?.e.s.label, "Nat'l Western Ctr");
+  assert.equal(find(abbr, 'Aurora Metro Center Stn Gate F').stops[0]?.e.id, '30001');
+  assert.equal(find(abbr, 'Aurora Metro Center Station Gate F').stops[0]?.e.id, '30001');
+});
+
+// #1163: RTD writes the corner in a station's name with a slash ("Commerce City / 72nd Ave")
+// while its stops write the same corner with "&": either form typed finds the station.
+test('a station named with a slash is found at the corner typed with "&" (#1163)', () => {
+  const cornerStation = buildIndex({
+    directory: { routes: [], stations: [{ id: 2, name: 'Commerce City / 72nd Ave Station', label: 'Commerce City / 72nd Ave', at: [-104.94, 39.82], served: true, lines: 'N', buses: '' }] },
+    stops: { features: [point([-104.9401, 39.8201], { id: '40001', name: 'Commerce City & 72nd Station Gate A', lines: 'N', heading: '' })] },
+  });
+  for (const q of ['Commerce City & 72nd', 'Commerce City / 72nd', 'Commerce City and 72nd']) {
+    assert.equal(find(cornerStation, q).stations[0]?.e.s.label, 'Commerce City / 72nd Ave', q);
+  }
+});
+
 // #549: a station typed by part of its name must not sit after the lines and buses that match
 // the typing worse. Prefix (word-start) matches lead, then substring ones; a route matched by
 // its number still leads everything.

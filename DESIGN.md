@@ -3839,10 +3839,16 @@ on today's sheets it is the address below, so any view can be
 shared or bookmarked.
 
 The address is the share link (#14). It holds the current fractional zoom,
-centre and picked route, such as `#14.35/39.72264/-104.99487/bus/ART`.
-The page rewrites it in place when movement ends or a route is picked.
-Opening it restores the same view and optional route card. Closing the card
-clears the pick. A plain visit keeps its plain address until the view changes.
+centre, open station and picked route, such as
+`#14.35/39.72264/-104.99487/bus/ART` or
+`#16/39.75360/-105.00067/station/89`. The station is named by RTD's id,
+not its name, which can change; a route picked on an open station card
+follows it (`…/station/89/bus/15`). The page rewrites it in place when
+movement ends, a card opens or closes, or a route is picked. Opening it
+restores the same view and the optional station or route card, without
+moving the view. Closing the card clears it. A plain visit keeps its plain
+address until the view changes. An id the build does not know says so on a
+card, naming it.
 An address that names no view or a centre off the map opens the default
 view. Routes removed from the build are dropped from old links. A mode other
 than Network follows the view as `?mode=live` or `?mode=go` (#400); Go's rider
