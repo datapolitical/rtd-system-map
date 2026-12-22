@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { PMTiles, bytesToHeader } from 'pmtiles';
@@ -149,16 +150,18 @@ test('packTiles swaps archives.json atomically and removes only archives the new
   await writeTile('version-two');
   // Poll in the same event loop while packTiles awaits its file operations: every
   // observation must see a complete parseable manifest whose archives all exist
-  // and start with the PMTiles magic. The old code deleted archives.json up front.
+  // and start with the PMTiles magic. Reads are synchronous so each observation is
+  // atomic with respect to packTiles (one JS thread): a manifest swap between the
+  // manifest and archive reads can never look like a missing archive. The old code
+  // deleted archives.json up front, which an observation during the pack still sees.
   let polling = true;
   const bad = [];
   const poll = (async () => {
     while (polling) {
       try {
-        const raw = await fs.readFile(path.join(dir, 'archives.json'), 'utf8');
-        const doc = JSON.parse(raw);
+        const doc = JSON.parse(readFileSync(path.join(dir, 'archives.json'), 'utf8'));
         for (const a of doc.archives) {
-          const buf = await fs.readFile(path.join(dir, a.file));
+          const buf = readFileSync(path.join(dir, a.file));
           assert.equal(buf.subarray(0, 7).toString(), 'PMTiles', `${a.file} magic`);
         }
       } catch (err) { bad.push(String(err)); }
