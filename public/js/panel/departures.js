@@ -21,9 +21,16 @@ export function chunkOf(id, count) {
  * minutes }`, minutes since that day's midnight. Riders' clocks are Denver's, whatever the
  * device is set to.
  */
+const zonedFormats = new Map();
 export function clockIn(at, timeZone) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
-    .formatToParts(at).map((p) => [p.type, p.value]));
+  // Building a DateTimeFormat is the expensive part (about 1 ms, more at 4x CPU)
+  // and a card calls this more than once per draw; one formatter per zone is reused (#1216).
+  let format = zonedFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    zonedFormats.set(timeZone, format);
+  }
+  const parts = Object.fromEntries(format.formatToParts(at).map((p) => [p.type, p.value]));
   return { date: `${parts.year}${parts.month}${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute), seconds: Number(parts.second) };
 }
 
