@@ -41,6 +41,20 @@ weekday within the week, or *in N days* beyond it. `routeTiers` carries the
 words (`nextDay`) from the timetable date it already has. The Spanish
 wordings are in `public/js/lang.js` (Monday-Friday added to its dictionary).
 
+### The departures card against RTD's timetable, six places, four dates
+
+`audit.mjs` also checks that what the card says is what RTD's timetable says:
+at noon on each of the four dates, the next three hours of departures at six
+places (two Denver rail stations, two Denver bus stops, two Boulder bus stops)
+are compared, route by route and minute by minute, against the raw
+`stop_times.txt`. Every place-day is equal (`audit-output.txt`). Run it with
+RTD's feed:
+
+```
+node qa/1176-holiday/audit.mjs /path/to/google_transit.zip
+```
+
+
 Before / after on the real page, Christmas Day, 390x844, light:
 
 | | card line |

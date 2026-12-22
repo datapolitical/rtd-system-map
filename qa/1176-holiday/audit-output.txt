@@ -10,19 +10,47 @@ Idle routes whose next trip is two or more days out (the phrase before the fix
 hid the day; after it names it):
   20261224  7:00    0 routes  max 0 days  e.g. 
   20261224 12:00    0 routes  max 0 days  e.g. 
-  20261224 21:00   18 routes  max 4 days  e.g. 483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”  206: “Not running now, starts Monday at 5:55am”
-  20261225  7:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
-  20261225 12:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
-  20261225 21:00   22 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
+  20261224 21:00   18 routes  max 4 days  e.g. 3L: “Not running now, starts Monday at 5:57am”  EV: “Not running now, starts Monday at 5:40am”  23: “Not running now, starts Monday at 6:05am”  483: “Not running now, starts Monday at 4:31am”
+  20261225  7:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  3L: “Not running now, starts Monday at 5:57am”  EV: “Not running now, starts Monday at 5:40am”  23: “Not running now, starts Monday at 6:05am”
+  20261225 12:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  3L: “Not running now, starts Monday at 5:57am”  EV: “Not running now, starts Monday at 5:40am”  23: “Not running now, starts Monday at 6:05am”
+  20261225 21:00   22 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  3L: “Not running now, starts Monday at 5:57am”  EV: “Not running now, starts Monday at 5:40am”  23: “Not running now, starts Monday at 6:05am”
   20261231  7:00    1 routes  max 3 days  e.g. 131: “Not running now, starts Sunday at 4:59am”
   20261231 12:00    1 routes  max 3 days  e.g. 131: “Not running now, starts Sunday at 4:59am”
-  20261231 21:00   19 routes  max 4 days  e.g. 483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”  206: “Not running now, starts Monday at 5:55am”
-  20270101  7:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
-  20270101 12:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
-  20270101 21:00   22 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
+  20261231 21:00   19 routes  max 4 days  e.g. 3L: “Not running now, starts Monday at 5:57am”  EV: “Not running now, starts Monday at 5:40am”  23: “Not running now, starts Monday at 6:05am”  483: “Not running now, starts Monday at 4:31am”
+  20270101  7:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  3L: “Not running now, starts Monday at 5:57am”  EV: “Not running now, starts Monday at 5:40am”  23: “Not running now, starts Monday at 6:05am”
+  20270101 12:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  3L: “Not running now, starts Monday at 5:57am”  EV: “Not running now, starts Monday at 5:40am”  23: “Not running now, starts Monday at 6:05am”
+  20270101 21:00   22 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  3L: “Not running now, starts Monday at 5:57am”  EV: “Not running now, starts Monday at 5:40am”  23: “Not running now, starts Monday at 6:05am”
 
 Holiday vs the same day type at noon (running, class, wait):
   Christmas Day vs Sunday: 1 differ (131: missing vs idle|none|null)
   New Year’s Day vs Sunday: identical
   Christmas Eve vs Wednesday: identical
   New Year’s Eve vs Wednesday: identical
+
+Departures at noon, next 3 hours: the map's card vs RTD's raw stop_times (6 places). "same" lists route:time pairs both agree on.
+  20261224 Thu, Christmas Eve Union Station (rail): map 70, GTFS 70, equal
+  20261224 Thu, Christmas Eve University of Denver (rail): map 48, GTFS 48, equal
+  20261224 Thu, Christmas Eve 17th & Lawrence (Denver bus): map 123, GTFS 123, equal
+  20261224 Thu, Christmas Eve 15th & Welton (Denver bus): map 53, GTFS 53, equal
+  20261224 Thu, Christmas Eve Downtown Boulder Station Gate M: map 12, GTFS 12, equal
+  20261224 Thu, Christmas Eve Broadway & Elder Ave (Boulder bus): map 22, GTFS 22, equal
+  20261225 Fri, Christmas Day Union Station (rail): map 70, GTFS 70, equal
+  20261225 Fri, Christmas Day University of Denver (rail): map 48, GTFS 48, equal
+  20261225 Fri, Christmas Day 17th & Lawrence (Denver bus): map 93, GTFS 93, equal
+  20261225 Fri, Christmas Day 15th & Welton (Denver bus): map 40, GTFS 40, equal
+  20261225 Fri, Christmas Day Downtown Boulder Station Gate M: map 6, GTFS 6, equal
+  20261225 Fri, Christmas Day Broadway & Elder Ave (Boulder bus): map 13, GTFS 13, equal
+  20261231 Thu, New Year’s Eve Union Station (rail): map 70, GTFS 70, equal
+  20261231 Thu, New Year’s Eve University of Denver (rail): map 48, GTFS 48, equal
+  20261231 Thu, New Year’s Eve 17th & Lawrence (Denver bus): map 123, GTFS 123, equal
+  20261231 Thu, New Year’s Eve 15th & Welton (Denver bus): map 53, GTFS 53, equal
+  20261231 Thu, New Year’s Eve Downtown Boulder Station Gate M: map 12, GTFS 12, equal
+  20261231 Thu, New Year’s Eve Broadway & Elder Ave (Boulder bus): map 22, GTFS 22, equal
+  20270101 Fri, New Year’s Day Union Station (rail): map 70, GTFS 70, equal
+  20270101 Fri, New Year’s Day University of Denver (rail): map 48, GTFS 48, equal
+  20270101 Fri, New Year’s Day 17th & Lawrence (Denver bus): map 93, GTFS 93, equal
+  20270101 Fri, New Year’s Day 15th & Welton (Denver bus): map 40, GTFS 40, equal
+  20270101 Fri, New Year’s Day Downtown Boulder Station Gate M: map 6, GTFS 6, equal
+  20270101 Fri, New Year’s Day Broadway & Elder Ave (Boulder bus): map 13, GTFS 13, equal
+
+All place-days equal: the card shows exactly RTD's timetable.
