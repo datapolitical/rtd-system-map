@@ -52,6 +52,33 @@ export const PLACE_PAD = 4;
 // room allows.
 export const MOVE_BY = [0, 40, 80, 130, 200, 300, 450, 650, 850];
 
+// A place whose station stands at it is not lettered twice (style.js): the
+// station's own name says the place. Only a station within this many metres
+// of the place's point counts as at it. A town's own station is a kilometre
+// or two from its centre, while Sheridan, Colorado was hidden by a station
+// named Sheridan about 10 km away on Sheridan Blvd (#1147): two kilometres
+// keeps the same-place cases and frees the namesakes that are separate places.
+export const STATION_AT_PLACE_METRES = 2000;
+
+/** Metres between two [lon, lat] points, near enough at a district's scale. */
+export function metresBetween([lon1, lat1], [lon2, lat2]) {
+  const k = (Math.PI / 180) * 6371000;
+  return Math.hypot((lon2 - lon1) * k * Math.cos(((lat1 + lat2) / 2) * Math.PI / 180), (lat2 - lat1) * k);
+}
+
+/**
+ * Marks each name whose own station stands at it with `sharedStation: true`.
+ * `stationPoints` maps an uppercased station name to the [lon, lat] points its
+ * name is drawn at. A name with no station of its name, or none within
+ * `maxMetres`, is returned unchanged.
+ */
+export function markSharedStations(names, stationPoints, maxMetres = STATION_AT_PLACE_METRES) {
+  return names.map((n) => {
+    const points = stationPoints.get(n.name.toUpperCase()) ?? [];
+    return points.some((p) => metresBetween(n.at, p) <= maxMetres) ? { ...n, sharedStation: true } : n;
+  });
+}
+
 // The grid that holds the room labels take. Cells are small enough to keep a
 // drawing's check cheap and large enough that a 40 km drawing is not one
 // entry per pixel.
@@ -673,6 +700,7 @@ export function planOf({ names, frames, source }) {
       from: n.from,
       to: n.to,
       moved: Math.round(n.moved * 10) / 10,
+      ...(n.sharedStation ? { sharedStation: true } : {}),
     })),
   };
 }
