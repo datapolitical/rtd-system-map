@@ -139,13 +139,21 @@ function inspect({ link }) {
     drawnNames: [], markDistance: null,
   };
   // The station's own drawn mark, if this drawing has it: the nearest matching point to the screen centre.
-  const want = link.stationName ? String(link.stationName).toLowerCase().replace(/\s+station$/, '').replace(/[^a-z0-9]+/g, ' ').trim() : null;
-  if (want != null) {
+  // (The map shortens names it draws, "Union Stn" for "Union Station Transit Center", so compare words
+  // with the usual short forms unfolded and accept a shorter name that starts a longer one.)
+  const SHORT = { stn: 'station', ctr: 'center', ave: 'avenue', blvd: 'boulevard', natl: 'national', pk: 'park', hwy: 'highway', rd: 'road', st: 'street' };
+  const words = (s) => String(s ?? '').toLowerCase().replace(/\s+station$/, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).map((w) => SHORT[w] ?? w);
+  const sameName = (a, b) => {
+    const [A, B] = [words(a), words(b)];
+    if (!A.length || !B.length) return false;
+    const [short, long] = A.length <= B.length ? [A, B] : [B, A];
+    return long.slice(0, short.length).join(' ') === short.join(' ');
+  };
+  if (link.stationName) {
     const layers = (map.getStyle().layers ?? []).map((l) => l.id).filter((id) => /^station-\d+$/.test(id));
     let best = Infinity;
     for (const f of (layers.length ? map.queryRenderedFeatures({ layers }) : [])) {
-      const name = String(f.properties?.name ?? '').toLowerCase().replace(/\s+station$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
-      if (name !== want || f.geometry?.type !== 'Point') continue;
+      if (!sameName(f.properties?.name, link.stationName) || f.geometry?.type !== 'Point') continue;
       const p = map.project(f.geometry.coordinates);
       best = Math.min(best, Math.hypot(p.x - box.clientWidth / 2, p.y - box.clientHeight / 2));
     }
