@@ -40,7 +40,7 @@ test('tiers at 9pm: running waits, and an idle route says when it starts', () =>
   assert.equal(nowPhrase(tiers.get('15')), 'Every 15 min now');
   assert.equal(tiers.get('A').running, true);
   assert.equal(tiers.get('99').running, false);
-  assert.equal(nowPhrase(tiers.get('99')), 'Not running now, starts 5:00am');
+  assert.equal(nowPhrase(tiers.get('99')), 'Not running now, starts tomorrow at 5:00am');
 });
 
 test('not running means nothing leaves within the hour, even inside the 90-minute window (#12)', () => {
@@ -93,9 +93,28 @@ test('a tier is held about ten minutes at the edges of the day before a line cha
 
 test('the feed calendar rules: a holiday exception swaps in Sunday service', () => {
   const holiday = routeTiers(index([['20261207', 'WK', 2], ['20261207', 'SU', 1]]), byPattern, now, { stopped: new Set() });
-  // Sunday's 15 ends at 1200 (8pm): nothing in the 9pm window, next trip is tomorrow's WK? No WK tomorrow is Tuesday service — the exception is only today.
+  // Sunday's 15 ends at 1200 (8pm): nothing in the 9pm window, and Tuesday's weekday trip is next.
   assert.equal(holiday.get('15').running, false);
-  assert.match(nowPhrase(holiday.get('15')), /^Not running now, starts /);
+  assert.equal(nowPhrase(holiday.get('15')), 'Not running now, starts tomorrow at 6:00am');
+});
+
+test('an idle route names the day of its next trip, not just a clock time (#1176)', () => {
+  // At 9pm Monday 99's next weekday trip is tomorrow morning, so a bare "5:00am" would
+  // read as today's (already past) or as tomorrow when it is days away on a holiday.
+  const weekday = routeTiers(index(), byPattern, now, { stopped: new Set() });
+  assert.equal(nowPhrase(weekday.get('99')), 'Not running now, starts tomorrow at 5:00am');
+  // Past a week the weekday name would repeat, so the phrase counts days instead.
+  const idx = index();
+  idx.patterns.push(['S1', 'S1', 'Sunday only', 'SU'], ['S2', 'S2', 'Sunday only', 'SU']);
+  const pats = new Map(byPattern);
+  pats.set(5, [600, 660]); // 10:00 and 11:00, every Sunday
+  pats.set(6, [600, 660]);
+  const sundayNight = { date: '20261206', minutes: 21 * 60 };
+  const week = routeTiers(idx, pats, sundayNight, { stopped: new Set() });
+  assert.equal(nowPhrase(week.get('S1')), 'Not running now, starts in 7 days at 10:00am');
+  // Within the week it names the day (Wednesday night, next Sunday is four days out).
+  const midweek = routeTiers(idx, pats, { date: '20261209', minutes: 21 * 60 }, { stopped: new Set() });
+  assert.equal(nowPhrase(midweek.get('S2')), 'Not running now, starts Sunday at 10:00am');
 });
 
 test('a route whose alert stops all service draws as not running (the hook)', () => {

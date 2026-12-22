@@ -1,0 +1,28 @@
+RTD departures index: 20250101 to 20271231, 18 services, 499 calendar exceptions
+
+Services RTD runs (from calendar.txt + calendar_dates.txt):
+  20261224 Thu, Christmas Eve: MT WK hop:48732.126242 hop:50212.130129 hop:50794.131155 hop:58369.155459 hop:66637.183320
+  20261225 Fri, Christmas Day: SU hop:48732.126242 hop:50212.130129 hop:58369.155459 hop:66637.183321
+  20261231 Thu, New Year’s Eve: MT WK hop:48732.126242 hop:50212.130129 hop:50794.131155 hop:58369.155459 hop:66637.183320
+  20270101 Fri, New Year’s Day: SU hop:48732.126242 hop:50212.130129 hop:58369.155459 hop:66637.183321
+
+Idle routes whose next trip is two or more days out (the phrase before the fix
+hid the day; after it names it):
+  20261224  7:00    0 routes  max 0 days  e.g. 
+  20261224 12:00    0 routes  max 0 days  e.g. 
+  20261224 21:00   18 routes  max 4 days  e.g. 483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”  206: “Not running now, starts Monday at 5:55am”
+  20261225  7:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
+  20261225 12:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
+  20261225 21:00   22 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
+  20261231  7:00    1 routes  max 3 days  e.g. 131: “Not running now, starts Sunday at 4:59am”
+  20261231 12:00    1 routes  max 3 days  e.g. 131: “Not running now, starts Sunday at 4:59am”
+  20261231 21:00   19 routes  max 4 days  e.g. 483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”  206: “Not running now, starts Monday at 5:55am”
+  20270101  7:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
+  20270101 12:00   19 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
+  20270101 21:00   22 routes  max 3 days  e.g. 99: “Not running now, starts Monday at 5:28am”  483: “Not running now, starts Monday at 4:31am”  23: “Not running now, starts Monday at 6:05am”  83D: “Not running now, starts Monday at 5:28am”
+
+Holiday vs the same day type at noon (running, class, wait):
+  Christmas Day vs Sunday: 1 differ (131: missing vs idle|none|null)
+  New Year’s Day vs Sunday: identical
+  Christmas Eve vs Wednesday: identical
+  New Year’s Eve vs Wednesday: identical
