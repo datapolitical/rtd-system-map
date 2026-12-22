@@ -63,6 +63,11 @@ export function clock(minutes) {
 // the same trip runs every weekday, and only the one near now is the one RTD is predicting.
 const LIVE_NEAR = 90;
 
+// RTD's service day starts at 3 a.m. Denver time (live/src/trip.mjs, serviceDate): before
+// then, the night in progress is yesterday's service, and today's trips past 24:00 run the
+// night after, not tonight.
+const SERVICE_DAY_START = 3 * 60;
+
 /**
  * The next departures from one stop's record, or a station's several (its platforms').
  *
@@ -79,8 +84,10 @@ const LIVE_NEAR = 90;
  * the trips RTD says will not call there. A predicted departure takes its scheduled one's place
  * at its predicted time and is marked `live`; a skipped one is left out; the rest stay scheduled.
  *
- * Returns `{ rows, known, ends, live }`: `ends` says trips only end at these stops; `live` that
- * at least one time shown is a prediction; `rows` are `[{ route, name, headsign, times: [{ minutes,
+ * Returns `{ rows, known, ends, live, next }`: `ends` says trips only end at these stops; `live` that
+ * at least one time shown is a prediction; `next` the first scheduled departure past the hours
+ * shown (null when none is left today), for a card with no rows to say when service returns;
+ * `rows` are `[{ route, name, headsign, times: [{ minutes,
  * scheduled, trip, clock, in, live }] }]` (`scheduled` the timetable minutes the time replaces,
  * `trip` its trip when predictions were matched, for a vehicle's lateness, #13), one per route
  * and destination, soonest first, each with its next `each` departures within `within` minutes;
@@ -95,8 +102,10 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
   const here = now.minutes + (now.seconds ?? 0) / 60;
   // Every stop given is one where trips only end: nothing boards there on any day.
   const ends = records.length > 0 && records.every((r) => r?.end);
-  if (!today && !yesterday) return { rows: [], known: false, ends, live: false };
+  if (!today && !yesterday) return { rows: [], known: false, ends, live: false, next: null };
   const rows = new Map();
+  // The first departure past the hours shown, so an empty card can still say when service returns.
+  let next = null;
   records.forEach((record, r) => {
     (record?.d ?? []).forEach(([pattern, gaps], j) => {
       const [route, name, headsign, service] = index.patterns[pattern] ?? [];
@@ -109,6 +118,7 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
         for (let i = 0; i < gaps.length; i++) {
           t += gaps[i];
           const scheduled = t + shift;
+          if (scheduled >= now.minutes && (next === null || scheduled < next)) next = scheduled;
           // Far enough ahead that no prediction could bring it into the hours shown.
           if (scheduled > now.minutes + within + LIVE_NEAR) break;
           if (scheduled < now.minutes - LIVE_NEAR) continue;
@@ -140,7 +150,7 @@ export function upcoming(records, index, now, { each = 2, within = 180, first = 
     return { ...row, every: gap > 0 && gap <= 240 ? gap : null, times: times.map((t) => ({ minutes: t.at, scheduled: t.scheduled, trip: t.trip ?? null, clock: clock(Math.floor(t.at)), in: Math.max(0, Math.round(t.at - here)), live: t.live })) };
   });
   list.sort((a, b) => Number(first(b.route)) - Number(first(a.route)) || a.times[0].minutes - b.times[0].minutes || String(a.name).localeCompare(String(b.name), 'en', { numeric: true }));
-  return { rows: list, known: true, ends, live: list.some((row) => row.times.some((t) => t.live)) };
+  return { rows: list, known: true, ends, live: list.some((row) => row.times.some((t) => t.live)), next };
 }
 
 /** A time as a row shows it: a prediction as minutes from now ("4 min", "Now"), a scheduled time as the clock ("9:41pm"). */
@@ -155,24 +165,23 @@ export const timeText = (t) => (!t.live ? t.clock : t.in < 1 ? 'Now' : t.in < 60
  * timetable, `none` true when nothing is left today.
  */
 export function lastTripTonight(records, index, now) {
-  const today = servicesOn(index, now.date);
-  const yesterday = servicesOn(index, addDays(now.date, -1));
-  if (!today && !yesterday) return { known: false, none: true };
+  // The service day in progress: before 3 a.m. it is yesterday's, so its late trips are the
+  // ones still to come and today's past-midnight trips are not tonight's.
+  const serviceDate = now.minutes < SERVICE_DAY_START ? addDays(now.date, -1) : now.date;
+  const runs = servicesOn(index, serviceDate);
+  if (!runs) return { known: false, none: true };
+  const shift = serviceDate === now.date ? 0 : -1440;
   let best = null;
   for (const record of records ?? []) {
     for (const [pattern, gaps] of record?.d ?? []) {
       const [route, name, headsign, service] = index.patterns[pattern] ?? [];
-      if (route === undefined) continue;
-      for (const [runs, shift] of [[today?.has(service), 0], [yesterday?.has(service), -1440]]) {
-        if (!runs) continue;
-        let t = 0;
-        for (const gap of gaps) {
-          t += gap;
-          const minutes = t + shift;
-          if (minutes < now.minutes) continue;
-          // Yesterday's service is today's small hours, and today's trip past 24:00 is tomorrow's.
-          if (!best || minutes > best.minutes) best = { minutes, route, name, headsign, afterMidnight: shift < 0 || t >= 1440 };
-        }
+      if (route === undefined || !runs.has(service)) continue;
+      let t = 0;
+      for (const gap of gaps) {
+        t += gap;
+        const minutes = t + shift;
+        if (minutes < now.minutes) continue;
+        if (!best || minutes > best.minutes) best = { minutes, route, name, headsign, afterMidnight: t >= 1440 };
       }
     }
   }
@@ -202,10 +211,10 @@ export const accessible = (record) => (record?.a === 1 ? 'Wheelchair accessible'
  * no rows it says why, in plain words: nothing more in the hours ahead, or a date the timetable
  * doesn't cover.
  */
-export function departuresHtml({ rows, known, ends = false }, { chip = (row) => `<b>${esc(row.name)}</b>`, within = 180, most = 6, eachRoute = false } = {}) {
+export function departuresHtml({ rows, known, ends = false, next = null }, { chip = (row) => `<b>${esc(row.name)}</b>`, within = 180, most = 6, eachRoute = false } = {}) {
   if (ends && !rows.length) return '<p class="none">Trips end here. Nothing boards at this stop.</p>';
   if (!known) return '<p class="none">RTD’s timetable here doesn’t cover today. See RTD’s site for times.</p>';
-  if (!rows.length) return `<p class="none">No departures in the next ${Math.round(within / 60)} hours</p>`;
+  if (!rows.length) return `<p class="none">No departures in the next ${Math.round(within / 60)} hours${next === null || next === undefined ? '' : `. Next trip ${esc(clock(next))}`}</p>`;
   // The soonest few; a busy stop's card stays a card, and says how many more there are.
   // With `eachRoute` (the collapsed station card) the soonest row of every route comes
   // first, in route order, then the rest soonest: a line whose next trip is a few minutes
@@ -223,10 +232,10 @@ export function departuresHtml({ rows, known, ends = false }, { chip = (row) => 
 }
 
 /** What a screen reader hears: "Route 15 to Union Station, 9:41pm and 9:56pm". At most `most` rows, then how many more. */
-export function departuresSaid({ rows, known, ends = false }, { routeName = (row) => `Route ${row.name}`, most = 3, within = 180 } = {}) {
+export function departuresSaid({ rows, known, ends = false, next = null }, { routeName = (row) => `Route ${row.name}`, most = 3, within = 180 } = {}) {
   if (ends && !rows.length) return 'Trips end here. Nothing boards at this stop';
   if (!known) return 'No timetable for today';
-  if (!rows.length) return `No departures in the next ${Math.round(within / 60)} hours`;
+  if (!rows.length) return `No departures in the next ${Math.round(within / 60)} hours${next === null || next === undefined ? '' : `, next trip at ${clock(next)}`}`;
   const time = (t) => (t.live ? `${t.in < 1 ? 'now' : t.in < 60 ? `in ${t.in} ${t.in === 1 ? 'minute' : 'minutes'}` : t.clock}, live` : t.clock);
   const said = rows.slice(0, most).map((row) => `${routeName(row)} to ${row.headsign}, ${row.times.map(time).join(' and ')}`);
   const any = rows.some((row) => row.times.some((t) => t.live));
