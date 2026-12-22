@@ -4650,18 +4650,17 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
       }
       const pieces = whole.length > each ? Array.from({ length: Math.ceil(whole.length / each) }, (_, i) => whole.slice(i * each, (i + 1) * each)) : [whole];
       const runKey = {};
-      const count = Math.max(pieces.length, Math.floor(run.len / every));
-      for (let c = 0; c < count; c++) {
-        const list = pieces[c % pieces.length].join(' ');
-        const split = pieces.length > 1;
+      const split = pieces.length > 1;
+      const placedRoutes = new Set();
+      // In one row where the run holds the list that way; in two, stacked, where it holds it too.
+      const rowsFor = (list) => [1, 2].filter((r) => run.len >= width({ ...top, routes: list }, r));
+      // One try at setting `list` in `rows` rows, as near `want` along the run as it fits.
+      // True once it is set; every later try keeps off it (set, placed, glyphs below).
+      const attempt = (list, rows, want) => {
         const label = { ...top, routes: list };
-        // In one row where the run holds the list that way; in two, stacked, where it holds only that.
-        const rows = [1, 2].find((r) => run.len >= width(label, r));
-        if (!rows) continue;
         const need = width(label, rows);
         // A little slack past the figures, so the page's own measure of them still fits.
         const span = Math.min(run.len, need * 1.15);
-        const want = (run.len * (c + 0.5)) / count;
         let why = null;
         const was = out.length;
         const blocks = run.pieces.filter((q) => q.len >= span).sort((a, b) => Math.abs(a.from + a.len / 2 - want) - Math.abs(b.from + b.len / 2 - want));
@@ -4748,9 +4747,30 @@ export function labelRuns(streets, every, width = () => 0, ok = () => true, { sl
           if (box) placed.push({ box, list });
           glyphs.push([at - span / 2, at + span / 2]);
           out.push({ path, rows, routes: list, cls: top.cls, ...timesOf(top), homeless: coverage, n: Math.max(...run.of.map((o) => o.n ?? 0)), ...(split ? { full: whole.length } : {}), run: { path: run.path, pieces: run.pieces, mid } });
-          break;
+          return true;
         }
         if (out.length === was && split && process.env.PLACEMENT_LOG) { const pt = pointAlong(run.path, first); console.error(`BLOCKED\t${list}\t${Math.round(pt[0])},${Math.round(pt[1])}\t${why ?? 'none'}`); }
+        return false;
+      };
+      const count = Math.max(pieces.length, Math.floor(run.len / every));
+      for (let c = 0; c < count; c++) {
+        const piece = pieces[c % pieces.length];
+        const list = piece.join(' ');
+        const want = (run.len * (c + 0.5)) / count;
+        if (rowsFor(list).some((rows) => attempt(list, rows, want))) for (const t of piece) placedRoutes.add(t);
+      }
+      // Whatever of the run's routes no piece named (a blocked piece, or a run too short for
+      // all of them) is tried again in shorter pieces, down to one number: a route is left
+      // nameless only where nothing fits it anywhere on its street.
+      let left = split ? whole.filter((r) => !placedRoutes.has(r)) : [];
+      while (left.length) {
+        let took = 0;
+        for (let take = Math.min(MAX_LIST, left.length); take >= 1 && !took; take--) {
+          const list = left.slice(0, take).join(' ');
+          if (rowsFor(list).some((rows) => attempt(list, rows, run.len / 2))) took = take;
+        }
+        if (took) { for (const t of left.slice(0, took)) placedRoutes.add(t); left = left.slice(took); }
+        else left = left.slice(1);
       }
     };
     // A list that can't be set anywhere on its run may still be set in a shorter form (`shorter`).
