@@ -1,0 +1,3262 @@
+{
+ "places": [
+  {
+   "lon": -104.995448,
+   "lat": 39.749569,
+   "routes": 16,
+   "name": "17th St & Lawrence St"
+  },
+  {
+   "lon": -104.98701,
+   "lat": 39.74157,
+   "routes": 13,
+   "name": "Civic Center Station (16th Drop-Off)"
+  },
+  {
+   "lon": -104.987411,
+   "lat": 39.72973,
+   "routes": 9,
+   "name": "Broadway & W 9th Ave"
+  },
+  {
+   "lon": -105.10382,
+   "lat": 40.17197,
+   "routes": 8,
+   "name": "8th & Coffman PnR Gate C"
+  },
+  {
+   "lon": -105.273165,
+   "lat": 40.006392,
+   "routes": 7,
+   "name": "Broadway & Euclid Ave"
+  }
+ ],
+ "summary": {
+  "light": {
+   "17th-St-Lawrence-St-z14": {
+    "place": "17th St & Lawrence St",
+    "stopRoutes": 16,
+    "theme": "light",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 39.749569,
+     "lon": -104.995448,
+     "drawn": true
+    },
+    "transit": 910,
+    "drawn": 35,
+    "counts": {
+     "0": 0,
+     "1": 0,
+     "6": 1,
+     "8": 3,
+     "9": 0,
+     "10": 0,
+     "15": 1,
+     "16": 0,
+     "19": 0,
+     "20": 0,
+     "23": 0,
+     "28": 0,
+     "32": 0,
+     "38": 2,
+     "43": 1,
+     "44": 0,
+     "48": 1,
+     "52": 0,
+     "0L": 0,
+     "116X": 0,
+     "120X": 2,
+     "15L": 0,
+     "3L": 0,
+     "83D": 0,
+     "83L": 0,
+     "ART": 0,
+     "CV": 0,
+     "EV": 0,
+     "FF": 3,
+     "FreeRide": 1,
+     "LD1": 2,
+     "LX2": 2,
+     "MetroRide": 0,
+     "PD": 0,
+     "RX": 3
+    },
+    "extra": {},
+    "zero": [
+     "0",
+     "0L",
+     "1",
+     "10",
+     "116X",
+     "15L",
+     "16",
+     "19",
+     "20",
+     "23",
+     "28",
+     "32",
+     "3L",
+     "44",
+     "52",
+     "83D",
+     "83L",
+     "9",
+     "ART",
+     "CV",
+     "EV",
+     "MetroRide",
+     "PD"
+    ],
+    "spanningZero": [
+     {
+      "route": "0",
+      "extent": 764
+     },
+     {
+      "route": "0L",
+      "extent": 381
+     },
+     {
+      "route": "1",
+      "extent": 427
+     },
+     {
+      "route": "10",
+      "extent": 471
+     },
+     {
+      "route": "116X",
+      "extent": 381
+     },
+     {
+      "route": "15L",
+      "extent": 433
+     },
+     {
+      "route": "16",
+      "extent": 633
+     },
+     {
+      "route": "19",
+      "extent": 879
+     },
+     {
+      "route": "20",
+      "extent": 495
+     },
+     {
+      "route": "28",
+      "extent": 694
+     },
+     {
+      "route": "32",
+      "extent": 483
+     },
+     {
+      "route": "3L",
+      "extent": 381
+     },
+     {
+      "route": "44",
+      "extent": 483
+     },
+     {
+      "route": "52",
+      "extent": 1185
+     },
+     {
+      "route": "83D",
+      "extent": 381
+     },
+     {
+      "route": "83L",
+      "extent": 764
+     },
+     {
+      "route": "9",
+      "extent": 722
+     },
+     {
+      "route": "ART",
+      "extent": 1105
+     },
+     {
+      "route": "CV",
+      "extent": 381
+     },
+     {
+      "route": "EV",
+      "extent": 381
+     },
+     {
+      "route": "MetroRide",
+      "extent": 331
+     },
+     {
+      "route": "PD",
+      "extent": 381
+     }
+    ],
+    "minGap": {
+     "a": "8, 48",
+     "b": "FF, RX",
+     "d": 17
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 64,
+     "numberLabels": 9,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "15"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "8, 48"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "8, 38, 120X, FF, LD1, LX2, RX"
+      }
+     ]
+    }
+   },
+   "17th-St-Lawrence-St-z15": {
+    "place": "17th St & Lawrence St",
+    "stopRoutes": 16,
+    "theme": "light",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 39.749569,
+     "lon": -104.995448,
+     "drawn": true
+    },
+    "transit": 370,
+    "drawn": 27,
+    "counts": {
+     "0": 0,
+     "1": 0,
+     "6": 0,
+     "8": 1,
+     "9": 1,
+     "10": 0,
+     "15": 0,
+     "19": 0,
+     "20": 0,
+     "23": 1,
+     "28": 1,
+     "32": 0,
+     "38": 1,
+     "43": 1,
+     "44": 0,
+     "48": 1,
+     "52": 0,
+     "120X": 0,
+     "15L": 0,
+     "83L": 0,
+     "ART": 1,
+     "FF": 0,
+     "FreeRide": 0,
+     "LD1": 0,
+     "LX2": 0,
+     "MetroRide": 1,
+     "RX": 0
+    },
+    "extra": {},
+    "zero": [
+     "0",
+     "1",
+     "10",
+     "120X",
+     "15",
+     "15L",
+     "19",
+     "20",
+     "32",
+     "44",
+     "52",
+     "6",
+     "83L",
+     "FF",
+     "FreeRide",
+     "LD1",
+     "LX2",
+     "RX"
+    ],
+    "spanningZero": [
+     {
+      "route": "0",
+      "extent": 772
+     },
+     {
+      "route": "1",
+      "extent": 561
+     },
+     {
+      "route": "10",
+      "extent": 595
+     },
+     {
+      "route": "120X",
+      "extent": 301
+     },
+     {
+      "route": "15",
+      "extent": 772
+     },
+     {
+      "route": "15L",
+      "extent": 772
+     },
+     {
+      "route": "19",
+      "extent": 978
+     },
+     {
+      "route": "20",
+      "extent": 455
+     },
+     {
+      "route": "32",
+      "extent": 636
+     },
+     {
+      "route": "44",
+      "extent": 636
+     },
+     {
+      "route": "52",
+      "extent": 932
+     },
+     {
+      "route": "6",
+      "extent": 595
+     },
+     {
+      "route": "83L",
+      "extent": 772
+     },
+     {
+      "route": "FF",
+      "extent": 695
+     },
+     {
+      "route": "FreeRide",
+      "extent": 591
+     },
+     {
+      "route": "LD1",
+      "extent": 301
+     },
+     {
+      "route": "LX2",
+      "extent": 301
+     },
+     {
+      "route": "RX",
+      "extent": 598
+     }
+    ],
+    "minGap": {
+     "a": "MetroRide",
+     "b": "9, 23",
+     "d": 99.5
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 32,
+     "numberLabels": 5,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "MetroRide"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "8, 48"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "9, 23"
+      }
+     ]
+    }
+   },
+   "17th-St-Lawrence-St-z16": {
+    "place": "17th St & Lawrence St",
+    "stopRoutes": 16,
+    "theme": "light",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 39.749569,
+     "lon": -104.995448,
+     "drawn": true
+    },
+    "transit": 207,
+    "drawn": 24,
+    "counts": {
+     "0": 1,
+     "1": 2,
+     "6": 0,
+     "8": 1,
+     "9": 1,
+     "10": 0,
+     "15": 1,
+     "19": 0,
+     "20": 2,
+     "23": 1,
+     "28": 0,
+     "32": 0,
+     "38": 1,
+     "43": 0,
+     "44": 0,
+     "48": 1,
+     "52": 1,
+     "15L": 1,
+     "83L": 1,
+     "ART": 0,
+     "FF": 1,
+     "FreeRide": 0,
+     "MetroRide": 2,
+     "RX": 2
+    },
+    "extra": {},
+    "zero": [
+     "10",
+     "19",
+     "28",
+     "32",
+     "43",
+     "44",
+     "6",
+     "ART",
+     "FreeRide"
+    ],
+    "spanningZero": [
+     {
+      "route": "10",
+      "extent": 632
+     },
+     {
+      "route": "19",
+      "extent": 712
+     },
+     {
+      "route": "28",
+      "extent": 712
+     },
+     {
+      "route": "32",
+      "extent": 712
+     },
+     {
+      "route": "43",
+      "extent": 632
+     },
+     {
+      "route": "44",
+      "extent": 712
+     },
+     {
+      "route": "6",
+      "extent": 632
+     },
+     {
+      "route": "FreeRide",
+      "extent": 489
+     }
+    ],
+    "minGap": {
+     "a": "38, 52, RX",
+     "b": "FF, MetroRide, RX",
+     "d": 95
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 13,
+     "numberLabels": 5,
+     "sample": [
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "38, 52, RX"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "FF, MetroRide, RX"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "1, 20, MetroRide"
+      }
+     ]
+    }
+   },
+   "Civic-Center-Station-16th-Dr-z14": {
+    "place": "Civic Center Station (16th Drop-Off)",
+    "stopRoutes": 13,
+    "theme": "light",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 39.74157,
+     "lon": -104.98701,
+     "drawn": true
+    },
+    "transit": 471,
+    "drawn": 31,
+    "counts": {
+     "0": 0,
+     "1": 2,
+     "6": 0,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "15": 0,
+     "16": 1,
+     "19": 0,
+     "20": 2,
+     "28": 1,
+     "32": 0,
+     "38": 3,
+     "43": 2,
+     "44": 0,
+     "48": 1,
+     "52": 1,
+     "0L": 0,
+     "116X": 0,
+     "15L": 0,
+     "3L": 0,
+     "83D": 0,
+     "83L": 0,
+     "ART": 0,
+     "CV": 0,
+     "EV": 0,
+     "FF": 2,
+     "FreeRide": 1,
+     "MetroRide": 1,
+     "PD": 0,
+     "RX": 3
+    },
+    "extra": {},
+    "zero": [
+     "0",
+     "0L",
+     "10",
+     "116X",
+     "15",
+     "15L",
+     "19",
+     "32",
+     "3L",
+     "44",
+     "6",
+     "83D",
+     "83L",
+     "9",
+     "ART",
+     "CV",
+     "EV",
+     "PD"
+    ],
+    "spanningZero": [
+     {
+      "route": "0",
+      "extent": 763
+     },
+     {
+      "route": "0L",
+      "extent": 458
+     },
+     {
+      "route": "10",
+      "extent": 515
+     },
+     {
+      "route": "116X",
+      "extent": 458
+     },
+     {
+      "route": "15",
+      "extent": 508
+     },
+     {
+      "route": "15L",
+      "extent": 508
+     },
+     {
+      "route": "19",
+      "extent": 299
+     },
+     {
+      "route": "32",
+      "extent": 304
+     },
+     {
+      "route": "3L",
+      "extent": 458
+     },
+     {
+      "route": "44",
+      "extent": 299
+     },
+     {
+      "route": "6",
+      "extent": 743
+     },
+     {
+      "route": "83D",
+      "extent": 458
+     },
+     {
+      "route": "83L",
+      "extent": 763
+     },
+     {
+      "route": "9",
+      "extent": 403
+     },
+     {
+      "route": "ART",
+      "extent": 401
+     },
+     {
+      "route": "CV",
+      "extent": 458
+     },
+     {
+      "route": "EV",
+      "extent": 458
+     },
+     {
+      "route": "PD",
+      "extent": 458
+     }
+    ],
+    "minGap": {
+     "a": "8, 48",
+     "b": "FF, RX",
+     "d": 17
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 54,
+     "numberLabels": 11,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "8, 48"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "FF, RX"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "38"
+      }
+     ]
+    }
+   },
+   "Civic-Center-Station-16th-Dr-z15": {
+    "place": "Civic Center Station (16th Drop-Off)",
+    "stopRoutes": 13,
+    "theme": "light",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 39.74157,
+     "lon": -104.98701,
+     "drawn": true
+    },
+    "transit": 287,
+    "drawn": 31,
+    "counts": {
+     "0": 2,
+     "1": 1,
+     "6": 1,
+     "8": 1,
+     "9": 1,
+     "10": 1,
+     "15": 0,
+     "16": 0,
+     "19": 0,
+     "20": 0,
+     "28": 1,
+     "32": 0,
+     "38": 1,
+     "43": 1,
+     "44": 0,
+     "48": 0,
+     "52": 1,
+     "0L": 2,
+     "116X": 2,
+     "15L": 0,
+     "3L": 2,
+     "83D": 2,
+     "83L": 2,
+     "ART": 0,
+     "CV": 2,
+     "EV": 2,
+     "FF": 0,
+     "FreeRide": 1,
+     "MetroRide": 0,
+     "PD": 2,
+     "RX": 1
+    },
+    "extra": {},
+    "zero": [
+     "15",
+     "15L",
+     "16",
+     "19",
+     "20",
+     "32",
+     "44",
+     "48",
+     "ART",
+     "FF",
+     "MetroRide"
+    ],
+    "spanningZero": [
+     {
+      "route": "15",
+      "extent": 868
+     },
+     {
+      "route": "15L",
+      "extent": 868
+     },
+     {
+      "route": "16",
+      "extent": 392
+     },
+     {
+      "route": "19",
+      "extent": 397
+     },
+     {
+      "route": "20",
+      "extent": 795
+     },
+     {
+      "route": "32",
+      "extent": 406
+     },
+     {
+      "route": "44",
+      "extent": 397
+     },
+     {
+      "route": "48",
+      "extent": 549
+     },
+     {
+      "route": "FF",
+      "extent": 268
+     },
+     {
+      "route": "MetroRide",
+      "extent": 268
+     }
+    ],
+    "minGap": {
+     "a": "28, 38, 43",
+     "b": "FreeRide",
+     "d": 86.2
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 21,
+     "numberLabels": 6,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "28, 38, 43"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "8"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "1, RX"
+      }
+     ]
+    }
+   },
+   "Civic-Center-Station-16th-Dr-z16": {
+    "place": "Civic Center Station (16th Drop-Off)",
+    "stopRoutes": 13,
+    "theme": "light",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 39.74157,
+     "lon": -104.98701,
+     "drawn": true
+    },
+    "transit": 226,
+    "drawn": 28,
+    "counts": {
+     "0": 3,
+     "1": 2,
+     "6": 2,
+     "8": 1,
+     "9": 2,
+     "10": 3,
+     "15": 1,
+     "16": 2,
+     "19": 1,
+     "20": 1,
+     "28": 0,
+     "32": 1,
+     "44": 1,
+     "48": 1,
+     "52": 2,
+     "0L": 2,
+     "116X": 2,
+     "15L": 1,
+     "3L": 2,
+     "83D": 2,
+     "83L": 3,
+     "CV": 2,
+     "EV": 2,
+     "FF": 0,
+     "FreeRide": 0,
+     "MetroRide": 0,
+     "PD": 2,
+     "RX": 2
+    },
+    "extra": {},
+    "zero": [
+     "28",
+     "FF",
+     "FreeRide",
+     "MetroRide"
+    ],
+    "spanningZero": [],
+    "minGap": {
+     "a": "20",
+     "b": "0, 1, 6, 8, 9, 10, 15, 15L,\n19, 32, 44, 48, 52, 83L, RX",
+     "d": 44.7
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 10,
+     "numberLabels": 5,
+     "sample": [
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "20"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "1, 16, RX"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 9, 10, 52, 83D, 83L, 116X, CV, EV, PD"
+      }
+     ]
+    }
+   },
+   "Broadway-W-9th-Ave-z14": {
+    "place": "Broadway & W 9th Ave",
+    "stopRoutes": 9,
+    "theme": "light",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 39.72973,
+     "lon": -104.987411,
+     "drawn": true
+    },
+    "transit": 278,
+    "drawn": 29,
+    "counts": {
+     "0": 2,
+     "1": 0,
+     "6": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "15": 0,
+     "16": 0,
+     "19": 0,
+     "20": 1,
+     "28": 0,
+     "32": 0,
+     "38": 0,
+     "43": 0,
+     "44": 0,
+     "48": 0,
+     "52": 2,
+     "0L": 2,
+     "116X": 1,
+     "15L": 0,
+     "3L": 2,
+     "83D": 2,
+     "83L": 2,
+     "ART": 1,
+     "CV": 1,
+     "EV": 1,
+     "FreeRide": 1,
+     "PD": 2,
+     "RX": 0
+    },
+    "extra": {},
+    "zero": [
+     "1",
+     "10",
+     "15",
+     "15L",
+     "16",
+     "19",
+     "28",
+     "32",
+     "38",
+     "43",
+     "44",
+     "48",
+     "6",
+     "8",
+     "9",
+     "RX"
+    ],
+    "spanningZero": [
+     {
+      "route": "10",
+      "extent": 470
+     },
+     {
+      "route": "15",
+      "extent": 454
+     },
+     {
+      "route": "15L",
+      "extent": 454
+     },
+     {
+      "route": "16",
+      "extent": 385
+     },
+     {
+      "route": "6",
+      "extent": 585
+     },
+     {
+      "route": "9",
+      "extent": 266
+     }
+    ],
+    "minGap": {
+     "a": "52",
+     "b": "0, 0L, 3L, 83D, 83L,\n116X, CV, EV, PD",
+     "d": 49.1
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 22,
+     "numberLabels": 7,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "FreeRide"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "20"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "52, ART"
+      }
+     ]
+    }
+   },
+   "Broadway-W-9th-Ave-z15": {
+    "place": "Broadway & W 9th Ave",
+    "stopRoutes": 9,
+    "theme": "light",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 39.72973,
+     "lon": -104.987411,
+     "drawn": true
+    },
+    "transit": 146,
+    "drawn": 14,
+    "counts": {
+     "0": 3,
+     "6": 1,
+     "9": 0,
+     "10": 0,
+     "16": 0,
+     "52": 1,
+     "0L": 3,
+     "116X": 3,
+     "3L": 2,
+     "83D": 1,
+     "83L": 1,
+     "CV": 3,
+     "EV": 3,
+     "PD": 3
+    },
+    "extra": {
+     "83": 1
+    },
+    "zero": [
+     "10",
+     "16",
+     "9"
+    ],
+    "spanningZero": [
+     {
+      "route": "10",
+      "extent": 620
+     },
+     {
+      "route": "9",
+      "extent": 526
+     }
+    ],
+    "minGap": {
+     "a": "0, 0L, 3L, 83, 116X, CV, EV, PD",
+     "b": "0, 0L, 3L, 6, 83D, 83L, 116X, CV, EV, PD",
+     "d": 46.9
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 7,
+     "numberLabels": 4,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 83, 116X, CV, EV, PD"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 6, 83D, 83L, 116X, CV, EV, PD"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "52"
+      }
+     ]
+    }
+   },
+   "Broadway-W-9th-Ave-z16": {
+    "place": "Broadway & W 9th Ave",
+    "stopRoutes": 9,
+    "theme": "light",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 39.72973,
+     "lon": -104.987411,
+     "drawn": true
+    },
+    "transit": 76,
+    "drawn": 11,
+    "counts": {
+     "0": 3,
+     "6": 1,
+     "52": 0,
+     "0L": 3,
+     "116X": 3,
+     "3L": 4,
+     "83D": 3,
+     "83L": 3,
+     "CV": 3,
+     "EV": 3,
+     "PD": 3
+    },
+    "extra": {
+     "83": 1
+    },
+    "zero": [
+     "52"
+    ],
+    "spanningZero": [],
+    "minGap": {
+     "a": "0, 0L, 3L, 83, 116X, CV, EV, PD",
+     "b": "0, 0L, 3L, 6, 83D, 83L, 116X, CV, EV, PD",
+     "d": 155.9
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 7,
+     "numberLabels": 4,
+     "sample": [
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 83D, 83L, 116X, CV, EV, PD"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "3L, 83D, 83L"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 83, 116X, CV, EV, PD"
+      }
+     ]
+    }
+   },
+   "8th-Coffman-PnR-Gate-C-z14": {
+    "place": "8th & Coffman PnR Gate C",
+    "stopRoutes": 8,
+    "theme": "light",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 40.17197,
+     "lon": -105.10382,
+     "drawn": true
+    },
+    "transit": 27,
+    "drawn": 9,
+    "counts": {
+     "287": 1,
+     "323": 1,
+     "324": 1,
+     "326": 1,
+     "327": 1,
+     "AL": 1,
+     "BOLT": 1,
+     "LD1": 1,
+     "LX2": 1
+    },
+    "extra": {},
+    "zero": [],
+    "spanningZero": [],
+    "minGap": {
+     "a": "326",
+     "b": "287, 323, 324, 327,\nAL, BOLT, LD1, LX2",
+     "d": 211.4
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 13,
+     "numberLabels": 2,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "326"
+      },
+      {
+       "layer": "bus-stack-3",
+       "cls": "bus-stack",
+       "text": "287, 323, 324, 327,\nAL, BOLT, LD1, LX2"
+      }
+     ]
+    }
+   },
+   "8th-Coffman-PnR-Gate-C-z15": {
+    "place": "8th & Coffman PnR Gate C",
+    "stopRoutes": 8,
+    "theme": "light",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 40.17197,
+     "lon": -105.10382,
+     "drawn": true
+    },
+    "transit": 21,
+    "drawn": 9,
+    "counts": {
+     "287": 2,
+     "323": 2,
+     "324": 2,
+     "326": 1,
+     "327": 2,
+     "AL": 2,
+     "BOLT": 2,
+     "LD1": 2,
+     "LX2": 2
+    },
+    "extra": {},
+    "zero": [],
+    "spanningZero": [],
+    "minGap": {
+     "a": "287, 323, 324, 327, AL, BOLT, LD1, LX2",
+     "b": "287, 323, 324, 326,\n327, AL, BOLT, LD1, LX2",
+     "d": 194.5
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 8,
+     "numberLabels": 2,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "287, 323, 324, 327, AL, BOLT, LD1, LX2"
+      },
+      {
+       "layer": "bus-stack-3.5",
+       "cls": "bus-stack",
+       "text": "287, 323, 324, 326,\n327, AL, BOLT, LD1, LX2"
+      }
+     ]
+    }
+   },
+   "8th-Coffman-PnR-Gate-C-z16": {
+    "place": "8th & Coffman PnR Gate C",
+    "stopRoutes": 8,
+    "theme": "light",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 40.17197,
+     "lon": -105.10382,
+     "drawn": true
+    },
+    "transit": 37,
+    "drawn": 9,
+    "counts": {
+     "287": 0,
+     "323": 0,
+     "324": 0,
+     "326": 0,
+     "327": 0,
+     "AL": 0,
+     "BOLT": 0,
+     "LD1": 0,
+     "LX2": 0
+    },
+    "extra": {},
+    "zero": [
+     "287",
+     "323",
+     "324",
+     "326",
+     "327",
+     "AL",
+     "BOLT",
+     "LD1",
+     "LX2"
+    ],
+    "spanningZero": [
+     {
+      "route": "287",
+      "extent": 2334
+     },
+     {
+      "route": "323",
+      "extent": 1220
+     },
+     {
+      "route": "324",
+      "extent": 2334
+     },
+     {
+      "route": "326",
+      "extent": 738
+     },
+     {
+      "route": "327",
+      "extent": 1220
+     },
+     {
+      "route": "AL",
+      "extent": 2334
+     },
+     {
+      "route": "BOLT",
+      "extent": 2334
+     },
+     {
+      "route": "LD1",
+      "extent": 2334
+     },
+     {
+      "route": "LX2",
+      "extent": 1219
+     }
+    ],
+    "minGap": null,
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 3,
+     "numberLabels": 0,
+     "sample": []
+    }
+   },
+   "Broadway-Euclid-Ave-z14": {
+    "place": "Broadway & Euclid Ave",
+    "stopRoutes": 7,
+    "theme": "light",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 40.006392,
+     "lon": -105.273165,
+     "drawn": true
+    },
+    "transit": 176,
+    "drawn": 13,
+    "counts": {
+     "204": 0,
+     "205": 0,
+     "208": 0,
+     "225": 0,
+     "AB": 0,
+     "BOLT": 0,
+     "DASH": 0,
+     "FF": 0,
+     "GS": 0,
+     "HOP": 0,
+     "JUMP": 1,
+     "NB": 0,
+     "SKIP": 0
+    },
+    "extra": {},
+    "zero": [
+     "204",
+     "205",
+     "208",
+     "225",
+     "AB",
+     "BOLT",
+     "DASH",
+     "FF",
+     "GS",
+     "HOP",
+     "NB",
+     "SKIP"
+    ],
+    "spanningZero": [
+     {
+      "route": "204",
+      "extent": 1095
+     },
+     {
+      "route": "205",
+      "extent": 329
+     },
+     {
+      "route": "208",
+      "extent": 679
+     },
+     {
+      "route": "225",
+      "extent": 524
+     },
+     {
+      "route": "AB",
+      "extent": 978
+     },
+     {
+      "route": "BOLT",
+      "extent": 317
+     },
+     {
+      "route": "DASH",
+      "extent": 513
+     },
+     {
+      "route": "FF",
+      "extent": 499
+     },
+     {
+      "route": "GS",
+      "extent": 499
+     },
+     {
+      "route": "HOP",
+      "extent": 591
+     },
+     {
+      "route": "SKIP",
+      "extent": 1094
+     }
+    ],
+    "minGap": null,
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 8,
+     "numberLabels": 1,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "JUMP"
+      }
+     ]
+    }
+   },
+   "Broadway-Euclid-Ave-z15": {
+    "place": "Broadway & Euclid Ave",
+    "stopRoutes": 7,
+    "theme": "light",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 40.006392,
+     "lon": -105.273165,
+     "drawn": true
+    },
+    "transit": 80,
+    "drawn": 8,
+    "counts": {
+     "204": 3,
+     "225": 3,
+     "AB": 3,
+     "DASH": 3,
+     "FF": 3,
+     "GS": 3,
+     "HOP": 1,
+     "SKIP": 3
+    },
+    "extra": {},
+    "zero": [],
+    "spanningZero": [],
+    "minGap": {
+     "a": "204, 225, AB, DASH, FF, GS, SKIP",
+     "b": "204, 225, AB, DASH, FF, GS, HOP, SKIP",
+     "d": 127.3
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 6,
+     "numberLabels": 3,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "204, 225, AB, DASH, FF, GS, SKIP"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "204, 225, AB, DASH, FF, GS, HOP, SKIP"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "204, 225, AB, DASH, FF, GS, SKIP"
+      }
+     ]
+    }
+   },
+   "Broadway-Euclid-Ave-z16": {
+    "place": "Broadway & Euclid Ave",
+    "stopRoutes": 7,
+    "theme": "light",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 40.006392,
+     "lon": -105.273165,
+     "drawn": true
+    },
+    "transit": 56,
+    "drawn": 8,
+    "counts": {
+     "204": 1,
+     "225": 1,
+     "AB": 1,
+     "DASH": 1,
+     "FF": 1,
+     "GS": 1,
+     "HOP": 1,
+     "SKIP": 1
+    },
+    "extra": {},
+    "zero": [],
+    "spanningZero": [],
+    "minGap": {
+     "a": "HOP",
+     "b": "204, 225, AB, DASH, FF, GS, SKIP",
+     "d": 120.7
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 5,
+     "numberLabels": 2,
+     "sample": [
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "HOP"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "204, 225, AB, DASH, FF, GS, SKIP"
+      }
+     ]
+    }
+   }
+  },
+  "dark": {
+   "17th-St-Lawrence-St-z14": {
+    "place": "17th St & Lawrence St",
+    "stopRoutes": 16,
+    "theme": "dark",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 39.749569,
+     "lon": -104.995448,
+     "drawn": true
+    },
+    "transit": 862,
+    "drawn": 35,
+    "counts": {
+     "0": 0,
+     "1": 0,
+     "6": 1,
+     "8": 3,
+     "9": 0,
+     "10": 0,
+     "15": 1,
+     "16": 0,
+     "19": 0,
+     "20": 0,
+     "23": 0,
+     "28": 0,
+     "32": 0,
+     "38": 2,
+     "43": 1,
+     "44": 0,
+     "48": 1,
+     "52": 0,
+     "0L": 0,
+     "116X": 0,
+     "120X": 2,
+     "15L": 0,
+     "3L": 0,
+     "83D": 0,
+     "83L": 0,
+     "ART": 0,
+     "CV": 0,
+     "EV": 0,
+     "FF": 3,
+     "FreeRide": 1,
+     "LD1": 2,
+     "LX2": 2,
+     "MetroRide": 0,
+     "PD": 0,
+     "RX": 3
+    },
+    "extra": {},
+    "zero": [
+     "0",
+     "0L",
+     "1",
+     "10",
+     "116X",
+     "15L",
+     "16",
+     "19",
+     "20",
+     "23",
+     "28",
+     "32",
+     "3L",
+     "44",
+     "52",
+     "83D",
+     "83L",
+     "9",
+     "ART",
+     "CV",
+     "EV",
+     "MetroRide",
+     "PD"
+    ],
+    "spanningZero": [
+     {
+      "route": "0",
+      "extent": 764
+     },
+     {
+      "route": "0L",
+      "extent": 381
+     },
+     {
+      "route": "1",
+      "extent": 427
+     },
+     {
+      "route": "10",
+      "extent": 471
+     },
+     {
+      "route": "116X",
+      "extent": 381
+     },
+     {
+      "route": "15L",
+      "extent": 433
+     },
+     {
+      "route": "16",
+      "extent": 633
+     },
+     {
+      "route": "19",
+      "extent": 879
+     },
+     {
+      "route": "20",
+      "extent": 495
+     },
+     {
+      "route": "28",
+      "extent": 694
+     },
+     {
+      "route": "32",
+      "extent": 483
+     },
+     {
+      "route": "3L",
+      "extent": 381
+     },
+     {
+      "route": "44",
+      "extent": 483
+     },
+     {
+      "route": "52",
+      "extent": 1185
+     },
+     {
+      "route": "83D",
+      "extent": 381
+     },
+     {
+      "route": "83L",
+      "extent": 764
+     },
+     {
+      "route": "9",
+      "extent": 722
+     },
+     {
+      "route": "ART",
+      "extent": 1105
+     },
+     {
+      "route": "CV",
+      "extent": 381
+     },
+     {
+      "route": "EV",
+      "extent": 381
+     },
+     {
+      "route": "MetroRide",
+      "extent": 331
+     },
+     {
+      "route": "PD",
+      "extent": 381
+     }
+    ],
+    "minGap": {
+     "a": "8, 48",
+     "b": "FF, RX",
+     "d": 17
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 64,
+     "numberLabels": 9,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "15"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "8, 48"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "8, 38, 120X, FF, LD1, LX2, RX"
+      }
+     ]
+    }
+   },
+   "17th-St-Lawrence-St-z15": {
+    "place": "17th St & Lawrence St",
+    "stopRoutes": 16,
+    "theme": "dark",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 39.749569,
+     "lon": -104.995448,
+     "drawn": true
+    },
+    "transit": 368,
+    "drawn": 27,
+    "counts": {
+     "0": 0,
+     "1": 0,
+     "6": 0,
+     "8": 1,
+     "9": 1,
+     "10": 0,
+     "15": 0,
+     "19": 0,
+     "20": 0,
+     "23": 1,
+     "28": 1,
+     "32": 0,
+     "38": 1,
+     "43": 1,
+     "44": 0,
+     "48": 1,
+     "52": 0,
+     "120X": 0,
+     "15L": 0,
+     "83L": 0,
+     "ART": 1,
+     "FF": 0,
+     "FreeRide": 0,
+     "LD1": 0,
+     "LX2": 0,
+     "MetroRide": 1,
+     "RX": 0
+    },
+    "extra": {},
+    "zero": [
+     "0",
+     "1",
+     "10",
+     "120X",
+     "15",
+     "15L",
+     "19",
+     "20",
+     "32",
+     "44",
+     "52",
+     "6",
+     "83L",
+     "FF",
+     "FreeRide",
+     "LD1",
+     "LX2",
+     "RX"
+    ],
+    "spanningZero": [
+     {
+      "route": "0",
+      "extent": 772
+     },
+     {
+      "route": "1",
+      "extent": 561
+     },
+     {
+      "route": "10",
+      "extent": 595
+     },
+     {
+      "route": "120X",
+      "extent": 301
+     },
+     {
+      "route": "15",
+      "extent": 772
+     },
+     {
+      "route": "15L",
+      "extent": 772
+     },
+     {
+      "route": "19",
+      "extent": 978
+     },
+     {
+      "route": "20",
+      "extent": 455
+     },
+     {
+      "route": "32",
+      "extent": 636
+     },
+     {
+      "route": "44",
+      "extent": 636
+     },
+     {
+      "route": "52",
+      "extent": 932
+     },
+     {
+      "route": "6",
+      "extent": 595
+     },
+     {
+      "route": "83L",
+      "extent": 772
+     },
+     {
+      "route": "FF",
+      "extent": 695
+     },
+     {
+      "route": "FreeRide",
+      "extent": 591
+     },
+     {
+      "route": "LD1",
+      "extent": 301
+     },
+     {
+      "route": "LX2",
+      "extent": 301
+     },
+     {
+      "route": "RX",
+      "extent": 598
+     }
+    ],
+    "minGap": {
+     "a": "MetroRide",
+     "b": "9, 23",
+     "d": 99.5
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 32,
+     "numberLabels": 5,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "MetroRide"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "8, 48"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "9, 23"
+      }
+     ]
+    }
+   },
+   "17th-St-Lawrence-St-z16": {
+    "place": "17th St & Lawrence St",
+    "stopRoutes": 16,
+    "theme": "dark",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 39.749569,
+     "lon": -104.995448,
+     "drawn": true
+    },
+    "transit": 207,
+    "drawn": 24,
+    "counts": {
+     "0": 1,
+     "1": 2,
+     "6": 0,
+     "8": 1,
+     "9": 1,
+     "10": 0,
+     "15": 1,
+     "19": 0,
+     "20": 2,
+     "23": 1,
+     "28": 0,
+     "32": 0,
+     "38": 1,
+     "43": 0,
+     "44": 0,
+     "48": 1,
+     "52": 1,
+     "15L": 1,
+     "83L": 1,
+     "ART": 0,
+     "FF": 1,
+     "FreeRide": 0,
+     "MetroRide": 2,
+     "RX": 2
+    },
+    "extra": {},
+    "zero": [
+     "10",
+     "19",
+     "28",
+     "32",
+     "43",
+     "44",
+     "6",
+     "ART",
+     "FreeRide"
+    ],
+    "spanningZero": [
+     {
+      "route": "10",
+      "extent": 632
+     },
+     {
+      "route": "19",
+      "extent": 712
+     },
+     {
+      "route": "28",
+      "extent": 712
+     },
+     {
+      "route": "32",
+      "extent": 712
+     },
+     {
+      "route": "43",
+      "extent": 632
+     },
+     {
+      "route": "44",
+      "extent": 712
+     },
+     {
+      "route": "6",
+      "extent": 632
+     },
+     {
+      "route": "FreeRide",
+      "extent": 489
+     }
+    ],
+    "minGap": {
+     "a": "38, 52, RX",
+     "b": "FF, MetroRide, RX",
+     "d": 95
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 13,
+     "numberLabels": 5,
+     "sample": [
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "38, 52, RX"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "FF, MetroRide, RX"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "1, 20, MetroRide"
+      }
+     ]
+    }
+   },
+   "Civic-Center-Station-16th-Dr-z14": {
+    "place": "Civic Center Station (16th Drop-Off)",
+    "stopRoutes": 13,
+    "theme": "dark",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 39.74157,
+     "lon": -104.98701,
+     "drawn": true
+    },
+    "transit": 471,
+    "drawn": 31,
+    "counts": {
+     "0": 0,
+     "1": 2,
+     "6": 0,
+     "8": 2,
+     "9": 0,
+     "10": 0,
+     "15": 0,
+     "16": 1,
+     "19": 0,
+     "20": 2,
+     "28": 1,
+     "32": 0,
+     "38": 3,
+     "43": 2,
+     "44": 0,
+     "48": 1,
+     "52": 1,
+     "0L": 0,
+     "116X": 0,
+     "15L": 0,
+     "3L": 0,
+     "83D": 0,
+     "83L": 0,
+     "ART": 0,
+     "CV": 0,
+     "EV": 0,
+     "FF": 2,
+     "FreeRide": 1,
+     "MetroRide": 1,
+     "PD": 0,
+     "RX": 3
+    },
+    "extra": {},
+    "zero": [
+     "0",
+     "0L",
+     "10",
+     "116X",
+     "15",
+     "15L",
+     "19",
+     "32",
+     "3L",
+     "44",
+     "6",
+     "83D",
+     "83L",
+     "9",
+     "ART",
+     "CV",
+     "EV",
+     "PD"
+    ],
+    "spanningZero": [
+     {
+      "route": "0",
+      "extent": 763
+     },
+     {
+      "route": "0L",
+      "extent": 458
+     },
+     {
+      "route": "10",
+      "extent": 515
+     },
+     {
+      "route": "116X",
+      "extent": 458
+     },
+     {
+      "route": "15",
+      "extent": 508
+     },
+     {
+      "route": "15L",
+      "extent": 508
+     },
+     {
+      "route": "19",
+      "extent": 299
+     },
+     {
+      "route": "32",
+      "extent": 304
+     },
+     {
+      "route": "3L",
+      "extent": 458
+     },
+     {
+      "route": "44",
+      "extent": 299
+     },
+     {
+      "route": "6",
+      "extent": 743
+     },
+     {
+      "route": "83D",
+      "extent": 458
+     },
+     {
+      "route": "83L",
+      "extent": 763
+     },
+     {
+      "route": "9",
+      "extent": 403
+     },
+     {
+      "route": "ART",
+      "extent": 401
+     },
+     {
+      "route": "CV",
+      "extent": 458
+     },
+     {
+      "route": "EV",
+      "extent": 458
+     },
+     {
+      "route": "PD",
+      "extent": 458
+     }
+    ],
+    "minGap": {
+     "a": "8, 48",
+     "b": "FF, RX",
+     "d": 17
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 54,
+     "numberLabels": 11,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "8, 48"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "FF, RX"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "38"
+      }
+     ]
+    }
+   },
+   "Civic-Center-Station-16th-Dr-z15": {
+    "place": "Civic Center Station (16th Drop-Off)",
+    "stopRoutes": 13,
+    "theme": "dark",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 39.74157,
+     "lon": -104.98701,
+     "drawn": true
+    },
+    "transit": 287,
+    "drawn": 31,
+    "counts": {
+     "0": 2,
+     "1": 1,
+     "6": 1,
+     "8": 1,
+     "9": 1,
+     "10": 1,
+     "15": 0,
+     "16": 0,
+     "19": 0,
+     "20": 0,
+     "28": 1,
+     "32": 0,
+     "38": 1,
+     "43": 1,
+     "44": 0,
+     "48": 0,
+     "52": 1,
+     "0L": 2,
+     "116X": 2,
+     "15L": 0,
+     "3L": 2,
+     "83D": 2,
+     "83L": 2,
+     "ART": 0,
+     "CV": 2,
+     "EV": 2,
+     "FF": 0,
+     "FreeRide": 1,
+     "MetroRide": 0,
+     "PD": 2,
+     "RX": 1
+    },
+    "extra": {},
+    "zero": [
+     "15",
+     "15L",
+     "16",
+     "19",
+     "20",
+     "32",
+     "44",
+     "48",
+     "ART",
+     "FF",
+     "MetroRide"
+    ],
+    "spanningZero": [
+     {
+      "route": "15",
+      "extent": 868
+     },
+     {
+      "route": "15L",
+      "extent": 868
+     },
+     {
+      "route": "16",
+      "extent": 392
+     },
+     {
+      "route": "19",
+      "extent": 397
+     },
+     {
+      "route": "20",
+      "extent": 795
+     },
+     {
+      "route": "32",
+      "extent": 406
+     },
+     {
+      "route": "44",
+      "extent": 397
+     },
+     {
+      "route": "48",
+      "extent": 549
+     },
+     {
+      "route": "FF",
+      "extent": 268
+     },
+     {
+      "route": "MetroRide",
+      "extent": 268
+     }
+    ],
+    "minGap": {
+     "a": "28, 38, 43",
+     "b": "FreeRide",
+     "d": 86.2
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 21,
+     "numberLabels": 6,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "28, 38, 43"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "8"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "1, RX"
+      }
+     ]
+    }
+   },
+   "Civic-Center-Station-16th-Dr-z16": {
+    "place": "Civic Center Station (16th Drop-Off)",
+    "stopRoutes": 13,
+    "theme": "dark",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 39.74157,
+     "lon": -104.98701,
+     "drawn": true
+    },
+    "transit": 226,
+    "drawn": 28,
+    "counts": {
+     "0": 3,
+     "1": 2,
+     "6": 2,
+     "8": 1,
+     "9": 2,
+     "10": 3,
+     "15": 1,
+     "16": 2,
+     "19": 1,
+     "20": 1,
+     "28": 0,
+     "32": 1,
+     "44": 1,
+     "48": 1,
+     "52": 2,
+     "0L": 2,
+     "116X": 2,
+     "15L": 1,
+     "3L": 2,
+     "83D": 2,
+     "83L": 3,
+     "CV": 2,
+     "EV": 2,
+     "FF": 0,
+     "FreeRide": 0,
+     "MetroRide": 0,
+     "PD": 2,
+     "RX": 2
+    },
+    "extra": {},
+    "zero": [
+     "28",
+     "FF",
+     "FreeRide",
+     "MetroRide"
+    ],
+    "spanningZero": [],
+    "minGap": {
+     "a": "20",
+     "b": "0, 1, 6, 8, 9, 10, 15, 15L,\n19, 32, 44, 48, 52, 83L, RX",
+     "d": 44.7
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 10,
+     "numberLabels": 5,
+     "sample": [
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "20"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "1, 16, RX"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 9, 10, 52, 83D, 83L, 116X, CV, EV, PD"
+      }
+     ]
+    }
+   },
+   "Broadway-W-9th-Ave-z14": {
+    "place": "Broadway & W 9th Ave",
+    "stopRoutes": 9,
+    "theme": "dark",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 39.72973,
+     "lon": -104.987411,
+     "drawn": true
+    },
+    "transit": 278,
+    "drawn": 29,
+    "counts": {
+     "0": 2,
+     "1": 0,
+     "6": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "15": 0,
+     "16": 0,
+     "19": 0,
+     "20": 1,
+     "28": 0,
+     "32": 0,
+     "38": 0,
+     "43": 0,
+     "44": 0,
+     "48": 0,
+     "52": 2,
+     "0L": 2,
+     "116X": 1,
+     "15L": 0,
+     "3L": 2,
+     "83D": 2,
+     "83L": 2,
+     "ART": 1,
+     "CV": 1,
+     "EV": 1,
+     "FreeRide": 1,
+     "PD": 2,
+     "RX": 0
+    },
+    "extra": {},
+    "zero": [
+     "1",
+     "10",
+     "15",
+     "15L",
+     "16",
+     "19",
+     "28",
+     "32",
+     "38",
+     "43",
+     "44",
+     "48",
+     "6",
+     "8",
+     "9",
+     "RX"
+    ],
+    "spanningZero": [
+     {
+      "route": "10",
+      "extent": 470
+     },
+     {
+      "route": "15",
+      "extent": 454
+     },
+     {
+      "route": "15L",
+      "extent": 454
+     },
+     {
+      "route": "16",
+      "extent": 385
+     },
+     {
+      "route": "6",
+      "extent": 585
+     },
+     {
+      "route": "9",
+      "extent": 266
+     }
+    ],
+    "minGap": {
+     "a": "52",
+     "b": "0, 0L, 3L, 83D, 83L,\n116X, CV, EV, PD",
+     "d": 49.1
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 22,
+     "numberLabels": 7,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "FreeRide"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "20"
+      },
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "52, ART"
+      }
+     ]
+    }
+   },
+   "Broadway-W-9th-Ave-z15": {
+    "place": "Broadway & W 9th Ave",
+    "stopRoutes": 9,
+    "theme": "dark",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 39.72973,
+     "lon": -104.987411,
+     "drawn": true
+    },
+    "transit": 146,
+    "drawn": 14,
+    "counts": {
+     "0": 3,
+     "6": 1,
+     "9": 0,
+     "10": 0,
+     "16": 0,
+     "52": 1,
+     "0L": 3,
+     "116X": 3,
+     "3L": 2,
+     "83D": 1,
+     "83L": 1,
+     "CV": 3,
+     "EV": 3,
+     "PD": 3
+    },
+    "extra": {
+     "83": 1
+    },
+    "zero": [
+     "10",
+     "16",
+     "9"
+    ],
+    "spanningZero": [
+     {
+      "route": "10",
+      "extent": 620
+     },
+     {
+      "route": "9",
+      "extent": 526
+     }
+    ],
+    "minGap": {
+     "a": "0, 0L, 3L, 83, 116X, CV, EV, PD",
+     "b": "0, 0L, 3L, 6, 83D, 83L, 116X, CV, EV, PD",
+     "d": 46.9
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 7,
+     "numberLabels": 4,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 83, 116X, CV, EV, PD"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 6, 83D, 83L, 116X, CV, EV, PD"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "52"
+      }
+     ]
+    }
+   },
+   "Broadway-W-9th-Ave-z16": {
+    "place": "Broadway & W 9th Ave",
+    "stopRoutes": 9,
+    "theme": "dark",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 39.72973,
+     "lon": -104.987411,
+     "drawn": true
+    },
+    "transit": 76,
+    "drawn": 11,
+    "counts": {
+     "0": 3,
+     "6": 1,
+     "52": 0,
+     "0L": 3,
+     "116X": 3,
+     "3L": 4,
+     "83D": 3,
+     "83L": 3,
+     "CV": 3,
+     "EV": 3,
+     "PD": 3
+    },
+    "extra": {
+     "83": 1
+    },
+    "zero": [
+     "52"
+    ],
+    "spanningZero": [],
+    "minGap": {
+     "a": "0, 0L, 3L, 83, 116X, CV, EV, PD",
+     "b": "0, 0L, 3L, 6, 83D, 83L, 116X, CV, EV, PD",
+     "d": 155.9
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 7,
+     "numberLabels": 4,
+     "sample": [
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 83D, 83L, 116X, CV, EV, PD"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "3L, 83D, 83L"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "0, 0L, 3L, 83, 116X, CV, EV, PD"
+      }
+     ]
+    }
+   },
+   "8th-Coffman-PnR-Gate-C-z14": {
+    "place": "8th & Coffman PnR Gate C",
+    "stopRoutes": 8,
+    "theme": "dark",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 40.17197,
+     "lon": -105.10382,
+     "drawn": true
+    },
+    "transit": 27,
+    "drawn": 9,
+    "counts": {
+     "287": 1,
+     "323": 1,
+     "324": 1,
+     "326": 1,
+     "327": 1,
+     "AL": 1,
+     "BOLT": 1,
+     "LD1": 1,
+     "LX2": 1
+    },
+    "extra": {},
+    "zero": [],
+    "spanningZero": [],
+    "minGap": {
+     "a": "326",
+     "b": "287, 323, 324, 327,\nAL, BOLT, LD1, LX2",
+     "d": 211.4
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 13,
+     "numberLabels": 2,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "326"
+      },
+      {
+       "layer": "bus-stack-3",
+       "cls": "bus-stack",
+       "text": "287, 323, 324, 327,\nAL, BOLT, LD1, LX2"
+      }
+     ]
+    }
+   },
+   "8th-Coffman-PnR-Gate-C-z15": {
+    "place": "8th & Coffman PnR Gate C",
+    "stopRoutes": 8,
+    "theme": "dark",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 40.17197,
+     "lon": -105.10382,
+     "drawn": true
+    },
+    "transit": 21,
+    "drawn": 9,
+    "counts": {
+     "287": 2,
+     "323": 2,
+     "324": 2,
+     "326": 1,
+     "327": 2,
+     "AL": 2,
+     "BOLT": 2,
+     "LD1": 2,
+     "LX2": 2
+    },
+    "extra": {},
+    "zero": [],
+    "spanningZero": [],
+    "minGap": {
+     "a": "287, 323, 324, 327, AL, BOLT, LD1, LX2",
+     "b": "287, 323, 324, 326,\n327, AL, BOLT, LD1, LX2",
+     "d": 194.5
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 8,
+     "numberLabels": 2,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "287, 323, 324, 327, AL, BOLT, LD1, LX2"
+      },
+      {
+       "layer": "bus-stack-3.5",
+       "cls": "bus-stack",
+       "text": "287, 323, 324, 326,\n327, AL, BOLT, LD1, LX2"
+      }
+     ]
+    }
+   },
+   "8th-Coffman-PnR-Gate-C-z16": {
+    "place": "8th & Coffman PnR Gate C",
+    "stopRoutes": 8,
+    "theme": "dark",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 40.17197,
+     "lon": -105.10382,
+     "drawn": true
+    },
+    "transit": 37,
+    "drawn": 9,
+    "counts": {
+     "287": 0,
+     "323": 0,
+     "324": 0,
+     "326": 0,
+     "327": 0,
+     "AL": 0,
+     "BOLT": 0,
+     "LD1": 0,
+     "LX2": 0
+    },
+    "extra": {},
+    "zero": [
+     "287",
+     "323",
+     "324",
+     "326",
+     "327",
+     "AL",
+     "BOLT",
+     "LD1",
+     "LX2"
+    ],
+    "spanningZero": [
+     {
+      "route": "287",
+      "extent": 2334
+     },
+     {
+      "route": "323",
+      "extent": 1220
+     },
+     {
+      "route": "324",
+      "extent": 2334
+     },
+     {
+      "route": "326",
+      "extent": 738
+     },
+     {
+      "route": "327",
+      "extent": 1220
+     },
+     {
+      "route": "AL",
+      "extent": 2334
+     },
+     {
+      "route": "BOLT",
+      "extent": 2334
+     },
+     {
+      "route": "LD1",
+      "extent": 2334
+     },
+     {
+      "route": "LX2",
+      "extent": 1219
+     }
+    ],
+    "minGap": null,
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 3,
+     "numberLabels": 0,
+     "sample": []
+    }
+   },
+   "Broadway-Euclid-Ave-z14": {
+    "place": "Broadway & Euclid Ave",
+    "stopRoutes": 7,
+    "theme": "dark",
+    "zoom": 14,
+    "at": {
+     "zoom": 14,
+     "lat": 40.006392,
+     "lon": -105.273165,
+     "drawn": true
+    },
+    "transit": 176,
+    "drawn": 13,
+    "counts": {
+     "204": 0,
+     "205": 0,
+     "208": 0,
+     "225": 0,
+     "AB": 0,
+     "BOLT": 0,
+     "DASH": 0,
+     "FF": 0,
+     "GS": 0,
+     "HOP": 0,
+     "JUMP": 1,
+     "NB": 0,
+     "SKIP": 0
+    },
+    "extra": {},
+    "zero": [
+     "204",
+     "205",
+     "208",
+     "225",
+     "AB",
+     "BOLT",
+     "DASH",
+     "FF",
+     "GS",
+     "HOP",
+     "NB",
+     "SKIP"
+    ],
+    "spanningZero": [
+     {
+      "route": "204",
+      "extent": 1095
+     },
+     {
+      "route": "205",
+      "extent": 329
+     },
+     {
+      "route": "208",
+      "extent": 679
+     },
+     {
+      "route": "225",
+      "extent": 524
+     },
+     {
+      "route": "AB",
+      "extent": 978
+     },
+     {
+      "route": "BOLT",
+      "extent": 317
+     },
+     {
+      "route": "DASH",
+      "extent": 513
+     },
+     {
+      "route": "FF",
+      "extent": 499
+     },
+     {
+      "route": "GS",
+      "extent": 499
+     },
+     {
+      "route": "HOP",
+      "extent": 591
+     },
+     {
+      "route": "SKIP",
+      "extent": 1094
+     }
+    ],
+    "minGap": null,
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3",
+      "bus-stack-3",
+      "picked-number-3",
+      "picked-stack-3",
+      "bus-number-homeless-3",
+      "bus-stack-homeless-3"
+     ],
+     "labels": 8,
+     "numberLabels": 1,
+     "sample": [
+      {
+       "layer": "bus-number-3",
+       "cls": "bus-number",
+       "text": "JUMP"
+      }
+     ]
+    }
+   },
+   "Broadway-Euclid-Ave-z15": {
+    "place": "Broadway & Euclid Ave",
+    "stopRoutes": 7,
+    "theme": "dark",
+    "zoom": 15,
+    "at": {
+     "zoom": 15,
+     "lat": 40.006392,
+     "lon": -105.273165,
+     "drawn": true
+    },
+    "transit": 80,
+    "drawn": 8,
+    "counts": {
+     "204": 3,
+     "225": 3,
+     "AB": 3,
+     "DASH": 3,
+     "FF": 3,
+     "GS": 3,
+     "HOP": 1,
+     "SKIP": 3
+    },
+    "extra": {},
+    "zero": [],
+    "spanningZero": [],
+    "minGap": {
+     "a": "204, 225, AB, DASH, FF, GS, SKIP",
+     "b": "204, 225, AB, DASH, FF, GS, HOP, SKIP",
+     "d": 127.3
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-3.5",
+      "bus-stack-3.5",
+      "picked-number-3.5",
+      "picked-stack-3.5",
+      "bus-number-homeless-3.5",
+      "bus-stack-homeless-3.5"
+     ],
+     "labels": 6,
+     "numberLabels": 3,
+     "sample": [
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "204, 225, AB, DASH, FF, GS, SKIP"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "204, 225, AB, DASH, FF, GS, HOP, SKIP"
+      },
+      {
+       "layer": "bus-number-3.5",
+       "cls": "bus-number",
+       "text": "204, 225, AB, DASH, FF, GS, SKIP"
+      }
+     ]
+    }
+   },
+   "Broadway-Euclid-Ave-z16": {
+    "place": "Broadway & Euclid Ave",
+    "stopRoutes": 7,
+    "theme": "dark",
+    "zoom": 16,
+    "at": {
+     "zoom": 16,
+     "lat": 40.006392,
+     "lon": -105.273165,
+     "drawn": true
+    },
+    "transit": 56,
+    "drawn": 8,
+    "counts": {
+     "204": 1,
+     "225": 1,
+     "AB": 1,
+     "DASH": 1,
+     "FF": 1,
+     "GS": 1,
+     "HOP": 1,
+     "SKIP": 1
+    },
+    "extra": {},
+    "zero": [],
+    "spanningZero": [],
+    "minGap": {
+     "a": "HOP",
+     "b": "204, 225, AB, DASH, FF, GS, SKIP",
+     "d": 120.7
+    },
+    "nameOverlaps": [],
+    "debug": {
+     "labelLayers": [
+      "bus-number-4",
+      "bus-stack-4",
+      "picked-number-4",
+      "picked-stack-4",
+      "bus-number-homeless-4",
+      "bus-stack-homeless-4"
+     ],
+     "labels": 5,
+     "numberLabels": 2,
+     "sample": [
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "HOP"
+      },
+      {
+       "layer": "bus-number-4",
+       "cls": "bus-number",
+       "text": "204, 225, AB, DASH, FF, GS, SKIP"
+      }
+     ]
+    }
+   }
+  }
+ }
+}
