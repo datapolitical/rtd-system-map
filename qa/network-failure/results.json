@@ -1,0 +1,6312 @@
+{
+ "ranAt": "2026-12-22T05:08:41.137Z",
+ "site": "from --url / RTD_SITE_URL (not written)",
+ "runs": [
+  {
+   "situation": "offline",
+   "theme": "light",
+   "steps": [
+    {
+     "step": "0-before",
+     "file": "shots/offline-light-0-before.png",
+     "ink": 0.18,
+     "state": {
+      "online": true,
+      "zoom": 12,
+      "centre": [
+       -105.0018,
+       39.7459
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915373
+     },
+     "tiles": {
+      "loaded": 60,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z13",
+     "file": "shots/offline-light-z13.png",
+     "ink": 0.074,
+     "state": {
+      "online": false,
+      "zoom": 13,
+      "centre": [
+       -104.9618,
+       39.7759
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915376
+     },
+     "tiles": {
+      "loaded": 28,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "z14",
+     "file": "shots/offline-light-z14.png",
+     "ink": 0.037,
+     "state": {
+      "online": false,
+      "zoom": 14,
+      "centre": [
+       -104.9218,
+       39.8059
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915379
+     },
+     "tiles": {
+      "loaded": 37,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "z15",
+     "file": "shots/offline-light-z15.png",
+     "ink": 0.115,
+     "state": {
+      "online": false,
+      "zoom": 15,
+      "centre": [
+       -104.8818,
+       39.8359
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915382
+     },
+     "tiles": {
+      "loaded": 34,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "z16",
+     "file": "shots/offline-light-z16.png",
+     "ink": 0.115,
+     "state": {
+      "online": false,
+      "zoom": 16,
+      "centre": [
+       -104.8418,
+       39.8659
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915385
+     },
+     "tiles": {
+      "loaded": 39,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "z16-far",
+     "file": "shots/offline-light-z16-far.png",
+     "ink": 0.024,
+     "state": {
+      "online": false,
+      "zoom": 16,
+      "centre": [
+       -104.6418,
+       40.0159
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915387
+     },
+     "tiles": {
+      "loaded": 34,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "restored-same",
+     "file": "shots/offline-light-restored-same.png",
+     "ink": 0.024,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.6418,
+       40.0159
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915393
+     },
+     "tiles": {
+      "loaded": 30,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-pan",
+     "file": "shots/offline-light-restored-pan.png",
+     "ink": 0.022,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.6318,
+       40.0239
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915395
+     },
+     "tiles": {
+      "loaded": 44,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-z12",
+     "file": "shots/offline-light-restored-z12.png",
+     "ink": 0.027,
+     "state": {
+      "online": true,
+      "zoom": 12,
+      "centre": [
+       -104.6818,
+       39.9939
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915398
+     },
+     "tiles": {
+      "loaded": 54,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    }
+   ],
+   "pageErrors": [],
+   "consoleErrors": [
+    "04:56:13 [z13] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "04:56:13 [z13] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "04:56:16 [z14] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "04:56:16 [z14] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "04:56:19 [z15] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "04:56:19 [z15] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "04:56:22 [z16] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "04:56:22 [z16] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "04:56:24 [z16-far] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "04:56:24 [z16-far] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+   ],
+   "log": "logs/offline-light.log"
+  },
+  {
+   "situation": "feed",
+   "theme": "light",
+   "steps": [
+    {
+     "step": "live-down",
+     "file": "shots/feed-light-live-down.png",
+     "ink": 0.178,
+     "state": {
+      "online": true,
+      "zoom": 12.5,
+      "centre": [
+       -105.0018,
+       39.7459
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-vehicles": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "true",
+       "text": "Live",
+       "stale": true,
+       "status": "Live positions aren’t loading right now.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": 0,
+      "feedAt": null,
+      "now": 1797915454
+     },
+     "tiles": {
+      "loaded": 33,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "go-down",
+     "file": "shots/feed-light-go-down.png",
+     "ink": 0.147,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": true,
+       "status": "Live positions aren’t loading right now.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "Around you · Loading live positions…",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 0,
+      "feedAt": null,
+      "now": 1797915465
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-10s",
+     "file": "shots/feed-light-restored-10s.png",
+     "ink": 0.15,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "Around you · 7 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 231,
+      "feedAt": 1797915467,
+      "now": 1797915475
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-35s",
+     "file": "shots/feed-light-restored-35s.png",
+     "ink": 0.151,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "Around you · 10 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 231,
+      "feedAt": 1797915489,
+      "now": 1797915500
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-60s",
+     "file": "shots/feed-light-restored-60s.png",
+     "ink": 0.151,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "Around you · 14 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 232,
+      "feedAt": 1797915521,
+      "now": 1797915526
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "live-cut-offline",
+     "file": "shots/feed-light-live-cut-offline.png",
+     "ink": 0.156,
+     "state": {
+      "online": false,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": true,
+       "status": "You’re offline. Showing the last positions.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "Around you · You’re offline. Showing the last positions",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 232,
+      "feedAt": 1797915521,
+      "now": 1797915541
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "live-cut-online",
+     "file": "shots/feed-light-live-cut-online.png",
+     "ink": 0.153,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, 1 min ago",
+       "stale": true,
+       "status": "Live positions aren’t loading. Showing the last positions.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "Around you · 14 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 232,
+      "feedAt": 1797915521,
+      "now": 1797915551
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "go-cut",
+     "file": "shots/feed-light-go-cut.png",
+     "ink": 0.153,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, 1 min ago",
+       "stale": true,
+       "status": "Live positions aren’t loading. Showing the last positions.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "Around you · 14 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 232,
+      "feedAt": 1797915521,
+      "now": 1797915560
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-again",
+     "file": "shots/feed-light-restored-again.png",
+     "ink": 0.15,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "Around you · 12 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 231,
+      "feedAt": 1797915596,
+      "now": 1797915605
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    }
+   ],
+   "pageErrors": [],
+   "consoleErrors": [],
+   "log": "logs/feed-light.log"
+  },
+  {
+   "situation": "offline",
+   "theme": "dark",
+   "steps": [
+    {
+     "step": "0-before",
+     "file": "shots/offline-dark-0-before.png",
+     "ink": 0.155,
+     "state": {
+      "online": true,
+      "zoom": 12,
+      "centre": [
+       -105.0018,
+       39.7459
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915657
+     },
+     "tiles": {
+      "loaded": 60,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z13",
+     "file": "shots/offline-dark-z13.png",
+     "ink": 0.07,
+     "state": {
+      "online": false,
+      "zoom": 13,
+      "centre": [
+       -104.9618,
+       39.7759
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915660
+     },
+     "tiles": {
+      "loaded": 28,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "z14",
+     "file": "shots/offline-dark-z14.png",
+     "ink": 0.034,
+     "state": {
+      "online": false,
+      "zoom": 14,
+      "centre": [
+       -104.9218,
+       39.8059
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915662
+     },
+     "tiles": {
+      "loaded": 37,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "z15",
+     "file": "shots/offline-dark-z15.png",
+     "ink": 0.021,
+     "state": {
+      "online": false,
+      "zoom": 15,
+      "centre": [
+       -104.8818,
+       39.8359
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915665
+     },
+     "tiles": {
+      "loaded": 34,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "z16",
+     "file": "shots/offline-dark-z16.png",
+     "ink": 0.021,
+     "state": {
+      "online": false,
+      "zoom": 16,
+      "centre": [
+       -104.8418,
+       39.8659
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915668
+     },
+     "tiles": {
+      "loaded": 39,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "z16-far",
+     "file": "shots/offline-dark-z16-far.png",
+     "ink": 0.024,
+     "state": {
+      "online": false,
+      "zoom": 16,
+      "centre": [
+       -104.6418,
+       40.0159
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915671
+     },
+     "tiles": {
+      "loaded": 34,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_INTERNET_DISCONNECTED"
+     ],
+     "failedCount": 2
+    },
+    {
+     "step": "restored-same",
+     "file": "shots/offline-dark-restored-same.png",
+     "ink": 0.024,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.6418,
+       40.0159
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915676
+     },
+     "tiles": {
+      "loaded": 30,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-pan",
+     "file": "shots/offline-dark-restored-pan.png",
+     "ink": 0.021,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.6318,
+       40.0239
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915679
+     },
+     "tiles": {
+      "loaded": 44,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-z12",
+     "file": "shots/offline-dark-restored-z12.png",
+     "ink": 0.021,
+     "state": {
+      "online": true,
+      "zoom": 12,
+      "centre": [
+       -104.6818,
+       39.9939
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915681
+     },
+     "tiles": {
+      "loaded": 54,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    }
+   ],
+   "pageErrors": [],
+   "consoleErrors": [
+    "05:00:57 [z13] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "05:00:57 [z13] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "05:00:59 [z14] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "05:00:59 [z14] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "05:01:02 [z15] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "05:01:02 [z15] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "05:01:05 [z16] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "05:01:05 [z16] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "05:01:08 [z16-far] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "05:01:08 [z16-far] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+   ],
+   "log": "logs/offline-dark.log"
+  },
+  {
+   "situation": "feed",
+   "theme": "dark",
+   "steps": [
+    {
+     "step": "live-down",
+     "file": "shots/feed-dark-live-down.png",
+     "ink": 0.146,
+     "state": {
+      "online": true,
+      "zoom": 12.5,
+      "centre": [
+       -105.0018,
+       39.7459
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-vehicles": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "true",
+       "text": "Live",
+       "stale": true,
+       "status": "Live positions aren’t loading right now.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": 0,
+      "feedAt": null,
+      "now": 1797915750
+     },
+     "tiles": {
+      "loaded": 33,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "go-down",
+     "file": "shots/feed-dark-go-down.png",
+     "ink": 0.137,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": true,
+       "status": "Live positions aren’t loading right now.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "Around you · Loading live positions…",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 0,
+      "feedAt": null,
+      "now": 1797915760
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-10s",
+     "file": "shots/feed-dark-restored-10s.png",
+     "ink": 0.142,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "Around you · 13 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 227,
+      "feedAt": 1797915765,
+      "now": 1797915770
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-35s",
+     "file": "shots/feed-dark-restored-35s.png",
+     "ink": 0.141,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "Around you · 12 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 224,
+      "feedAt": 1797915788,
+      "now": 1797915796
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-60s",
+     "file": "shots/feed-dark-restored-60s.png",
+     "ink": 0.14,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "Around you · 12 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 223,
+      "feedAt": 1797915811,
+      "now": 1797915821
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "live-cut-offline",
+     "file": "shots/feed-dark-live-cut-offline.png",
+     "ink": 0.143,
+     "state": {
+      "online": false,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": true,
+       "status": "You’re offline. Showing the last positions.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "Around you · You’re offline. Showing the last positions",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 223,
+      "feedAt": 1797915811,
+      "now": 1797915837
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "live-cut-online",
+     "file": "shots/feed-dark-live-cut-online.png",
+     "ink": 0.142,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, 1 min ago",
+       "stale": true,
+       "status": "Live positions aren’t loading. Showing the last positions.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "Around you · 12 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 223,
+      "feedAt": 1797915811,
+      "now": 1797915847
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "go-cut",
+     "file": "shots/feed-dark-go-cut.png",
+     "ink": 0.142,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, 1 min ago",
+       "stale": true,
+       "status": "Live positions aren’t loading. Showing the last positions.",
+       "statusShown": true
+      },
+      "go": {
+       "line": "Around you · 12 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 223,
+      "feedAt": 1797915811,
+      "now": 1797915855
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-again",
+     "file": "shots/feed-dark-restored-again.png",
+     "ink": 0.142,
+     "state": {
+      "online": true,
+      "zoom": 14.5,
+      "centre": [
+       -104.9998,
+       39.7528
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-alerts": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "live-go": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "my-location": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live, just now",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "Around you · 10 heading this way · 4 alerts nearby",
+       "hidden": false,
+       "rows": 0
+      },
+      "vehicles": 224,
+      "feedAt": 1797915888,
+      "now": 1797915901
+     },
+     "tiles": {
+      "loaded": 22,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    }
+   ],
+   "pageErrors": [],
+   "consoleErrors": [],
+   "log": "logs/feed-dark.log"
+  },
+  {
+   "situation": "tiles",
+   "theme": "light",
+   "steps": [
+    {
+     "step": "0-before",
+     "file": "shots/tiles-light-0-before.png",
+     "ink": 0.18,
+     "state": {
+      "online": true,
+      "zoom": 12,
+      "centre": [
+       -105.0018,
+       39.7459
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915953
+     },
+     "tiles": {
+      "loaded": 60,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z13",
+     "file": "shots/tiles-light-z13.png",
+     "ink": 0.148,
+     "state": {
+      "online": true,
+      "zoom": 13,
+      "centre": [
+       -104.9818,
+       39.7579
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 5,
+        "loading": 0,
+        "errored": 2
+       },
+       "sheet-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 2
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 5,
+        "loading": 0,
+        "errored": 2
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915956
+     },
+     "tiles": {
+      "loaded": 35,
+      "loading": 0,
+      "errored": 6
+     },
+     "failedRequests": [
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-2.5-mid-b2f27a0fb0e0.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-2.5-mid-b2f27a0fb0e0.pmtiles net::ERR_FAILED"
+     ],
+     "failedCount": 4
+    },
+    {
+     "step": "z14",
+     "file": "shots/tiles-light-z14.png",
+     "ink": 0.05,
+     "state": {
+      "online": true,
+      "zoom": 14,
+      "centre": [
+       -104.9618,
+       39.7699
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 7
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 7
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915959
+     },
+     "tiles": {
+      "loaded": 28,
+      "loading": 0,
+      "errored": 18
+     },
+     "failedRequests": [
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-street-ne-a1079d70d380.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-2-mid-9fa20e8bcc3e.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-2-mid-9fa20e8bcc3e.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-3-mid-0c0d716b7957.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED"
+     ],
+     "failedCount": 7
+    },
+    {
+     "step": "z15",
+     "file": "shots/tiles-light-z15.png",
+     "ink": 0.04,
+     "state": {
+      "online": true,
+      "zoom": 15,
+      "centre": [
+       -104.9418,
+       39.7819
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 6
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 6
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915962
+     },
+     "tiles": {
+      "loaded": 23,
+      "loading": 0,
+      "errored": 16
+     },
+     "failedRequests": [
+      "/tiles/sheet-3.5-street-4cb759023d67.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED"
+     ],
+     "failedCount": 3
+    },
+    {
+     "step": "z16",
+     "file": "shots/tiles-light-z16.png",
+     "ink": 0.029,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.9218,
+       39.7939
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 8
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 8
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915965
+     },
+     "tiles": {
+      "loaded": 18,
+      "loading": 0,
+      "errored": 20
+     },
+     "failedRequests": [
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-4-street-d040663f36e6.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED"
+     ],
+     "failedCount": 4
+    },
+    {
+     "step": "restored-5s",
+     "file": "shots/tiles-light-restored-5s.png",
+     "ink": 0.029,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.9218,
+       39.7939
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 8
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 8
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915970
+     },
+     "tiles": {
+      "loaded": 18,
+      "loading": 0,
+      "errored": 20
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-pan",
+     "file": "shots/tiles-light-restored-pan.png",
+     "ink": 0.028,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.9198,
+       39.7949
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 14
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 8
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 14
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915973
+     },
+     "tiles": {
+      "loaded": 32,
+      "loading": 0,
+      "errored": 36
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-z14",
+     "file": "shots/tiles-light-restored-z14.png",
+     "ink": 0.05,
+     "state": {
+      "online": true,
+      "zoom": 14,
+      "centre": [
+       -104.9798,
+       39.7549
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 2
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 2
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915975
+     },
+     "tiles": {
+      "loaded": 24,
+      "loading": 0,
+      "errored": 8
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "reloaded",
+     "file": "shots/tiles-light-reloaded.png",
+     "ink": 0.082,
+     "state": {
+      "online": true,
+      "zoom": 14,
+      "centre": [
+       -104.9798,
+       39.7549
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915981
+     },
+     "tiles": {
+      "loaded": 36,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "/faults net::ERR_ABORTED",
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_ABORTED",
+      "/faults net::ERR_ABORTED"
+     ],
+     "failedCount": 3
+    }
+   ],
+   "pageErrors": [],
+   "consoleErrors": [
+    "05:05:53 [z13] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:53 [z13] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:53 [z13] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:53 [z13] error: Error",
+    "05:05:53 [z13] error: Error",
+    "05:05:53 [z13] error: Error",
+    "05:05:53 [z13] error: Error",
+    "05:05:53 [z13] error: Error",
+    "05:05:53 [z13] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:53 [z13] error: Error",
+    "05:05:56 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:56 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:56 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:56 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:56 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:56 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error",
+    "05:05:56 [z14] error: Error"
+   ],
+   "log": "logs/tiles-light.log"
+  },
+  {
+   "situation": "tiles",
+   "theme": "dark",
+   "steps": [
+    {
+     "step": "0-before",
+     "file": "shots/tiles-dark-0-before.png",
+     "ink": 0.155,
+     "state": {
+      "online": true,
+      "zoom": 12,
+      "centre": [
+       -105.0018,
+       39.7459
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797915997
+     },
+     "tiles": {
+      "loaded": 60,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z13",
+     "file": "shots/tiles-dark-z13.png",
+     "ink": 0.129,
+     "state": {
+      "online": true,
+      "zoom": 13,
+      "centre": [
+       -104.9818,
+       39.7579
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 5,
+        "loading": 0,
+        "errored": 2
+       },
+       "sheet-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 2
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 5,
+        "loading": 0,
+        "errored": 2
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916000
+     },
+     "tiles": {
+      "loaded": 35,
+      "loading": 0,
+      "errored": 6
+     },
+     "failedRequests": [
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-2.5-mid-b2f27a0fb0e0.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-2.5-mid-b2f27a0fb0e0.pmtiles net::ERR_FAILED"
+     ],
+     "failedCount": 4
+    },
+    {
+     "step": "z14",
+     "file": "shots/tiles-dark-z14.png",
+     "ink": 0.042,
+     "state": {
+      "online": true,
+      "zoom": 14,
+      "centre": [
+       -104.9618,
+       39.7699
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 7
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 7
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916003
+     },
+     "tiles": {
+      "loaded": 28,
+      "loading": 0,
+      "errored": 18
+     },
+     "failedRequests": [
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-street-ne-a1079d70d380.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-2-mid-9fa20e8bcc3e.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-2-mid-9fa20e8bcc3e.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-3-mid-0c0d716b7957.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED"
+     ],
+     "failedCount": 7
+    },
+    {
+     "step": "z15",
+     "file": "shots/tiles-dark-z15.png",
+     "ink": 0.028,
+     "state": {
+      "online": true,
+      "zoom": 15,
+      "centre": [
+       -104.9418,
+       39.7819
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 6
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 6
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916006
+     },
+     "tiles": {
+      "loaded": 23,
+      "loading": 0,
+      "errored": 16
+     },
+     "failedRequests": [
+      "/tiles/sheet-3.5-street-4cb759023d67.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED"
+     ],
+     "failedCount": 3
+    },
+    {
+     "step": "z16",
+     "file": "shots/tiles-dark-z16.png",
+     "ink": 0.023,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.9218,
+       39.7939
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 8
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 8
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916008
+     },
+     "tiles": {
+      "loaded": 19,
+      "loading": 0,
+      "errored": 20
+     },
+     "failedRequests": [
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/sheet-4-street-d040663f36e6.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED",
+      "/tiles/ground-mid-920fc01eacea.pmtiles net::ERR_FAILED"
+     ],
+     "failedCount": 4
+    },
+    {
+     "step": "restored-5s",
+     "file": "shots/tiles-dark-restored-5s.png",
+     "ink": 0.023,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.9218,
+       39.7939
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 8
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 8
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916013
+     },
+     "tiles": {
+      "loaded": 19,
+      "loading": 0,
+      "errored": 20
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-pan",
+     "file": "shots/tiles-dark-restored-pan.png",
+     "ink": 0.023,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.9198,
+       39.7949
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 12
+       },
+       "sheet-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 8
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-0": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 12
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916016
+     },
+     "tiles": {
+      "loaded": 36,
+      "loading": 0,
+      "errored": 32
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "restored-z14",
+     "file": "shots/tiles-dark-restored-z14.png",
+     "ink": 0.048,
+     "state": {
+      "online": true,
+      "zoom": 14,
+      "centre": [
+       -104.9798,
+       39.7549
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 2
+       },
+       "sheet-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 0,
+        "loading": 0,
+        "errored": 4
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 2
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916019
+     },
+     "tiles": {
+      "loaded": 24,
+      "loading": 0,
+      "errored": 8
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "reloaded",
+     "file": "shots/tiles-dark-reloaded.png",
+     "ink": 0.077,
+     "state": {
+      "online": true,
+      "zoom": 14,
+      "centre": [
+       -104.9798,
+       39.7549
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916025
+     },
+     "tiles": {
+      "loaded": 36,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [
+      "https://cloudflareinsights.com/cdn-cgi/rum net::ERR_ABORTED",
+      "/faults net::ERR_ABORTED",
+      "/faults net::ERR_ABORTED"
+     ],
+     "failedCount": 3
+    }
+   ],
+   "pageErrors": [],
+   "consoleErrors": [
+    "05:06:37 [z13] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:37 [z13] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:37 [z13] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:37 [z13] error: Error",
+    "05:06:37 [z13] error: Error",
+    "05:06:37 [z13] error: Error",
+    "05:06:37 [z13] error: Error",
+    "05:06:37 [z13] error: Error",
+    "05:06:37 [z13] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:37 [z13] error: Error",
+    "05:06:40 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:40 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:40 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:40 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:40 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:40 [z14] error: Failed to load resource: net::ERR_FAILED",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error",
+    "05:06:40 [z14] error: Error"
+   ],
+   "log": "logs/tiles-dark.log"
+  },
+  {
+   "situation": "control",
+   "theme": "light",
+   "steps": [
+    {
+     "step": "z13",
+     "file": "shots/control-light-z13.png",
+     "ink": 0.146,
+     "state": {
+      "online": true,
+      "zoom": 13,
+      "centre": [
+       -104.9818,
+       39.7579
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916092
+     },
+     "tiles": {
+      "loaded": 46,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z14",
+     "file": "shots/control-light-z14.png",
+     "ink": 0.064,
+     "state": {
+      "online": true,
+      "zoom": 14,
+      "centre": [
+       -104.9618,
+       39.7699
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916094
+     },
+     "tiles": {
+      "loaded": 44,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z15",
+     "file": "shots/control-light-z15.png",
+     "ink": 0.041,
+     "state": {
+      "online": true,
+      "zoom": 15,
+      "centre": [
+       -104.9418,
+       39.7819
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916097
+     },
+     "tiles": {
+      "loaded": 42,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z16",
+     "file": "shots/control-light-z16.png",
+     "ink": 0.024,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.9218,
+       39.7939
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916100
+     },
+     "tiles": {
+      "loaded": 31,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    }
+   ],
+   "pageErrors": [],
+   "consoleErrors": [],
+   "log": "logs/control-light.log"
+  },
+  {
+   "situation": "control",
+   "theme": "dark",
+   "steps": [
+    {
+     "step": "z13",
+     "file": "shots/control-dark-z13.png",
+     "ink": 0.139,
+     "state": {
+      "online": true,
+      "zoom": 13,
+      "centre": [
+       -104.9818,
+       39.7579
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-1.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-1.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916113
+     },
+     "tiles": {
+      "loaded": 46,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z14",
+     "file": "shots/control-dark-z14.png",
+     "ink": 0.058,
+     "state": {
+      "online": true,
+      "zoom": 14,
+      "centre": [
+       -104.9618,
+       39.7699
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916116
+     },
+     "tiles": {
+      "loaded": 44,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z15",
+     "file": "shots/control-dark-z15.png",
+     "ink": 0.038,
+     "state": {
+      "online": true,
+      "zoom": 15,
+      "centre": [
+       -104.9418,
+       39.7819
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-2.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-2.5": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 6,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916118
+     },
+     "tiles": {
+      "loaded": 42,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    },
+    {
+     "step": "z16",
+     "file": "shots/control-dark-z16.png",
+     "ink": 0.022,
+     "state": {
+      "online": true,
+      "zoom": 16,
+      "centre": [
+       -104.9218,
+       39.7939
+      ],
+      "readyState": "complete",
+      "sheetsReady": true,
+      "poster": null,
+      "loading": null,
+      "mapError": {
+       "text": "",
+       "shown": false
+      },
+      "canvas": {
+       "count": 1,
+       "shown": 1
+      },
+      "tiles": {
+       "ground": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3": {
+        "loaded": 1,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-3.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "sheet-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-stops": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "route-ends": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "keep-off-controls": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "landmarks": {
+        "loaded": 3,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-3.5": {
+        "loaded": 4,
+        "loading": 0,
+        "errored": 0
+       },
+       "ground-4": {
+        "loaded": 2,
+        "loading": 0,
+        "errored": 0
+       }
+      },
+      "live": {
+       "pressed": "false",
+       "text": "Live",
+       "stale": false,
+       "status": "",
+       "statusShown": false
+      },
+      "go": {
+       "line": "",
+       "hidden": true,
+       "rows": 0
+      },
+      "vehicles": null,
+      "feedAt": null,
+      "now": 1797916121
+     },
+     "tiles": {
+      "loaded": 31,
+      "loading": 0,
+      "errored": 0
+     },
+     "failedRequests": [],
+     "failedCount": 0
+    }
+   ],
+   "pageErrors": [],
+   "consoleErrors": [],
+   "log": "logs/control-dark.log"
+  }
+ ]
+}

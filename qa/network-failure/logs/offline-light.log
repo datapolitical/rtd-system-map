@@ -1,0 +1,11 @@
+04:56:11 [start] warning: Geometry exceeds allowed extent, reduce your vector tile buffer size
+04:56:13 [z13] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+04:56:13 [z13] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+04:56:16 [z14] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+04:56:16 [z14] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+04:56:19 [z15] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+04:56:19 [z15] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+04:56:22 [z16] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+04:56:22 [z16] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+04:56:24 [z16-far] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+04:56:24 [z16-far] error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
