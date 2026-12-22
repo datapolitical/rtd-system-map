@@ -1,0 +1,354 @@
+{
+ "theme": "dark",
+ "place": "dense-bus",
+ "zoom": 15,
+ "requested": {
+  "zoom": 15,
+  "lat": 39.74055,
+  "lon": -104.9866,
+  "what": "a dense bus area (Colfax Avenue at Broadway)"
+ },
+ "actual": {
+  "lat": 39.74055,
+  "lon": -104.9866
+ },
+ "rows": [
+  {
+   "id": "landmark-1-15",
+   "minzoom": 15,
+   "maxzoom": 16,
+   "features": 2,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "street-name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.75
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-lake-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.75
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-point-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.75
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-3.5-planned",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 2,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.375
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.375
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "express-shield-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    7
+   ],
+   "steady": [
+    7
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-street-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 3,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 4,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 2,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-3.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.75
+   ],
+   "steady": [
+    12.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-var-3.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    11.75
+   ],
+   "steady": [
+    12.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-street-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-number-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-stack-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "group-stop-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 3,
+   "sizes": [
+    8.5
+   ],
+   "steady": [
+    8.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    13.75
+   ],
+   "steady": [
+    14.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    14.2
+   ],
+   "steady": [
+    14.626
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-chip-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.94
+   ],
+   "steady": [
+    10.224
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-homeless-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-homeless-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "route-ends",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12
+   ],
+   "field": "expression"
+  }
+ ],
+ "samples": [
+  {
+   "kind": "stop letters",
+   "layer": "group-stop-3.5",
+   "size": 8.5,
+   "box": [
+    77.68140444445521,
+    171.42881464585662,
+    96.68140444445521,
+    190.42881464585662
+   ],
+   "w": 19,
+   "h": 19,
+   "clash": 5.026315789473684,
+   "boxLayers": [
+    "group-stop-3.5"
+   ],
+   "text": "17th St & Glenarm",
+   "strongPx": 106,
+   "anyPx": 142,
+   "strongHeight": 6,
+   "anyHeight": 6.333333333333333,
+   "ratio": 0.7058823529411765
+  }
+ ]
+}

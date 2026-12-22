@@ -1,0 +1,291 @@
+{
+ "theme": "dark",
+ "place": "suburb",
+ "zoom": 11,
+ "requested": {
+  "zoom": 11,
+  "lat": 39.79899,
+  "lon": -105.08025,
+  "what": "a suburb (Olde Town Arvada)"
+ },
+ "actual": {
+  "lat": 39.79899,
+  "lon": -105.08025
+ },
+ "rows": [
+  {
+   "id": "freeway-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 2,
+   "sizes": [
+    9
+   ],
+   "steady": [
+    9
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-name-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-lake-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-point-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-1.5-planned",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 3,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "express-shield-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    7
+   ],
+   "steady": [
+    7
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-name-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "name-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 19,
+   "sizes": [
+    8.625,
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 3,
+   "sizes": [
+    11.075999999999999
+   ],
+   "steady": [
+    11.36
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-chip-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    8.235999999999999
+   ],
+   "steady": [
+    8.378
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "route-ends",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12
+   ],
+   "field": "expression"
+  }
+ ],
+ "samples": [
+  {
+   "kind": "express shields",
+   "layer": "express-shield-1.5",
+   "size": 7,
+   "box": [
+    255.72423333333097,
+    185.61963390621042,
+    285.724233333331,
+    207.61963390621042
+   ],
+   "w": 30,
+   "h": 22,
+   "clash": 0.70625,
+   "boxLayers": [
+    "express-shield-1.5"
+   ],
+   "text": "FF",
+   "strongPx": 172,
+   "anyPx": 226,
+   "strongHeight": 5,
+   "anyHeight": 5,
+   "ratio": 0.7142857142857143
+  },
+  {
+   "kind": "station names",
+   "layer": "name-1.5",
+   "size": 8.625,
+   "box": [
+    213.47423333333091,
+    624.3696339062104,
+    253.47423333333091,
+    643.2446339062104
+   ],
+   "w": 40,
+   "h": 18.875,
+   "clash": 0.16556291390727876,
+   "boxLayers": [
+    "name-1.5"
+   ],
+   "text": "Lamar",
+   "strongPx": 931,
+   "anyPx": 1571,
+   "strongHeight": 8.333333333333334,
+   "anyHeight": 8.333333333333334,
+   "ratio": 0.9661835748792271
+  },
+  {
+   "kind": "highway shields",
+   "layer": "freeway-1.5",
+   "size": 9,
+   "box": [
+    93.53673333333091,
+    689.0571339062104,
+    125.66173333333091,
+    711.8071339062104
+   ],
+   "w": 32.125,
+   "h": 22.75,
+   "clash": 0,
+   "boxLayers": [
+    "freeway-1.5"
+   ],
+   "text": null,
+   "strongPx": 432,
+   "anyPx": 1144,
+   "strongHeight": 7.333333333333333,
+   "anyHeight": 8.666666666666666,
+   "ratio": 0.8148148148148148
+  },
+  {
+   "kind": "place names",
+   "layer": "place-1.5-planned",
+   "size": 10.5,
+   "box": [
+    202.72423333333086,
+    574.5571339062104,
+    292.59923333333086,
+    595.0571339062104
+   ],
+   "w": 89.875,
+   "h": 20.5,
+   "clash": 0,
+   "boxLayers": [
+    "place-1.5-planned"
+   ],
+   "text": "Edgewater",
+   "strongPx": 2023,
+   "anyPx": 3215,
+   "strongHeight": 10,
+   "anyHeight": 11,
+   "ratio": 0.9523809523809523
+  },
+  {
+   "kind": "line letters",
+   "layer": "letter-1.5",
+   "size": 11.075999999999999,
+   "box": [
+    132.03673333333091,
+    418.9321339062104,
+    165.41173333333091,
+    452.3071339062104
+   ],
+   "w": 33.375,
+   "h": 33.375,
+   "clash": 1,
+   "boxLayers": [
+    "letter-1.5"
+   ],
+   "text": "G",
+   "strongPx": 271,
+   "anyPx": 335,
+   "strongHeight": 7.666666666666667,
+   "anyHeight": 8,
+   "ratio": 0.6921873119056219
+  }
+ ]
+}

@@ -1,0 +1,423 @@
+{
+ "theme": "light",
+ "place": "downtown",
+ "zoom": 15,
+ "requested": {
+  "zoom": 15,
+  "lat": 39.753,
+  "lon": -105.0002,
+  "what": "downtown (Union Station)"
+ },
+ "actual": {
+  "lat": 39.753,
+  "lon": -105.0002
+ },
+ "rows": [
+  {
+   "id": "landmark-1-15",
+   "minzoom": 15,
+   "maxzoom": 16,
+   "features": 0,
+   "sizes": [
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "street-name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.75
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-lake-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.75
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-point-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.75
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-3.5-planned",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 3,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.375
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.25
+   ],
+   "steady": [
+    10.375
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "express-shield-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 4,
+   "sizes": [
+    7
+   ],
+   "steady": [
+    7
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-street-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 4,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 5,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-3.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.75
+   ],
+   "steady": [
+    12.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-label-var-3.5",
+   "minzoom": 13,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    11.75
+   ],
+   "steady": [
+    12.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-street-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-number-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "picked-stack-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "group-stop-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    8.5
+   ],
+   "steady": [
+    8.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "name-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 2,
+   "sizes": [
+    13.75
+   ],
+   "steady": [
+    14.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 2,
+   "sizes": [
+    14.2
+   ],
+   "steady": [
+    14.626
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-chip-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 7,
+   "sizes": [
+    9.94
+   ],
+   "steady": [
+    10.224
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-number-homeless-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "bus-stack-homeless-3.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.75
+   ],
+   "steady": [
+    11.125
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "route-ends",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12
+   ],
+   "field": "expression"
+  }
+ ],
+ "samples": [
+  {
+   "kind": "express shields",
+   "layer": "express-shield-3.5",
+   "size": 7,
+   "box": [
+    266.3623422225187,
+    125.17573088780046,
+    296.3623422225187,
+    147.17573088780046
+   ],
+   "w": 30,
+   "h": 22,
+   "clash": 1.953361742424241,
+   "boxLayers": [
+    "express-shield-3.5"
+   ],
+   "text": "FF",
+   "strongPx": 182,
+   "anyPx": 226,
+   "strongHeight": 5,
+   "anyHeight": 5.333333333333333,
+   "ratio": 0.7142857142857143
+  },
+  {
+   "kind": "letter chips",
+   "layer": "letter-chip-3.5",
+   "size": 9.94,
+   "box": [
+    25.98734222251869,
+    254.30073088780046,
+    57.36234222251869,
+    285.80073088780046
+   ],
+   "w": 31.375,
+   "h": 31.5,
+   "clash": 0.4169354328716878,
+   "boxLayers": [
+    "letter-chip-3.5"
+   ],
+   "text": "W",
+   "strongPx": 449,
+   "anyPx": 524,
+   "strongHeight": 9.333333333333334,
+   "anyHeight": 9.666666666666666,
+   "ratio": 0.9389671361502349
+  },
+  {
+   "kind": "station names",
+   "layer": "name-3.5",
+   "size": 13.75,
+   "box": [
+    52.11234222251869,
+    259.05073088780046,
+    124.48734222251869,
+    281.30073088780046
+   ],
+   "w": 72.375,
+   "h": 22.25,
+   "clash": 1.1778929188255614,
+   "boxLayers": [
+    "name-3.5"
+   ],
+   "text": "Union Stn",
+   "strongPx": 2145,
+   "anyPx": 3071,
+   "strongHeight": 12,
+   "anyHeight": 12.666666666666666,
+   "ratio": 0.8727272727272727
+  },
+  {
+   "kind": "line letters",
+   "layer": "letter-3.5",
+   "size": 14.2,
+   "box": [
+    286.73734222251875,
+    215.80073088780046,
+    324.48734222251875,
+    253.55073088780046
+   ],
+   "w": 37.75,
+   "h": 37.75,
+   "clash": 5,
+   "boxLayers": [
+    "letter-3.5"
+   ],
+   "text": "G",
+   "strongPx": 450,
+   "anyPx": 527,
+   "strongHeight": 9.666666666666666,
+   "anyHeight": 10.333333333333334,
+   "ratio": 0.6807511737089201
+  }
+ ]
+}

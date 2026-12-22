@@ -1,0 +1,266 @@
+{
+ "theme": "light",
+ "place": "dense-bus",
+ "zoom": 11,
+ "requested": {
+  "zoom": 11,
+  "lat": 39.74055,
+  "lon": -104.9866,
+  "what": "a dense bus area (Colfax Avenue at Broadway)"
+ },
+ "actual": {
+  "lat": 39.74055,
+  "lon": -104.9866
+ },
+ "rows": [
+  {
+   "id": "freeway-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9
+   ],
+   "steady": [
+    9
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-name-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-lake-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "water-point-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "place-1.5-planned",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 1,
+   "sizes": [
+    12.5
+   ],
+   "steady": [],
+   "field": "expression"
+  },
+  {
+   "id": "place-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    10.5
+   ],
+   "steady": [
+    10.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "express-shield-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    7
+   ],
+   "steady": [
+    7
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "hall-name-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    9.5
+   ],
+   "steady": [
+    9.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "name-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 26,
+   "sizes": [
+    8.625,
+    11.5
+   ],
+   "steady": [
+    11.5
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 6,
+   "sizes": [
+    11.075999999999999
+   ],
+   "steady": [
+    11.36
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "letter-chip-1.5",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 7,
+   "sizes": [
+    8.235999999999999
+   ],
+   "steady": [
+    8.378
+   ],
+   "field": "expression"
+  },
+  {
+   "id": "route-ends",
+   "minzoom": 0,
+   "maxzoom": 24,
+   "features": 0,
+   "sizes": [
+    12
+   ],
+   "steady": [
+    12
+   ],
+   "field": "expression"
+  }
+ ],
+ "samples": [
+  {
+   "kind": "letter chips",
+   "layer": "letter-chip-1.5",
+   "size": 8.235999999999999,
+   "box": [
+    250.51133777777295,
+    394.03461341536604,
+    279.32383777777295,
+    422.84711341536604
+   ],
+   "w": 28.8125,
+   "h": 28.8125,
+   "clash": 1.0692449216783282,
+   "boxLayers": [
+    "letter-chip-1.5"
+   ],
+   "text": "W",
+   "strongPx": 221,
+   "anyPx": 272,
+   "strongHeight": 5.666666666666667,
+   "anyHeight": 6.333333333333333,
+   "ratio": 0.6880362635583618
+  },
+  {
+   "kind": "station names",
+   "layer": "name-1.5",
+   "size": 8.625,
+   "box": [
+    43.38633777777292,
+    449.15961341536604,
+    77.13633777777292,
+    468.03461341536604
+   ],
+   "w": 33.75,
+   "h": 18.875,
+   "clash": 0.18779740004905482,
+   "boxLayers": [
+    "name-1.5"
+   ],
+   "text": "Knox",
+   "strongPx": 568,
+   "anyPx": 847,
+   "strongHeight": 8,
+   "anyHeight": 8.666666666666666,
+   "ratio": 0.927536231884058
+  },
+  {
+   "kind": "line letters",
+   "layer": "letter-1.5",
+   "size": 11.075999999999999,
+   "box": [
+    137.26133777777295,
+    482.34711341536604,
+    170.63633777777295,
+    515.722113415366
+   ],
+   "w": 33.375,
+   "h": 33.375,
+   "clash": 1.2134831460674158,
+   "boxLayers": [
+    "letter-1.5"
+   ],
+   "text": "C",
+   "strongPx": 223,
+   "anyPx": 270,
+   "strongHeight": 7.666666666666667,
+   "anyHeight": 8,
+   "ratio": 0.6921873119056219
+  },
+  {
+   "kind": "place names",
+   "layer": "place-1.5-planned",
+   "size": 12.5,
+   "box": [
+    204.07383777777295,
+    427.22211341536604,
+    278.32383777777295,
+    450.22211341536604
+   ],
+   "w": 74.25,
+   "h": 23,
+   "clash": 0,
+   "boxLayers": [
+    "place-1.5-planned"
+   ],
+   "text": "Denver",
+   "strongPx": 1925,
+   "anyPx": 2774,
+   "strongHeight": 11.666666666666666,
+   "anyHeight": 12.333333333333334,
+   "ratio": 0.9333333333333332
+  }
+ ]
+}
