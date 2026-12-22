@@ -70,6 +70,8 @@ try {
       const measure = () => {
         if (!map.isZooming() && !map.isMoving()) return;
         const dbg = window.__handoffDebug?.() ?? {};
+        const installed = ids.filter((id) => !!map.getLayer(`rail-${id}`));
+        const layers = installed.flatMap((id) => [`rail-${id}`, `bus-${id}`]);
         const tileState = (id) => {
           const tm = map.style.tileManagers[`sheet-${id}`];
           if (!tm) return null;
@@ -79,10 +81,10 @@ try {
         frames.push({
           t: Math.round(performance.now()),
           z: Math.round(map.getZoom() * 1000) / 1000,
-          allInk: ink(ids.flatMap((id) => [`rail-${id}`, `bus-${id}`])),
-          activeInk: ink([`rail-${dbg.active}`, `bus-${dbg.active}`]),
+          allInk: ink(layers),
+          activeInk: dbg.active !== undefined && map.getLayer(`rail-${dbg.active}`) ? ink([`rail-${dbg.active}`, `bus-${dbg.active}`]) : -1,
           active: dbg.active, target: dbg.target, needed: dbg.needed ?? [], activeAfter: dbg.activeAfter ?? null,
-          installed: ids.filter((id) => !!map.getLayer(`rail-${id}`)),
+          installed,
           tiles: Object.fromEntries(ids.map((id) => [id, tileState(id)])),
         });
       };
