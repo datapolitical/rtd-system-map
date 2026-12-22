@@ -256,10 +256,21 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible, isComplet
   // outside it without another show(). (The live layers' own gates are all 0/24 — mapStyle
   // widens them so the worker prepares buckets either side of this gate — so the window is
   // computed from the drawings, not captured from the layers.)
+  // The gates show() computes depend only on the drawing, whether the labels
+  // have settled, and which of its two edges the zoom is inside the fade
+  // window of. During a pinch it runs on every moving frame, but that state
+  // changes a handful of times in the whole gesture: skip the O(layers) walk
+  // when nothing it reads has changed.
+  let shownKey = null;
+  let attached = 0;
   function show(drawing, zoom = lastZoom) {
+    const index = DRAWINGS.indexOf(drawing);
+    const windows = DRAWINGS.map((d, i) => Math.abs(i - index) === 1 && zoom !== null && zoom >= d.zoom - LETTER_FADE && zoom < d.zoom + LETTER_FADE ? 1 : 0);
+    const key = `${drawing.id}|${restFor}|${restSettled}|${attached}|${windows.join('')}`;
+    if (key === shownKey) { if (!inFrame) flushGates(); return; }
+    shownKey = key;
     active = drawing;
     hidden = new Set();
-    const index = DRAWINGS.indexOf(drawing);
     for (const [id, group] of layers) {
       const other = DRAWINGS.findIndex((d) => d.id === id);
       const visible = id === active.id;
@@ -293,6 +304,7 @@ export function drawingHandoff(map, initial, { canWarm, routesVisible, isComplet
   }
 
   function attachLayers(specs) {
+    attached++;
     for (const spec of specs) {
       const drawing = drawingId(spec);
       if (drawing === undefined) continue;
