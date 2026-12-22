@@ -47,7 +47,7 @@ const ready = async () => {
 
 let hall = null, group = null;
 for (const cam of cameras) {
-  if (hall && group) break;
+  if (hall?.fallback && group) break;
   await page.goto(`${base}/?lang=en#${cam.z}/${cam.lat}/${cam.lon}`, { waitUntil: 'domcontentloaded' });
   await ready();
   const found = await page.evaluate(() => {
@@ -62,19 +62,24 @@ for (const cam of cameras) {
     };
     const box = m.getContainer().getBoundingClientRect();
     const usable = (f) => { const p = m.project(mid(f)); return p.x > 30 && p.y > 120 && p.x < box.width - 30 && p.y < box.height - 220; };
-    const h = all.find((f) => /^hall-\d/.test(f.layer.id) && f.layer.type === 'fill' && usable(f));
-    const g = all.find((f) => /^group-stop-\d/.test(f.layer.id) && f.properties.name && usable(f));
     const at = (f) => { const p = m.project(mid(f)); return { x: p.x, y: p.y }; };
-    return { hall: h ? { ...at(h), name: h.properties.name, station: h.properties.station } : null, group: g ? { ...at(g), name: g.properties.name } : null };
+    const nameMarks = all.filter((f) => /^station-\d/.test(f.layer.id) && f.properties.shape === 'name');
+    const halls = all.filter((f) => /^hall-\d/.test(f.layer.id) && f.layer.type === 'fill' && usable(f))
+      .map((f) => ({ ...at(f), name: f.properties.name, station: f.properties.station,
+        fallback: !nameMarks.some((n) => String(n.properties.id) === String(f.properties.station)) }));
+    const g = all.find((f) => /^group-stop-\d/.test(f.layer.id) && f.properties.name && usable(f));
+    return { hall: halls.find((h) => h.fallback) ?? halls[0] ?? null, group: g ? { ...at(g), name: g.properties.name } : null };
   });
-  hall ??= found.hall;
-  group ??= found.group;
+  if (found.hall && (!hall || (found.hall.fallback && !hall.fallback))) hall = { ...found.hall, cam };
+  group ??= found.group ? { ...found.group, cam } : null;
 }
-ok('a hall is drawn somewhere in the scanned views', Boolean(hall), JSON.stringify(hall));
-ok('a stop group is drawn somewhere in the scanned views', Boolean(group), JSON.stringify(group));
+ok('a hall is drawn somewhere in the scanned views', Boolean(hall), JSON.stringify(hall?.name));
+ok('a stop group is drawn somewhere in the scanned views', Boolean(group), JSON.stringify(group?.name));
 
-async function tapAndRead(at, shot) {
-  await page.touchscreen.tap(at.x, at.y);
+async function tapAndRead(target, shot) {
+  await page.goto(`${base}/?lang=en#${target.cam.z}/${target.cam.lat}/${target.cam.lon}`, { waitUntil: 'domcontentloaded' });
+  await ready();
+  await page.touchscreen.tap(target.x, target.y);
   await page.waitForTimeout(1200);
   await page.waitForFunction(() => {
     const dep = document.querySelector('#card .departures');
