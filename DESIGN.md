@@ -1187,7 +1187,8 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
 - **Back-off.** After a 401/403 or a bad reply (a rotated key), GraphQL is skipped
   for 5 minutes, doubling to 30 while it keeps failing, and the public feed serves
   meanwhile (log: `reason=backoff`). The first 401/403 aborts the other tiles'
-  requests. The wait is in memory, so a restarted object tries once straight away.
+  requests. This is the vehicles' back-off: a bad reply to a trip request holds
+  only that trip (Trip stops, below). The wait is in memory, so a restarted object tries once straight away.
 - The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
   so one vehicle with a bogus future time can't date the whole snapshot. The
   `uncertain` list is sent but nothing in the page reads it yet.
@@ -1226,10 +1227,19 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   If RTD's schema refuses the departure fields the query is retried without them
   (departures null). A failure that is neither the key's (401/403) nor a timeout
   is retried once, 250 ms later, inside the same request (decided 2026-12-20,
-  #1047); a 401/403, or a bad reply that survives the retry, starts the
-  vehicles' key back-off (5 minutes, doubling to 30). Every refusal is logged
-  with its reason (`no-key`, `backoff wait=Ns`, or the failure detail), so an
-  `unavailable` reply is never silent. One shared cache per trip for 15 seconds
+  #1047). A 401/403 starts the vehicles' key back-off for every trip at once
+  (5 minutes, doubling to 30). A bad reply that survives the retry holds only
+  that trip for 60 seconds (a repeat tap gets `unavailable` without a call to
+  RTD; the memory is size-capped like the cache); three different trips in a
+  row ending in a bad reply, with no success between, start a short wait for
+  every trip, 30 seconds doubling to 5 minutes, and any success resets the
+  count and the wait. A call's outcome counts once however many sockets waited
+  on it. Every refusal is logged with its reason (`no-key`, `backoff wait=Ns`,
+  `held wait=Ns trip=ID`, or the failure detail), so an `unavailable` reply is
+  never silent; a bad reply's line also names its kind (`not json`, `graphql
+  errors`, `no data`, `times not a list`) and the trip id, and a GraphQL error's
+  code or type only when it is a short identifier (never RTD's message or
+  anything that could carry the key). One shared cache per trip for 15 seconds
   (`at` is when RTD was asked), at most 200 trips, and one in-flight call per
   trip however many sockets ask, retry included. Each socket may ask for a trip
   once every 2 seconds. A GraphQL vehicle row also carries its headsign as
@@ -1296,8 +1306,12 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   is built from the GTFS `build:data` already downloads, or alone with
   `node scripts/trip-inference-index.mjs` (`npm run deploy:live` does that and deploys the relay); it holds shapes (3 m simplified),
   per-trip timing profiles, block ids, calendars and the published route
-  names. It is bundled into the relay and loaded once, on first use, so
-  rebuild it and redeploy the relay (`npx wrangler deploy --config
+  names. It is bundled into the relay and loaded once, on first use, and
+  prepared once per isolate: the bundled module outlives a Durable Object, so
+  each object the isolate starts shares the one prepared index and route
+  table, and the raw arrays are dropped once it is prepared (128 MB). History,
+  last trips and matcher state stay per object, and each object checks the
+  feed's last day on its own. Rebuild it and redeploy the relay (`npx wrangler deploy --config
   live/wrangler.toml`) when RTD publishes a new schedule; past its last
   service date inference turns itself off. The relay has no garage list, so
   a parked bus is excluded only by the not-moving rule.

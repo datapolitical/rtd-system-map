@@ -65,6 +65,28 @@ function evidenceOf(info) {
 // (id -> the trip RTD's feeds name) on it.
 const emptyResult = () => Object.assign(new Map(), { known: new Map() });
 
+// The bundled index module outlives a Durable Object, so every service the isolate starts is handed the same
+// `raw`. It is prepared once per `raw` (the matcher's typed arrays and trip map, and the route table) and the
+// raw arrays are dropped then, because a Durable Object has 128 MB: a later service must reuse the prepared copy,
+// never prepare again from the emptied raw and never hold a second one. Only the index and route table are shared.
+// The matcher writes nothing to the index but its per-minute memo of the trips in service (`activeCache`, keyed by
+// the minute, so the same answer for whoever asks); history, last trips and hysteresis stay in each service.
+const prepared = new WeakMap(); // raw -> { index, routes }
+
+/** The prepared index and route table for `raw`, built on first sight; null when `raw` is not a usable index. */
+function preparedFor(raw) {
+  const hit = prepared.get(raw);
+  if (hit) return hit;
+  const index = prepareInferenceIndex(raw);
+  if (!index) return null;
+  index.published = new Set(raw.routes ?? []);
+  const shared = { index, routes: routeTable(raw.gtfsRoutes) };
+  prepared.set(raw, shared);
+  // The matcher holds its own copies; drop the rest.
+  raw.shapes = raw.profiles = raw.trips = raw.calendar = raw.calendarDates = null;
+  return shared;
+}
+
 export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehiclePositions = null, now = Date.now, budgetMs = 2500, log = () => {}, flagGarage: garageOf = makeGarageFlagger() }) {
   const history = new Map(); // fleet number -> [{ t, lat, lng }]
   const lastTrip = new Map(); // fleet number -> { tripId, at }
@@ -78,14 +100,12 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehicle
   async function ensureIndex() {
     if (index !== undefined) return index;
     try {
-      const raw = await loadIndex();
-      index = prepareInferenceIndex(raw);
-      if (!index) throw new Error('unrecognised index format');
-      if (index.feedEnd && serviceDateString(new Date(now())) > index.feedEnd) throw new Error(`index feed ended ${index.feedEnd}`);
-      index.published = new Set(raw.routes ?? []);
-      routes = routeTable(raw.gtfsRoutes);
-      // The bundled module keeps `raw` alive for the life of the object; the matcher holds its own copies (typed arrays, a trip map), so drop the rest (a Durable Object has 128 MB).
-      raw.shapes = raw.profiles = raw.trips = raw.calendar = raw.calendarDates = null;
+      const shared = preparedFor(await loadIndex());
+      if (!shared) throw new Error('unrecognised index format');
+      // Each service checks the feed's end on its own clock, so an expired feed is off for every one of them, a later one included.
+      if (shared.index.feedEnd && serviceDateString(new Date(now())) > shared.index.feedEnd) throw new Error(`index feed ended ${shared.index.feedEnd}`);
+      index = shared.index;
+      routes = shared.routes;
       log(`route inference index: ${index.shapes.size} shapes, ${index.trips.size} trips`);
     } catch (error) {
       log(`route inference off: ${error.message}`);

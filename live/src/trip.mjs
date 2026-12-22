@@ -4,7 +4,7 @@
 // is only ever sent as a header: it never reaches a log line, an error or a reply.
 // See DESIGN.md, "Live data" (trip stops).
 
-import { FETCH_TIMEOUT_MS, GRAPHQL_URL, SourceError, isKeyProblem, makeBackoff } from './graphql.mjs';
+import { FETCH_TIMEOUT_MS, GRAPHQL_URL, SourceError, makeBackoff } from './graphql.mjs';
 
 export const TRIP_TTL_MS = 15_000;
 export const TRIP_CACHE_MAX = 200;
@@ -17,6 +17,13 @@ export const TRIP_SOCKET_TRIPS_MAX = 50;
 // retried (the first attempt already waited the fetch timeout).
 export const TRIP_RETRIES = 1;
 export const TRIP_RETRY_DELAY_MS = 250;
+// A bad reply that survives the retry holds only that trip. Only this many different trips in a row ending in a
+// bad reply, with no success between, start a short wait for every trip; the key's own 5-to-30-minute back-off is
+// for 401/403.
+export const TRIP_HOLD_MS = 60_000;
+export const TRIP_SPREAD_TRIPS = 3;
+export const TRIP_SPREAD_START_MS = 30_000;
+export const TRIP_SPREAD_MAX_MS = 5 * 60_000;
 
 // Departure fields are asked for first; if RTD's schema refuses them the same query is
 // retried with the fields Next Ride already uses, and the departures come back null.
@@ -65,6 +72,18 @@ export function stopsFrom(times) {
   }));
 }
 
+// A bad reply says which kind it was (`kind`: a fixed word, never RTD's text) so a log can tell them apart. A
+// GraphQL error's code or type is passed on only when it is a short identifier that is not the key; its message never is.
+const CODE_SHAPE = /^[\w:.-]{1,60}$/;
+function badReply(kind, { errors = null, key = null } = {}) {
+  const e = new SourceError('bad reply');
+  e.kind = kind;
+  const first = errors?.[0];
+  const code = first?.extensions?.code ?? first?.extensions?.type ?? first?.code ?? first?.type;
+  if (typeof code === 'string' && CODE_SHAPE.test(code) && !(key && code.includes(key))) e.code = code;
+  return e;
+}
+
 async function request({ key, fetchImpl, url, query, id, date }) {
   let res;
   try {
@@ -79,7 +98,7 @@ async function request({ key, fetchImpl, url, query, id, date }) {
   }
   if (!res.ok) throw new SourceError(`HTTP ${res.status}`, null, res.status);
   let body;
-  try { body = await res.json(); } catch { throw new SourceError('bad reply'); }
+  try { body = await res.json(); } catch { throw badReply('not json'); }
   return body;
 }
 
@@ -96,30 +115,93 @@ export async function fetchTripStops({ key, tripId, fetchImpl = fetch, now = Dat
     body = await ask(TRIP_QUERY_BASE);
     if (!body?.errors?.length) state.base = true;
   }
-  if (body?.errors?.length || !body?.data || typeof body.data !== 'object') throw new SourceError('bad reply');
+  if (body?.errors?.length) throw badReply('graphql errors', { errors: body.errors, key });
+  if (!body?.data || typeof body.data !== 'object') throw badReply('no data');
   const times = body.data.tripTimes?.times;
   if (times == null) return [];
-  if (!Array.isArray(times)) throw new SourceError('bad reply');
+  if (!Array.isArray(times)) throw badReply('times not a list');
   return stopsFrom(times);
 }
 
 /**
  * The relay's trip-stops service: a shared cache per trip (15 s, size-capped), one
- * in-flight call per trip however many sockets ask, one bounded retry for a transient
- * failure, and the vehicles' key back-off for 401/403 or a bad reply that survives the
- * retry. `trip(tripId)` resolves to the reply message (stops or error), never rejects.
+ * in-flight call per trip however many sockets ask, and one bounded retry for a
+ * transient failure. What a failure does to the other trips:
+ *   - 401/403: the key's back-off for every trip at once (5 minutes, doubling to 30).
+ *   - a bad reply that survives the retry: only that trip is held for 60 s (a repeat
+ *     tap gets `unavailable` without a call to RTD; the memory is size-capped like the
+ *     cache). Three different trips in a row ending so, with no success between, start
+ *     a short wait for every trip: 30 s, doubling to 5 minutes; any success resets it.
+ * A call's outcome is counted once, however many sockets were waiting on it.
+ * `trip(tripId)` resolves to the reply message (stops or error), never rejects.
  */
-export function makeTripService({ getKey, fetchImpl = fetch, now = Date.now, url = GRAPHQL_URL, ttl = TRIP_TTL_MS, max = TRIP_CACHE_MAX, backoff = makeBackoff(now), log = () => {}, retries = TRIP_RETRIES, retryDelayMs = TRIP_RETRY_DELAY_MS }) {
+export function makeTripService({ getKey, fetchImpl = fetch, now = Date.now, url = GRAPHQL_URL, ttl = TRIP_TTL_MS, max = TRIP_CACHE_MAX, backoff = makeBackoff(now), spreadBackoff = makeBackoff(now, TRIP_SPREAD_START_MS, TRIP_SPREAD_MAX_MS), holdMs = TRIP_HOLD_MS, log = () => {}, retries = TRIP_RETRIES, retryDelayMs = TRIP_RETRY_DELAY_MS }) {
   const cache = new Map(); // tripId -> { at, stops }, oldest first
-  const inflight = new Map(); // tripId -> Promise<stops>
+  const inflight = new Map(); // tripId -> Promise<{ stops, at } | { error }>
+  const held = new Map(); // tripId -> when its hold ends; every hold is as long as the others, so soonest first
+  const badTrips = new Set(); // the different trips whose reply was bad since the last success
   const state = { base: false };
   const fail = (tripId, error) => ({ type: 'trip', tripId, error });
   // Worth trying once more inside the request: not the key (401/403) and not a timeout
   // already waited out.
   const transient = (e) => e instanceof SourceError && e.reason !== 'timeout' && e.status !== 401 && e.status !== 403;
+  const keyRefused = (e) => e instanceof SourceError && (e.status === 401 || e.status === 403);
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const trimmed = (set, limit) => { while (set.size > limit) set.delete(set.keys().next().value); };
+  const kindOf = (e) => (e?.kind ? ` kind=${e.kind}${e.code ? ` code=${e.code}` : ''}` : '');
+
+  const withRetry = async (tripId, key, t) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await fetchTripStops({ key, tripId, fetchImpl, now: t, url, state });
+      } catch (e) {
+        if (attempt >= retries || !transient(e)) throw e;
+        log(`live trip: retry detail=${e.message}${kindOf(e)} trip=${tripId}`);
+        await sleep(retryDelayMs);
+      }
+    }
+  };
+
+  // This trip's reply was bad after the retry: hold it, and count it toward the short shared wait.
+  const heldForBadReply = (tripId) => {
+    const t = now();
+    for (const [id, until] of held) { if (until > t) break; held.delete(id); }
+    held.delete(tripId);
+    held.set(tripId, t + holdMs);
+    trimmed(held, max);
+    badTrips.add(tripId);
+    trimmed(badTrips, max);
+    let note = ` hold=${holdMs / 1000}s`;
+    // Trips already in flight when the wait starts do not double it; the next failure after it ends does.
+    if (badTrips.size >= TRIP_SPREAD_TRIPS && !spreadBackoff.blocked()) note += ` backoff=${spreadBackoff.fail('bad reply') / 1000}s`;
+    return note;
+  };
+
+  // One RTD call for a trip, and what its outcome means: done once here, not once per socket waiting on it.
+  const call = async (tripId, key, t) => {
+    try {
+      const stops = await withRetry(tripId, key, t);
+      backoff.ok();
+      spreadBackoff.ok();
+      badTrips.clear();
+      const at = now();
+      cache.delete(tripId);
+      cache.set(tripId, { at, stops });
+      trimmed(cache, max);
+      return { stops, at };
+    } catch (e) {
+      const reason = e instanceof SourceError ? e.message : 'unexpected error';
+      let note = '';
+      if (keyRefused(e)) note = ` backoff=${backoff.fail(reason) / 60_000}min`;
+      else if (e instanceof SourceError && e.reason === 'bad reply') note = heldForBadReply(tripId);
+      log(`live trip: failed detail=${reason}${kindOf(e)}${note} trip=${tripId}`);
+      return { error: e instanceof SourceError && e.reason === 'timeout' ? 'timeout' : 'unavailable' };
+    }
+  };
+
   return {
     cacheSize: () => cache.size,
+    heldSize: () => held.size,
     async trip(tripId) {
       const t = now();
       const hit = cache.get(tripId);
@@ -129,41 +211,25 @@ export function makeTripService({ getKey, fetchImpl = fetch, now = Date.now, url
         log('live trip: unavailable reason=no-key');
         return fail(tripId, 'unavailable');
       }
-      if (backoff.blocked()) {
-        log(`live trip: unavailable reason=backoff wait=${Math.ceil(backoff.remainingMs() / 1000)}s`);
+      if (backoff.blocked() || spreadBackoff.blocked()) {
+        log(`live trip: unavailable reason=backoff wait=${Math.ceil(Math.max(backoff.remainingMs(), spreadBackoff.remainingMs()) / 1000)}s`);
         return fail(tripId, 'unavailable');
       }
-      let call = inflight.get(tripId);
-      if (!call) {
-        call = (async () => {
-          for (let attempt = 0; ; attempt++) {
-            try {
-              return await fetchTripStops({ key, tripId, fetchImpl, now: t, url, state });
-            } catch (e) {
-              if (attempt >= retries || !transient(e)) throw e;
-              log(`live trip: retry detail=${e.message}`);
-              await sleep(retryDelayMs);
-            }
-          }
-        })().finally(() => inflight.delete(tripId));
-        inflight.set(tripId, call);
-      }
-      try {
-        const stops = await call;
-        backoff.ok();
-        if (!hit || t - hit.at >= ttl) {
-          cache.delete(tripId);
-          cache.set(tripId, { at: now(), stops });
-          while (cache.size > max) cache.delete(cache.keys().next().value);
+      const until = held.get(tripId);
+      if (until !== undefined) {
+        if (t < until) {
+          log(`live trip: unavailable reason=held wait=${Math.ceil((until - t) / 1000)}s trip=${tripId}`);
+          return fail(tripId, 'unavailable');
         }
-        const got = cache.get(tripId);
-        return { type: 'trip', tripId, stops: got?.stops ?? stops, at: got?.at ?? now() };
-      } catch (e) {
-        const reason = e instanceof SourceError ? e.message : 'unexpected error';
-        const wait = isKeyProblem(e) ? backoff.fail(reason) : 0;
-        log(`live trip: failed detail=${reason}${wait ? ` backoff=${wait / 60_000}min` : ''}`);
-        return fail(tripId, e instanceof SourceError && e.reason === 'timeout' ? 'timeout' : 'unavailable');
+        held.delete(tripId);
       }
+      let pending = inflight.get(tripId);
+      if (!pending) {
+        pending = call(tripId, key, t).finally(() => inflight.delete(tripId));
+        inflight.set(tripId, pending);
+      }
+      const out = await pending;
+      return out.error ? fail(tripId, out.error) : { type: 'trip', tripId, stops: out.stops, at: out.at };
     },
   };
 }
