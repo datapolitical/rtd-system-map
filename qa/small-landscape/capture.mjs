@@ -1,12 +1,13 @@
 // #1164: the layout matrix on small phones and in landscape. One page per size and
 // theme, the seven states the issue names, a capture of each and the boxes of the
 // controls measured in every state. Writes JSON beside the pictures.
-//   node qa/small-landscape/capture.mjs before|after [url]
+//   node qa/small-landscape/capture.mjs before|after|live [url]
+// `live` checks the deployed site (no dev server); SIZES=320x568,844x390 keeps a run to those sizes.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
 const label = process.argv[2];
-if (!['before', 'after'].includes(label)) { console.error('usage: node qa/small-landscape/capture.mjs before|after [url]'); process.exit(64); }
+if (!/^[a-z0-9-]+$/.test(label ?? '')) { console.error('usage: node qa/small-landscape/capture.mjs before|after|live [url]'); process.exit(64); }
 const url = (process.argv[3] ?? 'http://127.0.0.1:8788').replace(/\/$/, '');
 const out = `qa/small-landscape/${label}`;
 await mkdir(out, { recursive: true });
