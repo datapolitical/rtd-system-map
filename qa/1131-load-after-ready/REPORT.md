@@ -1,3 +1,11 @@
+> **Correction after review (PR #1136).** The shader warm-up is kept ahead of
+> ready: it compiles the map's programs for the first draw (280 ms on a fresh
+> iPhone, 2026-11-26) and no WebKit-profile paired run was available to show
+> that moving it costs nothing. The numbers below assume it moved, so they
+> overstate the saving by its 7.1 KB. The kept version's paired measurement is
+> in `docs/decisions/2026-12-21-1131-load-after-ready.md`: 2909.4 -> 2877.9 KB,
+> 21 -> 17 requests, ready better on both typical and slow 4G.
+
 # #1131: fetch loadlog.js, lang.js, startup.js and programs.json after the map is ready
 
 The issue asked for four requests to leave the first visit's before-ready window
