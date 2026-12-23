@@ -821,6 +821,36 @@ test('a route list does not repeat its numbers within a screen (lettering audit 
   assert.deepEqual(half.map((r) => r.routes), ['1']);
 });
 
+test('route lists keep their measured boxes 17 px apart and off station names (#1100)', () => {
+  const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
+  const size = 10;
+  const need = (s, rows = 1) => inOrder(String(s.routes).split(' ')).join(', ').length * size * 0.5 + 8;
+  const measure = (path, rows, text, w) => {
+    const [a, b] = [path[0], path.at(-1)];
+    return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, w, h: rows * size * 1.15, angle: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+  };
+  const centre = (r) => [(r.path[0][0] + r.path.at(-1)[0]) / 2, (r.path[0][1] + r.path.at(-1)[1]) / 2];
+  // Two crossing streets whose labels would sit on each other: the second slides along its
+  // own street so their boxes stand at least 17 px apart (horizontal box 33x11.5, turned one 11.5x33).
+  const crossing = labelRuns([st(0, 300, '1 2 3'), { routes: '4 5 6', cls: 'c15', n: 3, path: [[150, -150], [150, 150]] }], 1000, need, () => true,
+    { slide: true, gap: SIZES.busLabelGap, measure });
+  assert.equal(crossing.length, 2);
+  const up = crossing.find((r) => r.path[0][0] === 150);
+  assert.ok(Math.abs(centre(up)[1]) >= (need({ routes: '1 2 3' }) + size * 1.15) / 2 + SIZES.busLabelGap - 1e-6, `vertical list cleared the horizontal one (y ${centre(up)[1]})`);
+  // A station name's box: a list is moved off it, or left off where it cannot move.
+  const name = { x: 150, y: 0, w: 30, h: 12, angle: 0 };
+  const moved = labelRuns([st(0, 300, '1 2 3')], 1000, need, () => true, { slide: true, gap: SIZES.busLabelGap, measure, avoid: [name] });
+  assert.equal(moved.length, 1);
+  assert.ok(Math.abs(centre(moved[0])[0] - 150) >= need({ routes: '1 2 3' }) / 2 + 15 - 1e-6, 'the list clears the name box');
+  assert.equal(labelRuns([st(0, 300, '1 2 3')], 1000, need, () => true, { gap: SIZES.busLabelGap, measure, avoid: [name] }).length, 0, 'without sliding it is left off');
+  // Pieces of one split list keep the same 17 px gap as different lists (six numbers each).
+  const many = '1 2 3 4 5 6 7 8 9 A B C';
+  const pieces = labelRuns([st(0, 210, many)], 1000, need, () => true, { gap: SIZES.busLabelGap, measure });
+  assert.equal(pieces.length, 2, 'both pieces set');
+  const [p, q] = pieces.sort((a, b) => centre(a)[0] - centre(b)[0]);
+  assert.ok(centre(q)[0] - centre(p)[0] - (need({ routes: p.routes }) + need({ routes: q.routes })) / 2 >= SIZES.busLabelGap - 1e-6, 'pieces stand 17 px apart');
+});
+
 test('a route list that leaves out routes a fuller list beside it names says so, so it never reads complete', () => {
   const st = (x0, x1, routes = '1', y = 0) => ({ routes, cls: 'c15', n: 1, path: [[x0, y], [x1, y]] });
   // Two lists set close together, as on neighbouring lines of one street: the shorter is
@@ -1828,14 +1858,22 @@ test('a stop whose ring would sit half under a rail line is not ringed', () => {
   assert.deepEqual(drawSheet(data, s).features.filter((f) => f.properties.kind === 'stop').map((f) => f.properties.id), ['clear']);
 });
 
-test('a street with many routes is labelled with all of them, or not at all: never a count of the rest', () => {
+test('a street with many routes is named along it in complete pieces, never a count of the rest', () => {
   const street = (routes, coords) => line({ mode: 'bus', cls: 'c15', routes, n: routes.split(' ').length, hw: 15, zoom: 'near' }, coords);
   const many = '0 3L 9 10 52 83 120X FF';
   const draw = (len) => drawSheet({ routes: all([]), stations: all([]), terminals: null, streets: all([street(many, [at3(0, 0), at3(len, 0)])]) }, near).features;
-  const labels = draw(600).filter((f) => f.properties.kind === 'bus-label').map((f) => f.properties.label);
-  assert.ok(labels.length && labels.every((l) => l === '0, 3L, 9, 10, 52, 83, 120X, FF'));
-  assert.equal(draw(60).filter((f) => f.properties.kind === 'bus-label').length, 0, 'too short for the list: no label');
-  assert.equal(draw(60).find((f) => f.properties.kind === 'bus').properties.routes, '0, 3L, 9, 10, 52, 83, 120X, FF', 'a tap still gives it');
+  const pieces = (len) => draw(len).filter((f) => f.properties.kind === 'bus-label').map((f) => String(f.properties.label).split(', '));
+  // A piece names its own routes in full (no ellipsis, no "+N" in the text), at most six of them.
+  const whole = many.split(' ');
+  for (const ps of [pieces(600), pieces(60)]) for (const rs of ps) {
+    assert.ok(rs.length > 0 && rs.length <= 6, `${rs.join(', ')} is one to six numbers`);
+    assert.ok(rs.every((r) => whole.includes(r) && r), `${rs.join(', ')} names only this street's routes, in full`);
+  }
+  // A long street names every route it carries, once or more, across its pieces.
+  const named = new Set(pieces(600).flat());
+  assert.deepEqual([...named].sort(), [...whole].sort());
+  assert.ok(pieces(600).length > 1, 'a street of eight routes takes more than one piece');
+  assert.equal(draw(60).find((f) => f.properties.kind === 'bus').properties.routes, '0, 3L, 9, 10, 52, 83, 120X, FF', 'a tap still gives the whole list');
 });
 
 test("a stop's ring sits on the street its buses are drawn on, and the two sides of a street are one ring", () => {
