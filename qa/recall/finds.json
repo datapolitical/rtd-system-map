@@ -2591,6 +2591,60 @@
       "pinned_by": "Agent rtd-system-map-505, 2026-12-14",
       "confidence": "clear",
       "unscored": "Panel-text fault, not a drawn-geometry fault; scored by the journey harness (qa/journeys) rather than a detector."
+    },
+    {
+      "id": "1251-route49-layer-short",
+      "issue": 1251,
+      "place": "Route 49, Alameda Station to 40th & Colorado Station",
+      "said": "Route 49's ArcGIS layer covers only lat 39.7729–39.8273 (from 40th & Colorado north to Commerce City), while GTFS shapes run the full route south to Alameda Station at lat 39.7076, ~9.3 km further. The map draws the layer, so riders see Route 49 end ~9.3 km short of where buses actually run.",
+      "kind": "gap",
+      "caught_by": [
+        "gap",
+        "short",
+        "layer-vs-gtfs"
+      ],
+      "seen_on": [
+        "aff3496"
+      ],
+      "latest": {
+        "build": "aff3496",
+        "looked": "2026-12-23",
+        "status": "open: ArcGIS layer ends at 39.773; GTFS extends to 39.708"
+      },
+      "theme": "dark",
+      "zoom": 12,
+      "points": [
+        [
+          -104.9447,
+          39.7728
+        ],
+        [
+          -104.9925,
+          39.7087
+        ]
+      ],
+      "radius_px": 30,
+      "capture": {
+        "view": "12/39.74000/-104.97000",
+        "size": [
+          402,
+          874
+        ],
+        "px": [
+          [
+            150,
+            300
+          ],
+          [
+            250,
+            700
+          ]
+        ]
+      },
+      "found_by": "Job 2925 for #1246 (qa/1246-measures/REPORT.md); verified by this job from RTD's GTFS",
+      "pinned_by": "Agent rtd-system-map-495, 2026-12-23",
+      "confidence": "clear",
+      "unscored": "Detector gap: check:accuracy does not compare drawn extent vs GTFS shape extent. This find pins the missing ~9.3 km for Route 49 and 36 other routes with >500m layer shortfall."
     }
   ]
 }
