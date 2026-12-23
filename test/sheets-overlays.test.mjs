@@ -31,16 +31,17 @@ function harness(open = {}) {
   const closes = [];
   const pops = [];
   const now = { mode: false, key: false, search: false, card: false, ...open };
+  const closeFn = (name) => { closes.push(name); now[name] = false; };
   const h = createOverlayHistory({
     snapshot: () => ({ ...now }),
     order: ['mode', 'key', 'search', 'card'],
-    close: (name) => { closes.push(name); now[name] = false; },
+    close: closeFn,
     history,
     location,
     listen: (fn) => { history.fire = fn; },
-    onPop: (o) => pops.push(o),
+    onPop: (o) => pops.push({ previous: o.previous, target: o.target, at: o.at }),
   });
-  return { now, history, closes, pops, sync: h.sync, set(name, on) { now[name] = on; h.sync(); } };
+  return { now, history, closes, pops, sync: h.sync, close: closeFn, set(name, on) { if (on) { now[name] = true; h.sync(); } else { closeFn(name); h.sync(); } } };
 }
 
 test('opening an overlay pushes one entry, and closing it goes back to the page entry', () => {
@@ -54,6 +55,8 @@ test('opening an overlay pushes one entry, and closing it goes back to the page 
   t.history.settle();
   assert.equal(t.history.index, 0, 'the page entry is current again');
   assert.deepEqual(t.pops.at(-1).target, null);
+  // previous has no overlays because the card was closed manually before the Back
+  assert.deepEqual(t.pops.at(-1).previous, { mode: false, key: false, search: false, card: false });
 });
 
 test('a card opened from the search replaces the search entry instead of stacking one', () => {

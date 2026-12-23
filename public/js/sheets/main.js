@@ -2438,8 +2438,13 @@ overlayHistory = createOverlayHistory({
   })[name]?.(),
   history,
   location,
-  onPop: ({ target, at }) => {
-    if (target) return;
+  onPop: ({ previous, target, at }) => {
+    // Only suppress the hashchange if an overlay was actually closed by this Back.
+    // If no overlays were open before (previous has none), this is a normal navigation
+    // (or initial load popstate) and the hashchange should be followed.
+    const hadOverlays = previous && (previous.mode || previous.key || previous.search || previous.card);
+    const hasOverlays = target && (target.mode || target.key || target.search || target.card);
+    if (!hadOverlays || hasOverlays) return;
     suppressHash = at;
     remember();
   },
