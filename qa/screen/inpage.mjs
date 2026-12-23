@@ -124,13 +124,36 @@ export function setPass({ mode, colours, classOf, routeColours, keep }) {
   }
 }
 
-/** Visible controls: anything positioned over the map that is not the map itself. */
-export function findControls({ hide = false } = {}) {
+/** Does a control paint anything on the map? A wrapper such as #live-controls or #finder is
+ * see-through: it holds the buttons that paint, and counting its whole box as a control
+ * reported labels under its empty area as covered (#1152). Its painting children are
+ * counted on their own, so the wrapper is left out. */
+export function paintsControl(s) {
+  const alpha = (c) => (c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0])[3] ?? 1;
+  if (alpha(s.backgroundColor) > 0.05) return true;
+  if (s.backgroundImage && s.backgroundImage !== 'none') return true;
+  if (s.boxShadow && s.boxShadow !== 'none') return true;
+  if (['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(s[`border${side}Width`]) > 0 && s[`border${side}Style`] !== 'none' && alpha(s[`border${side}Color`]) > 0.05)) return true;
+  return false;
+}
+
+/** Visible controls: anything positioned over the map that is not the map itself.
+ * `hide` takes them off the picture; `ghost` makes them invisible but keeps their boxes in
+ * the page, so the map's keep-out marks stay where the controls are (a hidden control
+ * releases them, and a basemap name could then be drawn only in the control-free pass, #1152). */
+export function findControls({ hide = false, ghost = false } = {}) {
   const view = window.innerWidth * window.innerHeight;
   const map = document.getElementById('map');
   const out = [];
   const sel = (el) => el.id ? `#${el.id}` : `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : ''}`;
   const name = (el) => (el.getAttribute('aria-label') || el.innerText || el.placeholder || el.title || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  const alpha = (c) => (c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0])[3] ?? 1;
+  // What a control paints: its ground, border or shadow. Mirrors paintsControl (above), which
+  // page.evaluate cannot reach: only this function's own source runs in the page.
+  const paints = (st) => alpha(st.backgroundColor) > 0.05 || (st.backgroundImage && st.backgroundImage !== 'none') || (st.boxShadow && st.boxShadow !== 'none')
+    || ['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(st[`border${side}Width`]) > 0 && st[`border${side}Style`] !== 'none' && alpha(st[`border${side}Color`]) > 0.05);
+  const ownText = (n) => [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) || n.tagName === 'INPUT' || n.tagName === 'TEXTAREA';
+  const union = (a, b) => a ? { left: Math.min(a.left, b.left), top: Math.min(a.top, b.top), right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) } : b;
   const taken = [];
   for (const el of document.body.querySelectorAll('*')) {
     if (map && (el === map || map.contains(el) && el.closest('.maplibregl-canvas-container, canvas'))) continue;
@@ -140,9 +163,25 @@ export function findControls({ hide = false } = {}) {
     if (r.width < 4 || r.height < 4 || r.width * r.height > 0.6 * view) continue;
     if (r.right <= 0 || r.bottom <= 0 || r.left >= window.innerWidth || r.top >= window.innerHeight) continue;
     if (taken.some((t) => t.contains(el))) continue;
-    taken.push(el);
-    if (hide) el.classList.add('__scr-hide');
     const bg = s.backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
+    // The box a control actually covers: its own box when it paints (or shows text of its
+    // own), and for a see-through wrapper (#live-controls, #finder) the union of its
+    // painting children (#1152). The wrapper's empty area covers nothing, so a label under
+    // it is not reported as covered; the painted part still is.
+    let paint = null, solid = alpha(s.backgroundColor) >= 0.9;
+    if (ownText(el) || paints(s)) paint = r;
+    else for (const d of el.querySelectorAll('*')) {
+      const ds = getComputedStyle(d);
+      if (ds.visibility === 'hidden' || ds.display === 'none' || +ds.opacity === 0) continue;
+      const dr = d.getBoundingClientRect();
+      if (dr.width < 1 || dr.height < 1) continue;
+      if (!ownText(d) && !paints(ds)) continue;
+      paint = union(paint, dr);
+      solid ||= alpha(ds.backgroundColor) >= 0.9;
+    }
+    if (!paint || paint.right - paint.left < 4 || paint.bottom - paint.top < 4) continue;
+    taken.push(el);
+    if (hide) el.classList.add(ghost ? '__scr-ghost' : '__scr-hide');
     // The text a control shows: its own text nodes and an input's placeholder or value, each with its box,
     // its computed colour and the opacity it is drawn at (own and ancestors').
     const texts = [];
@@ -166,7 +205,7 @@ export function findControls({ hide = false } = {}) {
         texts.push({ text: c.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), box: round({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }), color: colourOf(ns), opacity: opacityOf(n), size: parseFloat(ns.fontSize) });
       }
     }
-    out.push({ sel: sel(el), name: name(el), box: [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 100) / 100), opaque: (bg.length > 3 ? bg[3] : 1) >= 0.9, bg: bg.slice(0, 3), texts });
+    out.push({ sel: sel(el), name: name(el), box: [paint.left, paint.top, paint.right - paint.left, paint.bottom - paint.top].map((v) => Math.round(v * 100) / 100), opaque: solid, bg: bg.slice(0, 3), texts });
   }
   return out;
 }

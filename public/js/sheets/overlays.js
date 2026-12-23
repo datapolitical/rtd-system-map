@@ -20,7 +20,7 @@ export const OVERLAYS_STATE = 'rtdOverlays';
  * @param {History} o.history
  * @param {Location} o.location
  * @param {(fn: (event: PopStateEvent) => void) => void} [o.listen]
- * @param {(o: { target: Record<string, boolean> | null, at: string }) => void} [o.onPop]
+ * @param {(o: { previous: Record<string, boolean>, target: Record<string, boolean> | null, at: string }) => void} [o.onPop]
  */
 export function createOverlayHistory({ snapshot, order, close, history, location, listen = (fn) => addEventListener('popstate', fn), onPop = () => {} }) {
   // A reload keeps the entry's state: adopt it, so Back still closes a card the address reopens.
@@ -58,7 +58,7 @@ export function createOverlayHistory({ snapshot, order, close, history, location
     pending = null;
     const target = event.state?.[OVERLAYS_STATE] ?? null;
     const at = location.href;
-    const now = snapshot();
+    const previous = snapshot();
     // Something was opened again (a card after the search, say) before our own Back
     // landed: keep it on an entry of its own rather than close it under the rider.
     if (asked?.keep && any(asked.keep) && !target) {
@@ -67,11 +67,11 @@ export function createOverlayHistory({ snapshot, order, close, history, location
       return;
     }
     popping = true;
-    for (const name of [...order].reverse()) if (now[name] && !target?.[name]) close(name);
+    for (const name of [...order].reverse()) if (previous[name] && !target?.[name]) close(name);
     mine = Boolean(target);
     if (!mine) live = false;
     queueMicrotask(() => { popping = false; });
-    onPop({ target, at });
+    onPop({ previous, target, at });
   }
 
   listen(pop);

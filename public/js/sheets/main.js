@@ -1104,9 +1104,12 @@ const nameChromeState = new Map();
 // Held-state changes gathered this pass, sent together in one frame (flushNameChrome).
 let pendingNameChrome = [];
 // The station names one drawing's source holds in view, asked once per view (a
-// moveend and the idle after it share the answer).
+// moveend and the idle after it each ask; one query is 6-7 ms at a dense phone view).
 const namesOf = (drawing) => sourceFeatures(`sheet-${drawing.id}`, { sourceLayer: TILE_LAYER,
   filter: ['all', ['==', ['get', 'kind'], 'station'], ['==', ['get', 'shape'], 'name']] });
+// Names already read this view, so the settling step after the immediate pass reuses
+// them instead of asking the map a second time (a new tile throws them away).
+const nameRead = new Map();
 /** Keep one drawing's station names and their letters off the controls.
  * Every drawing the handoff keeps drawn is judged, not just the active one: at a band
  * edge the neighbouring drawing's names are still drawn (fadesAtEdge), and filtering only
@@ -1119,29 +1122,15 @@ const namesOf = (drawing) => sourceFeatures(`sheet-${drawing.id}`, { sourceLayer
 function namesOffChromeFor(drawing, rects, box) {
   const n = drawing.id;
   if (!map.getLayer(`name-${n}`)) return;
-  const names = namesOf(drawing);
-  // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
-  // far as the lettering grows across the band (keepout.js, letteringScale), never by the
-  // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
-  // (10 px at every drawing), so this ratio, theirs included, overstates them by at most
-  // the regular size's growth across a band.
-  const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
-  const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
-  const at = (c) => map.project(c);
-  const wanted = nameChromeHeld(names, rects, { width: box.width, height: box.height }, at, scale);
-  // On the whole-district sheet a chip names its line's far end, kept at its station even
-  // when the name goes (#925), so it is never held off there.
-  if (drawing.whole) for (const state of wanted.values()) state.offChip = false;
-  const changes = [];
-  for (const [nid, state] of wanted) {
-    const key = `${n}\u0000${nid}`;
-    const prev = nameChromeState.get(key);
-    if (prev && prev.offName === state.offName && prev.offLetter === state.offLetter && prev.offChip === state.offChip && prev.offPointer === state.offPointer) continue;
-    nameChromeState.set(key, state);
-    changes.push([nid, state]);
-  }
-  if (changes.length) pendingNameChrome.push([n, changes]);
+  // Reuse names already read this view (by holdNamesNow on moveend) so the settling
+  // pass doesn't query the map a second time. The cached names are keyed by drawing id
+  // with the view/epoch they were read at; if the view matches the current settling
+  // view, they're still fresh.
+  const read = nameRead.get(n);
+  holdNamesFor(drawing, read && read.view === settleView ? read.names : namesOf(drawing), rects, box);
 }
+
+
 /** Send every drawing's changed held states in one frame. The updates are cheap (a state
  * write, not a tile reload), so batching them costs nothing and lets one placement serve
  * all the drawings instead of one each. */
@@ -1208,6 +1197,61 @@ function namesOffChrome() {
 }
 map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
+/** Apply the held states at once on the move's own end, so the first frame after a pan
+ * never shows a name under a control (#1152). The settling pass that follows asks again
+ * in idle time and corrects anything the tiles brought in since. One source query is
+ * 6-7 ms at a dense phone view: well under a long task, while the idle steps can take
+ * long enough for a covered name to show. */
+/**
+ * Judge the given station name features against the controls and screen edges, and
+ * queue the held-state changes for flushNameChrome. Used by holdNamesNow (immediate
+ * pass on moveend) and by namesOffChromeFor (settling pass, reusing cached names).
+ * @param {Object} drawing - The drawing object
+ * @param {Array} features - The station name features (from namesOf or nameRead)
+ * @param {Array} rects - Control rectangles from controlRects
+ * @param {Object} box - Map container bounding box {width, height}
+ */
+function holdNamesFor(drawing, features, rects, box) {
+  const n = drawing.id;
+  if (!map.getLayer(`name-${n}`)) return;
+  // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
+  // far as the lettering grows across the band (keepout.js, letteringScale), never by the
+  // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
+  // (10 px at every drawing), so this ratio, theirs included, overstates them by at most
+  // the regular size's growth across a band.
+  const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
+  const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
+  const at = (c) => map.project(c);
+  const wanted = nameChromeHeld(features, rects, { width: box.width, height: box.height }, at, scale);
+  // On the whole-district sheet a chip names its line's far end, kept at its station even
+  // when the name goes (#925), so it is never held off there.
+  if (drawing.whole) for (const state of wanted.values()) state.offChip = false;
+  const changes = [];
+  for (const [nid, state] of wanted) {
+    const key = `${n}\u0000${nid}`;
+    const prev = nameChromeState.get(key);
+    if (prev && prev.offName === state.offName && prev.offLetter === state.offLetter && prev.offChip === state.offChip && prev.offPointer === state.offPointer) continue;
+    nameChromeState.set(key, state);
+    changes.push([nid, state]);
+  }
+  if (changes.length) pendingNameChrome.push([n, changes]);
+}
+
+function holdNamesNow() {
+  if (!map.isStyleLoaded() || map.isMoving() || !map.areTilesLoaded()) return;
+  const box = map.getContainer().getBoundingClientRect();
+  const rects = controlRects(chromeElements(), box);
+  for (const id of new Set([activeDrawing().id, ...handoff.needed()])) {
+    const drawing = DRAWINGS.find((d) => d.id === id);
+    if (!drawing || !map.getLayer(`name-${drawing.id}`)) continue;
+    const names = namesOf(drawing);
+    nameRead.set(id, { view: settleView, epoch: settleEpoch, names });
+    holdNamesFor(drawing, names, rects, box);
+  }
+  flushNameChrome();
+}
+map.on('moveend', holdNamesNow);
+map.on('idle', holdNamesNow);
 // Route numbers and rail letters allow overlap (style.js), so the unseen keepout marks cannot
 // hold them back and a control can cover them whole (#1137). They read a held state on the
 // feature id the build gives every feature (fid): each control's box is asked which of these
@@ -2438,8 +2482,13 @@ overlayHistory = createOverlayHistory({
   })[name]?.(),
   history,
   location,
-  onPop: ({ target, at }) => {
-    if (target) return;
+  onPop: ({ previous, target, at }) => {
+    // Only suppress the hashchange if an overlay was actually closed by this Back.
+    // If no overlays were open before (previous has none), this is a normal navigation
+    // (or initial load popstate) and the hashchange should be followed.
+    const hadOverlays = previous && (previous.mode || previous.key || previous.search || previous.card);
+    const hasOverlays = target && (target.mode || target.key || target.search || target.card);
+    if (!hadOverlays || hasOverlays) return;
     suppressHash = at;
     remember();
   },
