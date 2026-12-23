@@ -113,6 +113,12 @@ we are" section from them (closed issues show as done).
   pass `browserName: 'chromium'`: profiles such as iPhone 14 default to
   WebKit, whose GPU process can use many gigabytes. Keep captures in
   `qa/.scratch/` (ignored by git), not /tmp.
+- Captures stay out of Git. Never commit a png, jpg, jpeg or webp under `qa/`
+  (git ignores them; `test/no-qa-images.test.mjs` fails if one is tracked).
+  The one exception is `qa/classic/`, whose Playwright baselines are kept. Show
+  captures by attaching them to the review: `shotctl publish` or `shotctl ask`
+  (see "Review page" below) puts them on Chris's review page, and a pull request
+  describes what they show. Commit the scripts, JSON and notes that produced them.
 - Agent time is budgeted. Before starting a build or review agent, follow the
   budget rule Chris gave you (it stays off this public repo). If you don't
   have it, ask.

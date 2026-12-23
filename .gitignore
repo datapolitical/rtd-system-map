@@ -20,6 +20,13 @@ qa/report/
 qa/review/
 # Agent scratch and captures.
 qa/.scratch/
+# Captures stay out of Git; attach them to the review instead (CLAUDE.md, "Captures stay out of Git").
+# Only qa/classic keeps pictures, as the Playwright baselines.
+qa/**/*.png
+qa/**/*.jpg
+qa/**/*.jpeg
+qa/**/*.webp
+!qa/classic/**
 # The sweep's report and captures (qa/sweep/sweep.mjs).
 qa/sweep/out/
 # Agent progress files for the status page (CLAUDE.md, "Status page").
