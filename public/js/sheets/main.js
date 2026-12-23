@@ -6,29 +6,49 @@ import { endMetresPerPx, nearStationNames, plannedEnds, routeEndFeatures, routeE
 import { clearPoint } from './view.js';
 import { drawingHandoff, drawingId, installDrawingLayersSoon } from './drawing-handoff.js';
 import { themePlan, applyThemeOps } from './theme-switch.js';
-import { prewarmPrograms } from './programs.js';
 import { createLoaderFromManifest, createPmtilesLoader } from './pmtiles.js';
 import { createNetNotice, createPulse, retrying } from './net-retry.js';
 import { withLandmarks } from './zoomin.js';
 import { routeStopSource, routeStopLayers, nearestStop, nearestMark, markCenter } from '../route-stops.js';
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale, heldLabelPart, heldLabelEntries, heldLabelChanges } from './keepout.js';
-import { watchWebglContext } from './startup.js';
-import { installLanguage, mapLocale } from '../lang.js';
 import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
-import { createSettleQueue } from './settle-queue.js';
-import { createOverlayHistory } from './overlays.js';
 
-installLanguage();
+// Inlined from startup.js (watchWebglContext) - avoids static import
+function watchWebglContext(map, el) {
+  if (!map || !el) return;
+  map.on('webglcontextlost', () => { el.textContent = 'The map couldn\'t load. Reload the page to try again.'; el.hidden = false; });
+  map.on('webglcontextrestored', () => { el.hidden = true; });
+}
+
+// Inlined from lang.js (mapLocale) - avoids static import for map creation
+const mapTitles = {
+  en: "Map of RTD bus and rail service. Tap a line, a station or a stop to hear what it is, or use the next button, List what's in view",
+  es: 'Mapa del sistema de autobús y tren de RTD. Toca una línea, una estación o una parada para saber qué es, o usa el botón siguiente, Ver qué hay en pantalla',
+};
+function detectLanguage(tag) { return /^es(?:-|$)/i.test(String(tag ?? '')) ? 'es' : 'en'; }
+function mapLocale() {
+  const lang = document.documentElement.dataset.lang ?? navigator.languages?.[0] ?? navigator.language;
+  return { 'Map.Title': mapTitles[detectLanguage(lang)] };
+}
+
+// Deferred modules (load after sheetsready or on first use)
+let langCode = null, langPromise = null;
+const loadLang = () => (langPromise ??= import('../lang.js').then((m) => { langCode = m; return m; }).catch((e) => { langPromise = null; throw e; }));
+let programsCode = null, programsPromise = null;
+const loadPrograms = () => (programsPromise ??= import('./programs.js').then((m) => { programsCode = m; return m; }).catch((e) => { programsPromise = null; throw e; }));
+let overlaysCode = null, overlaysPromise = null;
+const loadOverlays = () => (overlaysPromise ??= import('./overlays.js').then((m) => { overlaysCode = m; return m; }).catch((e) => { overlaysPromise = null; throw e; }));
 
 // Modules the first frame does not need (load speed, Principle 2): they load
 // after sheetsready, or on first use, and every control awaits them. Only
 // what the opening view draws — maplibre, style.js (and its zoomin/color),
-// fit, drawing-handoff, route-stops, keepout, view, startup, lang, and the
+// fit, drawing-handoff, route-stops, keepout, view, and the
 // pmtiles loader (needed before the map is made, #967) — stays static and
 // preloaded. pick/say/live-phrases are tap-time words; address is read at
 // once below but its file is tiny and share links must open exactly; faults
 // observes only, so it starts after the first frame; locate's button waits
 // for a tap; key/key-slot serve the Key panel and the stop-group key.
+// lang (installLanguage) and programs (prewarmPrograms) are deferred to after sheetsready.
 //   defer: dynamic import() after sheetsready, following live.js/panel.
 let pickCode = null, sayCode = null, addressCode = null, locateCode = null, keyCode = null, keySlotCode = null, faultsCode = null;
 let pickPromise = null, sayPromise = null, addressPromise = null, locatePromise = null, keyPromise = null, keySlotPromise = null, faultsPromise = null;
@@ -479,9 +499,14 @@ window.__handoffDebug = () => handoff.debug();
 // Link the next handoff's programs in the map's own context while the map is idle
 // (#885): the worker prewarm compiles them, but the first draw of drawing 4 still
 // linked five in one frame. One program per step, and a pinch drops the rest.
-const programWarm = prewarmPrograms(map);
-map.on('idle', () => programWarm.schedule(handoff.active()));
-window.__programWarm = programWarm;
+// Deferred to after sheetsready (loadPrograms).
+let programWarm = null;
+map.on('idle', async () => {
+  const { prewarmPrograms } = await loadPrograms();
+  programWarm = prewarmPrograms(map);
+  programWarm.schedule(handoff.active());
+  window.__programWarm = programWarm;
+});
 map.touchZoomRotate.disableRotation();
 map.keyboard.disableRotation();
 // Locate (#386): opt-in only; nothing is asked of the browser until its button is tapped.
@@ -1150,13 +1175,26 @@ function flushNameChrome() {
 // a long task of ours (#1084). A view is the camera, style, size and theme since the
 // last change; source data has its own epoch, so tiles arriving never throw the work
 // away (they only make the answers worth asking again, which the next settling does).
+// Inlined from settle-queue.js to avoid static import.
+function createSettleQueue({ schedule, view = () => 0 } = {}) {
+  if (typeof schedule !== 'function') throw new TypeError('createSettleQueue needs a schedule function');
+  const queue = [];
+  let planned = false;
+  const plan = () => { if (planned) return; planned = true; schedule(pump); };
+  function pump() {
+    planned = false;
+    const step = queue.shift();
+    if (step && step.view === view()) step.run();
+    if (queue.length) plan();
+  }
+  return {
+    enqueue(run, label = '') { queue.push({ view: view(), run, label }); plan(); },
+    clear() { queue.length = 0; },
+    pending: () => queue.length,
+  };
+}
 let settleView = 0;
 let settleEpoch = 0;
-// One step a frame at most: an idle callback in the gap after a frame, but never two
-// in one frame's worth of time, or the long-animation-frame entry adds them together
-// and a settling of 10 ms steps reads as one long task of ours (#1084).
-const settleIdle = (fn) => requestAnimationFrame(() => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 0)));
-const settleQueue = createSettleQueue({ schedule: settleIdle, view: () => settleView });
 const enqueueSettle = (run, label) => settleQueue.enqueue(run, label);
 const settleNewView = () => { settleView++; settleQueue.clear(); };
 // The keepout source is redrawn by the map's own moveend handler; it is not a
@@ -2672,6 +2710,32 @@ map.once('load', () => {
   // margin before the first likely tap, and costs the opening two small fetches.
   loadPick().catch(() => {});
   loadSay().catch(() => {});
+  // Language (installLanguage) and overlays history: start after the first sheet draws.
+  loadLang().then(() => langCode.installLanguage()).catch(() => {});
+  loadOverlays().then(() => {
+    overlayHistory = overlaysCode.createOverlayHistory({
+      snapshot: () => ({
+        mode: mode !== 'network',
+        key: keyOpen,
+        search: document.querySelector('#finder .pop')?.hidden === false,
+        card: !card.hidden,
+      }),
+      order: ['mode', 'key', 'search', 'card'],
+      close: (name) => ({
+        mode: () => setMode('network', { ask: false }),
+        key: () => setKeyOpen(false, { focus: false }),
+        search: () => searchControl?.close(),
+        card: () => close({ focus: false }),
+      })[name]?.(),
+      history,
+      location,
+      onPop: ({ target, at }) => {
+        if (target) return;
+        suppressHash = at;
+        remember();
+      },
+    });
+  }).catch(() => {});
   // The rest can wait for idle: the Key panel and locate are used far less often,
   // and locate replays a tap that lands before it is ready.
   const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 0);
