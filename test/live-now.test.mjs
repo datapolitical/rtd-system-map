@@ -349,17 +349,38 @@ test('a second apply with the same tiers sets no paint or filter (#485 stall)', 
   forgetLiveNow();
 });
 
-test('a route with trips in the 90-minute window is running even if the first trip is >60 min out (#1227)', () => {
-  // Route has a pattern with trips at 70, 85 minutes (every 15 min), both inside the 90-min window.
-  // The first trip is at 70 min (>60), but there ARE trips in the window, so it must be running.
+test('the E Line on a holiday reads its full-day series, not an early short-turn stop (#1227)', () => {
+  // Christmas Day 2026 runs Sunday service (RTD calendar_dates: SU added, WK removed).
+  // The E Line's Union Station pattern calls at Evans Station for 13 short-turn trips
+  // (4:22am-9:17am) and at the trunk stops for all 68 trips (4:35am-11:55pm). The old
+  // earliest-first series was Evans's, so the route read "Not running now" all day even
+  // while trains ran every 15 minutes on the holiday (the audit case).
+  const idx = index([['20261225', 'WK', 2], ['20261225', 'SU', 1]]);
+  idx.patterns.push(['E', 'E', 'Union Station', 'SU']);
+  const shortTurn = [262, 273, 287, 300, 314, 331, 467, 498, 521, 524, 530, 551, 557];
+  const trunk = every(275, 1430, 15);
+  const gaps = (times) => times.map((t, i) => (i ? t - times[i - 1] : t));
+  const files = [{ sEvans: { d: [[5, gaps(shortTurn)]] }, sTrunk: { d: [[5, gaps(trunk)]] } }];
+  const pats = patternTimes(files);
+  assert.deepEqual(pats.get(5), trunk, 'the series with the most trips stands for the pattern');
+  const tiers = routeTiers(idx, pats, { date: '20261225', minutes: 13 * 60 }, { stopped: new Set() });
+  assert.equal(tiers.get('E').running, true, 'the E Line is running on Christmas Day at 1pm');
+  assert.equal(tiers.get('E').wait, 15, 'wait is the real 15-minute holiday frequency');
+  assert.equal(nowPhrase(tiers.get('E')), 'Every 15 min now', 'phrase shows the real frequency, not "Not running now"');
+});
+
+test('a route whose first trip is 70 minutes away is not running now, even with trips in the window (#1227)', () => {
+  // Fix 1 of #1227 would have marked this running just because two trips fall inside the
+  // 90-minute window. Running must mean a trip is due within the hour (Principle 1).
   const idx = index();
   idx.patterns.push(['E', 'E', 'E Line', 'WK']);
   const pats = new Map(byPattern);
-  pats.set(5, [now.minutes + 70, now.minutes + 85]); // 7:10pm, 7:25pm (now is 9pm = 21*60 = 1260)
+  pats.set(5, [now.minutes + 70, now.minutes + 85, now.minutes + 100]);
   const tiers = routeTiers(idx, pats, now, { stopped: new Set() });
-  assert.equal(tiers.get('E').running, true, 'route with trips in window is running');
-  assert.equal(tiers.get('E').wait, 15, 'wait is the actual 15-min frequency');
-  assert.equal(nowPhrase(tiers.get('E')), 'Every 15 min now', 'phrase shows the real frequency, not "Not running now"');
+  assert.equal(tiers.get('E').running, false, 'nothing leaves within the hour, so it is not running');
+  assert.equal(tiers.get('E').cls, 'none');
+  assert.equal(tiers.get('E').next, now.minutes + 70);
+  assert.match(nowPhrase(tiers.get('E')), /^Not running now, starts /);
 });
 
 test('a route with only one trip left in the window shows "Last trip" not "Every 61 min" (#1227)', () => {

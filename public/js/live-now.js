@@ -43,9 +43,11 @@ export const TIER_CLASSES = ['c3', 'c5', 'c10', 'c15', 'c30', 'c60'];
 export const expand = (gaps) => { const out = []; let t = 0; for (const g of gaps) { t += g; out.push(t); } return out; };
 
 /**
- * One stop's series per pattern, from the departures files: the series whose first trip
- * leaves earliest (nearest the pattern's start), so its times stand for the pattern's trips
- * without counting every stop a trip calls at. `files` are the parsed chunk objects.
+ * One stop's series per pattern, from the departures files: the series with the most
+ * trips, so its times stand for the pattern's full day without counting every stop a
+ * trip calls at. A stop served only by a few short-turn trips can leave earlier than
+ * the pattern's trunk and must not stand for it (#1227); ties go to the earliest first
+ * trip (nearest the pattern's start). `files` are the parsed chunk objects.
  * Returns a Map pattern index -> sorted minutes.
  */
 export function patternTimes(files) {
@@ -55,7 +57,7 @@ export function patternTimes(files) {
       const times = expand(gaps);
       if (!times.length) continue;
       const at = best.get(pattern);
-      if (!at || times[0] < at[0]) best.set(pattern, times);
+      if (!at || times.length > at.length || (times.length === at.length && times[0] < at[0])) best.set(pattern, times);
     }
   }
   return best;
@@ -90,58 +92,39 @@ export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stop
 
   const tiers = new Map();
   for (const [route, list] of byRoute) {
-    const frequentWaits = []; // gaps from patterns with 2+ trips in window (true frequency)
-    const singleTripWaits = []; // gaps from patterns with 1 trip in window and an after trip
-    const lastTrips = []; // times of final departures (patterns with 1 trip in window and no after)
+    const waits = [];
     let next = null;
-    for (const { at } of list) {
+    let lastToday = null; // today's last departure still to come
+    let onlyFinalTrips = true; // every pattern has at most one trip left today
+    for (const { at, ahead } of list) {
       const inWindow = at.filter((t) => t >= now.minutes && t < now.minutes + windowMin);
       const later = at.find((t) => t >= now.minutes);
       if (later !== undefined && (next === null || later < next)) next = later;
-      if (inWindow.length >= 2) frequentWaits.push(median(inWindow.slice(1).map((t, i) => t - inWindow[i])));
+      if (inWindow.length >= 2) waits.push(median(inWindow.slice(1).map((t, i) => t - inWindow[i])));
       else if (inWindow.length === 1) {
         const after = at.find((t) => t > inWindow[0]);
-        if (after === undefined) {
-          // This pattern's only trip in the window is its last trip of the day.
-          lastTrips.push(inWindow[0]);
-        } else {
-          singleTripWaits.push(after - inWindow[0]);
+        // A pattern's only trip left is its last of the day: not a frequency (#1227).
+        if (after !== undefined) waits.push(after - inWindow[0]);
+      }
+      if (ahead === 0) {
+        let remaining = 0;
+        for (const t of at) if (t >= now.minutes) {
+          remaining++;
+          if (lastToday === null || t > lastToday) lastToday = t;
         }
+        if (remaining > 1) onlyFinalTrips = false;
       }
     }
+    // At end of service, when the only trips left are final ones, say when the last trip is
+    // instead of a false frequency (#1227).
+    const lastTrip = onlyFinalTrips && lastToday !== null ? lastToday : undefined;
     if (stopped.has(route)) tiers.set(route, { cls: 'none', wait: null, running: false, next, stopped: true });
-    // Running if some pattern has 2+ trips in window (frequent service in window).
-    else if (frequentWaits.length) {
-      const allWaits = [...frequentWaits, ...singleTripWaits];
-      const wait = Math.max(1, Math.round(Math.min(...allWaits)));
-      tiers.set(route, { cls: classForWait(wait), wait, running: true, next });
-    }
-    // Only last trips in window (no frequent service, no continuing hourly service):
-    // not running, show the last trip time.
-    else if (lastTrips.length && !singleTripWaits.length) {
-      const lastTrip = Math.max(...lastTrips); // the latest final departure across patterns
-      tiers.set(route, { cls: 'none', wait: null, running: false, next, lastTrip, nextDay: '' });
-    }
-    // First trip within 60 minutes: running (even if only hourly).
-    else if (next !== null && next < now.minutes + NOT_RUNNING_MIN) {
-      const allWaits = [...frequentWaits, ...singleTripWaits];
-      const wait = Math.max(1, Math.round(Math.min(...allWaits)));
-      tiers.set(route, { cls: classForWait(wait), wait, running: true, next });
-    }
-    // Hourly service starting >60 min out: not running (original DESIGN.md behavior).
-    else if (singleTripWaits.length) {
-      tiers.set(route, { cls: 'none', wait: null, running: false, next, nextDay: nextDayWords(now.date, next) });
-    }
-    // Mixed lastTrips and singleTripWaits (unlikely): treat as running with the hourly wait.
-    else if (lastTrips.length) {
-      const allWaits = [...frequentWaits, ...singleTripWaits];
-      const wait = Math.max(1, Math.round(Math.min(...allWaits)));
-      tiers.set(route, { cls: classForWait(wait), wait, running: true, next });
-    }
-    else if (!next) {
-      tiers.set(route, { cls: 'none', wait: null, running: false, next, nextDay: '' });
+    // Nothing leaves within the hour: not running (a hairline), however the window after it runs.
+    else if (!waits.length || next === null || next >= now.minutes + NOT_RUNNING_MIN) {
+      tiers.set(route, { cls: 'none', wait: null, running: false, next, ...(lastTrip === undefined ? {} : { lastTrip }), nextDay: next === null ? '' : nextDayWords(now.date, next) });
     } else {
-      tiers.set(route, { cls: 'none', wait: null, running: false, next, nextDay: nextDayWords(now.date, next) });
+      const wait = Math.max(1, Math.round(Math.min(...waits)));
+      tiers.set(route, { cls: classForWait(wait), wait, running: true, next });
     }
   }
   return tiers;
