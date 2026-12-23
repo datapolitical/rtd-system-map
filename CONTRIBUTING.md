@@ -76,6 +76,10 @@ Work on a branch from `main`. Open the pull request against `main`.
   such as `HOST.TAILNET.ts.net`.
 - **Never commit `public/data/` or `public/poster/`.** They are built from
   RTD's data and are not in git.
+- **Never commit captures.** No png, jpg, jpeg or webp under `qa/` (the
+  Playwright baselines in `qa/classic/` are the one exception). Git ignores
+  them and `test/no-qa-images.test.mjs` fails if one is tracked. Attach the
+  before and after pictures to the pull request, where the form asks for them.
 
 ## DESIGN.md
 
