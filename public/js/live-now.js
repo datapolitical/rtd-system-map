@@ -90,24 +90,58 @@ export function routeTiers(index, byPattern, now, { windowMin = WINDOW_MIN, stop
 
   const tiers = new Map();
   for (const [route, list] of byRoute) {
-    const waits = [];
+    const frequentWaits = []; // gaps from patterns with 2+ trips in window (true frequency)
+    const singleTripWaits = []; // gaps from patterns with 1 trip in window and an after trip
+    const lastTrips = []; // times of final departures (patterns with 1 trip in window and no after)
     let next = null;
     for (const { at } of list) {
       const inWindow = at.filter((t) => t >= now.minutes && t < now.minutes + windowMin);
       const later = at.find((t) => t >= now.minutes);
       if (later !== undefined && (next === null || later < next)) next = later;
-      if (inWindow.length >= 2) waits.push(median(inWindow.slice(1).map((t, i) => t - inWindow[i])));
+      if (inWindow.length >= 2) frequentWaits.push(median(inWindow.slice(1).map((t, i) => t - inWindow[i])));
       else if (inWindow.length === 1) {
         const after = at.find((t) => t > inWindow[0]);
-        waits.push(after === undefined ? 61 : after - inWindow[0]);
+        if (after === undefined) {
+          // This pattern's only trip in the window is its last trip of the day.
+          lastTrips.push(inWindow[0]);
+        } else {
+          singleTripWaits.push(after - inWindow[0]);
+        }
       }
     }
     if (stopped.has(route)) tiers.set(route, { cls: 'none', wait: null, running: false, next, stopped: true });
-    // Nothing leaves within the hour: not running (a hairline), however the window after it runs.
-    else if (!waits.length || next === null || next >= now.minutes + NOT_RUNNING_MIN) tiers.set(route, { cls: 'none', wait: null, running: false, next, nextDay: next === null ? '' : nextDayWords(now.date, next) });
-    else {
-      const wait = Math.max(1, Math.round(Math.min(...waits)));
+    // Running if some pattern has 2+ trips in window (frequent service in window).
+    else if (frequentWaits.length) {
+      const allWaits = [...frequentWaits, ...singleTripWaits];
+      const wait = Math.max(1, Math.round(Math.min(...allWaits)));
       tiers.set(route, { cls: classForWait(wait), wait, running: true, next });
+    }
+    // Only last trips in window (no frequent service, no continuing hourly service):
+    // not running, show the last trip time.
+    else if (lastTrips.length && !singleTripWaits.length) {
+      const lastTrip = Math.max(...lastTrips); // the latest final departure across patterns
+      tiers.set(route, { cls: 'none', wait: null, running: false, next, lastTrip, nextDay: '' });
+    }
+    // First trip within 60 minutes: running (even if only hourly).
+    else if (next !== null && next < now.minutes + NOT_RUNNING_MIN) {
+      const allWaits = [...frequentWaits, ...singleTripWaits];
+      const wait = Math.max(1, Math.round(Math.min(...allWaits)));
+      tiers.set(route, { cls: classForWait(wait), wait, running: true, next });
+    }
+    // Hourly service starting >60 min out: not running (original DESIGN.md behavior).
+    else if (singleTripWaits.length) {
+      tiers.set(route, { cls: 'none', wait: null, running: false, next, nextDay: nextDayWords(now.date, next) });
+    }
+    // Mixed lastTrips and singleTripWaits (unlikely): treat as running with the hourly wait.
+    else if (lastTrips.length) {
+      const allWaits = [...frequentWaits, ...singleTripWaits];
+      const wait = Math.max(1, Math.round(Math.min(...allWaits)));
+      tiers.set(route, { cls: classForWait(wait), wait, running: true, next });
+    }
+    else if (!next) {
+      tiers.set(route, { cls: 'none', wait: null, running: false, next, nextDay: '' });
+    } else {
+      tiers.set(route, { cls: 'none', wait: null, running: false, next, nextDay: nextDayWords(now.date, next) });
     }
   }
   return tiers;
@@ -134,6 +168,7 @@ export function nowPhrase(tier) {
   if (!tier) return null;
   if (tier.stopped) return 'Not running now';
   if (tier.running) return `Every ${tier.wait} min now`;
+  if (tier.lastTrip !== undefined) return `Last trip ${clock(tier.lastTrip)}`;
   if (tier.next === null || tier.next === undefined) return 'No more trips today';
   return `Not running now, starts ${tier.nextDay ?? ''}${clock(tier.next)}`;
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { routeTiers, patternTimes, nowPhrase, nextLineStart, applyLiveNow, clearLiveNow, forgetLiveNow, idleWidth, onStoppedAll, setStoppedAll, expand, createTierHold } from '../public/js/live-now.js';
+import { clock } from '../public/js/panel/departures.js';
 import { sheetStyle, STATE } from '../public/js/sheets/style.js';
 import { evaluate } from '../public/js/evaluate.js';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
@@ -346,4 +347,32 @@ test('a second apply with the same tiers sets no paint or filter (#485 stall)', 
   assert.equal(sets, 0, 'an unchanged restyle touches no layer');
   clearLiveNow(map);
   forgetLiveNow();
+});
+
+test('a route with trips in the 90-minute window is running even if the first trip is >60 min out (#1227)', () => {
+  // Route has a pattern with trips at 70, 85 minutes (every 15 min), both inside the 90-min window.
+  // The first trip is at 70 min (>60), but there ARE trips in the window, so it must be running.
+  const idx = index();
+  idx.patterns.push(['E', 'E', 'E Line', 'WK']);
+  const pats = new Map(byPattern);
+  pats.set(5, [now.minutes + 70, now.minutes + 85]); // 7:10pm, 7:25pm (now is 9pm = 21*60 = 1260)
+  const tiers = routeTiers(idx, pats, now, { stopped: new Set() });
+  assert.equal(tiers.get('E').running, true, 'route with trips in window is running');
+  assert.equal(tiers.get('E').wait, 15, 'wait is the actual 15-min frequency');
+  assert.equal(nowPhrase(tiers.get('E')), 'Every 15 min now', 'phrase shows the real frequency, not "Not running now"');
+});
+
+test('a route with only one trip left in the window shows "Last trip" not "Every 61 min" (#1227)', () => {
+  // Route has a single trip at 50 minutes in the window, and no more trips after that (end of service).
+  // Old code: inWindow.length === 1, after === undefined, waits.push(61) -> "Every 61 min now".
+  // Fix: treat as not running with a lastTrip time, phrase says "Last trip 9:50pm".
+  const idx = index();
+  idx.patterns.push(['L', 'L', 'Last Trip Route', 'WK']);
+  const pats = new Map(byPattern);
+  pats.set(5, [now.minutes + 50]); // only one trip at 9:50pm, then service ends
+  const tiers = routeTiers(idx, pats, now, { stopped: new Set() });
+  assert.equal(tiers.get('L').running, false, 'route with only one trip left is not running');
+  assert.ok('lastTrip' in tiers.get('L'), 'tier has lastTrip property');
+  assert.equal(tiers.get('L').lastTrip, now.minutes + 50, 'lastTrip is the time of the final departure');
+  assert.equal(nowPhrase(tiers.get('L')), `Last trip ${clock(now.minutes + 50)}`, 'phrase shows the last trip time');
 });
