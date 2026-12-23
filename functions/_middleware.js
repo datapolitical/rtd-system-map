@@ -168,6 +168,63 @@ async function precompressed(context) {
   return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers, encodeBody: 'manual' });
 }
 
+// The page itself (`/`): Cloudflare Pages answers the front page through the
+// Function without an ETag and with a Last-Modified that moves on every
+// request, so the offline worker's background check (sw.js) re-downloaded the
+// whole 31 KB compressed HTML on every return visit though it was unchanged
+// (#1229). Give it a stable validator from the asset's own ETag (or, if the
+// asset has none, from the bytes served) and answer If-None-Match with 304.
+// The body stays whatever context.next() serves (already compressed for the
+// client); only the validator headers change.
+async function indexPage(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  if (url.pathname !== '/' && url.pathname !== '/index.html') return null;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const assets = env?.ASSETS;
+  let tag = null;
+  let cacheControl = 'public, max-age=0, must-revalidate';
+  if (assets) {
+    try {
+      const asset = await assets.fetch(new Request(new URL('/index.html', url.origin), { method: 'HEAD' }));
+      if (asset.ok) {
+        tag = bareEtag(asset.headers.get('etag'));
+        cacheControl = asset.headers.get('cache-control') || cacheControl;
+      }
+    } catch { /* no ASSETS binding: fall through to the response below */ }
+  }
+  if (!tag) {
+    const response = await context.next();
+    if (response.status !== 200) return response;
+    const bytes = await response.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    tag = `"${hex}"`;
+    const etag = `W/${tag}`;
+    if (ifNoneMatchIncludes(request, etag)) {
+      return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': cacheControl } });
+    }
+    const headers = new Headers(response.headers);
+    headers.set('ETag', etag);
+    headers.delete('Last-Modified');
+    return new Response(response.status === 204 || request.method === 'HEAD' ? null : bytes, {
+      status: response.status, statusText: response.statusText, headers, encodeBody: 'manual',
+    });
+  }
+  const etag = `W/${tag}`;
+  if (ifNoneMatchIncludes(request, etag)) {
+    return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': cacheControl } });
+  }
+  const response = await context.next();
+  if (response.status !== 200) return response;
+  const headers = new Headers(response.headers);
+  headers.set('ETag', etag);
+  headers.delete('Last-Modified');
+  return new Response(response.body, {
+    status: response.status, statusText: response.statusText, headers, encodeBody: 'manual',
+  });
+}
+
 // --- Byte ranges on the dev server (#1077) ------------------------------------------------
 //
 // `wrangler pages dev` serves static assets whole whatever Range asks (miniflare's
@@ -241,7 +298,8 @@ export async function onRequest(context) {
   // A trailing dot is the same host spelled differently; canonicalise it too.
   if (url.hostname.replace(/\.$/, '') !== BARE_PAGES_HOST) {
     const pre = await precompressed(context);
-    return pre ?? context.next();
+    if (pre) return pre;
+    return (await indexPage(context)) ?? context.next();
   }
   if (context.request.method !== 'GET' && context.request.method !== 'HEAD') return context.next();
   const target = `https://${CANONICAL_HOST}${url.pathname}${url.search}`;
