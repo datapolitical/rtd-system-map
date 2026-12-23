@@ -51,7 +51,7 @@ export async function openPage(browser, { url, theme, viewport, hash = '', trans
     await page.evaluate(repaint);
     await assertTransitRendered(page, { label: `open ${theme} ${viewport}` });
   }
-  await page.addStyleTag({ content: '.__scr-hide{visibility:hidden!important}' });
+  await page.addStyleTag({ content: '.__scr-hide{visibility:hidden!important} .__scr-ghost, .__scr-ghost * { background: transparent !important; background-image: none !important; color: transparent !important; box-shadow: none !important; border-color: transparent !important; text-shadow: none !important; fill: transparent !important; stroke: transparent !important; outline-color: transparent !important; } .__scr-ghost *::before, .__scr-ghost *::after { background: transparent !important; color: transparent !important; border-color: transparent !important; } .__scr-ghost input::placeholder { color: transparent !important; } .__scr-ghost img, .__scr-ghost svg { opacity: 0 !important; }' });
   const zooms = await page.evaluate(() => ({ ...window.sheetsZooms, max: window.sheetsMap.getMaxZoom(), min: window.sheetsMap.getMinZoom() }));
   const home = await page.evaluate(() => { const m = window.sheetsMap, c = m.getCenter(); return { zoom: m.getZoom(), lat: c.lat, lon: c.lng }; });
   const renderer = await page.evaluate(glRenderer);
@@ -123,7 +123,7 @@ export async function captureView(session, view, dir) {
   // The id of the sheet drawing on screen (0 is the regional overview sheet), not a feature count.
   const drawing = await page.evaluate((ids) => ids.find((id) => window.sheetsMap.getLayer(`name-${id}`)?.minzoom < 24) ?? null, zooms.ids);
   // Controls hidden, nothing else changed.
-  const hidden = (await page.evaluate(findControls, { hide: true })).length;
+  const hidden = (await page.evaluate(findControls, { hide: true, ghost: true })).length;
   await page.evaluate(repaint);
   await page.screenshot({ path: `${dir}/A.png` });
   await stage(page, 'B', `${dir}/B.png`, { colours, classOf });
@@ -146,7 +146,7 @@ export async function captureView(session, view, dir) {
   await stage(page, 'R', `${dir}/R.png`, { routeColours });
   await page.evaluate(setPass, { mode: 'restore' });
   const data = await page.evaluate(readData, { margin: 80 });
-  await page.evaluate(() => { for (const el of document.querySelectorAll('.__scr-hide')) el.classList.remove('__scr-hide'); });
+  await page.evaluate(() => { for (const el of document.querySelectorAll('.__scr-hide, .__scr-ghost')) el.classList.remove('__scr-hide', '__scr-ghost'); });
   await page.evaluate(repaint);
   const cap = {
     version: 1, id: view.id, set: view.set, why: view.why, theme: view.theme, viewport: view.viewport,
