@@ -1122,29 +1122,15 @@ const nameRead = new Map();
 function namesOffChromeFor(drawing, rects, box) {
   const n = drawing.id;
   if (!map.getLayer(`name-${n}`)) return;
-  const names = namesOf(drawing);
-  // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
-  // far as the lettering grows across the band (keepout.js, letteringScale), never by the
-  // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
-  // (10 px at every drawing), so this ratio, theirs included, overstates them by at most
-  // the regular size's growth across a band.
-  const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
-  const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
-  const at = (c) => map.project(c);
-  const wanted = nameChromeHeld(names, rects, { width: box.width, height: box.height }, at, scale);
-  // On the whole-district sheet a chip names its line's far end, kept at its station even
-  // when the name goes (#925), so it is never held off there.
-  if (drawing.whole) for (const state of wanted.values()) state.offChip = false;
-  const changes = [];
-  for (const [nid, state] of wanted) {
-    const key = `${n}\u0000${nid}`;
-    const prev = nameChromeState.get(key);
-    if (prev && prev.offName === state.offName && prev.offLetter === state.offLetter && prev.offChip === state.offChip && prev.offPointer === state.offPointer) continue;
-    nameChromeState.set(key, state);
-    changes.push([nid, state]);
-  }
-  if (changes.length) pendingNameChrome.push([n, changes]);
+  // Reuse names already read this view (by holdNamesNow on moveend) so the settling
+  // pass doesn't query the map a second time. The cached names are keyed by drawing id
+  // with the view/epoch they were read at; if the view matches the current settling
+  // view, they're still fresh.
+  const read = nameRead.get(n);
+  holdNamesFor(drawing, read && read.view === settleView ? read.names : namesOf(drawing), rects, box);
 }
+
+
 /** Send every drawing's changed held states in one frame. The updates are cheap (a state
  * write, not a tile reload), so batching them costs nothing and lets one placement serve
  * all the drawings instead of one each. */
@@ -1210,13 +1196,47 @@ function namesOffChrome() {
   enqueueSettle(flushNameChrome);
 }
 map.on('moveend', namesOffChrome);
-map.on('moveend', namesOffChrome);
 map.on('idle', namesOffChrome);
 /** Apply the held states at once on the move's own end, so the first frame after a pan
  * never shows a name under a control (#1152). The settling pass that follows asks again
  * in idle time and corrects anything the tiles brought in since. One source query is
  * 6-7 ms at a dense phone view: well under a long task, while the idle steps can take
  * long enough for a covered name to show. */
+/**
+ * Judge the given station name features against the controls and screen edges, and
+ * queue the held-state changes for flushNameChrome. Used by holdNamesNow (immediate
+ * pass on moveend) and by namesOffChromeFor (settling pass, reusing cached names).
+ * @param {Object} drawing - The drawing object
+ * @param {Array} features - The station name features (from namesOf or nameRead)
+ * @param {Array} rects - Control rectangles from controlRects
+ * @param {Object} box - Map container bounding box {width, height}
+ */
+function holdNamesFor(drawing, features, rects, box) {
+  const n = drawing.id;
+  if (!map.getLayer(`name-${n}`)) return;
+  // `bx` is in the drawing's own pixels at its font size; on screen the box grows only as
+  // far as the lettering grows across the band (keepout.js, letteringScale), never by the
+  // ground's spread (#445, corrected screen-checks 2026-12-14). Minor names keep one size
+  // (10 px at every drawing), so this ratio, theirs included, overstates them by at most
+  // the regular size's growth across a band.
+  const nextDrawing = DRAWINGS[DRAWINGS.indexOf(drawing) + 1];
+  const scale = letteringScale(map.getZoom(), drawing.zoom, nextDrawing?.zoom, sample(NAME_SIZE, drawing.id), sample(NAME_SIZE, nextDrawing?.id ?? drawing.id));
+  const at = (c) => map.project(c);
+  const wanted = nameChromeHeld(features, rects, { width: box.width, height: box.height }, at, scale);
+  // On the whole-district sheet a chip names its line's far end, kept at its station even
+  // when the name goes (#925), so it is never held off there.
+  if (drawing.whole) for (const state of wanted.values()) state.offChip = false;
+  const changes = [];
+  for (const [nid, state] of wanted) {
+    const key = `${n}\u0000${nid}`;
+    const prev = nameChromeState.get(key);
+    if (prev && prev.offName === state.offName && prev.offLetter === state.offLetter && prev.offChip === state.offChip && prev.offPointer === state.offPointer) continue;
+    nameChromeState.set(key, state);
+    changes.push([nid, state]);
+  }
+  if (changes.length) pendingNameChrome.push([n, changes]);
+}
+
 function holdNamesNow() {
   if (!map.isStyleLoaded() || map.isMoving() || !map.areTilesLoaded()) return;
   const box = map.getContainer().getBoundingClientRect();
