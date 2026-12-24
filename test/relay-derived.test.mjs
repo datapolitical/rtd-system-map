@@ -129,6 +129,18 @@ test('garage: a bus inside Platte is folded into the Platte count whatever its r
   assert.equal(flag(r('6', '', null, INSIDE_TRANSDEV_COLORADO_BLVD))[0], true);
 });
 
+// Where buses stood parked on the evening of 2026-12-23 (17 in Longmont, 21 in Englewood, 3 beside the Commerce City
+// lot), none of them with a route, and the streets those yards are on.
+test('garage: the contract operators\' yards in Longmont and Englewood, and Commerce City\'s second lot; not the streets beside them', () => {
+  const parked = [[40.14914, -105.11772], [40.14908, -105.11657], [40.14917, -105.11596], [39.66593, -105.01539], [39.66752, -105.01437], [39.66682, -105.01374], [39.66577, -105.01478], [39.81101, -104.94079]];
+  for (const [lat, lng] of parked) {
+    assert.deepEqual(flag(r('p', '', null, { lat, lng })), [true, null], `${lat}, ${lng}`);
+    assert.equal(flag(r('p', 'BOLT', 'Southbound', { lat, lng }))[0], false, 'a bus with a route stays on the map');
+  }
+  const passing = [[40.14904, -105.11557], [40.14869, -105.11687], [39.66665, -105.01573], [39.66665, -105.01341]]; // the middle of S Sherman St, the street south of the lot, S Zuni St, S Vallejo St
+  for (const [lat, lng] of passing) assert.equal(flag(r('q', '', null, { lat, lng }))[0], false, `${lat}, ${lng}`);
+});
+
 test('garage: a parked bus that kept its route is caught by direction "Unknown"; "Unknown" alone away from a yard is not enough', () => {
   assert.equal(flag(r('free1', 'FREE', 'Unknown', INSIDE_PLATTE))[0], true);
   assert.equal(flag(r('free2', 'FREE', 'Unknown', INSIDE_BOULDER))[0], true);

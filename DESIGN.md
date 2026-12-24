@@ -1375,9 +1375,10 @@ is in the very first snapshot a new `?all=1` socket gets; the object works it ou
 before that snapshot when it has none yet (3 s cap).
 
 **Garages (18, 19).** `live/src/facilities.json` holds RTD's facility footprints
-and the two contract-operator yards (OpenStreetMap, verified against real vehicle
+and the four contract-operator yards (OpenStreetMap, verified against real vehicle
 positions; ported from rtd-departures `RTD_FACILITIES`, which says how each was
-found). They are the one RTD fact here that no feed or GTFS carries, so they are
+found; Longmont and Englewood, whose lots OpenStreetMap does not draw, are boxes
+around where buses stand parked). They are the one RTD fact here that no feed or GTFS carries, so they are
 data, not code. A bus inside a footprint (20 m edge buffer, 100 m at Platte) is
 flagged. Platte takes every bus inside it (RTD leaves route ids on buses staged
 there). Any other facility takes only a bus that looks out of service: no route,
