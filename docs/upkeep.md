@@ -91,22 +91,40 @@ without either has lost the count.
 
 ### Deploy from GitHub
 
-A GitHub Actions runner can deploy the live site, so a deploy need not wait
-for the Mac. `.github/workflows/deploy.yml` runs only when started by hand
-from `main` (`workflow_dispatch`, and the job refuses any other ref), in the
-`production` environment, whose secrets are the same two names above. It
-checks out `main`, runs `npm ci` and `npm run build:data` (the data is not in
+A GitHub Actions runner can deploy the live site or the Live relay, so a
+deploy need not wait for the Mac. `.github/workflows/deploy.yml` runs only when
+started by hand from `main` (`workflow_dispatch`, and the jobs refuse any other
+ref), in the `production` environment, whose secrets are the same two names
+above. Each run deploys one thing, `map` (the default) or `relay`.
+
+**The map.** The job checks out `main`, runs `npm ci` and `npm run build:data` (the data is not in
 git), then `npm run deploy`, whose publish check still guards the upload,
 and afterwards confirms the live `/deploy-manifest.json` names the commit it
 just deployed. `deploy.yml` still passes `--allow-dirty` until a live deploy
 shows `dirty:false` with the #1045 fix; a follow-up can remove it. To run it:
 
 ```
-gh workflow run deploy.yml --ref main
+gh workflow run deploy.yml --ref main -f target=map
 gh run watch
 ```
 
-The Mac route above still works and is unchanged.
+**The relay** (`live/`, the Worker `rtd-system-map-live`). The job runs
+`npm run deploy:live`, which builds the route-inference index from RTD's current
+schedule and uploads the Worker, tagged with the commit it came from. Then
+`scripts/relay-check.mjs` connects as a page does and waits for vehicle
+positions read after the deploy. The token needs edit access to Workers as well
+as Pages; without it the upload is refused and the running relay stays as it is.
+Open pages reconnect on their own.
+
+```
+gh workflow run deploy.yml --ref main -f target=relay
+gh run watch
+npx wrangler deployments status --config live/wrangler.toml   # the live version and its tag
+npx wrangler rollback --config live/wrangler.toml             # back to the version before
+```
+
+The Mac route above still works and is unchanged, and so does
+`npm run deploy:live` from a clean checkout of `main`.
 
 ### A preview that honours Range requests
 
