@@ -35,8 +35,8 @@ outside the yards, routes found on the first look:
 
 Before, it took about five minutes to come within one to three of that. In about
 1,000 comparisons no bus had a different route from the one a relay that never
-stopped gave it. The rest have no route because nothing says which one: most stand
-still or run empty.
+stopped gave it. Of the buses still without a route, about half stand still and
+most of the others follow no street that a current trip runs on.
 
 **Guesses are not stored, and a gap has to be bridged.** A stored guess kept a bus
 on its old route after it had left the street while nobody was looking. So only
