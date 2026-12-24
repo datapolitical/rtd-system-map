@@ -91,6 +91,9 @@ export const INFER_LATE_TOLERANCE_MS = 20 * 60_000;
 export const INFER_MAX_DEVIATION_SPREAD_MS = 10 * 60_000;
 export const INFER_ROUTE_SEPARATION_MS = 5 * 60_000;
 export const INFER_OFF_SHAPE_FIXES = 2;
+// A bus not seen for longer than this may have gone anywhere: what it did before counts only once it has been seen on
+// the shape again. (The relay keeps positions across the quiet spells when no page is open, infer-run.mjs.)
+export const INFER_UNSEEN_MS = 2 * 60_000;
 export const INFER_STATE_TTL_MS = 30 * 60_000;
 // Block source: how far ahead of its scheduled start a bus on layover is
 // taken to be 'on' its next trip, how long after a trip's scheduled end the
@@ -369,6 +372,7 @@ export function inferTripForFixes(index, fixes, { nowMs, coveredTripIds = new Se
 
   const { byShape } = activeTrips(index, nowMs);
   const last = fixes.at(-1);
+  const seenAgain = fixes.findLastIndex((f, i) => i > 0 && f.t - fixes[i - 1].t > INFER_UNSEEN_MS); // -1: never lost sight of
   const survivors = [];
   let shapesFollowed = 0;
   let sawCoveredOnly = false;
@@ -378,7 +382,7 @@ export function inferTripForFixes(index, fixes, { nowMs, coveredTripIds = new Se
     if (last.x < shape.minX - INFER_SHAPE_TOLERANCE_M || last.x > shape.maxX + INFER_SHAPE_TOLERANCE_M ||
         last.y < shape.minY - INFER_SHAPE_TOLERANCE_M || last.y > shape.maxY + INFER_SHAPE_TOLERANCE_M) continue;
     const followed = followShape(shape, fixes);
-    if (!followed) continue;
+    if (!followed || followed.lastIdx < seenAgain) continue;
     shapesFollowed += 1;
     const used = [];
     for (let i = 0; i < fixes.length; i += 1) if (followed.along[i] !== null) used.push(i);

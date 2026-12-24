@@ -27,6 +27,10 @@ const ALERT_STATE_KEY = 'alert-state';
 // Vehicles with no trip (deadheading, between runs): kept apart from STATE_KEY so the stored state
 // stays under the per-value size limit and every page that did not ask is sent exactly what it was.
 const NOTRIP_KEY = 'notrip';
+// What route inference has learned from watching (infer-run.mjs, memory): each bus's last trip and recent positions.
+// The object is dropped from memory soon after the last page leaves, and at every deploy; this is not.
+const INFERENCE_MEMORY_KEY = 'inference-memory';
+const INFERENCE_MEMORY_EVERY_MS = 60_000;
 const FETCH_TIMEOUT_MS = 10_000;
 // Route inference (infer-run.mjs) runs after a cycle has been sent; none of it may hold the next one up.
 const INFERENCE_TIMEOUT_MS = 4_000;
@@ -62,6 +66,7 @@ export class LiveRoom extends DurableObject {
       return this.tripUpdateFeed();
     },
     fetchVehiclePositions: async () => decodeFeed(await this.fetchFeed('VehiclePosition.pb')),
+    loadMemory: () => this.ctx.storage.get(INFERENCE_MEMORY_KEY),
     log: (m) => console.log(m),
   });
   // What the relay works out for `?all=1` pages (live/src/derived.mjs, infer-run.mjs annotateRows). Kept in the
@@ -99,6 +104,7 @@ export class LiveRoom extends DurableObject {
     if (!this._inferring) {
       this._inferring = (async () => {
         this._inferred = await this.inferenceService.run(rows, { uncertain });
+        this._memoryUnsaved = true;
         // After the inference: it loads the schedule index the delays are measured against.
         try { this._delays = delaysByTrip(await this.tripUpdateFeed(), Date.now(), (t, q, d) => this.inferenceService.scheduledAt(t, q, d)); } catch { this._delays = new Map(); }
         this._derivedReady = true;
@@ -109,6 +115,20 @@ export class LiveRoom extends DurableObject {
     let timer;
     await Promise.race([this._inferring, new Promise((resolve) => { timer = setTimeout(resolve, cap); })]);
     clearTimeout(timer);
+  }
+
+  // Keep what route inference has learned: once a minute while pages are open, and once more when the last one leaves.
+  // Never fails a cycle; without it the next start only knows less.
+  async saveInferenceMemory(every = INFERENCE_MEMORY_EVERY_MS) {
+    const now = Date.now();
+    if (!this._memoryUnsaved || now - (this._memorySavedAt ?? 0) < every) return;
+    this._memoryUnsaved = false;
+    this._memorySavedAt = now;
+    try {
+      await this.ctx.storage.put(INFERENCE_MEMORY_KEY, this.inferenceService.memory());
+    } catch (e) {
+      console.log(`route inference memory not saved (${e?.name ?? 'error'}): ${e?.message}`);
+    }
   }
 
   routesField() {
@@ -301,6 +321,7 @@ export class LiveRoom extends DurableObject {
     // A snapshot request asked for one poll (wake): it runs as if a viewer were here, and only once.
     const woken = this._wake?.pending ? this._wake : null;
     if (woken) woken.pending = false;
+    if (!viewers.length && !woken) await this.saveInferenceMemory(0);
     if (!viewers.length && !watchers.length && !woken) return;
     if (!viewers.length && !woken) await this.refreshAlertsOnly();
     await this.sendPredictions(watchers);
@@ -366,7 +387,10 @@ export class LiveRoom extends DurableObject {
     // Delays and route inference, after the snapshot is out and the next alarm is set: the answer rides the next
     // cycle's rows. Every cycle while any page is connected (a new `?all=1` page's first snapshot has it).
     if (!current.length && !woken) { this._inferred = Object.assign(new Map(), { known: new Map() }); this._delays = new Map(); this._derivedReady = false; }
-    else await this.refreshDerived(allRows, this.bundle(next.vehicles?.uncertain).uncertain);
+    else {
+      await this.refreshDerived(allRows, this.bundle(next.vehicles?.uncertain).uncertain);
+      await this.saveInferenceMemory();
+    }
     // After publishing, so a slow or stuck push can never delay this cycle's
     // vehicles (and attemptSend is time-boxed anyway). Persisted because the
     // object hibernates and restarts.

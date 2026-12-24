@@ -1315,8 +1315,13 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   every 30 s, with a 3 s timeout) under a 4 s cap, so it never delays the
   vehicle cycle. Its answer is attached to the next cycle's rows, one cycle
   (10 s) behind. Position history, last-trip memory and hysteresis live in
-  object memory, so after a restart a bus needs about a minute of movement
-  before it is matched again. The index
+  object memory. The object is dropped from memory soon after the last page
+  leaves, and at every deploy, so the first two are also stored: once a minute
+  while pages are open and once more when the last one leaves. A new object
+  reads them before its first pass, and they age by the same rules (15 minutes
+  of positions, one hour for a last trip). Guesses are not stored: a bus that
+  was out of sight for more than two minutes has to be seen on a trip's street
+  again before what it did earlier counts. The index
   (`live/src/trip-inference.json`, about 9.4 MB, 1.5 MB gzipped, git-ignored)
   is built from the GTFS `build:data` already downloads, or alone with
   `node scripts/trip-inference-index.mjs` (`npm run deploy:live` does that and deploys the relay); it holds shapes (3 m simplified),
