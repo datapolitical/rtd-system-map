@@ -53,7 +53,7 @@ export function readView(hash) {
 }
 
 /** The address for a view: its zoom, its centre to about half a pixel, the open station and the picked route. */
-export function writeView({ zoom, center: [lon, lat], pick, station, mode = 'network', time = 'weekday' }) {
+export function writeView({ zoom, center: [lon, lat], pick, station, mode = 'network', time = 'weekday', usual = 'weekday' }) {
   // MapLibre's own rule for how many decimals hold a centre to half a pixel at a zoom.
   const places = Math.max(0, Math.ceil((zoom * Math.LN2 + Math.log(512 / 360 / 0.5)) / Math.LN10));
   const z = Math.round(zoom * 100) / 100;
@@ -62,7 +62,7 @@ export function writeView({ zoom, center: [lon, lat], pick, station, mode = 'net
   const view = pick && MODES.includes(pick.mode) && ROUTE.test(pick.route) ? `${place}/${pick.mode}/${encodeURIComponent(pick.route)}` : place;
   const query = new URLSearchParams();
   if (mode === 'live' || mode === 'go') query.set('mode', mode);
-  if (MAP_TIMES.includes(time) && time !== 'weekday') query.set('time', time);
+  if (MAP_TIMES.includes(time) && time !== usual) query.set('time', time);
   const q = query.toString();
   return q ? `${view}?${q}` : view;
 }
@@ -70,14 +70,14 @@ export function writeView({ zoom, center: [lon, lat], pick, station, mode = 'net
 /** An address with one query part changed and the other left as it is (a mode or time change
  * never rewrites the centre): `?mode=live&time=sunday`, either part dropped by asking for the
  * plain one (Network, weekday daytime). */
-function withQuery(hash, key, value) {
+function withQuery(hash, key, value, usual = 'weekday') {
   const [path, query = ''] = String(hash ?? '').split('?');
   const asked = new URLSearchParams(query);
   const modeAsked = asked.get('mode');
   const timeAsked = asked.get('time');
   const next = {
     mode: key === 'mode' ? value : (modeAsked === 'live' || modeAsked === 'go' ? modeAsked : null),
-    time: key === 'time' ? value : (MAP_TIMES.includes(timeAsked) && timeAsked !== 'weekday' ? timeAsked : null),
+    time: key === 'time' ? value : (MAP_TIMES.includes(timeAsked) && timeAsked !== usual ? timeAsked : null),
   };
   const params = new URLSearchParams();
   if (next.mode) params.set('mode', next.mode);
@@ -87,15 +87,15 @@ function withQuery(hash, key, value) {
 }
 
 /** An address with its mode changed, the view and chosen time in it left as they are. */
-export function withMode(hash, mode) {
-  return withQuery(hash, 'mode', mode === 'live' || mode === 'go' ? mode : null);
+export function withMode(hash, mode, usual = 'weekday') {
+  return withQuery(hash, 'mode', mode === 'live' || mode === 'go' ? mode : null, usual);
 }
 
 /** An address with its chosen time changed, the view and mode in it left as they are. An
  * unknown time changes nothing. */
-export function withTime(hash, time) {
+export function withTime(hash, time, usual = 'weekday') {
   if (!MAP_TIMES.includes(time)) return String(hash ?? '');
-  return withQuery(hash, 'time', time === 'weekday' ? null : time);
+  return withQuery(hash, 'time', time === usual ? null : time, usual);
 }
 
 /**
@@ -110,4 +110,11 @@ export function renamedRoutes(directory, drawn, { mode, route }) {
 /** Whether the sheets draw a route: `drawn` is the build's list of them (sheets.json, routes). */
 export function drawsRoute(drawn, { mode, route }) {
   return (mode === 'rail' ? drawn?.rail : drawn?.bus)?.includes(route) ?? false;
+}
+
+/** The time an address names, or null when it names none (readView says weekday either way).
+ * A holiday opens on Sunday for a reader who has not picked, so a picked weekday must show. */
+export function timeAsked(hash) {
+  const t = new URLSearchParams(String(hash ?? '').split('?')[1] ?? '').get('time');
+  return MAP_TIMES.includes(t) ? t : null;
 }

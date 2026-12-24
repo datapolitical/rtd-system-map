@@ -14,7 +14,7 @@ import { routeStopSource, routeStopLayers, nearestStop, nearestMark, markCenter 
 import { KEEPOUT_SOURCE, keepoutLayer, watchKeepout, controlRects, nameChromeHeld, letteringScale, heldLabelPart, heldLabelEntries, heldLabelChanges } from './keepout.js';
 import { watchWebglContext } from './startup.js';
 import { installLanguage, mapLocale } from '../lang.js';
-import { MAP_TIMES, isMapTime, timeLabel, timeName } from './times.js';
+import { MAP_TIMES, holidayTime, isMapTime, timeLabel, timeName } from './times.js';
 import { createSettleQueue } from './settle-queue.js';
 import { createOverlayHistory } from './overlays.js';
 
@@ -71,6 +71,9 @@ function directionsLink(lat, lon, name) {
 // with meta/sheets (below), still off the modulepreload list: parse overlaps
 // the data fetches instead of queuing behind them.
 const addressReady = loadAddress();
+// The feed's calendar says whether today (Denver) is a day RTD runs Sunday service on a
+// weekday date (Dec 25, Jan 1): fetched now, in parallel, and never waited on for long.
+const serviceCalendar = fetch(new URL('../../data/departures/index.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
 // What the rider opens over the map (a card, the search results, the Key, Go) is one
 // history entry (#1139, overlays.js): Back closes it before it leaves the site. It is
@@ -152,12 +155,16 @@ const onMap = ([lon, lat]) => {
   const [[w, s], [e, n]] = roomy();
   return lon >= w && lon <= e && lat >= s && lat <= n;
 };
-const { readView, writeView, withMode, withTime, drawsRoute, renamedRoutes } = await addressReady;
+const { readView, writeView, withMode, withTime, timeAsked, drawsRoute, renamedRoutes } = await addressReady;
 const view = readView(location.hash);
 const asked = view?.center && !onMap(view.center) ? null : view;
 // The time the lines are drawn for (#11): the address's, or weekday daytime. The reader
 // picks another in the Key; the map never switches to the current time on its own.
-let chosenTime = isMapTime(asked?.time) ? asked.time : 'weekday';
+// On a Denver date with Sunday service (a holiday) a reader who has not picked a time gets
+// the Sunday drawing, the whole day; one who picked (the address says so) keeps their pick.
+const usualTime = holidayTime(await Promise.race([serviceCalendar, new Promise((done) => setTimeout(done, 1500, null))]));
+const holidayOpen = usualTime === 'sunday';
+let chosenTime = timeAsked(location.hash) && isMapTime(asked?.time) ? asked.time : usualTime;
 const clampZoom = (z) => Math.max(LOWEST, Math.min(HIGHEST, z));
 // The width of the search bar's one breakpoint: from here a screen is a tablet or a desktop.
 const WIDE_SCREEN = 768;
@@ -2175,7 +2182,7 @@ function updateTimeUI() {
   const windows = { midday: timeWindows.midday ?? (meta.window ? [meta.window.from, meta.window.to] : undefined), eve: timeWindows.eve };
   if (keyTimeNow) keyTimeNow.textContent = mode === 'live' || mode === 'go'
     ? 'Live, next 90 minutes'
-    : `Showing ${timeLabel(chosenTime, windows)}`;
+    : `Showing ${timeLabel(chosenTime, windows, holidayOpen)}`;
   if (!keyTimes.children.length) {
     for (const t of MAP_TIMES) {
       const button = document.createElement('button');
@@ -2203,7 +2210,7 @@ function updateTimeUI() {
   for (const button of keyTimes.children) {
     button.setAttribute('aria-pressed', String(button.dataset.time === chosenTime));
     button.disabled = asleep;
-    button.setAttribute('aria-label', `Show ${timeLabel(button.dataset.time, windows)}`);
+    button.setAttribute('aria-label', `Show ${timeLabel(button.dataset.time, windows, holidayOpen)}`);
   }
 }
 function setChosenTime(t) {
@@ -2211,11 +2218,11 @@ function setChosenTime(t) {
   chosenTime = t;
   map.setGlobalStateProperty('time', t);
   // The address's time part only (like writeMode below): a time tap never rewrites the centre.
-  const next = withTime(location.hash || opening, t);
+  const next = withTime(location.hash || opening, t, usualTime);
   if (next !== location.hash) history.replaceState(history.state, '', next);
   updateTimeUI();
   if (keyOpen) buildKeyPanel();
-  readDirectory().then(() => { updateTimeUI(); say(`Showing ${timeLabel(t, { midday: timeWindows.midday ?? (meta.window ? [meta.window.from, meta.window.to] : undefined), eve: timeWindows.eve })}`); }).catch(() => say(`Showing ${timeName(t)}`));
+  readDirectory().then(() => { updateTimeUI(); say(`Showing ${timeLabel(t, { midday: timeWindows.midday ?? (meta.window ? [meta.window.from, meta.window.to] : undefined), eve: timeWindows.eve }, holidayOpen)}`); }).catch(() => say(`Showing ${timeName(t)}`));
 }
 let keyOpenRequest = 0;
 async function setKeyOpen(on, { focus = true } = {}) {
@@ -2364,7 +2371,7 @@ function remember(e) {
   if (own && Math.abs(centreNow[0] - own[0]) < 1e-4 && Math.abs(centreNow[1] - own[1]) < 1e-4) return;
   // A station card that is open is part of what the address shares (#1162), with any route
   // picked on it: the link reopens the same card instead of only its view.
-  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked, station: shown?.station ?? null, mode, time: chosenTime });
+  const hash = writeView({ zoom: map.getZoom(), center: centreNow, pick: picked, station: shown?.station ?? null, mode, time: chosenTime, usual: usualTime });
   if (hash === location.hash || (!location.hash && hash === opening)) return;
   history.replaceState(history.state, '', hash);
 }
@@ -2388,7 +2395,7 @@ addEventListener('hashchange', (event) => {
   map.jumpTo({ zoom: clampZoom(v.zoom), ...(v.center ? { center: v.center } : {}) });
   if (v.station) applyAddressStation(v.station, v.pick);
   else applyAddressPick(v.pick);
-  if (v.time && v.time !== chosenTime) setChosenTime(v.time);
+  { const wanted = timeAsked(new URL(event.newURL).hash) ?? usualTime; if (wanted !== chosenTime) setChosenTime(wanted); }
   if (v.mode !== mode) setMode(v.mode, { ask: false });
 });
 // A picked route in the address opens its card too, as a tap on it would: closing the card
@@ -2425,7 +2432,7 @@ const ensureLive = () => (liveView ? Promise.resolve(liveView) : (startingLive ?
 // The mode is in the share link; Go's rider position never is. Only the mode part of the address is
 // rewritten here, so a camera still sitting on the rider's dot is never written either (#386, S3).
 function writeMode() {
-  const next = withMode(location.hash || opening, mode);
+  const next = withMode(location.hash || opening, mode, usualTime);
   if (next !== location.hash && !(next === opening && !location.hash)) history.replaceState(history.state, '', next === opening ? location.pathname + location.search : next);
 }
 async function setMode(next, { ask = true } = {}) {
