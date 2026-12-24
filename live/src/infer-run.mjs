@@ -26,6 +26,7 @@ const ROW_WIDTH = 14; // id .. directionName, see graphql.mjs
 const TRIP_UPDATE_MAX_AGE_MS = 5 * 60_000; // older than this, nobody knows which trips already have a bus
 const TRIP_UPDATE_REFRESH_MS = 30_000;
 const CANDIDATE_CAP = 150;
+const MEMORY_VERSION = 1;
 
 /** `row` decorated with the inference columns (padded to the page's width first). */
 export function withInferredColumns(row, inferred) {
@@ -87,7 +88,11 @@ function preparedFor(raw) {
   return shared;
 }
 
-export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehiclePositions = null, now = Date.now, budgetMs = 2500, log = () => {}, flagGarage: garageOf = makeGarageFlagger() }) {
+/**
+ * `loadMemory` (optional) resolves to what an earlier service's `memory()` returned, or nothing. It is read once,
+ * before the first pass, so a service that starts after a quiet spell or a deploy goes on from there.
+ */
+export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehiclePositions = null, loadMemory = null, now = Date.now, budgetMs = 2500, log = () => {}, flagGarage: garageOf = makeGarageFlagger() }) {
   const history = new Map(); // fleet number -> [{ t, lat, lng }]
   const lastTrip = new Map(); // fleet number -> { tripId, at }
   const state = new Map(); // matcher hysteresis
@@ -96,6 +101,33 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehicle
   let stats = null;
   let routes = null; // the route table (derived.mjs), from the GTFS the index was built from
   let positions = { at: 0, labels: new Map() };
+
+  /**
+   * What this service has seen, to hand to a later one (`loadMemory`): each bus's last real trip and recent positions.
+   * Not its guesses: nobody was looking in between, so a bus has to earn its route again with a new position.
+   */
+  function memory() {
+    return {
+      v: MEMORY_VERSION,
+      trips: [...lastTrip].map(([id, last]) => [id, last.tripId, last.at]),
+      fixes: [...history].map(([id, fixes]) => [id, fixes.map((f) => [f.t, f.lat, f.lng])]),
+    };
+  }
+
+  // run() drops what has grown too old to use by its own rules. A memory that can't be read is left out: the service
+  // then starts with nothing.
+  let recalled = null;
+  const recall = () => (recalled ??= (async () => {
+    if (!loadMemory) return;
+    try {
+      const saved = await loadMemory();
+      if (saved?.v !== MEMORY_VERSION) return;
+      for (const [id, tripId, at] of saved.trips) lastTrip.set(id, { tripId, at });
+      for (const [id, fixes] of saved.fixes) history.set(id, fixes.map(([at, lat, lng]) => ({ t: at, lat, lng })));
+    } catch (error) {
+      log(`route inference memory not read: ${error.message}`);
+    }
+  })());
 
   async function ensureIndex() {
     if (index !== undefined) return index;
@@ -158,6 +190,7 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehicle
     const idx = await ensureIndex();
     if (idx && idx.feedEnd && serviceDateString(new Date(startedAt)) > idx.feedEnd) { log(`route inference off: index feed ended ${idx.feedEnd}`); index = null; }
     if (!index) { stats = { skipped: 'no-index' }; return emptyResult(); }
+    await recall();
     const noFix = new Set(uncertain);
     const vehicles = [];
     let candidates = 0;
@@ -177,7 +210,8 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehicle
         if (!h.length || h.at(-1).t !== base.timestamp) h.push({ t: base.timestamp, lat: base.lat, lng: base.lng });
         vehicles.push({ ...base, tripId: null, routeId: '' });
       } else {
-        if (idx.trips.has(String(row[2]))) lastTrip.set(id, { tripId: String(row[2]), at: startedAt });
+        // Dated by the bus's own report: after a quiet spell the first pass is given the stored rows, which may be hours old.
+        if (idx.trips.has(String(row[2]))) lastTrip.set(id, { tripId: String(row[2]), at: Math.min(startedAt, base.timestamp) });
         vehicles.push({ ...base, tripId: String(row[2]), routeId: row[1] });
       }
     }
@@ -237,7 +271,7 @@ export function makeInferenceService({ loadIndex, fetchTripUpdates, fetchVehicle
     return index ? indexTripWindow(index, tripId, now()) : null;
   }
 
-  return { run, stats: () => stats, routes: () => routes, scheduledAt, tripWindow };
+  return { run, memory, stats: () => stats, routes: () => routes, scheduledAt, tripWindow };
 }
 
 /**
