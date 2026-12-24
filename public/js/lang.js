@@ -374,6 +374,7 @@ const PATTERNS = [
   [/^Weekdays, (.+)$/, (m) => `Entre semana, ${translateCore(m[1])}`],
   [/^Saturday, (.+)$/, (m) => `Sábado, ${translateCore(m[1])}`],
   [/^Sunday, (.+)$/, (m) => `Domingo, ${translateCore(m[1])}`],
+  [/^Sunday · holiday(?:, (.+))?$/, (m) => `Domingo · día festivo${m[1] ? `, ${translateCore(m[1])}` : ''}`],
   [/^(\d{1,2}(?::\d{2})?(?:[ap]m)?) to (\d{1,2}(?::\d{2})?[ap]m)$/, (m) => `${m[1]} a ${m[2]}`],
   [/^First trip (.+), last (.+) on weekdays$/, (m) => `Primer viaje ${m[1]}, último ${m[2]} entre semana`],
   [/^No departures in the next (\d+) hours$/, (m) => `No hay salidas en las próximas ${m[1]} horas`],

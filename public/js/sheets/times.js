@@ -41,8 +41,33 @@ export const timeName = (t) => NAMES[isMapTime(t) ? t : 'weekday'][0];
  * Sunday are measured in the midday hours, as the panel's rows say. An unknown time is
  * the usual one.
  */
-export function timeLabel(t, windows = {}) {
-  const [short, day] = NAMES[isMapTime(t) ? t : 'weekday'];
+export function timeLabel(t, windows = {}, holiday = false) {
+  let [short, day] = NAMES[isMapTime(t) ? t : 'weekday'];
+  // A holiday Sunday says so ("Sunday · holiday, 9am to 3pm"), so a rider who sees Sunday
+  // frequencies on a weekday date knows why.
+  if (holiday && t === 'sunday') { short = `${short} · holiday`; day = `${day} · holiday`; }
   const hours = span(t === 'evening' ? windows.eve : windows.midday);
   return hours ? `${day}, ${hours}` : short;
+}
+
+/**
+ * The time the map opens on when the reader has not picked one (the 2026-12-24 decision;
+ * not the clock-driven switch #233 rejected): `'sunday'` for the whole of a Denver date on
+ * which RTD runs Sunday service on a day that is not a Sunday (Dec 25, Jan 1), else
+ * `'weekday'`. Read from the feed's own calendar, the departures index (`services`:
+ * `{ id: { days: '0000001' for Sunday only } }`, `exceptions`: `[[date, service, 1 added |
+ * 2 removed]]`, `tz`), never a list of dates here. No index, a date outside it: weekday.
+ */
+export function holidayTime(index, now = new Date()) {
+  try {
+    if (!index?.services || !Array.isArray(index.exceptions)) return 'weekday';
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: index.tz || 'America/Denver', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+    const get = (type) => parts.find((p) => p.type === type).value;
+    const date = `${get('year')}${get('month')}${get('day')}`;
+    if (date < index.from || date > index.to) return 'weekday';
+    const dow = new Date(Date.UTC(Number(get('year')), Number(get('month')) - 1, Number(get('day')))).getUTCDay();
+    if (dow === 0) return 'weekday'; // an ordinary Sunday is not a holiday; the default stays as it is
+    const sundayOnly = (id) => index.services[id]?.days === '0000001';
+    return index.exceptions.some(([day, service, type]) => day === date && type === 1 && sundayOnly(service)) ? 'sunday' : 'weekday';
+  } catch { return 'weekday'; }
 }
