@@ -48,6 +48,8 @@ const WIRE_GZIP_MIN = 512;
 const SNAPSHOT_MAX_AGE_MS = 60_000;
 // How long GET /snapshot waits for the poll it started when nobody was watching, before answering 404.
 const SNAPSHOT_WAIT_MS = 2_500;
+// A socket that connects when the stored state is older than this waits (up to SNAPSHOT_WAIT_MS) for a poll before its first frame.
+const FIRST_FRAME_FRESH_MS = POLL_MS;
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -193,14 +195,46 @@ export class LiveRoom extends DurableObject {
   async connect(card = false, gz = false, all = false) {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [card ? 'card' : 'viewer']);
-    const state = await this.state();
-    if (!card) server.serializeAttachment({ gz, all, seq: state.seq }); // last seq this socket was given (#555 race guard)
-    if (!card) server.send(await this.snapshotFrame(state, gz, all));
+    let state = await this.state();
+    if (!card) {
+      // No frame yet: the alarm sends this socket nothing until it has its first one (see sendFirstFrame).
+      server.serializeAttachment({ gz, all, pending: true });
+      // Polling stops when the last viewer leaves, so after a quiet spell the stored state can be hours old.
+      // Wait (briefly) for one poll rather than open the page on it.
+      if (Date.now() - state.at > FIRST_FRAME_FRESH_MS) await this.firstPoll();
+      state = await this.sendFirstFrame(server, gz, all);
+    }
     // Polling stops when the last viewer leaves (see alarm). It restarts here,
     // now, so the first viewer isn't shown minutes-old positions for long.
     const alarm = await this.ctx.storage.getAlarm();
     if (alarm === null || Date.now() - state.at > POLL_MS) await this.ctx.storage.setAlarm(Date.now());
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // Start a poll now and wait for it, but not past SNAPSHOT_WAIT_MS: a slow or failing RTD must still end in a first frame.
+  async firstPoll() {
+    let timer;
+    try {
+      await Promise.race([this.wake(), new Promise((done) => { timer = setTimeout(done, SNAPSHOT_WAIT_MS); })]);
+    } catch { /* the poll could not be started: the stored state is what there is */ } finally { clearTimeout(timer); }
+  }
+
+  // The socket's first message: the newest stored state. It is built from one read of the state and sent only if that
+  // state is still the newest once it is built; otherwise it is built again (a poll stored one while it was being
+  // made). The socket's seq is set here, in the same turn as the send, so the alarm's delta for the next seq can
+  // neither come before this frame nor be skipped by it. A socket that has gone away costs nothing. Returns the state sent.
+  async sendFirstFrame(server, gz, all) {
+    let state, frame;
+    for (let tries = 0; tries < 3; tries++) {
+      state = await this.state();
+      frame = await this.snapshotFrame(state, gz, all);
+      if ((await this.state()).seq === state.seq) break;
+    }
+    try {
+      server.send(frame);
+      server.serializeAttachment({ gz, all, seq: state.seq }); // last seq this socket was given (#555 race guard)
+    } catch { /* the page left while it waited */ }
+    return state;
   }
 
   // The full snapshot as a socket's first message is sent: JSON text, or one gzip frame when the page
@@ -370,6 +404,7 @@ export class LiveRoom extends DurableObject {
     }
     for (const socket of current) {
       const att = socket.deserializeAttachment() ?? {};
+      if (att.pending) continue; // still waiting for its first frame (connect): that frame is the newest stored state
       const all = att.all === true, text = texts[all], gzText = gzTexts[all];
       if (next.seq !== state.seq && (att.seq ?? 0) >= next.seq) continue; // already has it; ticks (seq unchanged) still go to all, as the page's quiet check needs them
       try {
@@ -486,7 +521,10 @@ export class LiveRoom extends DurableObject {
 
   webSocketClose(socket, code, reason) {
     try {
-      socket.close(code, reason);
+      // A close frame with no status code (what a browser's socket.close() sends) arrives as 1005, and 1006 is
+      // never sent either; closing with either throws, so the page's close was never answered and its "close"
+      // event waited out the browser's own timeout. Answer with a normal close.
+      socket.close(code === 1005 || code === 1006 ? 1000 : code, reason);
     } catch {
       /* already closed */
     }
