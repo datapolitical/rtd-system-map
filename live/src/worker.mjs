@@ -1,6 +1,7 @@
 // The Live relay: one Durable Object that fetches RTD's GTFS-realtime feeds
-// while anyone has Live on, and pushes each change to every open page over a
-// WebSocket. RTD sees one request per feed per poll, however many people are
+// every 10 seconds while anyone has Live on and, with nobody connected, every
+// POLL_IDLE_SECONDS (live/wrangler.toml; 0 stops polling when the last page
+// leaves), and pushes each change to every open page over a WebSocket. RTD sees one request per feed per poll, however many people are
 // watching, and nobody's browser has to talk to RTD (which allows no
 // cross-site requests). See DESIGN.md, "Live data".
 //
@@ -50,6 +51,19 @@ const SNAPSHOT_MAX_AGE_MS = 60_000;
 const SNAPSHOT_WAIT_MS = 2_500;
 // A socket that connects when the stored state is older than this waits (up to SNAPSHOT_WAIT_MS) for a poll before its first frame.
 const FIRST_FRAME_FRESH_MS = POLL_MS;
+// POLL_IDLE_SECONDS (live/wrangler.toml [vars]) is how often vehicles are polled with nobody connected: all day and
+// night, so a page's first positions are current. 0, missing or not a number: not at all, and polling stops when the
+// last page leaves (the behaviour before 2026-12-29). Never faster than VEHICLE_POLL_MS, the pace with a page open.
+// A stored state this much older than the idle interval is one slow or missed cycle behind: a socket is still sent
+// it at once (and a poll follows); older than that it waits for a poll first (FIRST_FRAME_FRESH_MS's rule).
+const IDLE_MARGIN_MS = 15_000;
+// With nobody connected a cycle may take its time over route inference: nobody is waiting for it.
+const IDLE_INFERENCE_CAP_MS = 15_000;
+// What the first frame needs from route inference and the delays, kept in storage while idle polling is on, because
+// the object is dropped from memory between idle polls. One value, far under the storage limit; not written if it
+// ever grows past DERIVED_MAX_BYTES (the first frame then works the derived data out, as before).
+const DERIVED_KEY = 'derived';
+const DERIVED_MAX_BYTES = 1_500_000;
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -133,8 +147,52 @@ export class LiveRoom extends DurableObject {
     }
   }
 
+  // Keep what the next first frame needs from route inference and the delays (idle polling on: the object does not stay
+  // in memory between polls). Never fails a cycle; without it a first frame after a drop works them out, a little later.
+  async saveDerived() {
+    if (!this._derivedReady) return; // the pass failed: what is stored is better than nothing
+    try {
+      const record = {
+        v: 1,
+        at: Date.now(),
+        inferred: [...this._inferred],
+        known: [...(this._inferred.known ?? [])],
+        delays: [...this._delays],
+        freeRide: [...this._freeRide],
+        noTripUncertain: this._noTripUncertain ?? [],
+        routes: this.inferenceService.routes() ?? this._storedRoutes ?? null,
+      };
+      if (JSON.stringify(record).length > DERIVED_MAX_BYTES) {
+        if (!this._derivedTooBig) console.log('route inference results too large to keep; first frames work them out');
+        this._derivedTooBig = true;
+        return;
+      }
+      await this.ctx.storage.put(DERIVED_KEY, record);
+    } catch (e) {
+      console.log(`route inference results not saved (${e?.name ?? 'error'}): ${e?.message}`);
+    }
+  }
+
+  // Put them back, if they are no older than `maxAgeMs`. True when the object now has them.
+  async loadDerived(maxAgeMs) {
+    try {
+      const record = await this.ctx.storage.get(DERIVED_KEY);
+      if (record?.v !== 1 || Date.now() - record.at > maxAgeMs) return false;
+      this._inferred = Object.assign(new Map(record.inferred), { known: new Map(record.known) });
+      this._delays = new Map(record.delays);
+      this._freeRide = new Map(record.freeRide);
+      this._noTripUncertain = record.noTripUncertain ?? [];
+      this._storedRoutes = record.routes ?? null;
+      this._derivedReady = true;
+      return true;
+    } catch (e) {
+      console.log(`route inference results not read (${e?.name ?? 'error'}): ${e?.message}`);
+      return false;
+    }
+  }
+
   routesField() {
-    const table = this.inferenceService.routes();
+    const table = this.inferenceService.routes() ?? this._storedRoutes;
     return table ? { routes: table } : {};
   }
   tripService = makeTripService({ getKey: () => this.env.RTD_GRAPHQL_API_KEY, log: (m) => console.log(m) });
@@ -188,6 +246,18 @@ export class LiveRoom extends DurableObject {
     return json({ ok: true }, status);
   }
 
+  // How often the relay polls with nobody connected, in ms (POLL_IDLE_SECONDS); 0: it does not.
+  idleMs() {
+    const seconds = Number(this.env?.POLL_IDLE_SECONDS);
+    return seconds > 0 ? Math.max(seconds * 1000, VEHICLE_POLL_MS) : 0;
+  }
+
+  // With idle polling on, the next alarm can be an idle interval away; a page that has just connected needs it by `at`.
+  async alarmNoLaterThan(at) {
+    const alarm = await this.ctx.storage.getAlarm();
+    if (alarm === null || alarm > at) await this.ctx.storage.setAlarm(at);
+  }
+
   // A new viewer: accept the socket (hibernatable, so an idle object costs
   // nothing between polls), send what we have, and make sure polling is on.
   // A page with only a card open (`card`) is not sent the vehicles: it says which stops it is
@@ -195,19 +265,27 @@ export class LiveRoom extends DurableObject {
   async connect(card = false, gz = false, all = false) {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [card ? 'card' : 'viewer']);
+    const idleMs = this.idleMs();
     let state = await this.state();
     if (!card) {
       // No frame yet: the alarm sends this socket nothing until it has its first one (see sendFirstFrame).
       server.serializeAttachment({ gz, all, pending: true });
-      // Polling stops when the last viewer leaves, so after a quiet spell the stored state can be hours old.
-      // Wait (briefly) for one poll rather than open the page on it.
-      if (Date.now() - state.at > FIRST_FRAME_FRESH_MS) await this.firstPoll();
+      // With idle polling off, polling stops when the last viewer leaves, so after a quiet spell the stored state can be
+      // hours old: wait (briefly) for one poll rather than open the page on it. With it on the state is seconds old, and
+      // one up to an idle interval (and a margin) old is sent at once: the poll that follows (below) updates it.
+      if (Date.now() - state.at > (idleMs ? idleMs + IDLE_MARGIN_MS : FIRST_FRAME_FRESH_MS)) await this.firstPoll();
       state = await this.sendFirstFrame(server, gz, all);
     }
-    // Polling stops when the last viewer leaves (see alarm). It restarts here,
-    // now, so the first viewer isn't shown minutes-old positions for long.
-    const alarm = await this.ctx.storage.getAlarm();
-    if (alarm === null || Date.now() - state.at > POLL_MS) await this.ctx.storage.setAlarm(Date.now());
+    if (idleMs) {
+      // Polling goes on with nobody here, so it only needs to speed up: a page is polled VEHICLE_POLL_MS after the
+      // stored state's poll (a card, POLL_MS), at once if that has passed. It also restarts here if it ever stopped.
+      await this.alarmNoLaterThan(Math.max(Date.now(), state.at + (card ? POLL_MS : VEHICLE_POLL_MS)));
+    } else {
+      // Polling stops when the last viewer leaves (see alarm). It restarts here,
+      // now, so the first viewer isn't shown minutes-old positions for long.
+      const alarm = await this.ctx.storage.getAlarm();
+      if (alarm === null || Date.now() - state.at > POLL_MS) await this.ctx.storage.setAlarm(Date.now());
+    }
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -245,10 +323,16 @@ export class LiveRoom extends DurableObject {
       const noTrip = await this.noTrip();
       // The first page since the object started: the inference is worked out now, so its first snapshot already has it.
       if (!this._derivedReady) {
-        const rows = [...(state.vehicles?.list ?? []), ...noTrip];
-        this._freeRide = this.freeRideTracker.update(rows);
-        await this.refreshDerived(rows, this.bundle(state.vehicles?.uncertain).uncertain, 3_000);
-        this._freeRide = this.freeRideTracker.update(rows, Date.now(), this.freeRideGuesses()); // now the guessed FreeRides can be answered
+        const idleMs = this.idleMs();
+        // Idle polling on: the object was dropped from memory between polls. What the last cycle worked out is in storage,
+        // so the frame has it at once, and the next delta is measured from what this frame carries.
+        if (idleMs && await this.loadDerived(idleMs + IDLE_MARGIN_MS)) this._sentBundle = this.bundle(state.vehicles?.uncertain);
+        else {
+          const rows = [...(state.vehicles?.list ?? []), ...noTrip];
+          this._freeRide = this.freeRideTracker.update(rows);
+          await this.refreshDerived(rows, this.bundle(state.vehicles?.uncertain).uncertain, 3_000);
+          this._freeRide = this.freeRideTracker.update(rows, Date.now(), this.freeRideGuesses()); // now the guessed FreeRides can be answered
+        }
       }
       text = JSON.stringify({ ...message(annotateRows(withVehicles(state, noTrip), this.bundle(state.vehicles?.uncertain)), 'snapshot'), ...this.routesField() });
     } else text = JSON.stringify(message(state, 'snapshot'));
@@ -264,7 +348,10 @@ export class LiveRoom extends DurableObject {
     const q = url.searchParams;
     const gz = q.get('gz') === '1';
     // `at` moves on every poll, failed ones too: after a failed vehicle poll the positions may be any age.
-    const tooOld = (s) => !s.seq || Date.now() - s.at > SNAPSHOT_MAX_AGE_MS || !!s.problem?.feeds?.includes('vehicles');
+    // With idle polling on, a state one idle interval (and a margin) old is current enough: sent at once, the poll below follows.
+    const idleMs = this.idleMs();
+    const maxAge = Math.max(SNAPSHOT_MAX_AGE_MS, idleMs ? idleMs + IDLE_MARGIN_MS : 0);
+    const tooOld = (s) => !s.seq || Date.now() - s.at > maxAge || !!s.problem?.feeds?.includes('vehicles');
     let state = await this.state();
     if (Date.now() - state.at > POLL_MS) {
       const polled = this.wake();
@@ -348,24 +435,52 @@ export class LiveRoom extends DurableObject {
     } catch { /* yesterday's alerts stay withheld as stale; panels show none */ }
   }
 
+  // With idle polling on (POLL_IDLE_SECONDS), polling is meant to run all day and night, so one failed cycle must not be
+  // its last: an exception is logged (not rethrown: Cloudflare would retry a few times, then give up and leave no
+  // alarm) and the next alarm is set if the cycle did not get as far as setting it. RTD or GraphQL being down does not
+  // throw at all (refresh records the problem and the cycle goes on). connect() restarts polling too. With it off this is
+  // the old alarm, untouched.
   async alarm() {
-    // Nobody watching: stop. The next page's connect() or watch starts it again.
+    const idleMs = this.idleMs();
+    if (!idleMs) return this.runAlarm(0);
+    try {
+      await this.runAlarm(idleMs);
+    } catch (e) {
+      console.log(`live poll: cycle failed (${e?.name ?? 'error'}): ${e?.message}`);
+    }
+    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + this.pollDelay(idleMs));
+  }
+
+  // The wait after a cycle, with idle polling on: VEHICLE_POLL_MS while a page has Live on; with only cards open, the
+  // cards' POLL_MS (when that is sooner); with nobody, the idle interval.
+  pollDelay(idleMs) {
+    if (this.ctx.getWebSockets('viewer').length) return VEHICLE_POLL_MS;
+    return this.watching().length ? Math.min(idleMs, POLL_MS) : idleMs;
+  }
+
+  async runAlarm(idleMs) {
     const viewers = this.ctx.getWebSockets('viewer');
     const watchers = this.watching();
     // A snapshot request asked for one poll (wake): it runs as if a viewer were here, and only once.
     const woken = this._wake?.pending ? this._wake : null;
     if (woken) woken.pending = false;
-    if (!viewers.length && !woken) await this.saveInferenceMemory(0);
-    if (!viewers.length && !watchers.length && !woken) return;
-    if (!viewers.length && !woken) await this.refreshAlertsOnly();
+    // Nobody here and nobody asked. Polling then continues only with idle polling on, and as a cycle nobody sees:
+    // it feeds no Pushover alert (no cycle is recorded, trackAlert is not called), so RTD's overnight maintenance
+    // cannot wake Chris; the alert bookkeeping sees only the cycles it always saw, those with a page open.
+    const unwatched = !viewers.length && !woken;
+    // Off: nobody watching stops the polling; the next page's connect() or watch starts it again.
+    const stopped = unwatched && !idleMs;
+    if (stopped) await this.saveInferenceMemory(0);
+    if (stopped && !watchers.length) return;
+    if (stopped) await this.refreshAlertsOnly();
     await this.sendPredictions(watchers);
-    if (!viewers.length && !woken) {
+    if (stopped) {
       await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
       return;
     }
     // Vehicles are polled faster than the cards' predictions (see VEHICLE_POLL_MS).
     const state = await this.state();
-    const next = await refresh(state, { fetchBytes: (name) => this.fetchFeed(name), decode: decodeFeed, fetchVehicles: () => this.vehicles() });
+    const next = await refresh(state, { fetchBytes: (name) => this.fetchFeed(name), decode: decodeFeed, fetchVehicles: () => this.vehicles(!unwatched) });
     // The no-trip vehicles ride separately, to the pages that asked (`?all=1`); the stored state never holds them.
     const prevNoTrip = await this.noTrip();
     const nextNoTrip = next.vehicles?.notrip ?? (next.vehicles === state.vehicles ? prevNoTrip : []);
@@ -418,17 +533,20 @@ export class LiveRoom extends DurableObject {
         }
       }
     }
-    await this.ctx.storage.setAlarm(Date.now() + VEHICLE_POLL_MS);
+    await this.ctx.storage.setAlarm(Date.now() + (idleMs ? this.pollDelay(idleMs) : VEHICLE_POLL_MS));
     // Delays and route inference, after the snapshot is out and the next alarm is set: the answer rides the next
     // cycle's rows. Every cycle while any page is connected (a new `?all=1` page's first snapshot has it).
-    if (!current.length && !woken) { this._inferred = Object.assign(new Map(), { known: new Map() }); this._delays = new Map(); this._derivedReady = false; }
+    // With idle polling on they are kept and refreshed with nobody connected, so the next page's first frame has them.
+    if (!current.length && !woken && !idleMs) { this._inferred = Object.assign(new Map(), { known: new Map() }); this._delays = new Map(); this._derivedReady = false; }
     else {
-      await this.refreshDerived(allRows, this.bundle(next.vehicles?.uncertain).uncertain);
+      await this.refreshDerived(allRows, this.bundle(next.vehicles?.uncertain).uncertain, unwatched && idleMs ? IDLE_INFERENCE_CAP_MS : undefined);
       await this.saveInferenceMemory();
+      if (idleMs) await this.saveDerived();
     }
     // After publishing, so a slow or stuck push can never delay this cycle's
     // vehicles (and attemptSend is time-boxed anyway). Persisted because the
-    // object hibernates and restarts.
+    // object hibernates and restarts. Not for a cycle nobody was watching.
+    if (unwatched) return;
     try {
       await this.trackAlert();
     } catch (e) {
@@ -463,11 +581,12 @@ export class LiveRoom extends DurableObject {
   }
 
   // This cycle's vehicles, from one source: RTD's GraphQL when the key is set
-  // and every tile comes back whole, else the public feed. Logs which.
-  async vehicles() {
+  // and every tile comes back whole, else the public feed. Logs which. `record` is false for a cycle nobody
+  // was watching: its source is not entered in the alert bookkeeping (alerts.mjs), which sees only watched cycles.
+  async vehicles(record = true) {
     let state = null;
     try {
-      state = await this.alertState();
+      if (record) state = await this.alertState();
     } catch {
       /* alert bookkeeping is skipped this cycle; the vehicles are not */
     }
@@ -509,7 +628,8 @@ export class LiveRoom extends DurableObject {
     socket.serializeAttachment({ stops, ...(alerts ? { alerts: true } : {}) });
     if (!stops.length && !alerts) return;
     await this.sendPredictions([{ socket, stops, alerts }]);
-    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
+    if (this.idleMs()) await this.alarmNoLaterThan(Date.now() + POLL_MS); // the cards' pace, not the idle interval's
+    else if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + POLL_MS);
   }
 
   // A page tapped a vehicle: its stops go to that socket only. Always answered, quickly.

@@ -1139,14 +1139,18 @@ These feeds don't allow cross-site requests (no CORS headers, and the
 browser's preflight check gets a 403), so the page can't read them itself. The
 site relays them, and the relay pushes rather than being polled: one
 Cloudflare Durable Object (`live/`, class `LiveRoom`) fetches the feeds
-while anyone has Live on and sends each change to every open page over a
+all day and night and sends each change to every open page over a
 WebSocket (`/live/stream`, a Pages Function that hands the socket to the
 object; same-origin only). The object polls RTD for vehicles every 10 seconds
 (see "Vehicle positions: GraphQL first" below), sends the cards' predictions on the
 same 10-second beat (the TripUpdate feed itself is read at most once every 15), asks for
-alerts once a minute, stores the latest decoded state, and stops polling when
-the last page leaves, so RTD sees a fixed, small number of requests a minute from the
-whole site, and nothing at all when nobody is watching. A page that connects
+alerts once a minute, stores the latest decoded state, and keeps polling when
+the last page leaves, at the `POLL_IDLE_SECONDS` setting (30 in production, set
+in `live/wrangler.toml`; 0 turns it off, and then polling stops when the last page
+leaves, as it did before 2026-12-29). RTD sees a fixed, small number of requests
+a minute from the whole site, whoever is watching, and the stored state is never
+more than one idle interval old, so a page opened after any quiet spell is not
+drawn on old positions. A page that connects
 gets the current state at once; one that sees nothing new gets a small tick
 so it knows the relay is alive. The object decodes the protobuf
 (`live/src/gtfsrt.mjs`, a hand-written reader of the few fields used, no
@@ -1207,8 +1211,24 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
 - The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
   so one vehicle with a bogus future time can't date the whole snapshot. The
   `uncertain` list is sent but nothing in the page reads it yet.
-- Polling still stops when nobody has Live open, so at most 8,640 alarm runs a
-  day, inside Cloudflare's free plan. TripUpdate and Alerts are unchanged.
+- **Polling with nobody connected** (`POLL_IDLE_SECONDS`, decided 2026-12-29).
+  Polling no longer stops when the last page leaves: with nobody connected the
+  object runs the same vehicle cycle every `POLL_IDLE_SECONDS` (30 in
+  production, never faster than the 10 seconds a connected page gets), and
+  every cycle sets the next alarm even when it fails, so RTD or GraphQL being
+  down, or an exception, does not end the polling; a page's connect also
+  restarts it. With a page connected the pace is 10 seconds as before (a card
+  alone: 15). Cost: the object is awake for part of every cycle all day, which
+  needs a paid Workers plan; the setting is the knob. The object is dropped from
+  memory between idle polls, so after each cycle that worked out route guesses and
+  delays it stores them (`derived`, one value), and a first frame on an object
+  that has just started reads them back instead of waiting for route inference.
+  A new socket is sent the stored state at once when it is no older than one idle
+  interval plus 15 seconds (one slow or missed cycle), and a poll starts right away so
+  the fresh update follows in a second or two; an older state keeps the wait
+  for a poll (up to 2.5 seconds), and `GET /snapshot` follows the same rule.
+  A cycle with nobody connected records nothing for the backup-feed alert below.
+  TripUpdate and Alerts are unchanged.
 - **Backup-feed alerts** (`live/src/alerts.mjs`, decided 2026-12-09). The relay
   keeps the last 30 vehicle cycles' sources in Durable Object storage and
   pushes Chris a Pushover when at least 24 of the last 30 fell back to the
@@ -1219,7 +1239,11 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   after the cycle has published, retry at most once a minute after a failure,
   and never log the Pushover token, user key or request body. Without
   `PUSHOVER_APP_TOKEN`/`PUSHOVER_USER_KEY` alerting is off (logged once per
-  object start) and the relay behaves as before.
+  object start) and the relay behaves as before. Only cycles with a page open
+  (or a snapshot request) are recorded and checked: the polling that runs with
+  nobody connected is never entered in the window and never sends a push, so
+  RTD's overnight maintenance cannot wake Chris. (A cycle after a snapshot
+  request counts as watched, as it always did.)
   A back-off cycle (above) counts as a fallback cycle, carrying the failure that
   started it. The state is written at most once per cycle, and only when the
   push bookkeeping or the count of fallback cycles changed or five minutes have
@@ -1506,8 +1530,9 @@ the vehicles. The object asks RTD for `TripUpdate.pb` only while some card
 is watching a stop, at most once a poll, and reads it into memory, not
 storage (it is 340 KB). A feed it cannot read is said (`problem`), never
 sent as empty predictions. An empty watch list means the card closed; when
-no card watches and nobody has Live on, polling stops as before. Vehicle
-positions are asked for only while someone has Live on, not for cards.
+no card watches and nobody has Live on, the relay polls at the idle pace
+(`POLL_IDLE_SECONDS`; with that set to 0, polling stops as it used to).
+Vehicle positions are not sent to cards.
 
 The page listens only while Live is on and the tab is visible; a hidden tab
 closes its socket and reconnects, getting the current state at once, when it's
@@ -4572,7 +4597,7 @@ RTD GTFS ──────────────────────┼�
 - Static site with no backend beyond the Live relay.
   Live tiers are computed in the page from the schedule summary and the
   clock, so the server never does per-visitor work. The relay is one Durable
-  Object that polls RTD while anyone has Live on and pushes to every page
+  Object that polls RTD all day and night and pushes to every page
   over WebSockets, so RTD sees at most a few dozen requests a minute however many
   people are watching, and the site's cost is a request per connection, not
   per poll (see "Live data").
