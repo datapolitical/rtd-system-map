@@ -1,6 +1,7 @@
 # The Live relay: a Durable Object (live/src/worker.mjs) that polls RTD's
-# GTFS-realtime feeds while anyone has Live on and pushes changes to the pages
-# over WebSockets. The Pages project binds to it (wrangler.toml at the root).
+# GTFS-realtime feeds (every 10 seconds while anyone has Live on, and at
+# POLL_IDLE_SECONDS with nobody) and pushes changes to the pages over
+# WebSockets. The Pages project binds to it (wrangler.toml at the root).
 # Route inference bundles live/src/trip-inference.json, which is not in git:
 #   node scripts/trip-inference-index.mjs   (or `npm run build:data`)
 # Deploy from the repository root:
@@ -20,6 +21,11 @@ new_sqlite_classes = ["LiveRoom"]
 [vars]
 # Where RTD publishes VehiclePosition.pb, TripUpdate.pb and Alerts.pb.
 FEEDS = "https://open-data.rtd-denver.com/files/gtfs-rt/rtd/"
+# How often, in seconds, vehicles are polled with nobody connected, day and night, so a page's first positions are always
+# current and arrive fast. With anyone connected it is every 10 seconds whatever this says (never faster than that).
+# 0, or removing the line: polling stops when the last page leaves, as it did before 2026-12-29. Change it with a
+# config deploy: edit this line, then `npm run deploy:live`.
+POLL_IDLE_SECONDS = "30"
 
 [observability]
 enabled = true

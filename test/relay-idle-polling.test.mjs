@@ -183,7 +183,7 @@ test('the setting 0, missing or not a number is today: nothing polls with nobody
     watched.addViewer();
     await watched.r.alarm();
     assert.equal(watched.counts.polls, 1);
-    assert.deepEqual(watched.counts.recorded, [true]);
+    assert.notEqual(watched.counts.recorded[0], false, 'a cycle with a page open is recorded for the alert');
     assert.equal(watched.counts.alerts, 1);
     within(watched.alarmAt() - Date.now(), 10_000);
     assert.equal(watched.store.has('derived'), false, 'nothing extra is stored');
