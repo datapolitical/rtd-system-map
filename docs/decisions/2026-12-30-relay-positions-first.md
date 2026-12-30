@@ -1,0 +1,59 @@
+# 2026-12-30: the relay sends GraphQL's positions first
+
+**Measured** (from mini, 2026-12-30, 10 tries): after GraphQL answered, the relay downloaded VehiclePosition.pb (about
+47 KB) and then TripUpdate.pb (about 570 KB), one after the other, and only then sent the positions. The two downloads took
+a median 0.46 s together and over 1.5 s in 3 of 10 tries. They exist only to fill in each vehicle's next stop (the stop id
+from VehiclePosition) and stop sequence (from TripUpdate), which GraphQL's own reply carries only as a stop name.
+
+**What changed.** The two downloads start at the beginning of a vehicle cycle, before the batch wait of
+2026-12-30-relay-batch-timing.md, so they normally finish during that wait. A cycle that is not batch-timed starts them as
+the cycle starts, with the GraphQL fetch. When GraphQL has answered, each file is used on its own:
+
+1. If this cycle's download has finished, use it.
+2. If not, use the decoded copy from an earlier cycle if it is under 45 s old (44.999 s is used, 45 s is not).
+3. If there is neither (an object's first cycle, or a copy that has aged out), wait for the download, as before, so a
+   first frame still has its next stops. It has its own 10 s timeout. VehiclePosition and TripUpdate now wait together,
+   not one after the other.
+
+A download that fails or hangs never delays or drops GraphQL's positions, is never an unhandled rejection, and is never
+counted as a GraphQL failure by the source choice or the alert. One file failing or being late leaves the other file's
+answer in place: a failed download falls back to the held copy of that file only.
+
+**Downloads start early only when GraphQL is expected to serve** (the key is set, the last cycle's source was GraphQL, and it
+is not backed off). A new object, or a cycle after GraphQL failed, starts them once GraphQL has answered, so a failing
+GraphQL never costs a download it would not have made before.
+
+**A held copy and a new trip.** Rows from a held VehiclePosition copy are cut down before the existing matching sees
+them (`onlyUnchangedTrips`, live/src/stop-feeds.mjs): a row stays only if a GraphQL row is on the same trip of the same
+route, and the vehicle it names is still on that trip. Route is compared as GraphQL names it (the public feed says 117N
+where GraphQL says N, through the route table). So a vehicle that has started another trip gets nothing from its old one,
+and two trains with the same number on different lines are never confused: no row is matched by vehicle or train number
+alone. This cut applies only to a held copy; rows from a download made for this cycle go to the matching as they
+always did, and `enrichStopsFromPublic`, `enrichSequenceFromTripUpdates` and `vehiclesFromTiles` are unchanged. A held
+TripUpdate copy needs no cut: its sequences are looked up by trip and stop, and a stop's place in a trip does not move.
+
+**One download of each file at a time.** A cycle that begins while a download is still running takes that one over; it never
+starts a second beside it. Only the newest decoded copy is kept, never the bytes: the VehiclePosition rows (a few hundred
+short rows) and the TripUpdate feed object, which is the one the object already kept for the delays and route inference
+(the shared `tripUpdateFeed()` cache, read at most every 15 s, now also what the stop sequences use).
+
+**The backup paths.** The rtdnerd copy (RTDNERD_BACKUP) used to wait for `tripUpdateFeed()` for its stop sequences; it now
+uses the same rule, starting the TripUpdate download beside its own request, using a copy under 45 s old without waiting,
+and waiting only when there is none. The public fallback (GraphQL failed, no backup) used to download VehiclePosition.pb
+itself; when the cycle's download began no more than 5 s earlier it now takes that one, so a failing GraphQL does not add a
+download. After a longer batch wait it downloads again, as it always did, so the fallback's positions are never older than
+before.
+
+**Downloads per cycle (estimated from the code, not measured live).** VehiclePosition: one per cycle, as before.
+TripUpdate: before, one direct download per cycle for the sequences plus one every other cycle through the shared cache
+for the delays, about 1.5 per cycle at a 10.7 s cadence; now the sequences share that cache, so about 0.5 per cycle. A
+sequence can come from a TripUpdate copy up to 15 s older than before; a trip that began in that time shows no sequence for
+one more cycle.
+
+**What a rider sees.** Positions reach phones earlier by the time the downloads took, about 0.46 s on a typical cycle and
+more than 1.5 s on about 3 cycles in 10 (estimated from the measurement above; the effect on the worker's duration needs a
+deploy and a look at the logs). The next stop of a vehicle can be up to one cycle older where a held copy is used; a
+changed next stop goes out with the next normal update. No new message to phones.
+
+**Unchanged.** Batch timing, idle polling, first-frame rules, the GraphQL back-off, seq, tick and delta messages, the
+public-feed fallback's rules, and the alert bookkeeping. The Worker is deployed by hand (`npm run deploy:live`), not on merge.

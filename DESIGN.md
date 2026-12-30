@@ -1255,6 +1255,16 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   works, and only if its own `as_of` is under 25 s old. Its rows come from the same function as GraphQL's, so ids,
   route names and columns match. The cycle still counts as a fallback cycle for the Pushover alert. Its owner approved
   the use on 2026-12-30. Decision: docs/decisions/2026-12-30-relay-rtdnerd-backup.md.
+- **Positions first** (decided 2026-12-30, `live/src/stop-feeds.mjs`). A GraphQL vehicle's next stop comes from
+  VehiclePosition.pb and its stop sequence from TripUpdate.pb, which used to be downloaded one after the other after
+  GraphQL answered (median 0.46 s, over 1.5 s in 3 of 10 tries, from mini). The two downloads now start at the beginning
+  of the cycle, before any batch wait, and run at the same time. When GraphQL has answered, each file is used if it has
+  arrived; if not, the copy from an earlier cycle is used while it is under 45 s old, cut down to the vehicles still on
+  the same trip of the same route; only with neither (an object's first cycle) does the cycle wait, so a first frame still
+  has next stops. A file that fails or hangs delays nothing, drops nothing and is not a GraphQL failure; the other file
+  still counts. The TripUpdate download is the shared one the delays use (read at most every 15 s), so it is downloaded less
+  often than before; the rtdnerd backup uses the same rule for its stop sequences. Decision:
+  docs/decisions/2026-12-30-relay-positions-first.md.
 - The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
   so one vehicle with a bogus future time can't date the whole snapshot. The
   `uncertain` list is sent but nothing in the page reads it yet.
