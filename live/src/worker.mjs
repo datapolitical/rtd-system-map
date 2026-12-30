@@ -26,6 +26,9 @@ const RTD_FEEDS = 'https://open-data.rtd-denver.com/files/gtfs-rt/rtd/';
 const STATE_KEY = 'state';
 const FAULT_KEY = 'faults';
 const ALERT_STATE_KEY = 'alert-state';
+// The GraphQL back-off (graphql.mjs makeBackoff), kept when it is set or cleared: the object is dropped from memory
+// between idle polls, and a back-off kept only in memory would be forgotten each time.
+const BACKOFF_KEY = 'graphql-backoff';
 // Vehicles with no trip (deadheading, between runs): kept apart from STATE_KEY so the stored state
 // stays under the per-value size limit and every page that did not ask is sent exactly what it was.
 const NOTRIP_KEY = 'notrip';
@@ -71,7 +74,7 @@ const json = (body, status = 200) =>
 
 export class LiveRoom extends DurableObject {
   // Memory only: reset when the object restarts, which is also when route names are logged again.
-  backoff = makeBackoff();
+  backoff = makeBackoff(Date.now, undefined, undefined, (saved) => this.saveBackoff(saved));
   seenRoutes = new Set();
   // Trip stops (live/src/trip.mjs): shared cache + in-flight sharing; per-socket limits in memory.
   tripSeen = new WeakMap();
@@ -599,6 +602,36 @@ export class LiveRoom extends DurableObject {
     }
   }
 
+  // Keep the back-off (or its end) in storage. The write is awaited by the cycle that made it (vehicles); a failed one is logged.
+  saveBackoff(saved) {
+    try {
+      const { storage } = this.ctx;
+      this._backoffWrite = Promise.resolve(saved.wait ? storage.put(BACKOFF_KEY, saved) : storage.delete(BACKOFF_KEY))
+        .catch((e) => console.log(`graphql back-off not saved (${e?.name ?? 'error'}): ${e?.message}`));
+    } catch (e) {
+      console.log(`graphql back-off not saved (${e?.name ?? 'error'}): ${e?.message}`);
+    }
+  }
+
+  // Read the stored back-off, once, before the first vehicle cycle of an object that has just started. A value that does
+  // not read as a back-off, or ends more than 30 minutes ahead, is ignored and GraphQL is tried as if there were none.
+  loadBackoff() {
+    this._backoffLoaded ??= (async () => {
+      try {
+        const saved = await this.ctx.storage.get(BACKOFF_KEY);
+        if (saved === undefined) return;
+        if (this.backoff.restore(saved)) console.log(`live vehicles: graphql back-off restored wait=${Math.ceil(this.backoff.remainingMs() / 1000)}s`);
+        else {
+          console.log('live vehicles: stored graphql back-off ignored');
+          await this.ctx.storage.delete(BACKOFF_KEY); // a value that can never be taken back is not kept
+        }
+      } catch (e) {
+        console.log(`graphql back-off not read (${e?.name ?? 'error'}): ${e?.message}`);
+      }
+    })();
+    return this._backoffLoaded;
+  }
+
   async alertState() {
     if (!this._alertState) {
       const stored = await this.ctx.storage.get(ALERT_STATE_KEY);
@@ -634,7 +667,8 @@ export class LiveRoom extends DurableObject {
     } catch {
       /* alert bookkeeping is skipped this cycle; the vehicles are not */
     }
-    return chooseVehicles({
+    await this.loadBackoff();
+    const cycle = chooseVehicles({
       key: this.env.RTD_GRAPHQL_API_KEY,
       backoff: this.backoff,
       seenRoutes: this.seenRoutes,
@@ -650,6 +684,11 @@ export class LiveRoom extends DurableObject {
       fetchPublic: async () => vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))),
       onOutcome: (o) => state && recordCycle(state, o, Date.now()),
     });
+    try {
+      return await cycle;
+    } finally {
+      await this._backoffWrite; // a back-off set or cleared in this cycle is stored before it ends (never rejects)
+    }
   }
 
   async fetchFeed(name) {

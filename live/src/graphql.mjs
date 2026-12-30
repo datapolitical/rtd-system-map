@@ -76,11 +76,16 @@ export const BACKOFF_MAX_MS = 30 * 60_000;
 /** A failure that means "the key or the API is not working", not "one tile hiccuped". */
 export const isKeyProblem = (e) => e instanceof SourceError && (e.status === 401 || e.status === 403 || e.reason === 'bad reply');
 
-/** In-memory back-off with an injected clock (`now()` in ms); `start` and `max` default to the key back-off's waits. */
-export function makeBackoff(now = Date.now, start = BACKOFF_START_MS, max = BACKOFF_MAX_MS) {
+/**
+ * Back-off with an injected clock (`now()` in ms); `start` and `max` default to the key back-off's waits. `onChange(saved)`
+ * is called with `{ until, wait, detail }` when a back-off is set or grows (`fail`) and when one is cleared (`ok`, wait 0),
+ * not on a cycle that changes nothing, so the owner can keep it across a restart; `restore(saved)` puts such a value back.
+ */
+export function makeBackoff(now = Date.now, start = BACKOFF_START_MS, max = BACKOFF_MAX_MS, onChange = null) {
   let until = 0;
   let wait = 0;
   let last = null;
+  const changed = () => { try { onChange?.({ until, wait, detail: last }); } catch { /* bookkeeping must not break a cycle */ } };
   return {
     detail: () => last,
     blocked: () => now() < until,
@@ -89,11 +94,23 @@ export function makeBackoff(now = Date.now, start = BACKOFF_START_MS, max = BACK
       last = why;
       wait = wait ? Math.min(wait * 2, max) : start;
       until = now() + wait;
+      changed();
       return wait;
     },
     ok() {
+      if (!until && !wait) return;
       until = 0;
       wait = 0;
+      changed();
+    },
+    /** Take back a stored `{ until, wait, detail }`: false (and nothing taken) unless it reads as a back-off this one could have set, ending no more than `max` from now (one that ended no more than `max` ago still sets the next wait). */
+    restore(saved) {
+      const u = saved?.until, w = saved?.wait;
+      if (!Number.isFinite(u) || !Number.isFinite(w) || w <= 0 || w > max || u < now() - max || u > now() + max) return false;
+      until = u;
+      wait = w;
+      last = typeof saved.detail === 'string' ? saved.detail.slice(0, 200) : null;
+      return true;
     },
   };
 }
