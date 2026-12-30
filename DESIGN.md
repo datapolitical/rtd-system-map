@@ -1242,6 +1242,19 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   read back when the object starts, so an object dropped from memory between idle
   polls does not forget it. A stored value that does not read as a back-off, or ends
   more than 30 minutes ahead, is ignored, and a fresh object then tries GraphQL once straight away.
+- **Batch timing** (`BATCH_PROBE`, decided 2026-12-30, `live/src/batch.mjs`). RTD's GraphQL republishes about 90% of
+  the fleet at once every 10.1 to 11.2 s, on a clock of its own. With a page open and GraphQL serving, the relay waits
+  until just before the next batch is due, asks one small tile (id, label, timestamp) about once a second until most of
+  its vehicles carry new times, then fetches everything and pushes. 14 s after the last batch it fetches anyway; two
+  failed probes in a row, a tile with fewer than 8 vehicles, or three odd cycles in a row (cap hit, failures) put the
+  relay on the fixed 10 s cadence (for a minute, or 5 minutes for the odd ones). Idle polling, first frames, the
+  back-off, the alert and the message format are unchanged. `BATCH_PROBE = "0"` restores the fixed cadence exactly.
+  Decision: docs/decisions/2026-12-30-relay-batch-timing.md.
+- **rtdnerd.com as the first backup** (`RTDNERD_BACKUP`, `live/src/nerd.mjs`). When GraphQL fails or is backed off, the
+  relay tries rtdnerd.com's copy of the vehicles before the public 30 s feed, at most once per 10 s, never while GraphQL
+  works, and only if its own `as_of` is under 25 s old. Its rows come from the same function as GraphQL's, so ids,
+  route names and columns match. The cycle still counts as a fallback cycle for the Pushover alert. Its owner approved
+  the use on 2026-12-30. Decision: docs/decisions/2026-12-30-relay-rtdnerd-backup.md.
 - The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
   so one vehicle with a bogus future time can't date the whole snapshot. The
   `uncertain` list is sent but nothing in the page reads it yet.

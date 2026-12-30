@@ -290,6 +290,42 @@ export async function fetchGraphqlVehicles({ key, fetchImpl = fetch, nowMs = Dat
   return vehiclesFromTiles(results, nowMs);
 }
 
+// One small tile, two fields per vehicle (and the label the rows are keyed by): what the batch timing (batch.mjs) reads
+// about once a second to see RTD republish the fleet. Never used as positions.
+export const PROBE_QUERY = `query ProbeVehicles($bounds: VehicleBoundsInput!) {
+  vehiclesInBounds(bounds: $bounds) {
+    truncated
+    vehicles { id label timestamp }
+  }
+}`;
+export const PROBE_TIMEOUT_MS = 3_000;
+
+/** The tile's vehicles as `[{ id, label, timestamp }]`. Rejects with a SourceError (never carrying the key) on any trouble. */
+export async function fetchProbeTile({ key, tile, fetchImpl = fetch, url = GRAPHQL_URL, timeoutMs = PROBE_TIMEOUT_MS }) {
+  let res;
+  try {
+    res = await fetchImpl(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': key },
+      body: JSON.stringify({ query: PROBE_QUERY, variables: { bounds: { minLat: tile.minLat, minLng: tile.minLng, maxLat: tile.maxLat, maxLng: tile.maxLng } } }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (e) {
+    throw new SourceError(e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'timeout' : 'network error', tile.name);
+  }
+  if (!res.ok) throw new SourceError(`HTTP ${res.status}`, tile.name, res.status);
+  let body;
+  try { body = await res.json(); } catch { throw new SourceError('bad reply', tile.name); }
+  const reply = readTile(body, tile.name);
+  if (reply.truncated) throw new SourceError('truncated', tile.name);
+  return reply.vehicles;
+}
+
+/** The first tile of `tiles` whose bounds hold the point, else null. The same order the cycle's dedupe sees the tiles in. */
+export function tileOf(lat, lng, tiles = TILES) {
+  return tiles.find((t) => lat >= t.minLat && lat <= t.maxLat && lng >= t.minLng && lng <= t.maxLng) ?? null;
+}
+
 /**
  * The vehicles for one cycle, from one source only. With a key, GraphQL; on
  * any trouble (or no key), the public feed for the whole cycle. One log line
@@ -301,8 +337,23 @@ export async function fetchGraphqlVehicles({ key, fetchImpl = fetch, nowMs = Dat
  * (reason=backoff) for 5 minutes, doubling to 30 while it keeps failing.
  * `fetchPublic()` resolves to `{ at, list }` (and may reject, which is the caller's).
  */
-export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = console.log, backoff = makeBackoff(), seenRoutes = new Set(), onOutcome = null }) {
+export async function chooseVehicles({ key, fetchGraphql, fetchPublic, fetchBackup = null, log = console.log, backoff = makeBackoff(), seenRoutes = new Set(), onOutcome = null }) {
   const outcome = (o) => { try { onOutcome?.(o); } catch { /* bookkeeping must not break a cycle */ } };
+  // Only called when GraphQL is failing or backed off, never with no key and never while it works. The cycle still counts as a
+  // fallback cycle for the alert (the outcome above), whichever of the two serves it. `fetchBackup` rejects (stale, refused,
+  // too soon) and the public feed serves.
+  const backup = async () => {
+    if (fetchBackup) {
+      try {
+        const vehicles = await fetchBackup();
+        log(`live vehicles: source=rtdnerd count=${vehicles.list.length}`);
+        return vehicles;
+      } catch (e) {
+        log(`live vehicles: rtdnerd not used (${e?.reason ?? e?.name ?? 'error'})`);
+      }
+    }
+    return fetchPublic();
+  };
   if (!key) {
     log('live vehicles: source=public reason=no-key');
     outcome({ source: 'public', reason: 'no-key', detail: 'no-key' });
@@ -311,7 +362,7 @@ export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = con
   if (backoff.blocked()) {
     log(`live vehicles: source=public reason=backoff wait=${Math.ceil(backoff.remainingMs() / 1000)}s`);
     outcome({ source: 'public', reason: 'graphql-failed', detail: backoff.detail() }); // still a fallback cycle, for the alert
-    return fetchPublic();
+    return backup();
   }
   try {
     const vehicles = await fetchGraphql(key);
@@ -326,6 +377,6 @@ export async function chooseVehicles({ key, fetchGraphql, fetchPublic, log = con
     const wait = isKeyProblem(e) ? backoff.fail(detail) : 0;
     log(`live vehicles: source=public reason=graphql-failed detail=${detail}${wait ? ` backoff=${wait / 60_000}min` : ''}`);
     outcome({ source: 'public', reason: 'graphql-failed', detail });
-    return fetchPublic();
+    return backup();
   }
 }
