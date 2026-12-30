@@ -133,7 +133,7 @@ async function relay(env) {
   return r;
 }
 function stub(t, { graphql }) {
-  const real = globalThis.fetch, calls = { graphql: 0, nerd: 0, feeds: 0 };
+  const real = globalThis.fetch, calls = { graphql: 0, nerd: 0, feeds: 0, positions: 0 };
   t.after(() => { globalThis.fetch = real; });
   globalThis.fetch = async (url) => {
     const u = String(url);
