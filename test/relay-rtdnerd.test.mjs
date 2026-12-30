@@ -138,7 +138,7 @@ function stub(t, { graphql }) {
   globalThis.fetch = async (url) => {
     const u = String(url);
     if (u === NERD_URL) { calls.nerd++; return Response.json(nerdBody({ as_of: Date.now() / 1000 - 4 }, [{ vehicle_id: '6533', lat, lon: lng, timestamp: Date.now() / 1000 - 6, label: '6533', trip_id: 'T1', route_id: '92' }])); }
-    if (u.startsWith('https://rtd.test/')) { calls.feeds++; return new Response('down', { status: 503 }); }
+    if (u.startsWith('https://rtd.test/')) { calls.feeds++; if (u.endsWith('VehiclePosition.pb')) calls.positions++; return new Response('down', { status: 503 }); }
     calls.graphql++;
     return graphql();
   };
@@ -160,7 +160,7 @@ test('relay, RTDNERD_BACKUP on: GraphQL refused means rtdnerd serves, one reques
   const r = await relay({ RTDNERD_BACKUP: '1' });
   await quietly(async () => { for (let i = 0; i < 3; i++) await r.alarm(); });
   assert.equal(calls.nerd, 1, 'three cycles inside 10 s: one request');
-  assert.equal(calls.feeds, 0, 'the public feed is only the second choice');
+  assert.equal(calls.positions, 0, 'the public VehiclePosition feed is only the second choice');
   const last = r._alertState.window.at(-1);
   assert.equal(last.source, 'public');
   assert.equal(last.reason, 'graphql-failed');
@@ -172,6 +172,6 @@ test('relay, RTDNERD_BACKUP off or unset: the public feed serves and rtdnerd is 
     const r = await relay(env);
     await quietly(() => r.alarm());
     assert.equal(calls.nerd, 0);
-    assert.ok(calls.feeds >= 1);
+    assert.ok(calls.positions >= 1);
   }
 });

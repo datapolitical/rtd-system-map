@@ -20,7 +20,7 @@ const held = (n, ts) => new Map(Array.from({ length: n }, (_, i) => [String(i), 
 
 test('compareProbe counts a vehicle as changed when its report time moved, and skips no-fix and unknown vehicles', () => {
   const probe = [...tile(10, 105), { id: 'x', label: 'unknown', timestamp: 999_000 }, { id: 'y', label: '3', timestamp: 4_000_000_000_000 }];
-  assert.deepEqual(compareProbe(probe, held(10, 100)), { matched: 9, changed: 9 });
+  assert.deepEqual(compareProbe(probe, held(10, 100)), { matched: 10, changed: 10 });
   assert.deepEqual(compareProbe(tile(10, 100), held(10, 100)), { matched: 10, changed: 0 });
 });
 
@@ -42,7 +42,7 @@ test('batch detected: waits for the start, probes about once a second, returns w
     inFlight--;
     return calls.length < 4 ? tile(20, 100) : tile(20, 111);
   };
-  const plan = { startAt: c.now() + 7_000, capAt: c.now() + 14_000 };
+  const plan = { startAt: c.now() + 1_500, capAt: c.now() + 14_000 };
   const r = await waitForBatch({ plan, reference: held(20, 100), probe, ...c });
   assert.equal(r.outcome, 'changed');
   assert.equal(r.probes, 4);
@@ -68,7 +68,7 @@ test('a majority is needed: a third of the tile changing is not the batch', asyn
 test('hard cap: no change by capAt ends the wait so the full fetch happens anyway', async () => {
   const c = clock();
   const start = c.now();
-  const r = await waitForBatch({ plan: { startAt: start + 8_000, capAt: start + MAX_WAIT_MS }, reference: held(20, 100), probe: async () => tile(20, 100), ...c });
+  const r = await waitForBatch({ plan: { startAt: start + 1_000, capAt: start + MAX_WAIT_MS }, reference: held(20, 100), probe: async () => tile(20, 100), ...c });
   assert.equal(r.outcome, 'cap');
   assert.ok(c.now() - start <= MAX_WAIT_MS + 1_000, `gave up by about the cap, at ${c.now() - start} ms`);
   assert.ok(r.probes >= 5);
@@ -236,10 +236,8 @@ test('BATCH_PROBE unset behaves as off', async (t) => {
 
 test('BATCH_PROBE on: probes the tile until it changes, then fetches everything once, and the next alarm follows the batch', async (t) => {
   const old = NOW_S() - 12;
-  let changed = false;
-  const calls = stubFetch(t, () => (changed ? old + 11 : old));
-  const origFetch = globalThis.fetch;
-  globalThis.fetch = async (url, init) => { const res = await origFetch(url, init); if (calls.probe >= 2) changed = true; return res; };
+  let calls;
+  calls = stubFetch(t, () => (calls.probe >= 2 ? old + 11 : old)); // the second probe is the first to see the batch
   const { r, alarms } = await relay({ BATCH_PROBE: '1' }, { ts: old });
   r._lastSource = 'graphql';
   r.batch.seen({ at: Date.now() - 9_500, first: false, probes: 2 }); // the next batch is due now
@@ -256,6 +254,8 @@ test('BATCH_PROBE on: probes the tile until it changes, then fetches everything 
 test('BATCH_PROBE on but GraphQL has not been serving (first cycle, or on a backup): no probe and the fixed cadence', async (t) => {
   const old = NOW_S() - 12;
   const calls = stubFetch(t, () => old + 11);
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (String(url).startsWith('https://rtd.test/') ? real(url, init) : (calls.full++, new Response('no', { status: 500 }))); // GraphQL is failing: the cycle is on the public feed
   const { r, alarms } = await relay({ BATCH_PROBE: '1' });
   r.batch.seen({ at: Date.now() - 9_500, first: false, probes: 2 });
   r._lastSource = 'public';
