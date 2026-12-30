@@ -1250,6 +1250,10 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   relay on the fixed 10 s cadence (for a minute, or 5 minutes for the odd ones). Idle polling, first frames, the
   back-off, the alert and the message format are unchanged. `BATCH_PROBE = "0"` restores the fixed cadence exactly.
   Decision: docs/decisions/2026-12-30-relay-batch-timing.md.
+- **Train row ids** (decided 2026-12-30). A row's id is the fleet number, except for a train (a vehicle whose id is its label behind
+  a service date and route): `21~0k3ax`, the number, a `~` and five characters of a hash of RTD's vehicle id, identical from
+  GraphQL, rtdnerd.com and the public feed, so trains that share a number across lines (A, B, N; G, R) each keep a row. A page shows
+  the part before the `~` (`plainNumber`, public/js/realtime.js). Decision: docs/decisions/2026-12-30-relay-train-ids.md.
 - **rtdnerd.com as the first backup** (`RTDNERD_BACKUP`, `live/src/nerd.mjs`). When GraphQL fails or is backed off, the
   relay tries rtdnerd.com's copy of the vehicles before the public 30 s feed, at most once per 10 s, never while GraphQL
   works, and only if its own `as_of` is under 25 s old. Its rows come from the same function as GraphQL's, so ids,
