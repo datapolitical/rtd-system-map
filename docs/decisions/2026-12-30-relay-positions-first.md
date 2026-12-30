@@ -41,8 +41,8 @@ short rows) and the TripUpdate feed object, which is the one the object already 
 uses the same rule, starting the TripUpdate download beside its own request, using a copy under 45 s old without waiting,
 and waiting only when there is none. The public fallback (GraphQL failed, no backup) used to download VehiclePosition.pb
 itself; when the cycle's download began no more than 5 s earlier it now takes that one, so a failing GraphQL does not add a
-download. After a longer batch wait it downloads again, as it always did, so the fallback's positions are never older than
-before.
+download, and its rows are at most 5 s older than a download made at that moment would be. After a longer batch wait it
+downloads again, as it always did, so in that one cycle a failing GraphQL does cost one extra VehiclePosition download.
 
 **Downloads per cycle (estimated from the code, not measured live).** VehiclePosition: one per cycle, as before.
 TripUpdate: before, one direct download per cycle for the sequences plus one every other cycle through the shared cache
