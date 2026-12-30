@@ -24,8 +24,8 @@ could move it at the service-day change (not observed).
 - `enrichStopsFromPublic` matches by id first: before, a train's GraphQL id (`21`) never matched the public feed's long id and the
   fallback by route and trip failed on route names (G against 113G), so trains got no stop; now they match exactly their own row. `enrichSequenceFromTripUpdates` matches by trip and stop: no id.
 - `delayFor` (derived.mjs) compared TripUpdate's fleet label with the row id: now with `plainNumber(id)`.
-- Route inference (infer-run.mjs, inference.mjs): keyed by the row id; for a train it now holds the unique id, so two same-number trains no longer share a history. Its label for TripUpdate matching is the id, so a train's
-  id no longer matches a TripUpdate label (it matched the wrong line's train before). Trains with a trip are not inferred.
+- Route inference (infer-run.mjs, inference.mjs): keyed by the row id; for a train it now holds the unique id, so two same-number trains no longer share a history. Its label for TripUpdate matching is still the id, so a train's
+  id no longer matches a TripUpdate fleet label (it could match the other line's train before).
 - FreeRide tracker, garage flags: keyed by id, buses only.
 - `trip.mjs`: keyed by trip id; nothing. `batch.mjs` `compareProbe` and `nerd.mjs` (#1263): compare by the same row id.
 - Clients: this repo's map uses the id only as a key (live-state.js); nothing shows it. rtd-live-map shows `Vehicle <id>` on the tap card and sets `label: id` (relay.mjs `vehicleFromRow`);
@@ -33,7 +33,7 @@ could move it at the service-day change (not observed).
 
 **Already-open and installed pages.** The row shape and column count are unchanged. An old page treats the id as an opaque key, so
 nothing breaks; its tap card reads `Vehicle 21~0k3ax` for a train until it reloads. Deploy order: this relay change first (trains
-appear that were missing, ids change once for trains already shown: one marker rebuild, since pages key markers by trip id there is none), then the
+appear that were missing, a train already shown gets a new id once; pages mark vehicles by trip id first, so a marker is not rebuilt), then the
 rtd-live-map change. Either order breaks nothing. To undo: `wrangler rollback` to the previous relay version; pages need no change.
 
 **Not changed.** Bus ids, the columns, the message format, `?all=1` extras, the alert rules.
