@@ -15,6 +15,7 @@ import { ALERTS_EVERY_MS, POLL_MS, VEHICLE_POLL_MS, alertsFrom, deltaMessage, em
 import { decodeFeed } from './gtfsrt.mjs';
 import { chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
 import { makeTripService, parseTripRequest, tripAllowed } from './trip.mjs';
+import { delivery, revisionReport, SYNC_GAP_MS } from './revisions.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
 import { MAX_BYTES, initialFaultState, recordReport, validateReport } from './faults.mjs';
 import { annotateRows, makeInferenceService } from './infer-run.mjs';
@@ -317,7 +318,7 @@ export class LiveRoom extends DurableObject {
 
   // The full snapshot as a socket's first message is sent: JSON text, or one gzip frame when the page
   // can gunzip (`gz`) and it is large; with `all`, the no-trip vehicles, route guesses and route table.
-  async snapshotFrame(state, gz, all) {
+  async snapshotFrame(state, gz, all, storedOnly = false) {
     let text;
     if (all) {
       const noTrip = await this.noTrip();
@@ -327,7 +328,7 @@ export class LiveRoom extends DurableObject {
         // Idle polling on: the object was dropped from memory between polls. What the last cycle worked out is in storage,
         // so the frame has it at once, and the next delta is measured from what this frame carries.
         if (idleMs && await this.loadDerived(idleMs + IDLE_MARGIN_MS)) this._sentBundle = this.bundle(state.vehicles?.uncertain);
-        else {
+        else if (!storedOnly) {
           const rows = [...(state.vehicles?.list ?? []), ...noTrip];
           this._freeRide = this.freeRideTracker.update(rows);
           await this.refreshDerived(rows, this.bundle(state.vehicles?.uncertain).uncertain, 3_000);
@@ -337,6 +338,40 @@ export class LiveRoom extends DurableObject {
       text = JSON.stringify({ ...message(annotateRows(withVehicles(state, noTrip), this.bundle(state.vehicles?.uncertain)), 'snapshot'), ...this.routesField() });
     } else text = JSON.stringify(message(state, 'snapshot'));
     return gz && text.length > WIRE_GZIP_MIN ? await gzipped(text) : text;
+  }
+
+  // A repair reads the shared fleet, never starts a new RTD request. Concurrent
+  // repairs of the same shape share the work, including compression.
+  repairs = new Map();
+  repairFrame(state, { gz, all }) {
+    const key = [state.seq, state.at, gz, all].join('/');
+    if (!this.repairs.has(key)) {
+      this.repairs.set(key, this.snapshotFrame(state, gz, all, true).finally(() => this.repairs.delete(key)));
+    }
+    return this.repairs.get(key);
+  }
+
+  async syncViewer(socket, att, applied = null) {
+    try {
+      // Mark pending before the first await. Polls and overlapping reports must
+      // leave this socket alone until the new baseline has actually been sent.
+      socket.serializeAttachment({ ...att, pending: true });
+      att.behind = false;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const state = await this.state();
+        if (applied === state.seq && applied === att.seq) {
+          socket.send(JSON.stringify(tick(state)));
+          socket.serializeAttachment({ ...att, acked: applied, repaired: false });
+          return;
+        }
+        const frame = await this.repairFrame(state, att);
+        if ((await this.state()).seq !== state.seq) continue;
+        socket.send(typeof frame === 'string' ? frame : frame.slice());
+        socket.serializeAttachment({ ...att, seq: state.seq, acked: null, sentAt: Date.now(), repaired: true });
+        return;
+      }
+    } catch { /* a failed send or build must not leave a viewer pending forever */ }
+    this.webSocketError(socket);
   }
 
   // GET /snapshot: the same bytes a new socket's first message carries, for a page that wants vehicles
@@ -517,13 +552,21 @@ export class LiveRoom extends DurableObject {
     for (const all of [false, true]) {
       gzTexts[all] = current.some((s) => s.deserializeAttachment()?.gz && !!s.deserializeAttachment()?.all === all) && texts[all].length > WIRE_GZIP_MIN ? await gzipped(texts[all]) : null;
     }
+    const recoveries = [];
     for (const socket of current) {
       const att = socket.deserializeAttachment() ?? {};
-      if (att.pending) continue; // still waiting for its first frame (connect): that frame is the newest stored state
+      const action = delivery(att, state.seq, next.seq, Date.now());
+      if (action === 'skip') continue;
+      if (action === 'close') { this.webSocketError(socket); continue; }
+      if (action === 'repair') { recoveries.push(this.syncViewer(socket, att)); continue; }
       const all = att.all === true, text = texts[all], gzText = gzTexts[all];
-      if (next.seq !== state.seq && (att.seq ?? 0) >= next.seq) continue; // already has it; ticks (seq unchanged) still go to all, as the page's quiet check needs them
       try {
+        if (action === 'hold') {
+          socket.serializeAttachment({ ...att, behind: true });
+          continue;
+        }
         socket.send(gzText && att.gz ? gzText.slice() : text); // slice: a sent buffer may detach
+        if (att.acked !== undefined && next.seq !== state.seq) att.sentAt = Date.now();
         socket.serializeAttachment({ ...att, seq: next.seq });
       } catch {
         try {
@@ -533,6 +576,7 @@ export class LiveRoom extends DurableObject {
         }
       }
     }
+    await Promise.all(recoveries);
     await this.ctx.storage.setAlarm(Date.now() + (idleMs ? this.pollDelay(idleMs) : VEHICLE_POLL_MS));
     // Delays and route inference, after the snapshot is out and the next alarm is set: the answer rides the next
     // cycle's rows. Every cycle while any page is connected (a new `?all=1` page's first snapshot has it).
@@ -615,13 +659,32 @@ export class LiveRoom extends DurableObject {
     return new Uint8Array(await res.arrayBuffer());
   }
 
-  // A card's page says which stops it is showing (and, for a route card, `alerts: true`
-  // with no stops, #13); an empty list with no alerts means its card closed. It is
-  // answered at once, and polling is made sure of. Anything else anyone sends is ignored.
+  // Either socket can request a trip. Only viewers report fleet revisions and
+  // only cards watch individual stops and alerts.
   async webSocketMessage(socket, text) {
     const tripId = parseTripRequest(text);
     if (tripId) return this.sendTrip(socket, tripId);
-    if (typeof text !== 'string' || text.length > 2048 || !this.ctx.getTags(socket).includes('card')) return;
+    if (typeof text !== 'string' || text.length > 2048) return;
+    const tags = this.ctx.getTags(socket);
+    if (tags.includes('viewer')) {
+      const report = revisionReport(text);
+      if (!report) return;
+      const att = socket.deserializeAttachment();
+      if (!att || att.pending || !Number.isSafeInteger(att.seq)) return;
+      if (report.type === 'ack') {
+        // Never trust a future revision or move backwards for a delayed ack.
+        if (report.seq === att.seq && att.acked !== report.seq) {
+          // A poll was held back. Catch up now instead of waiting for another one.
+          if (att.behind) return this.syncViewer(socket, att);
+          socket.serializeAttachment({ ...att, acked: report.seq, repaired: false });
+        }
+        return;
+      }
+      const now = Date.now();
+      if (att.syncAt != null && now - att.syncAt < SYNC_GAP_MS) return;
+      return this.syncViewer(socket, { ...att, syncAt: now }, report.seq);
+    }
+    if (!tags.includes('card')) return;
     const stops = watchList(text);
     if (!stops) return;
     const alerts = wantsAlerts(text);
