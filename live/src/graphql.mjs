@@ -4,6 +4,8 @@
 // network. The key is passed in and only ever sent as a header: it must never
 // reach a log line, an error message or a stored state. See DESIGN.md, "Live data".
 
+import { trainRowId } from '../../public/js/realtime.js';
+
 export const GRAPHQL_URL = 'https://app-data.rtd-denver.com/graphql';
 export const FETCH_TIMEOUT_MS = 10_000;
 
@@ -159,7 +161,7 @@ export function vehiclesFromTiles(tiles, nowMs = Date.now()) {
   const pickedNoTrip = [];
   for (const vehicles of tiles) {
     for (const v of vehicles) {
-      const id = String(v.label || v.id || '');
+      const id = trainRowId(v.id, v.label) ?? String(v.label || v.id || ''); // a train's own id (realtime.js), else the fleet number as always
       if (!id || seen.has(id)) continue;
       if (!(Math.abs(v.lat) > 0.001 && Math.abs(v.lng) > 0.001)) continue;
       if (!v.tripId || !v.routeId) {

@@ -4,6 +4,8 @@
 // is due, asks ONE small tile about once a second until most of its vehicles carry new timestamps, and only then fetches
 // everything. Pure logic with an injected clock, sleep and probe, so tests need no network. See DESIGN.md, "Live data".
 
+import { trainRowId } from '../../public/js/realtime.js';
+
 export const PROBE_EVERY_MS = 1_000;
 export const LEAD_MS = 1_000; // start probing this long before the next batch is due
 export const DEFAULT_INTERVAL_MS = 10_000; // until enough gaps are known
@@ -41,7 +43,7 @@ export function compareProbe(vehicles, held) {
   for (const v of vehicles ?? []) {
     const ms = Number(v.timestamp);
     if (!(ms > 0) || ms / 1000 >= NO_FIX_S) continue;
-    const had = held.get(String(v.label || v.id || ''));
+    const had = held.get(trainRowId(v.id, v.label) ?? String(v.label || v.id || '')); // the id the rows carry
     if (had === undefined) continue;
     matched++;
     if (Math.floor(ms / 1000) !== had) changed++;

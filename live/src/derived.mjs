@@ -4,6 +4,7 @@
 // Ported from rtd-departures (src/lib.mjs flagVehiclesAtGarages, public/shared/facility.mjs,
 // cloudflare/viewer/public/freeride.mjs); the rules are the same.
 
+import { plainNumber } from '../../public/js/realtime.js';
 import facilitiesData from './facilities.json' with { type: 'json' };
 import loopExtraData from './loop-extra.json' with { type: 'json' };
 
@@ -241,7 +242,7 @@ export function delaysByTrip(feed, nowMs, scheduled = null) {
 /** The delay for a row holding `tripId` as bus `id`; null unless the prediction is for that trip and not for another bus. */
 export function delayFor(delays, id, tripId) {
   const d = tripId ? delays?.get(String(tripId)) : null;
-  if (!d || (d.label && d.label !== String(id))) return null;
+  if (!d || (d.label && d.label !== plainNumber(id))) return null; // TripUpdate names the fleet number, not a train's row id
   return d.sec;
 }
 
