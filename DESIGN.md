@@ -1207,7 +1207,11 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   for 5 minutes, doubling to 30 while it keeps failing, and the public feed serves
   meanwhile (log: `reason=backoff`). The first 401/403 aborts the other tiles'
   requests. This is the vehicles' back-off: a bad reply to a trip request holds
-  only that trip (Trip stops, below). The wait is in memory, so a restarted object tries once straight away.
+  only that trip (Trip stops, below). The back-off is kept in storage when it is
+  set or cleared (`graphql-backoff`: when it ends, the current wait, the detail) and
+  read back when the object starts, so an object dropped from memory between idle
+  polls does not forget it. A stored value that does not read as a back-off, or ends
+  more than 30 minutes ahead, is ignored, and a fresh object then tries GraphQL once straight away.
 - The snapshot's `at` is never more than 60 seconds ahead of the relay's clock,
   so one vehicle with a bogus future time can't date the whole snapshot. The
   `uncertain` list is sent but nothing in the page reads it yet.

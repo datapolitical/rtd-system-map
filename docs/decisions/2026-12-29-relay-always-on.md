@@ -10,8 +10,8 @@ every 15 s. A value under 10 is raised to 10. Change it with a config deploy.
 
 **A cycle never ends the polling.** With the setting on, an exception in a cycle is logged and the next alarm is set
 if the cycle did not get that far (Cloudflare would otherwise retry a few times and give up). RTD or GraphQL being
-down already did not throw: the cycle records the problem and goes on. GraphQL's back-off is unchanged (it is in
-memory, so a restarted object tries GraphQL once straight away). A page's connect restarts polling as before.
+down already did not throw: the cycle records the problem and goes on. GraphQL's back-off is kept across the
+object being dropped from memory (2026-12-29-relay-backoff-kept.md). A page's connect restarts polling as before.
 
 **No alerts from idle polling.** The backup-feed alert (`live/src/alerts.mjs`) has only ever seen cycles with a page
 open. A cycle with nobody connected and nobody asking does not enter the alert window and does not call the
