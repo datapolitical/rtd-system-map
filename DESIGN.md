@@ -1156,6 +1156,36 @@ so it knows the relay is alive. The object decodes the protobuf
 (`live/src/gtfsrt.mjs`, a hand-written reader of the few fields used, no
 dependencies) and sends compact JSON, so the page has no decoder to load.
 
+**Optional fleet acknowledgements (schema 2).** Each new viewer socket
+starts with a full snapshot as before. Only report a revision applied on
+that socket. A saved fleet, an HTTP response or a previous connection
+cannot establish its baseline. No URL or gateway changes are needed.
+
+- Send `{"type":"ack","v":2,"seq":420}` after applying a complete snapshot or
+  update, including removals. The first matching ack opts that socket in.
+  An ack has no reply unless a newer poll was held back. Late or future
+  numbers are ignored. Ticks require no ack and never refresh a vehicle fix.
+- On foreground return with the same socket, or after missing a change,
+  send `{"type":"sync","v":2,"seq":420}` with the last fully applied revision.
+  The relay replies with a tick if the number matches both the socket and
+  the stored fleet. Otherwise it sends the latest snapshot on that socket.
+  Send `"seq":null` to force a snapshot if local state was lost or damaged.
+  A sync also opts in. Acknowledge the replacement after applying it.
+- Wait for the repair before applying more deltas. Sync requests during a
+  repair or within two seconds of a previous sync are ignored. Reconnect for
+  the normal first snapshot if a repair never arrives, including on an older
+  relay. Report only on viewer sockets, in text frames of at most 128 characters.
+- The relay holds further changes for an outstanding revision. A late ack
+  after a held change gets the newest snapshot immediately. On the first
+  poll at least 15 seconds after an unacknowledged update, the relay sends
+  a replacement snapshot. If that replacement remains unacknowledged for
+  another 15 seconds it closes the socket on a poll. Regular periodic
+  snapshots follow the same rules as updates.
+
+Viewers that send neither report keep the original push behavior. Card
+watches, trip replies and HTTP snapshots are unchanged. See
+[the recovery decision](docs/decisions/2026-12-29-live-applied-revision.md).
+
 This replaced the first plan, a pull relay (a Pages Function per request with
 a 10-second edge cache). That costs a Pages Function invocation for every
 poll by every viewer, about 240 an hour per person with Live on, against a
