@@ -601,7 +601,8 @@ test('onlyUnchangedTrips: a held row stays only for the vehicle still on that tr
   // Trains numbered 3 on two lines have ids of their own (3~tag, realtime.js trainRowId), the same in both feeds.
   assert.deepEqual(keep([held('3~bbbbb', 'B', 'b1', 'SB'), held('3~aaaaa', 'A', 'a1', 'SA')], [gql('3~bbbbb', 'B', 'b1')]), ['SB'], 'two trains numbered 3: the one on its trip');
   assert.deepEqual(keep([held('3~bbbbb', 'B', 'b1', 'SB'), held('3~aaaaa', 'A', 'a1', 'SA')], [gql('3~aaaaa', 'A', 'b1')]), [], 'a trip id on the wrong route is not that trip');
-  assert.deepEqual(keep([held('3~bbbbb', 'B', 'b1', 'SB')], [gql('3~aaaaa', 'B', 'b1')]), [], 'a train with the same number on the same trip is another train: its row id says so');
+  assert.deepEqual(keep([held('3~bbbbb', 'B', 'b1', 'SB')], [gql('3~aaaaa', 'B', 'b1')]), ['SB'], 'another train on the same trip of the same route still gets the trip\'s stop, as the matching by route and trip always gave it');
+  assert.deepEqual(keep([held('3~bbbbb', 'B', 'b1', 'SB')], [gql('3~bbbbb', 'B', 'b2'), gql('3~aaaaa', 'B', 'b1')]), [], 'but not a row of a train that has itself moved to another trip');
   assert.deepEqual(keep([held('5', 'A', '', 'x'), held('6', '', 't', 'y')], [gql('5', 'A', ''), gql('6', '', 't')]), [], 'a row with no trip or no route cannot be checked');
   assert.deepEqual(keep([held('5', '113B', 'b1', 'x')], [gql('5', 'B', 'b1')], (h, g) => ({ '113B': 'B' })[h] === g || h === g), ['x'], 'the route named as GraphQL names it');
   const before = [held('5', 'A', 'a1', 'x')];
