@@ -13,10 +13,11 @@
 import { DurableObject } from 'cloudflare:workers';
 import { ALERTS_EVERY_MS, POLL_MS, VEHICLE_POLL_MS, alertsFrom, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, withVehicles, stopsMessage, tick, watchList, wantsAlerts } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
-import { TILES, chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, fetchProbeTile, makeBackoff, tileOf } from './graphql.mjs';
+import { TILES, chooseVehicles, fetchGraphqlVehicles, fetchProbeTile, makeBackoff, tileOf } from './graphql.mjs';
 import { MIN_MATCHED, changedShare, chooseProbeTile, makeBatchTracker, waitForBatch } from './batch.mjs';
 import { makeNerdSource } from './nerd.mjs';
 import { emptyNames, fillNames, isNames, learnNames } from './names.mjs';
+import { FALLBACK_REUSE_MS, makeStopFeeds } from './stop-feeds.mjs';
 import { makeTripService, parseTripRequest, tripAllowed } from './trip.mjs';
 import { delivery, revisionReport, SYNC_GAP_MS } from './revisions.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
@@ -86,6 +87,11 @@ export class LiveRoom extends DurableObject {
   // rtdnerd.com's copy of the vehicles (RTDNERD_BACKUP, live/src/nerd.mjs), asked only when GraphQL is failing, at most every 10 s.
   nerd = makeNerdSource({ routeName: () => this.routeNameOf() });
   names = emptyNames(); // learned while GraphQL works, for the cycles it does not (live/src/names.mjs)
+  // The next stops' two files, VehiclePosition.pb and TripUpdate.pb (live/src/stop-feeds.mjs): downloaded alongside the cycle, so GraphQL's positions never wait for them.
+  stopFeeds = makeStopFeeds({
+    fetchPositions: async () => ({ data: vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))) }),
+    fetchTripUpdates: async () => { const { read, feed } = await this.tripUpdateRead(); return { data: feed, at: read }; },
+  });
   seenRoutes = new Set();
   // Trip stops (live/src/trip.mjs): shared cache + in-flight sharing; per-socket limits in memory.
   tripSeen = new WeakMap();
@@ -117,16 +123,20 @@ export class LiveRoom extends DurableObject {
     return { guesses: this._inferred, window: (tripId) => this.inferenceService.tripWindow(tripId) };
   }
 
-  // TripUpdate, decoded, read at most every 15 s and shared by the delays and route inference.
-  async tripUpdateFeed() {
-    if (this._tuFeed && Date.now() - this._tuFeed.read < 15_000) return this._tuFeed.feed;
+  // TripUpdate, decoded, read at most every 15 s and shared by the delays, route inference and the stop sequences (stop-feeds.mjs).
+  // `{ read, feed }`: the feed and when its bytes were read.
+  async tripUpdateRead() {
+    if (this._tuFeed && Date.now() - this._tuFeed.read < 15_000) return this._tuFeed;
     // The in-flight read is shared too: two callers on a cold cache make one download and one decode.
     this._tuPending ??= this.fetchFeed('TripUpdate.pb').then((bytes) => {
-      const feed = decodeFeed(bytes);
-      this._tuFeed = { read: Date.now(), feed };
-      return feed;
+      this._tuFeed = { read: Date.now(), feed: decodeFeed(bytes) };
+      return this._tuFeed;
     }).finally(() => { this._tuPending = null; });
     return this._tuPending;
+  }
+
+  async tripUpdateFeed() {
+    return (await this.tripUpdateRead()).feed;
   }
 
   // After a cycle is out: this cycle's delays and route inference. One pass at a time, time-boxed, so none of it
@@ -529,6 +539,10 @@ export class LiveRoom extends DurableObject {
     }
     // Vehicles are polled faster than the cards' predictions (see VEHICLE_POLL_MS).
     const state = await this.state();
+    // The next stops' files start downloading now, before any batch wait below, so they are normally in when GraphQL answers
+    // (stop-feeds.mjs). Only when GraphQL is expected to serve: otherwise they start once it has answered.
+    this.stopFeeds.endCycle();
+    if (this.graphqlExpected()) this.stopFeeds.start();
     // A page is open and GraphQL is serving: wait for RTD's next batch before fetching (BATCH_PROBE; off: the fixed cadence).
     const batching = viewers.length > 0 && !woken && this.batchActive();
     const batchOutcome = batching ? await this.batchWait(state) : null;
@@ -683,6 +697,15 @@ export class LiveRoom extends DurableObject {
   // Only while GraphQL is what serves the vehicles: on the backup sources the cadence is the fixed one.
   batchActive() { return this.batchOn() && this._lastSource === 'graphql' && !this.backoff.blocked(); }
 
+  // GraphQL served the last cycle and is not backed off: this cycle will most likely ask it, so the stop files can start before it answers.
+  graphqlExpected() { return !!this.env?.RTD_GRAPHQL_API_KEY && this._lastSource === 'graphql' && !this.backoff.blocked(); }
+
+  // Whether the public feed's route (a GTFS id, 117N) is the route GraphQL names (N): the route table's short names, else the same text.
+  sameRoute() {
+    const name = this.routeNameOf();
+    return (held, now) => held === now || name(String(held)).toUpperCase() === String(now).toUpperCase();
+  }
+
   // The wait before the next vehicle cycle with a page open: until the next batch is due, or the old fixed 10 s.
   vehicleDelay() {
     return (this.batchActive() ? this.batch.delay() : null) ?? VEHICLE_POLL_MS;
@@ -762,28 +785,35 @@ export class LiveRoom extends DurableObject {
       seenRoutes: this.seenRoutes,
       fetchGraphql: async (key) => {
         const gql = await fetchGraphqlVehicles({ key });
-        try {
-          const pub = vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb')));
-          enrichStopsFromPublic(gql, pub);
-          this.learnNames(gql, pub);
-          try { enrichSequenceFromTripUpdates(gql, decodeFeed(await this.fetchFeed('TripUpdate.pb'))); } catch { /* sequence is best-effort; stop_id already landed */ }
-          return gql;
-        }
-        catch { return gql; } // public feed hiccup must not drop fresh GraphQL positions
+        // The next stops and sequences. Whatever happens to the two files, these positions go out: enrich never throws, and
+        // it waits for a file only when there is no copy at all to use (this object's first cycle). The names are learned from
+        // the whole file it used (this cycle's download or the held copy), before any row is cut; learning that fails changes nothing else.
+        try { await this.stopFeeds.enrich(gql, { sameRoute: this.sameRoute(), onPositions: (pub) => this.learnNames(gql, pub) }); } catch { /* public feed hiccup must not drop fresh GraphQL positions */ }
+        return gql;
       },
-      fetchPublic: async () => fillNames(this.names, vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))), before),
+      // The public fallback takes this cycle's download when it began just now (stop-feeds.mjs), so a failing GraphQL does not add one.
+      // Either way GraphQL's names are filled in (names.mjs); the held rows are copied first and never changed.
+      fetchPublic: async () => {
+        const same = this.stopFeeds.reusePositions(FALLBACK_REUSE_MS);
+        let pub;
+        if (same) { const held = await same; pub = { ...held, list: held.list.map((r) => [...r]) }; }
+        else pub = vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb')));
+        return fillNames(this.names, pub, before);
+      },
       onOutcome: (o) => { this._lastSource = o.source; if (state) recordCycle(state, o, Date.now()); },
       // rtdnerd.com's copy, between GraphQL and the public feed, only when its var is on (chooseVehicles asks it only for a failing GraphQL).
       fetchBackup: String(this.env.RTDNERD_BACKUP) === '1' ? async () => {
+        this.stopFeeds.tripUpdates.start(); // alongside rtdnerd's request
         const gql = await this.nerd.fetch();
-        // The same best-effort stop sequence the GraphQL path adds; rtdnerd already carries stop_id.
-        try { enrichSequenceFromTripUpdates(gql, await this.tripUpdateFeed()); } catch { /* sequence is best-effort */ }
+        // The same best-effort stop sequence the GraphQL path adds, from a recent copy without waiting when there is one; rtdnerd already carries stop_id.
+        try { await this.stopFeeds.enrichSequence(gql); } catch { /* sequence is best-effort */ }
         return fillNames(this.names, gql, before);
       } : null,
     });
     try {
       return await cycle;
     } finally {
+      this.stopFeeds.endCycle();
       await this._backoffWrite; // a back-off set or cleared in this cycle is stored before it ends (never rejects)
       await this._namesWrite; // so are names learned in it (never rejects)
     }

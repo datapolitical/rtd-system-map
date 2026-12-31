@@ -1250,6 +1250,20 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   relay on the fixed 10 s cadence (for a minute, or 5 minutes for the odd ones). Idle polling, first frames, the
   back-off, the alert and the message format are unchanged. `BATCH_PROBE = "0"` restores the fixed cadence exactly.
   Decision: docs/decisions/2026-12-30-relay-batch-timing.md.
+- **Positions first** (decided 2026-12-30, `live/src/stop-feeds.mjs`). A GraphQL vehicle's next stop comes from
+  VehiclePosition.pb and its stop sequence from TripUpdate.pb, which used to be downloaded one after the other after
+  GraphQL answered (median 0.46 s, over 1.5 s in 3 of 10 tries, from mini). The two downloads now start at the beginning
+  of the cycle, before any batch wait, and run at the same time. When GraphQL has answered, each file is used if it has
+  arrived; if not, the copy from an earlier cycle is used while it is under 45 s old, cut down to the vehicles still on
+  the same trip of the same route (a file downloaded for this cycle loses only the rows of vehicles GraphQL has on a
+  different trip id, since it can be older than GraphQL's reply); only with neither (an object's first cycle) does the cycle wait, so a first frame still
+  has next stops. A file that fails or hangs delays nothing, drops nothing and is not a GraphQL failure; the other file
+  still counts. The TripUpdate download is the shared one the delays use (read at most every 15 s), so it is downloaded less
+  often than before; the rtdnerd backup, when it is on, uses the same rule for its stop sequences. The names GraphQL gives
+  routes and directions (below) are learned from the whole VehiclePosition file the cycle used, this cycle's or the held copy,
+  before any row is cut, so a cut never costs a name; a failure in learning them changes nothing else. A cycle the public
+  feed serves is filled in with those names whether its file was downloaded for the cycle or reused. Rows are compared by id,
+  which since the train ids is the same string in both feeds. Decision: docs/decisions/2026-12-30-relay-positions-first.md.
 - **Train row ids** (decided 2026-12-30). A row's id is the fleet number, except for a train (a vehicle whose id is its label behind
   a service date and route): `21~0k3ax`, the number, a `~` and five characters of a hash of RTD's vehicle id, identical from
   GraphQL, rtdnerd.com and the public feed, so trains that share a number across lines (A, B, N; G, R) each keep a row. A page shows
