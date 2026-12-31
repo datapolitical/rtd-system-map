@@ -19,6 +19,7 @@ import { makeNerdSource } from './nerd.mjs';
 import { emptyNames, fillNames, isNames, learnNames } from './names.mjs';
 import { FALLBACK_REUSE_MS, makeStopFeeds } from './stop-feeds.mjs';
 import { makeTripService, parseTripRequest, tripAllowed } from './trip.mjs';
+import { PLAN_DAY_KEY, makePlanService } from './plan.mjs';
 import { delivery, revisionReport, SYNC_GAP_MS } from './revisions.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
 import { MAX_BYTES, initialFaultState, recordReport, validateReport } from './faults.mjs';
@@ -221,9 +222,21 @@ export class LiveRoom extends DurableObject {
     return table ? { routes: table } : {};
   }
   tripService = makeTripService({ getKey: () => this.env.RTD_GRAPHQL_API_KEY, log: (m) => console.log(m) });
+  // Trip planning for the iPhone app (live/src/plan.mjs): its own back-off, counters and failures, apart from the vehicle
+  // polling's. It reads one thing from the vehicles: whether RTD refused the key itself (a 401 or 403 set their back-off).
+  // The day's request count is the one stored value; it is written without waiting for confirmation, so a request never
+  // holds back the output of a poll or a broadcast (the output gate), and a restart still finds the count.
+  planService = makePlanService({
+    getKey: () => this.env.RTD_GRAPHQL_API_KEY,
+    vehicleKeyRefused: () => this.backoff.blocked() && /^HTTP 40[13]\b/.test(this.backoff.detail() ?? ''),
+    load: () => this.ctx.storage.get(PLAN_DAY_KEY),
+    save: (day) => this.ctx.storage.put(PLAN_DAY_KEY, day, { allowUnconfirmed: true }),
+    log: (m) => console.log(m),
+  });
 
   async fetch(request) {
     const { pathname } = new URL(request.url);
+    if (pathname === '/plan') return this.planService.handle(request);
     if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') { const q = new URL(request.url).searchParams; return this.connect(q.get('for') === 'card', q.get('gz') === '1', q.get('all') === '1'); }
     if (pathname === '/snapshot' && request.method === 'GET') return this.snapshot(new URL(request.url));
     if (pathname === '/state') return json(message(await this.state(), 'snapshot'));

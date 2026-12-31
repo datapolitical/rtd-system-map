@@ -1626,6 +1626,33 @@ relay has is that old, Live says positions aren't loading and shows the map
 without them. A departure is called live only when it comes from a prediction.
 Otherwise it's scheduled, and looks it.
 
+### Trip planning: the relay asks RTD's planner for the iPhone app
+
+The iPhone app reads the rider's next calendar event that has a place and asks for the transit trip there. RTD's own
+trip planner (its GraphQL `otp2_gtfs_plan`) answers; the relay holds the key, so the app and the site never do. The
+request is `POST /live/plan` on the site, which passes it to the relay's `POST /plan` (`live/src/plan.mjs`). The body is
+`{"v":1,"from":{"lat","lon"},"to":{"lat","lon"},"arriveBy":true,"time":<unix seconds>,"n":3}`; the answer is
+`{"v":1,"at":<unix seconds>,"trips":[...]}`, each trip with its start, end, duration, walking meters and legs (mode, times,
+whether the time is live, meters, route, trip, service date, and each end's name, place and stop). Trip and stop ids lose
+RTD's `1:` feed prefix. A trip with no transit leg is left out, so no service reads as `"trips":[]`. Errors are
+`{"v":1,"error":CODE}`: 400 `bad-request`, 405 `method`, 422 `outside-area`, 429 `busy` (with `retryAfter` and a
+`Retry-After` header), 503 `planner-unavailable`. Everything is `cache-control: no-store`.
+
+- The query is fixed. Nothing from a request goes into its text: the places, the Denver date and time, and the count go in as
+  variables. The time is converted from the unix instant to Denver's wall clock (the planner reads local time), rounded
+  toward the rider's safe side (arrive by rounds down, leave rounds up), so midnight and the clock changes come out right.
+- Both places must be inside the service area: the bounding box of the relay's own query tiles (`live/src/tiles.json`, built
+  from RTD's route geometry plus padding), so it grows with the network. Coordinates are rounded to 4 decimals first.
+- Limits protect the key the map's bus positions share: 10 a minute per person, 30 a minute overall and 3,000 a Denver day
+  (the named constants at the top of `plan.mjs`). The person is a daily-salted hash of the client address, made by the site
+  and held in memory for a minute; the overall limits hold whatever that header says. The day's count is the one stored
+  value, so it survives the object restarting.
+- One upstream try, 8 seconds, no retry. The planner has its own back-off for a refused key and shares nothing with the
+  vehicle polling: its failures never touch the vehicles' back-off, and the vehicles' back-off blocks it only when RTD
+  is refusing the key itself (a 401 or 403).
+- Privacy: no coordinates, place names, request bodies or answers are logged or stored, and nothing is cached by place. A log
+  line carries a code and a count.
+
 ### Addresses
 
 Street-address search uses Photon (`photon.komoot.io`), an OpenStreetMap
