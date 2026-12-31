@@ -56,6 +56,7 @@ function world(t) {
     gen: 'P', // the public feed's stop for vehicle i is `${gen}${i}`; a later generation is a later answer
     shift: 0, // GraphQL's positions move by this much
     graphqlDown: false,
+    graphqlDelay: 0, // ms GraphQL takes to answer
     fleet: [{ label: '7000', trip: 't0', route: '15' }, { label: '7001', trip: 't1', route: '15' }, { label: '7002', trip: 't2', route: '15' }],
     vpRows: null, // the public feed's rows when a test wants its own: { label, route, trip, stop, vid?, direction? }
     calls: { vp: 0, tu: 0, graphql: 0, nerd: 0 },
@@ -92,6 +93,7 @@ function world(t) {
       return Response.json({ as_of: Date.now() / 1000 - 4, generation: 1, vehicles: [{ vehicle_id: '7000', lat: lat0, lon: lng0, timestamp: Date.now() / 1000 - 6, label: '7000', trip_id: 't0', route_id: '15', stop_id: 'g-stop' }] });
     }
     w.calls.graphql++;
+    if (w.graphqlDelay) await sleep(w.graphqlDelay);
     if (w.graphqlDown) return new Response('no', { status: 500 });
     return Response.json({ data: { vehiclesInBounds: { truncated: false, vehicles: w.graphqlVehicles() } } });
   };
@@ -462,6 +464,119 @@ test('names that cannot be learned change nothing else: positions and next stops
   assert.equal(r._alertState.window.at(-1).source, 'graphql');
 });
 
+// ---- A second VehiclePosition download after the batch wait ----
+// RTD can publish a newer VehiclePosition.pb while the relay waits for its batch (a second to several seconds). After the wait, and
+// before GraphQL's full fetch, the cycle downloads the file again; when GraphQL answers the newest copy that has finished is used,
+// and the cycle never waits for the second one when its first is in. Stand-in for batchWait: it lets the first download finish (as
+// a wait of seconds would), runs what happens in the world meanwhile, and moves the clock on.
+function waits(r, later, { ms = 2_000, during = () => {}, outcome = 'changed' } = {}) {
+  r.batchActive = () => true;
+  r.batchWait = async () => { await sleep(60); during(); later(ms); return outcome; };
+}
+async function warmed(t, relayEnv) {
+  const w = world(t), later = clock(t);
+  const made = await relay(relayEnv);
+  await cycle(made.r); // GraphQL serves, so the next cycle starts its downloads at its start
+  later(20_000); // past the 15 s TripUpdate memo, and no held copy is fresher than the downloads
+  return { w, later, ...made };
+}
+const counts = (w) => ({ vp: w.calls.vp, tu: w.calls.tu });
+
+test('a file that changes during the batch wait is used in the same update; TripUpdate is downloaded once', async (t) => {
+  const { w, later, r, row } = await warmed(t);
+  waits(r, later, { during: () => { w.gen = 'N'; } }); // RTD publishes a newer file while the relay waits
+  w.graphqlDelay = 150;
+  const used = [], learn = r.learnNames.bind(r);
+  r.learnNames = (gql, pub) => { used.push(pub.list[0][9]); return learn(gql, pub); };
+  const before = counts(w);
+  assert.equal((await cycle(r)).out, 'done');
+  assert.deepEqual(stops(await row('7000')), ['N0', 15], 'the newer file\'s stop, not the one downloaded before the wait');
+  assert.equal(w.calls.vp - before.vp, 2, 'VehiclePosition: the cycle\'s first download and the one after the wait');
+  assert.equal(w.calls.tu - before.tu, 1, 'TripUpdate: once');
+  assert.deepEqual(used, ['N0'], 'names are learned once, from the file that was used');
+  assert.equal(w.maxInFlight.vp, 1, 'never two in flight');
+});
+
+test('a slow second download does not delay the update: the first copy goes out, and the late one is held for the next cycle', async (t) => {
+  const { w, later, r, row } = await warmed(t);
+  waits(r, later, { during: () => { w.gen = 'N'; w.mode.vp = 'slow'; w.delay = 700; } });
+  const second = await cycle(r, 3_000);
+  assert.equal(second.out, 'done');
+  assert.ok(second.ms < 500, `took ${Math.round(second.ms)} ms: the update waited for the second download`);
+  assert.deepEqual(stops(await row('7000')), ['P0', 5], 'this cycle\'s first copy; the second was not in');
+  assert.equal(r._alertState.window.at(-1).source, 'graphql');
+  await sleep(800); // the second one lands: it is the held copy now
+  later(20_000);
+  r.batchActive = () => false;
+  w.mode = { vp: 'hang', tu: 'hang' };
+  assert.equal((await cycle(r, 3_000)).out, 'done');
+  assert.deepEqual(stops(await row('7000')), ['N0', 15], 'the late download, held');
+});
+
+test('a failed second download changes nothing: the first copy is used and GraphQL still served', async (t) => {
+  const { w, later, r, row } = await warmed(t);
+  waits(r, later, { during: () => { w.gen = 'N'; w.mode.vp = 'fail'; } });
+  const before = counts(w);
+  assert.equal((await cycle(r)).out, 'done');
+  assert.equal(w.calls.vp - before.vp, 2);
+  assert.deepEqual(stops(await row('7000')), ['P0', 5]);
+  assert.equal(r._alertState.window.at(-1).source, 'graphql', 'a failed download is not a GraphQL failure');
+});
+
+test('a first download still running at the end of the wait means no second one', async (t) => {
+  const { w, later, r, row } = await warmed(t);
+  w.mode.vp = 'slow';
+  w.delay = 500; // the cycle\'s first download is still running when the stand-in wait ends
+  waits(r, later);
+  const before = counts(w);
+  assert.equal((await cycle(r)).out, 'done');
+  assert.equal(w.calls.vp - before.vp, 1);
+  assert.equal(w.maxInFlight.vp, 1);
+  assert.deepEqual(stops(await row('7000')), ['P0', 5], 'the held copy, as before');
+});
+
+test('no wait means one download: a wait that did not run, or ended at once, adds none; nor does an object GraphQL has not served yet', async (t) => {
+  const { w, later, r } = await warmed(t);
+  let before = counts(w);
+  r.batchActive = () => true;
+  r.batchWait = async () => null; // no plan: no wait
+  await cycle(r);
+  assert.equal(w.calls.vp - before.vp, 1, 'batchWait did not wait');
+  later(11_000);
+  before = counts(w);
+  r.batchWait = async () => 'sparse'; // returns at once, with the clock where it was
+  await cycle(r);
+  assert.equal(w.calls.vp - before.vp, 1, 'the first download began under 300 ms ago');
+  // A new object: GraphQL has not served yet, so no download began at the start of the cycle and none is repeated after the wait.
+  const made = await relay();
+  before = counts(w);
+  waits(made.r, later);
+  await cycle(made.r);
+  assert.equal(w.calls.vp - before.vp, 1);
+});
+
+test('GraphQL failing after a wait: the public fallback takes the newest download of the cycle', async (t) => {
+  const { w, later, r, row } = await warmed(t);
+  waits(r, later, { during: () => { w.gen = 'N'; } });
+  w.graphqlDown = true;
+  const before = counts(w);
+  assert.equal((await cycle(r)).out, 'done');
+  assert.equal(w.calls.vp - before.vp, 2, 'no third download for the fallback');
+  assert.equal(r._alertState.window.at(-1).source, 'public');
+  assert.deepEqual(stops(await row('7000')), ['N0', null], 'the second download\'s rows');
+});
+
+test('GraphQL failing after a wait with the second download failed: the fallback takes the first, which is young enough', async (t) => {
+  const { w, later, r, row } = await warmed(t);
+  waits(r, later, { during: () => { w.gen = 'N'; w.mode.vp = 'fail'; } });
+  w.graphqlDown = true;
+  const before = counts(w);
+  assert.equal((await cycle(r)).out, 'done');
+  assert.equal(w.calls.vp - before.vp, 2);
+  assert.equal(r._alertState.window.at(-1).source, 'public');
+  assert.deepEqual(stops(await row('7000')), ['P0', null], 'the first download\'s rows, 2 s old');
+});
+
 // ---- The module on its own, with a fake clock ----
 const stopFeeds = () => import('../live/src/stop-feeds.mjs');
 // A download the test answers by hand.
@@ -648,4 +763,141 @@ test('dropRowsOnOtherTrips: a row goes only when GraphQL has that vehicle on a d
   assert.equal(rows.length, 1, 'the rows given are not changed');
   assert.equal(out.at, 9);
   assert.deepEqual(dropRowsOnOtherTrips(undefined, [gql('5', 'A', 'a1')]).list, []);
+});
+
+// ---- The second download in the slot, with a fake clock ----
+async function twice() {
+  const { makeFeedSlot } = await stopFeeds();
+  let t = 0;
+  const d = manual();
+  const slot = makeFeedSlot({ fetch: d.fetch, now: () => t });
+  return { slot, d, at: (ms) => { t = ms; } };
+}
+
+test('slot refresh: a second download only once the first has finished, began 300 ms ago or more, and there is no second yet', async () => {
+  const { REFRESH_MIN_AGE_MS } = await stopFeeds();
+  assert.equal(REFRESH_MIN_AGE_MS, 300);
+  const { slot, d, at } = await twice();
+  assert.equal(slot.refresh(), false, 'a cycle that began no download has none to repeat');
+  slot.start();
+  at(5_000);
+  assert.equal(slot.refresh(), false, 'the first is still running: never two in flight');
+  assert.equal(d.asked.length, 1);
+  d.asked[0].resolve({ data: 'first' });
+  await sleep(5);
+  at(299);
+  assert.equal(slot.refresh(), false, 'the first began under 300 ms ago');
+  at(5_000);
+  assert.equal(slot.refresh(), true);
+  assert.equal(slot.refresh(), false, 'one second download in a cycle');
+  assert.equal(d.asked.length, 2);
+  slot.endCycle();
+  d.asked[1].resolve({ data: 'second' });
+  await sleep(5);
+  slot.start(); // the next cycle
+  at(6_000);
+  assert.equal(slot.refresh(), false, 'a new cycle has a download of its own running');
+  assert.equal(d.asked.length, 3);
+});
+
+test('slot get: the newest download of the cycle that has finished, and never a wait for the second when the first is in', async () => {
+  const { slot, d, at } = await twice();
+  slot.start();
+  d.asked[0].resolve({ data: 'first' });
+  await sleep(5);
+  at(2_000);
+  slot.refresh();
+  const first = await slot.get(); // the second is still running
+  assert.deepEqual([first.data, first.held], ['first', false], 'this cycle\'s own copy, so it goes through the lighter cut');
+  d.asked[1].resolve({ data: 'second' });
+  await sleep(5);
+  assert.deepEqual([(await slot.get()).data, (await slot.get()).held], ['second', false]);
+});
+
+test('slot get: a failed second download leaves the first; a second that lands late becomes the held copy', async () => {
+  let { slot, d, at } = await twice();
+  slot.start();
+  d.asked[0].resolve({ data: 'first' });
+  await sleep(5);
+  at(2_000);
+  slot.refresh();
+  d.asked[1].reject(new Error('down'));
+  await sleep(5);
+  assert.equal((await slot.get()).data, 'first');
+  // Late: the first copy goes out, the cycle ends, then the second lands.
+  ({ slot, d, at } = await twice());
+  slot.start();
+  d.asked[0].resolve({ data: 'first' });
+  await sleep(5);
+  at(2_000);
+  slot.refresh();
+  assert.equal((await slot.get()).data, 'first');
+  slot.endCycle();
+  at(3_000);
+  d.asked[1].resolve({ data: 'second' });
+  await sleep(5);
+  at(10_000);
+  slot.start(); // the next cycle: its own download is running, and the held copy is the late one
+  const next = await slot.get();
+  assert.deepEqual([next.data, next.held], ['second', true]);
+});
+
+test('slot reuse: the newest download of the cycle; the first when the second failed and the first is young enough', async () => {
+  let { slot, d, at } = await twice();
+  slot.start();
+  d.asked[0].resolve({ data: 'first' });
+  await sleep(5);
+  at(3_000);
+  slot.refresh();
+  at(4_000);
+  const newest = slot.reuse(5_000);
+  d.asked[1].resolve({ data: 'second' });
+  assert.equal(await newest, 'second');
+  // The second failed: the first began 4 s ago, no more than 5 s.
+  ({ slot, d, at } = await twice());
+  slot.start();
+  d.asked[0].resolve({ data: 'first' });
+  await sleep(5);
+  at(3_000);
+  slot.refresh();
+  at(4_000);
+  const failed = slot.reuse(5_000);
+  d.asked[1].reject(new Error('down'));
+  assert.equal(await failed, 'first');
+  // The same, with the first older than 5 s: nothing to reuse that is good, so the failure is the answer.
+  ({ slot, d, at } = await twice());
+  slot.start();
+  d.asked[0].resolve({ data: 'first' });
+  await sleep(5);
+  at(5_500);
+  slot.refresh();
+  at(6_000);
+  const old = slot.reuse(5_000);
+  d.asked[1].reject(new Error('down'));
+  await assert.rejects(old, /down/);
+  // A second download that began more than 5 s ago is not reused either.
+  at(20_000);
+  assert.equal(slot.reuse(5_000), null);
+});
+
+test('feeds: refreshPositions downloads the positions again and never TripUpdate; enrich uses the newer file and gives names that one', async () => {
+  const { makeStopFeeds } = await stopFeeds();
+  let t = 0;
+  const pos = manual(), trip = manual();
+  const seen = [], named = [];
+  const feeds = makeStopFeeds({ now: () => t, fetchPositions: pos.fetch, fetchTripUpdates: trip.fetch, enrichStops: (p, pub) => seen.push(pub.list.map((r) => r[9])), enrichSequence: () => {} });
+  const file = (stop) => ({ at: 1, list: [['7', '15', 't1', null, 0, 0, 0, 0, null, stop]] });
+  feeds.start();
+  pos.asked[0].resolve({ data: file('S-before') });
+  trip.asked[0].resolve({ data: {} });
+  await sleep(5);
+  t = 2_000;
+  assert.equal(feeds.refreshPositions(), true);
+  assert.equal(pos.asked.length, 2);
+  assert.equal(trip.asked.length, 1, 'TripUpdate is downloaded once per cycle');
+  pos.asked[1].resolve({ data: file('S-after') });
+  await sleep(5);
+  await feeds.enrich({ at: 1, list: [['7', '15', 't1']] }, { onPositions: (pub) => named.push(pub.list[0][9]) });
+  assert.deepEqual(seen, [['S-after']]);
+  assert.deepEqual(named, ['S-after'], 'once, with the whole file that was used');
 });

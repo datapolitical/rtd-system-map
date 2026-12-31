@@ -546,6 +546,9 @@ export class LiveRoom extends DurableObject {
     // A page is open and GraphQL is serving: wait for RTD's next batch before fetching (BATCH_PROBE; off: the fixed cadence).
     const batching = viewers.length > 0 && !woken && this.batchActive();
     const batchOutcome = batching ? await this.batchWait(state) : null;
+    // The wait can have lasted seconds, and RTD may have published a newer VehiclePosition.pb in it: download it again beside GraphQL's fetch
+    // (stop-feeds.mjs refresh: only after a real wait, only when the first download has finished, never TripUpdate).
+    if (batchOutcome !== null) this.stopFeeds.refreshPositions();
     const fetchedAt = Date.now();
     const next = await refresh(state, { fetchBytes: (name) => this.fetchFeed(name), decode: decodeFeed, fetchVehicles: () => this.vehicles(!unwatched, state.vehicles?.list) });
     // The no-trip vehicles ride separately, to the pages that asked (`?all=1`); the stored state never holds them.

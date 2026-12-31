@@ -73,5 +73,26 @@ more than 1.5 s on about 3 cycles in 10 (estimated from the measurement above; t
 deploy and a look at the logs). The next stop of a vehicle can be up to one cycle older where a held copy is used; a
 changed next stop goes out with the next normal update. No new message to phones.
 
+**A second VehiclePosition download after the batch wait (added the same night).** Measured on the live relay over 20 minutes
+after the change was deployed: 11 of 113 updates carried RTD's previous VehiclePosition.pb. All 11 reached the phone within
+3 s of the new file appearing; every update 4 s or more after a new file carried the newest one, and none mixed the two. The
+cause: the cycle's first download starts before the batch wait, the wait lasts a second to several seconds, and a file
+published during it was missed until the next update about 10 s later. Before the change the download started after the wait.
+
+So when the wait has ended and before the full GraphQL fetch, the cycle downloads VehiclePosition.pb once more, alongside
+GraphQL. When GraphQL answers it uses the newest copy of the cycle that has finished: the second download if it is in, else the
+first, else the existing rules (a held copy under 45 s old, else wait). It never waits for the second when the first is in, so
+positions go out no later than before (from the start of the full fetch to the phone: 0.49 s median, 0.59 s at p90). The
+first copy used because the second is not in still counts as the cycle's own, so it goes through `dropRowsOnOtherTrips`, not
+`onlyUnchangedTrips`. A second download that fails changes nothing; one that finishes late becomes the held copy, as any
+download does. Names are learned once per cycle, from the whole file that was used.
+
+The second download is skipped when the first began under 300 ms ago (no real wait happened), when the first is still running
+(one download in flight per file), when no wait ran (the fixed cadence, or a wait that returned at once), and when GraphQL was
+not expected to serve (no download began at the start of the cycle). TripUpdate.pb (570 KB) is not downloaded twice: a trip's
+stop keeps its sequence. The public fallback takes the cycle's newest download (the second if there is one), within the same
+5 s; if the second failed and the first is good and began within 5 s, it takes the first. Cost: one more VehiclePosition
+download (about 47 KB) in each batch-timed cycle, so about two per cycle instead of one while the relay is batch-timed.
+
 **Unchanged.** Batch timing, idle polling, first-frame rules, the GraphQL back-off, seq, tick and delta messages, the
 public-feed fallback's rules, and the alert bookkeeping. The Worker is deployed by hand (`npm run deploy:live`), not on merge.
