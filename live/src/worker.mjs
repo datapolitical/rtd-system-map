@@ -13,7 +13,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import { ALERTS_EVERY_MS, POLL_MS, VEHICLE_POLL_MS, alertsFrom, deltaMessage, emptyState, message, predictionsByStop, refresh, vehiclesFrom, withVehicles, stopsMessage, tick, watchList, wantsAlerts } from '../../public/js/realtime.js';
 import { decodeFeed } from './gtfsrt.mjs';
-import { chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, makeBackoff } from './graphql.mjs';
+import { TILES, chooseVehicles, enrichSequenceFromTripUpdates, enrichStopsFromPublic, fetchGraphqlVehicles, fetchProbeTile, makeBackoff, tileOf } from './graphql.mjs';
+import { MIN_MATCHED, changedShare, chooseProbeTile, makeBatchTracker, waitForBatch } from './batch.mjs';
+import { makeNerdSource } from './nerd.mjs';
 import { makeTripService, parseTripRequest, tripAllowed } from './trip.mjs';
 import { delivery, revisionReport, SYNC_GAP_MS } from './revisions.mjs';
 import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle } from './alerts.mjs';
@@ -75,6 +77,10 @@ const json = (body, status = 200) =>
 export class LiveRoom extends DurableObject {
   // Memory only: reset when the object restarts, which is also when route names are logged again.
   backoff = makeBackoff(Date.now, undefined, undefined, (saved) => this.saveBackoff(saved));
+  // Batch timing (BATCH_PROBE, live/src/batch.mjs): when RTD's next batch is due. Memory only: a new object starts on the fixed cadence.
+  batch = makeBatchTracker();
+  // rtdnerd.com's copy of the vehicles (RTDNERD_BACKUP, live/src/nerd.mjs), asked only when GraphQL is failing, at most every 10 s.
+  nerd = makeNerdSource({ routeName: () => this.routeNameOf() });
   seenRoutes = new Set();
   // Trip stops (live/src/trip.mjs): shared cache + in-flight sharing; per-socket limits in memory.
   tripSeen = new WeakMap();
@@ -492,7 +498,7 @@ export class LiveRoom extends DurableObject {
   // The wait after a cycle, with idle polling on: VEHICLE_POLL_MS while a page has Live on; with only cards open, the
   // cards' POLL_MS (when that is sooner); with nobody, the idle interval.
   pollDelay(idleMs) {
-    if (this.ctx.getWebSockets('viewer').length) return VEHICLE_POLL_MS;
+    if (this.ctx.getWebSockets('viewer').length) return this.vehicleDelay();
     return this.watching().length ? Math.min(idleMs, POLL_MS) : idleMs;
   }
 
@@ -518,6 +524,10 @@ export class LiveRoom extends DurableObject {
     }
     // Vehicles are polled faster than the cards' predictions (see VEHICLE_POLL_MS).
     const state = await this.state();
+    // A page is open and GraphQL is serving: wait for RTD's next batch before fetching (BATCH_PROBE; off: the fixed cadence).
+    const batching = viewers.length > 0 && !woken && this.batchActive();
+    const batchOutcome = batching ? await this.batchWait(state) : null;
+    const fetchedAt = Date.now();
     const next = await refresh(state, { fetchBytes: (name) => this.fetchFeed(name), decode: decodeFeed, fetchVehicles: () => this.vehicles(!unwatched) });
     // The no-trip vehicles ride separately, to the pages that asked (`?all=1`); the stored state never holds them.
     const prevNoTrip = await this.noTrip();
@@ -530,6 +540,7 @@ export class LiveRoom extends DurableObject {
       this._noTrip = nextNoTrip;
       await this.ctx.storage.put(NOTRIP_KEY, nextNoTrip);
     }
+    if (viewers.length > 0 && !woken && this.batchOn()) this.batchAfter(batchOutcome, state, next, fetchedAt);
     // Stored before anyone sees it, so a viewer connecting now can't get a
     // snapshot older than the update everyone else just got.
     await this.ctx.storage.put(STATE_KEY, next);
@@ -580,7 +591,7 @@ export class LiveRoom extends DurableObject {
       }
     }
     await Promise.all(recoveries);
-    await this.ctx.storage.setAlarm(Date.now() + (idleMs ? this.pollDelay(idleMs) : VEHICLE_POLL_MS));
+    await this.ctx.storage.setAlarm(Date.now() + (idleMs ? this.pollDelay(idleMs) : viewers.length ? this.vehicleDelay() : VEHICLE_POLL_MS));
     // Delays and route inference, after the snapshot is out and the next alarm is set: the answer rides the next
     // cycle's rows. Every cycle while any page is connected (a new `?all=1` page's first snapshot has it).
     // With idle polling on they are kept and refreshed with nobody connected, so the next page's first frame has them.
@@ -630,6 +641,56 @@ export class LiveRoom extends DurableObject {
       }
     })();
     return this._backoffLoaded;
+  }
+
+  // GTFS route id -> the short name GraphQL calls it (117N -> N, BOND -> BOUND), from the route table; unknown ids are kept.
+  routeNameOf() {
+    const rows = this.routesField().routes?.rows;
+    if (!rows?.length) return (id) => id;
+    const names = new Map(rows.filter((r) => !r[5]).map((r) => [String(r[0]), String(r[1] ?? r[0]).toUpperCase()]));
+    return (id) => names.get(id) ?? id;
+  }
+
+  // Batch timing is on (BATCH_PROBE=1) and could probe: a key to probe with. Whether a cycle does also depends on batchActive().
+  batchOn() { return String(this.env?.BATCH_PROBE) === '1' && !!this.env?.RTD_GRAPHQL_API_KEY; }
+
+  // Only while GraphQL is what serves the vehicles: on the backup sources the cadence is the fixed one.
+  batchActive() { return this.batchOn() && this._lastSource === 'graphql' && !this.backoff.blocked(); }
+
+  // The wait before the next vehicle cycle with a page open: until the next batch is due, or the old fixed 10 s.
+  vehicleDelay() {
+    return (this.batchActive() ? this.batch.delay() : null) ?? VEHICLE_POLL_MS;
+  }
+
+  probeOnce(tile) {
+    if (this._probing) return Promise.reject(new Error('probe in flight')); // never more than one at a time
+    this._probing = true;
+    return fetchProbeTile({ key: this.env.RTD_GRAPHQL_API_KEY, tile }).finally(() => { this._probing = false; });
+  }
+
+  // Before a vehicle cycle with a page open: wait for RTD's batch (see batch.mjs). Returns the outcome, or null when the
+  // cycle goes on the fixed cadence. Whatever happens the cycle then fetches everything, so nothing here can drop a poll.
+  async batchWait(state) {
+    const plan = this.batch.plan();
+    if (!plan) return null;
+    const rows = [...(state.vehicles?.list ?? []), ...(await this.noTrip())];
+    const pick = chooseProbeTile(rows, TILES, (r) => tileOf(r[5], r[4]));
+    if (!pick || pick.count < MIN_MATCHED) { this.batch.sparse(); return 'sparse'; }
+    const reference = new Map(rows.map((r) => [String(r[0]), r[7]]));
+    const result = await waitForBatch({ plan, reference, probe: () => this.probeOnce(pick.tile), sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) });
+    if (result.outcome === 'changed' || result.outcome === 'late') this.batch.seen({ at: result.at, first: result.outcome === 'late', probes: result.probes });
+    else if (result.outcome === 'cap' || result.outcome === 'failed') this.batch.oddCycle();
+    else if (result.outcome === 'sparse') this.batch.sparse();
+    if (result.outcome !== 'changed') console.log(`live batch: ${result.outcome} probes=${result.probes}`);
+    return result.outcome;
+  }
+
+  // After the full fetch: tell the tracker how it went (what share of the fleet the fetch found new).
+  batchAfter(outcome, prev, next, at) {
+    if (this._lastSource !== 'graphql') return;
+    const share = changedShare(prev.vehicles?.list, next.vehicles?.list);
+    if (outcome === 'changed' || outcome === 'late') this.batch.afterProbedFetch(share);
+    else this.batch.fullFetch({ share, at });
   }
 
   async alertState() {
@@ -682,7 +743,14 @@ export class LiveRoom extends DurableObject {
         catch { return gql; } // public feed hiccup must not drop fresh GraphQL positions
       },
       fetchPublic: async () => vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))),
-      onOutcome: (o) => state && recordCycle(state, o, Date.now()),
+      onOutcome: (o) => { this._lastSource = o.source; if (state) recordCycle(state, o, Date.now()); },
+      // rtdnerd.com's copy, between GraphQL and the public feed, only when its var is on (chooseVehicles asks it only for a failing GraphQL).
+      fetchBackup: String(this.env.RTDNERD_BACKUP) === '1' ? async () => {
+        const gql = await this.nerd.fetch();
+        // The same best-effort stop sequence the GraphQL path adds; rtdnerd already carries stop_id.
+        try { enrichSequenceFromTripUpdates(gql, await this.tripUpdateFeed()); } catch { /* sequence is best-effort */ }
+        return gql;
+      } : null,
     });
     try {
       return await cycle;
