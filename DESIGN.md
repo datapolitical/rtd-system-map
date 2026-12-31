@@ -1439,6 +1439,36 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   service date inference turns itself off. The relay has no garage list, so
   a parked bus is excluded only by the not-moving rule.
 
+### Live data: the TripUpdate feed for other apps (`GET /gtfs-rt/TripUpdate.pb`)
+
+Decided 2026-12-31 (Chris: "Transitous should use the relay for live times"). The relay serves RTD's trip updates as a
+standard GTFS-realtime file, so a trip planner that reads RTD's feed (Transitous, which runs MOTIS) can read Denver's live
+times from a stable address of ours instead of RTD's own, which now redirects twice (308 then 307) where that planner's
+proxy follows one. The live map's Pages site passes it through at `/live/gtfs-rt/TripUpdate.pb`
+(`functions/live/gtfs-rt/TripUpdate.pb.js` in the live map's repository); the Live room answers
+`/gtfs-rt/TripUpdate.pb` itself (`live/src/trip-feed.mjs`).
+
+- **What it contains: RTD's own file, byte for byte.** The relay already downloads `TripUpdate.pb` for its cycles (delays,
+  stop sequences, route inference, cards) and keeps the newest download that decodes whole, with its bytes. The feed is
+  those bytes. The relay holds no predicted times of its own for the rest of the network (a trip's stop times from GraphQL
+  are asked for only when someone taps a vehicle), so a file built from its state would lose most trips (678 trips and
+  19,552 stop times in RTD's file at the check; the relay's state has about 380 vehicles with a trip, each with one next stop), and
+  re-encoding the decoded copy could drop a field its reader does not use. So nothing is added, dropped or recomputed:
+  delays, canceled trips, skipped stops, added trips, `NO_DATA` stops and trips with no live data come out exactly as RTD
+  wrote them, and a trip is never marked on time or canceled for want of data. `trip_id`, `stop_id`, `stop_sequence`,
+  `start_date` and `start_time` are RTD's own, which is what a planner must match to RTD's own schedule. Decision and
+  measurements: `docs/decisions/2026-12-31-relay-gtfs-rt.md`.
+- **Time.** The data's time is the file's header timestamp. `Last-Modified` is that time and the `ETag` is
+  `"<timestamp>-<length>"`, so both change only when RTD's file does; `If-None-Match` and `If-Modified-Since` get a 304.
+  A copy whose header timestamp is more than five minutes old (the limit the delays use) is a 503 with `Retry-After`,
+  and so is an empty relay; the old bytes are never given a newer time. `Cache-Control: public, max-age=15`.
+- **Cost to RTD and to the map: none added.** Serving never downloads from RTD, never starts a poll and never waits for
+  one. The copy is kept in memory and in storage (one write per new file, `allowUnconfirmed` so no pushed message waits for it),
+  because the object is dropped from memory between idle polls. If nobody is connected and `POLL_IDLE_SECONDS` is 0
+  the relay stops reading RTD, the copy ages, and the feed turns to 503 after five minutes. The Pages Function keeps the answer at the edge for 15 s.
+- **Not covered.** Vehicle positions and alerts are not republished; the feed is TripUpdate only. Nothing here changes what
+  the map sends or draws.
+
 ### Live data: the relay is the source of truth (`?all=1`)
 
 Chris decided 2026-12-20: what is happening on the network is worked out on the

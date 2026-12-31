@@ -127,6 +127,14 @@ and uploads the Worker. The second connects as a page does and waits up to two
 minutes for vehicle positions read after it began. Open pages reconnect on
 their own.
 
+- **The TripUpdate feed for other apps** (`/gtfs-rt/TripUpdate.pb`, DESIGN.md "Live data: the TripUpdate feed for other apps").
+  It goes live in two steps, the relay first (harmless alone: nothing public points at the new path), then the live
+  map's Pages Function (`/live/gtfs-rt/TripUpdate.pb`, its repository's pull request). After the relay deploy,
+  `node scripts/check-trip-feed.mjs https://live.chrisfnicholson.com/live/gtfs-rt/TripUpdate.pb` compares what is
+  served with RTD's own file (same trips and stop times, `Last-Modified` equal to the header time, 304 on the tag).
+  Back out by reverting the Pages Function's merge (the address then answers 404 again) and, if the relay itself must go,
+  `npx wrangler rollback --config live/wrangler.toml`. Before changing anything it reads, check the feed still decodes
+  (`npm run check:trip-feed` runs the relay's code here against RTD's file and needs no deploy).
 - **Not from GitHub.** `deploy.yml` deploys the map only. The token in the
   `production` environment has no access to this Worker, and Cloudflare refuses
   the upload ("No access to the specified service", run 51546412859).

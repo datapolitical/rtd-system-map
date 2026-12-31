@@ -24,6 +24,7 @@ import { attemptSend, initialAlertState, needsWrite, pushoverSender, recordCycle
 import { MAX_BYTES, initialFaultState, recordReport, validateReport } from './faults.mjs';
 import { annotateRows, makeInferenceService } from './infer-run.mjs';
 import { delaysByTrip, makeFreeRideTracker } from './derived.mjs';
+import { TRIP_FEED_KEY, TRIP_FEED_PATH, TRIP_FEED_STORE_MAX_BYTES, heldTripUpdate, isHeld, newerHeld, tripFeedResponse } from './trip-feed.mjs';
 
 // Where RTD publishes the feeds, unless the Worker's FEEDS var says otherwise.
 const RTD_FEEDS = 'https://open-data.rtd-denver.com/files/gtfs-rt/rtd/';
@@ -130,9 +131,41 @@ export class LiveRoom extends DurableObject {
     // The in-flight read is shared too: two callers on a cold cache make one download and one decode.
     this._tuPending ??= this.fetchFeed('TripUpdate.pb').then((bytes) => {
       this._tuFeed = { read: Date.now(), feed: decodeFeed(bytes) };
+      this.holdTripUpdate(bytes, this._tuFeed.feed, this._tuFeed.read);
       return this._tuFeed;
     }).finally(() => { this._tuPending = null; });
     return this._tuPending;
+  }
+
+  // Keep the newest TripUpdate.pb exactly as RTD published it, to be served at /gtfs-rt/TripUpdate.pb (live/src/trip-feed.mjs).
+  // Only a file the relay has downloaded and decoded for its own cycles, so serving it costs RTD no request; only a newer
+  // file replaces it; stored for the next wake-up without holding up anything a cycle sends (allowUnconfirmed: no output gate).
+  // Never throws and never fails a cycle.
+  holdTripUpdate(bytes, feed, read) {
+    try {
+      const rec = heldTripUpdate(bytes, feed, read);
+      if (!rec || (this._tuHeld && this._tuHeld.ts >= rec.ts)) return;
+      this._tuHeld = rec;
+      if (rec.bytes.length > TRIP_FEED_STORE_MAX_BYTES) {
+        if (!this._tuTooBig) console.log(`trip updates too large to keep (${rec.bytes.length} bytes); served from memory only`);
+        this._tuTooBig = true;
+        return;
+      }
+      Promise.resolve(this.ctx.storage.put(TRIP_FEED_KEY, rec, { allowUnconfirmed: true })).catch((e) => console.log(`trip updates not saved (${e?.name ?? 'error'}): ${e?.message}`));
+    } catch { /* best-effort: the feed endpoint then serves the copy it has */ }
+  }
+
+  // GET or HEAD /gtfs-rt/TripUpdate.pb: the newest held copy, or one stored by an earlier wake-up. Never downloads anything.
+  async tripFeed(request) {
+    let held = this._tuHeld ?? null;
+    if (!held) {
+      try {
+        const stored = await this.ctx.storage.get(TRIP_FEED_KEY);
+        held = newerHeld(this._tuHeld, isHeld(stored) ? stored : null); // a download may have landed while storage answered
+        if (held) this._tuHeld = held;
+      } catch { held = this._tuHeld ?? null; }
+    }
+    return tripFeedResponse(held, request, Date.now());
   }
 
   async tripUpdateFeed() {
@@ -227,6 +260,7 @@ export class LiveRoom extends DurableObject {
     if (pathname === '/stream' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') { const q = new URL(request.url).searchParams; return this.connect(q.get('for') === 'card', q.get('gz') === '1', q.get('all') === '1'); }
     if (pathname === '/snapshot' && request.method === 'GET') return this.snapshot(new URL(request.url));
     if (pathname === '/state') return json(message(await this.state(), 'snapshot'));
+    if (pathname === TRIP_FEED_PATH) return this.tripFeed(request);
     if (pathname === '/faults' && request.method === 'POST') return this.fault(request);
     if (pathname === '/faults' && request.method === 'GET') return json({ reports: (await this.faultState()).reports });
     return json({ error: 'Not found' }, 404);
@@ -454,7 +488,10 @@ export class LiveRoom extends DurableObject {
     if (this.trips && Date.now() - this.trips.read < POLL_MS - 1000) return this.trips.index;
     let index = null;
     try {
-      index = predictionsByStop(decodeFeed(await this.fetchFeed('TripUpdate.pb')));
+      const bytes = await this.fetchFeed('TripUpdate.pb');
+      const feed = decodeFeed(bytes);
+      this.holdTripUpdate(bytes, feed, Date.now());
+      index = predictionsByStop(feed);
     } catch {
       index = null;
     }
