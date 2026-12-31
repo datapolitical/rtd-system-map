@@ -1,5 +1,8 @@
 # 2026-12-30: rtdnerd.com's copy of the vehicles as the first backup
 
+**Turned off the same day** (`RTDNERD_BACKUP = "0"`): 2026-12-30-relay-names-in-fallback.md says why. What follows is how it
+works when it is on.
+
 **The order.** GraphQL, then rtdnerd.com's copy (`https://rtdnerd.com/headsign/v1/agencies/rtd-nextride/vehicles`, JSON,
 no key, refreshed about every 10 s), then RTD's public 30 s VehiclePosition.pb. rtdnerd's owner approved this use on
 2026-12-30 (Chris), so `RTDNERD_BACKUP = "1"` in `live/wrangler.toml`; `"0"` or removing the line is the old behaviour.
