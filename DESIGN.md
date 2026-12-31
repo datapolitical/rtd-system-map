@@ -1263,7 +1263,14 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   routes and directions (below) are learned from the whole VehiclePosition file the cycle used, this cycle's or the held copy,
   before any row is cut, so a cut never costs a name; a failure in learning them changes nothing else. A cycle the public
   feed serves is filled in with those names whether its file was downloaded for the cycle or reused. Rows are compared by id,
-  which since the train ids is the same string in both feeds. Decision: docs/decisions/2026-12-30-relay-positions-first.md.
+  which since the train ids is the same string in both feeds. A batch wait lasts a second to several seconds and RTD can
+  publish a newer VehiclePosition.pb during it, so (measured 2026-12-30 on the live relay over 20 minutes: 11 of 113 updates
+  carried the previous file) a cycle that waited downloads VehiclePosition.pb a second time after the wait, beside GraphQL's
+  full fetch, and uses the newest copy of the cycle that has finished: the second if it is in, else the first, else the
+  rules above. It never waits for the second when the first is in, so positions go out no later than before. The second
+  download is skipped when the first began under 300 ms ago, is still running, when no wait ran, or when GraphQL was not
+  expected to serve; TripUpdate.pb is downloaded once per cycle; the public fallback takes the cycle's newest download.
+  Decision: docs/decisions/2026-12-30-relay-positions-first.md.
 - **Train row ids** (decided 2026-12-30). A row's id is the fleet number, except for a train (a vehicle whose id is its label behind
   a service date and route): `21~0k3ax`, the number, a `~` and five characters of a hash of RTD's vehicle id, identical from
   GraphQL, rtdnerd.com and the public feed, so trains that share a number across lines (A, B, N; G, R) each keep a row. A page shows

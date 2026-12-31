@@ -4,6 +4,9 @@
 // batch wait), and when GraphQL answers, each file is used if it has arrived; if not, the copy from an earlier cycle is used
 // if it is under 45 s old; only with neither does the cycle wait for it (an object's first cycle, so a first frame still
 // has next stops). The two files are independent and a download that fails or hangs never fails or delays anything else.
+// A batch wait can last seconds, and RTD can publish a newer VehiclePosition.pb during it: after the wait the positions file is
+// downloaded a second time, beside GraphQL, and used if it is in when GraphQL answers (never waited for: the first copy of the
+// cycle goes out otherwise).
 // Pure logic with an injected clock and injected downloads, so tests need no network. See DESIGN.md, "Live data".
 
 import { enrichSequenceFromTripUpdates, enrichStopsFromPublic } from './graphql.mjs';
@@ -15,16 +18,22 @@ export const HELD_MAX_AGE_MS = 45_000;
 // no longer ago than this; with a longer batch wait behind it, it asks again, as the fallback always did.
 export const FALLBACK_REUSE_MS = 5_000;
 
+// A second VehiclePosition download in a cycle that waited for RTD's batch (refresh below) only when the first began at least
+// this long ago: with no real wait behind it, a second would fetch the same file.
+export const REFRESH_MIN_AGE_MS = 300;
+
 /**
  * One file's downloads. `fetch()` resolves to `{ data, at? }` (`data` already decoded; `at`: when the bytes were read, in ms,
  * else when it resolved) or rejects. Never more than one download in flight. Nothing here ever rejects or throws.
- * `start()` begins this cycle's download (or takes the one still running); `get()` is what the cycle uses once GraphQL has
- * answered; `endCycle()` closes the cycle. Only the newest decoded copy is kept, never the bytes.
+ * `start()` begins this cycle's download (or takes the one still running); `refresh()` begins a second one after a wait,
+ * when the first has finished; `get()` is what the cycle uses once GraphQL has answered; `endCycle()` closes the cycle.
+ * Only the newest decoded copy is kept, never the bytes.
  */
 export function makeFeedSlot({ fetch, now = Date.now, maxAgeMs = HELD_MAX_AGE_MS }) {
   let held = null; // { at, data }: the newest copy that arrived, from this cycle or an earlier one
   let flight = null; // the download in flight
   let cycle = null; // the download this cycle uses: the one it began, or the one already running
+  let second = null; // the cycle's second download, begun after a wait (refresh)
 
   const begin = () => {
     const rec = { startedAt: now(), ok: false, settled: false, data: null, at: 0, error: null, promise: null };
@@ -44,31 +53,56 @@ export function makeFeedSlot({ fetch, now = Date.now, maxAgeMs = HELD_MAX_AGE_MS
   const start = () => { if (!cycle) cycle = flight ?? begin(); };
   const usable = () => (held && now() - held.at < maxAgeMs ? held : null);
   const used = (rec) => ({ data: rec.data, at: rec.at, held: false });
+  const mine = () => [second, cycle].filter(Boolean); // this cycle's downloads, the newest first
 
   return {
     start,
-    endCycle() { cycle = null; },
-    /** `{ data, at, held }` for this cycle, or null: it is the cycle's own download once that has finished, else the held copy while it is young, else (nothing to use) it waits for the download, which has its own timeout. */
+    endCycle() { cycle = null; second = null; },
+    /**
+     * Download again, once, in a cycle that has waited: the file may have changed while it did. Only when this cycle has a
+     * download, it has finished, it began at least `minAgeMs` ago, and there is no second one yet (so never two in flight).
+     * True when one began.
+     */
+    refresh(minAgeMs = REFRESH_MIN_AGE_MS) {
+      if (!cycle || second || flight || now() - cycle.startedAt < minAgeMs) return false;
+      second = begin();
+      return true;
+    },
+    /**
+     * `{ data, at, held }` for this cycle, or null: the newest of this cycle's own downloads that has finished (the second if it
+     * is in, else the first, never waiting for the second when the first is in), else the held copy while it is young, else
+     * (nothing to use) it waits for the download, which has its own timeout.
+     */
     async get() {
       start();
-      const rec = cycle;
-      if (rec.ok) return used(rec);
-      if (!rec.settled) {
+      const done = mine().find((rec) => rec.ok);
+      if (done) return used(done);
+      const pending = mine().filter((rec) => !rec.settled);
+      if (pending.length) {
         const h = usable();
         if (h) return { data: h.data, at: h.at, held: true };
-        await rec.promise;
-        if (rec.ok) return used(rec);
+        await Promise.all(pending.map((rec) => rec.promise));
+        const ok = mine().find((rec) => rec.ok);
+        if (ok) return used(ok);
       }
-      const h = usable(); // the download failed: an earlier copy, if it is young enough
+      const h = usable(); // the downloads failed: an earlier copy, if it is young enough
       return h ? { data: h.data, at: h.at, held: true } : null;
     },
-    /** The decoded data of the download this cycle began, as a promise (rejecting if that download failed), or null when none began or it began more than `maxStartAgeMs` ago. */
+    /**
+     * The decoded data of this cycle's newest download, as a promise (rejecting if it failed and no other will do), or null
+     * when none began or it began more than `maxStartAgeMs` ago. When the second download failed, the first stands in if it is
+     * good and began no more than `maxStartAgeMs` ago.
+     */
     reuse(maxStartAgeMs) {
-      const rec = cycle;
-      if (!rec || now() - rec.startedAt > maxStartAgeMs) return null;
-      return rec.promise.then(() => {
-        if (!rec.ok) throw rec.error ?? new Error('download failed');
-        return rec.data;
+      const at = now();
+      const young = (rec) => rec && at - rec.startedAt <= maxStartAgeMs;
+      const newest = second ?? cycle;
+      if (!young(newest)) return null;
+      const first = cycle;
+      return newest.promise.then(() => {
+        if (newest.ok) return newest.data;
+        if (newest !== first && first.ok && young(first)) return first.data;
+        throw newest.error ?? new Error('download failed');
       });
     },
   };
@@ -126,6 +160,8 @@ export function makeStopFeeds({ fetchPositions, fetchTripUpdates, now = Date.now
     start() { positions.start(); tripUpdates.start(); },
     endCycle() { positions.endCycle(); tripUpdates.endCycle(); },
     reusePositions: (maxStartAgeMs) => positions.reuse(maxStartAgeMs),
+    /** After a batch wait, before GraphQL's full fetch: download VehiclePosition.pb once more (never TripUpdate). See makeFeedSlot's refresh. */
+    refreshPositions: (minAgeMs) => positions.refresh(minAgeMs),
     /**
      * Put each vehicle's next stop and stop sequence into `primary` (`{ at, list }`, the GraphQL path's rows). Never throws.
      * Each file is used on its own: one that failed, or that has nothing to use, changes nothing about the other. Rows
