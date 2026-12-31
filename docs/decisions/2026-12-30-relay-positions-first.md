@@ -23,14 +23,22 @@ answer in place: a failed download falls back to the held copy of that file only
 is not backed off). A new object, or a cycle after GraphQL failed, starts them once GraphQL has answered, so a failing
 GraphQL never costs a download it would not have made before.
 
-**A held copy and a new trip.** Rows from a held VehiclePosition copy are cut down before the existing matching sees
-them (`onlyUnchangedTrips`, live/src/stop-feeds.mjs): a row stays only if a GraphQL row is on the same trip of the same
-route, and the vehicle it names is still on that trip. Route is compared as GraphQL names it (the public feed says 117N
-where GraphQL says N, through the route table). So a vehicle that has started another trip gets nothing from its old one,
-and two trains with the same number on different lines are never confused: no row is matched by vehicle or train number
-alone. This cut applies only to a held copy; rows from a download made for this cycle go to the matching as they
-always did, and `enrichStopsFromPublic`, `enrichSequenceFromTripUpdates` and `vehiclesFromTiles` are unchanged. A held
-TripUpdate copy needs no cut: its sequences are looked up by trip and stop, and a stop's place in a trip does not move.
+**A held copy, this cycle's file, and a new trip.** Rows from a held VehiclePosition copy are cut down before the existing
+matching sees them (`onlyUnchangedTrips`, live/src/stop-feeds.mjs): a row stays only if a GraphQL row is on the same trip of
+the same route, and the vehicle it names is still on that trip. Route is compared as GraphQL names it (the public feed says
+117N where GraphQL says N, through the route table). So a vehicle that has started another trip gets nothing from its old
+one, and two trains with the same number on different lines are never confused: no row is matched by vehicle or train number
+alone.
+
+A download made for this cycle can be older than GraphQL's reply too, because it now starts before the batch wait (up to
+about 14 s), and `enrichStopsFromPublic` matches by vehicle id first without looking at the trip. So its rows get a lighter
+cut first (`dropRowsOnOtherTrips`): a row is dropped only when GraphQL has a vehicle with the same id on a different trip id.
+Only trip ids are compared, never route names, so a missing route table cannot drop a good row. A vehicle GraphQL does not
+have, or has on the same trip, passes exactly as before. A vehicle whose row is dropped keeps GraphQL's own stop unless the
+file has a row for its new trip. The public fallback (GraphQL failed) is not cut: it has no GraphQL rows to compare with.
+
+`enrichStopsFromPublic`, `enrichSequenceFromTripUpdates` and `vehiclesFromTiles` are unchanged. A held TripUpdate copy needs
+no cut: its sequences are looked up by trip and stop, and a stop's place in a trip does not move.
 
 **One download of each file at a time.** A cycle that begins while a download is still running takes that one over; it never
 starts a second beside it. Only the newest decoded copy is kept, never the bytes: the VehiclePosition rows (a few hundred

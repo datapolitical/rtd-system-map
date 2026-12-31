@@ -98,6 +98,21 @@ export function onlyUnchangedTrips(pub, rows, sameRoute = (a, b) => a === b) {
 }
 
 /**
+ * The rows of a VehiclePosition download made for this cycle (`pub`, `{ at, list }`), less any row for a vehicle that GraphQL
+ * now has on a different trip. The download starts before the batch wait, so the file can be older than GraphQL's reply, and
+ * enrichStopsFromPublic matches by vehicle id first without looking at the trip. Only trip ids are compared, never route
+ * names (the public feed says 117N where GraphQL says N, and a missing route table must not drop a good row). Every other row
+ * passes: a vehicle GraphQL does not have, or has on the same trip. A vehicle whose row is dropped keeps GraphQL's own stop
+ * unless the file has a row for its new trip. Rows are not changed.
+ */
+export function dropRowsOnOtherTrips(pub, rows) {
+  const tripOf = new Map();
+  for (const g of rows ?? []) tripOf.set(String(g[0]), String(g[2] ?? ''));
+  const list = (pub?.list ?? []).filter((p) => !tripOf.has(String(p[0])) || tripOf.get(String(p[0])) === String(p[2] ?? ''));
+  return { ...pub, list };
+}
+
+/**
  * The two files together. `fetchPositions()` resolves to `{ data: { at, list } }` (vehiclesFrom's rows) and
  * `fetchTripUpdates()` to `{ data: feed, at }` (the decoded TripUpdate feed and when it was read).
  */
@@ -114,12 +129,13 @@ export function makeStopFeeds({ fetchPositions, fetchTripUpdates, now = Date.now
     /**
      * Put each vehicle's next stop and stop sequence into `primary` (`{ at, list }`, the GraphQL path's rows). Never throws.
      * Each file is used on its own: one that failed, or that has nothing to use, changes nothing about the other. Rows
-     * from a copy of an earlier cycle are first cut down to the vehicles still on the trip they were on (onlyUnchangedTrips).
+     * from a copy of an earlier cycle are first cut down to the vehicles still on the trip they were on (onlyUnchangedTrips);
+     * rows from this cycle's download lose only the rows of vehicles GraphQL has on another trip (dropRowsOnOtherTrips).
      */
     async enrich(primary, { sameRoute } = {}) {
       const [pos, trips] = await Promise.all([positions.get().catch(() => null), tripUpdates.get().catch(() => null)]);
       if (pos) {
-        try { enrichStops(primary, pos.held ? onlyUnchangedTrips(pos.data, primary.list, sameRoute) : pos.data); } catch { /* best-effort */ }
+        try { enrichStops(primary, pos.held ? onlyUnchangedTrips(pos.data, primary.list, sameRoute) : dropRowsOnOtherTrips(pos.data, primary.list)); } catch { /* best-effort */ }
       }
       // After the stops: the sequence is looked up by trip and stop. A trip's stop never changes its sequence, so an older feed answers the same.
       if (trips) {

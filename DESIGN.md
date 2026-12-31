@@ -1260,7 +1260,8 @@ Cloudflare's secrets, never in the repo, a fixture or a log. Rules:
   GraphQL answered (median 0.46 s, over 1.5 s in 3 of 10 tries, from mini). The two downloads now start at the beginning
   of the cycle, before any batch wait, and run at the same time. When GraphQL has answered, each file is used if it has
   arrived; if not, the copy from an earlier cycle is used while it is under 45 s old, cut down to the vehicles still on
-  the same trip of the same route; only with neither (an object's first cycle) does the cycle wait, so a first frame still
+  the same trip of the same route (a file downloaded for this cycle loses only the rows of vehicles GraphQL has on a
+  different trip id, since it can be older than GraphQL's reply); only with neither (an object's first cycle) does the cycle wait, so a first frame still
   has next stops. A file that fails or hangs delays nothing, drops nothing and is not a GraphQL failure; the other file
   still counts. The TripUpdate download is the shared one the delays use (read at most every 15 s), so it is downloaded less
   often than before; the rtdnerd backup uses the same rule for its stop sequences. Decision:
