@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
+import { plainNumber } from '../public/js/realtime.js';
 import { TILES, chooseVehicles, makeBackoff, tileOf, vehiclesFromTiles } from '../live/src/graphql.mjs';
 import { NERD_MAX_AGE_S, NERD_URL, NerdError, makeNerdSource, nerdVehicles } from '../live/src/nerd.mjs';
 
@@ -30,9 +31,11 @@ const names = (id) => ({ '117N': 'N', BOND: 'BOUND' })[id] ?? id;
 test('rtdnerd vehicles get GraphQL path ids (the label), route names, columns and occupancy numbers', () => {
   const out = nerdVehicles(nerdBody(), { nowMs: NOW, routeName: names });
   const byId = new Map(out.list.map((r) => [r[0], r]));
-  assert.deepEqual([...byId.keys()].sort(), ['2', '3', '6533']);
-  assert.equal(byId.get('2')[1], 'N', '117N is named as GraphQL names it');
-  assert.equal(byId.get('3')[1], 'A');
+  const train = (number) => [...byId.values()].find((r) => plainNumber(r[0]) === number);
+  assert.deepEqual([...byId.keys()].map(plainNumber).sort(), ['2', '3', '6533']);
+  assert.equal(train('2')[1], 'N', '117N is named as GraphQL names it');
+  assert.equal(train('3')[1], 'A');
+  assert.equal(train('2')[0].startsWith('2~'), true, 'a train has its own id (train-ids decision)');
   const bus = byId.get('6533');
   assert.deepEqual(bus.slice(0, 12), ['6533', '92', 'T1', null, +lng.toFixed(5), +lat.toFixed(5), 7, NOW / 1000 - 8, 1, '22944', null, null]);
   assert.equal(out.notrip.length, 1);
@@ -47,10 +50,11 @@ test('the same vehicle through the GraphQL path and through rtdnerd is the same 
   assert.deepEqual(n.list, g.list);
 });
 
-test('A, B and N trains that share labels 1, 2, 3 collapse to one marker per label, as on the GraphQL path', () => {
+test('A, B and N trains that share labels 1, 2, 3 each keep a row, as on the GraphQL path', () => {
   const v = (id, route, label) => ({ vehicle_id: id, lat, lon: lng, timestamp: NOW / 1000 - 5, label, trip_id: `T${id}`, route_id: route });
-  const out = nerdVehicles(nerdBody({}, [v('a2', 'A', '2'), v('b2', '113B', '2'), v('n2', '117N', '2'), v('a3', 'A', '3')]), { nowMs: NOW, routeName: (id) => ({ '113B': 'B', '117N': 'N' })[id] ?? id });
-  assert.deepEqual(out.list.map((r) => r[0]), ['2', '3']);
+  const out = nerdVehicles(nerdBody({}, [v('2026_A_A_2', 'A', '2'), v('2026_113B_113B_2', '113B', '2'), v('2026_117N_117N_2', '117N', '2'), v('2026_A_A_3', 'A', '3')]), { nowMs: NOW, routeName: (id) => ({ '113B': 'B', '117N': 'N' })[id] ?? id });
+  assert.equal(out.list.length, 4);
+  assert.equal(new Set(out.list.map((r) => r[0])).size, 4);
 });
 
 test('stale as_of is refused, a fresh one used; an empty or malformed reply is refused', () => {
