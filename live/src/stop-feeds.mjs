@@ -131,10 +131,14 @@ export function makeStopFeeds({ fetchPositions, fetchTripUpdates, now = Date.now
      * Each file is used on its own: one that failed, or that has nothing to use, changes nothing about the other. Rows
      * from a copy of an earlier cycle are first cut down to the vehicles still on the trip they were on (onlyUnchangedTrips);
      * rows from this cycle's download lose only the rows of vehicles GraphQL has on another trip (dropRowsOnOtherTrips).
+     * `onPositions(pub)` is given the whole file that was used (this cycle's or the held copy), before those cuts; if it
+     * throws, the stops and sequences are still put in.
      */
-    async enrich(primary, { sameRoute } = {}) {
+    async enrich(primary, { sameRoute, onPositions } = {}) {
       const [pos, trips] = await Promise.all([positions.get().catch(() => null), tripUpdates.get().catch(() => null)]);
       if (pos) {
+        // The whole file, before any row is cut: what the caller does with it (the names it learns) cannot stop the stops.
+        try { onPositions?.(pos.data); } catch { /* best-effort */ }
         try { enrichStops(primary, pos.held ? onlyUnchangedTrips(pos.data, primary.list, sameRoute) : dropRowsOnOtherTrips(pos.data, primary.list)); } catch { /* best-effort */ }
       }
       // After the stops: the sequence is looked up by trip and stop. A trip's stop never changes its sequence, so an older feed answers the same.

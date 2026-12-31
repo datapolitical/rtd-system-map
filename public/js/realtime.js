@@ -25,6 +25,21 @@ export const STALE_S = 120;
 // out every poll). Times are seconds since 1970, as in RTD's feed.
 export const VEHICLE_COLUMNS = ['id', 'route', 'trip', 'direction', 'lon', 'lat', 'bearing', 'at', 'occupancy', 'stop', 'status', 'stop_sequence'];
 
+// A row's id (column 0) is the fleet number a rider sees, with one exception. RTD's trains share numbers across lines (A, B and
+// N all run 1, 2, 3; G and R run 21 to 25) and name each one with a vehicle id that is the label behind a service date and
+// route, like 20261230_113G_113G_21. A train's row id is its number, a "~", and five characters taken from that vehicle id:
+// 21~0k3ax. The same string in every source (GraphQL, rtdnerd.com, the public feed, all of which carry that vehicle id and the
+// label), so a train keeps its id when the source changes, when another train with the same number comes or goes, and
+// between trips. Anything else (every bus) is not a train: its id is what it always was. A page shows `plainNumber(id)`.
+const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+export function trainRowId(vehicleId, label) {
+  const raw = String(vehicleId ?? '').trim(), number = String(label ?? '').trim();
+  if (!number || !raw || raw === number || !raw.endsWith(`_${number}`)) return null;
+  return `${number}~${fnv(raw).toString(36).padStart(7, '0').slice(-5)}`;
+}
+/** The number a rider sees for a row id: the part before the "~" of a train's id, else the id itself. */
+export const plainNumber = (id) => String(id ?? '').split('~')[0];
+
 export const emptyState = () => ({ seq: 0, at: 0, vehicles: null, alerts: null, alertsAt: 0, problem: null });
 
 const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
@@ -42,7 +57,7 @@ export function vehiclesFrom(feed) {
     const p = v?.position;
     if (!p || !v.trip?.route || !(Math.abs(p.lat) > 0.001 && Math.abs(p.lon) > 0.001)) continue;
     list.push([
-      v.vehicle?.id || e.id || '',
+      trainRowId(v.vehicle?.id || e.id || '', v.vehicle?.label) ?? (v.vehicle?.id || e.id || ''),
       v.trip.route,
       v.trip.trip ?? '',
       v.trip.direction ?? null,

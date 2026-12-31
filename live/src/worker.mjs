@@ -16,6 +16,7 @@ import { decodeFeed } from './gtfsrt.mjs';
 import { TILES, chooseVehicles, fetchGraphqlVehicles, fetchProbeTile, makeBackoff, tileOf } from './graphql.mjs';
 import { MIN_MATCHED, changedShare, chooseProbeTile, makeBatchTracker, waitForBatch } from './batch.mjs';
 import { makeNerdSource } from './nerd.mjs';
+import { emptyNames, fillNames, isNames, learnNames } from './names.mjs';
 import { FALLBACK_REUSE_MS, makeStopFeeds } from './stop-feeds.mjs';
 import { makeTripService, parseTripRequest, tripAllowed } from './trip.mjs';
 import { delivery, revisionReport, SYNC_GAP_MS } from './revisions.mjs';
@@ -32,6 +33,9 @@ const ALERT_STATE_KEY = 'alert-state';
 // The GraphQL back-off (graphql.mjs makeBackoff), kept when it is set or cleared: the object is dropped from memory
 // between idle polls, and a back-off kept only in memory would be forgotten each time.
 const BACKOFF_KEY = 'graphql-backoff';
+// What GraphQL calls the public feed's routes and directions (names.mjs), learned while GraphQL works and kept for the
+// cycles the public feed has to serve; written only when something new is learned.
+const NAMES_KEY = 'graphql-names';
 // Vehicles with no trip (deadheading, between runs): kept apart from STATE_KEY so the stored state
 // stays under the per-value size limit and every page that did not ask is sent exactly what it was.
 const NOTRIP_KEY = 'notrip';
@@ -82,6 +86,7 @@ export class LiveRoom extends DurableObject {
   batch = makeBatchTracker();
   // rtdnerd.com's copy of the vehicles (RTDNERD_BACKUP, live/src/nerd.mjs), asked only when GraphQL is failing, at most every 10 s.
   nerd = makeNerdSource({ routeName: () => this.routeNameOf() });
+  names = emptyNames(); // learned while GraphQL works, for the cycles it does not (live/src/names.mjs)
   // The next stops' two files, VehiclePosition.pb and TripUpdate.pb (live/src/stop-feeds.mjs): downloaded alongside the cycle, so GraphQL's positions never wait for them.
   stopFeeds = makeStopFeeds({
     fetchPositions: async () => ({ data: vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb'))) }),
@@ -542,7 +547,7 @@ export class LiveRoom extends DurableObject {
     const batching = viewers.length > 0 && !woken && this.batchActive();
     const batchOutcome = batching ? await this.batchWait(state) : null;
     const fetchedAt = Date.now();
-    const next = await refresh(state, { fetchBytes: (name) => this.fetchFeed(name), decode: decodeFeed, fetchVehicles: () => this.vehicles(!unwatched) });
+    const next = await refresh(state, { fetchBytes: (name) => this.fetchFeed(name), decode: decodeFeed, fetchVehicles: () => this.vehicles(!unwatched, state.vehicles?.list) });
     // The no-trip vehicles ride separately, to the pages that asked (`?all=1`); the stored state never holds them.
     const prevNoTrip = await this.noTrip();
     const nextNoTrip = next.vehicles?.notrip ?? (next.vehicles === state.vehicles ? prevNoTrip : []);
@@ -657,12 +662,33 @@ export class LiveRoom extends DurableObject {
     return this._backoffLoaded;
   }
 
-  // GTFS route id -> the short name GraphQL calls it (117N -> N, BOND -> BOUND), from the route table; unknown ids are kept.
+  // Read the stored names once, before the first vehicle cycle of an object that has just started, and only add to them.
+  loadNames() {
+    this._namesLoaded ??= (async () => {
+      try {
+        const saved = await this.ctx.storage.get(NAMES_KEY);
+        if (isNames(saved)) this.names = saved;
+      } catch (e) {
+        console.log(`graphql names not read (${e?.name ?? 'error'}): ${e?.message}`);
+      }
+    })();
+    return this._namesLoaded;
+  }
+
+  // A cycle GraphQL served, beside the public feed read for its stops: keep what one calls the other's routes and
+  // directions. The write is awaited by the cycle that made it (vehicles); a failed one is logged.
+  learnNames(gql, pub) {
+    if (!learnNames(this.names, gql, pub)) return;
+    this._namesWrite = (async () => this.ctx.storage.put(NAMES_KEY, this.names))()
+      .catch((e) => console.log(`graphql names not saved (${e?.name ?? 'error'}): ${e?.message}`));
+  }
+
+  // The public feeds' route id -> the name GraphQL calls it (117N -> N, BOND -> BOUND): what was learned from the trips both
+  // name, else the route table's short name (its rail rows already have the letters, so it knows no 117N); unknown ids are kept.
   routeNameOf() {
-    const rows = this.routesField().routes?.rows;
-    if (!rows?.length) return (id) => id;
-    const names = new Map(rows.filter((r) => !r[5]).map((r) => [String(r[0]), String(r[1] ?? r[0]).toUpperCase()]));
-    return (id) => names.get(id) ?? id;
+    const rows = this.routesField().routes?.rows ?? [];
+    const table = new Map(rows.filter((r) => !r[5]).map((r) => [String(r[0]), String(r[1] ?? r[0]).toUpperCase()]));
+    return (id) => this.names.routes.get(id) ?? table.get(id) ?? id;
   }
 
   // Batch timing is on (BATCH_PROBE=1) and could probe: a key to probe with. Whether a cycle does also depends on batchActive().
@@ -744,14 +770,15 @@ export class LiveRoom extends DurableObject {
   // This cycle's vehicles, from one source: RTD's GraphQL when the key is set
   // and every tile comes back whole, else the public feed. Logs which. `record` is false for a cycle nobody
   // was watching: its source is not entered in the alert bookkeeping (alerts.mjs), which sees only watched cycles.
-  async vehicles(record = true) {
+  // `before` is the last cycle's rows: a cycle GraphQL does not serve takes its trips' names from them (names.mjs).
+  async vehicles(record = true, before = []) {
     let state = null;
     try {
       if (record) state = await this.alertState();
     } catch {
       /* alert bookkeeping is skipped this cycle; the vehicles are not */
     }
-    await this.loadBackoff();
+    await Promise.all([this.loadBackoff(), this.loadNames()]);
     const cycle = chooseVehicles({
       key: this.env.RTD_GRAPHQL_API_KEY,
       backoff: this.backoff,
@@ -759,15 +786,19 @@ export class LiveRoom extends DurableObject {
       fetchGraphql: async (key) => {
         const gql = await fetchGraphqlVehicles({ key });
         // The next stops and sequences. Whatever happens to the two files, these positions go out: enrich never throws, and
-        // it waits for a file only when there is no copy at all to use (this object's first cycle).
-        try { await this.stopFeeds.enrich(gql, { sameRoute: this.sameRoute() }); } catch { /* public feed hiccup must not drop fresh GraphQL positions */ }
+        // it waits for a file only when there is no copy at all to use (this object's first cycle). The names are learned from
+        // the whole file it used (this cycle's download or the held copy), before any row is cut; learning that fails changes nothing else.
+        try { await this.stopFeeds.enrich(gql, { sameRoute: this.sameRoute(), onPositions: (pub) => this.learnNames(gql, pub) }); } catch { /* public feed hiccup must not drop fresh GraphQL positions */ }
         return gql;
       },
       // The public fallback takes this cycle's download when it began just now (stop-feeds.mjs), so a failing GraphQL does not add one.
+      // Either way GraphQL's names are filled in (names.mjs); the held rows are copied first and never changed.
       fetchPublic: async () => {
         const same = this.stopFeeds.reusePositions(FALLBACK_REUSE_MS);
-        if (same) { const pub = await same; return { ...pub, list: pub.list.map((r) => [...r]) }; } // copies: the held rows are never changed
-        return vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb')));
+        let pub;
+        if (same) { const held = await same; pub = { ...held, list: held.list.map((r) => [...r]) }; }
+        else pub = vehiclesFrom(decodeFeed(await this.fetchFeed('VehiclePosition.pb')));
+        return fillNames(this.names, pub, before);
       },
       onOutcome: (o) => { this._lastSource = o.source; if (state) recordCycle(state, o, Date.now()); },
       // rtdnerd.com's copy, between GraphQL and the public feed, only when its var is on (chooseVehicles asks it only for a failing GraphQL).
@@ -776,7 +807,7 @@ export class LiveRoom extends DurableObject {
         const gql = await this.nerd.fetch();
         // The same best-effort stop sequence the GraphQL path adds, from a recent copy without waiting when there is one; rtdnerd already carries stop_id.
         try { await this.stopFeeds.enrichSequence(gql); } catch { /* sequence is best-effort */ }
-        return gql;
+        return fillNames(this.names, gql, before);
       } : null,
     });
     try {
@@ -784,6 +815,7 @@ export class LiveRoom extends DurableObject {
     } finally {
       this.stopFeeds.endCycle();
       await this._backoffWrite; // a back-off set or cleared in this cycle is stored before it ends (never rejects)
+      await this._namesWrite; // so are names learned in it (never rejects)
     }
   }
 
