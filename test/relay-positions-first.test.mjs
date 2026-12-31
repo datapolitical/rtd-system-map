@@ -62,8 +62,8 @@ function world(t) {
   };
   const rows = () => w.vpRows ?? w.fleet.map((f, i) => ({ ...f, stop: `${w.gen}${i}` }));
   w.vpBytes = () => bytes([header(), ...rows().map((f, i) => msg(2, [str(1, `e${i}`), msg(4, [tripMsg(f.trip, f.route), msg(2, [float(1, lat0 + i * 0.0001), float(2, lng0)]), int(5, Math.floor(Date.now() / 1000)), str(7, f.stop), msg(8, [str(1, f.label)])])]))]);
-  // Every trip's stops: P_i then N_i (the two generations of next stop) at sequences 5+i and 15+i, and GraphQL's own stop at 9.
-  w.tuBytes = () => bytes([header(), ...w.fleet.map((f, i) => msg(2, [str(1, `u${i}`), msg(3, [tripMsg(f.trip, f.route), ...[[5 + i, `P${i}`], [15 + i, `N${i}`], [9, 'g-stop']].map(([seq, stop]) => msg(2, [int(1, seq), str(4, stop)]))])]))]);
+  // Every trip's stops: P_i then N_i (the two generations of next stop) at sequences 5+i and 15+i, and GraphQL's own stop at 9, then any `tuStops` the vehicle brings.
+  w.tuBytes = () => bytes([header(), ...w.fleet.map((f, i) => msg(2, [str(1, `u${i}`), msg(3, [tripMsg(f.trip, f.route), ...[[5 + i, `P${i}`], [15 + i, `N${i}`], [9, 'g-stop'], ...(f.tuStops ?? [])].map(([seq, stop]) => msg(2, [int(1, seq), str(4, stop)]))])]))]);
   w.graphqlVehicles = () => w.fleet.map((f, i) => ({ id: `g${f.label}`, label: f.label, lat: lat0 + i * 0.0001 + w.shift, lng: lng0, timestamp: Date.now(), tripId: f.trip, routeId: f.route, bearing: 90, occupancyStatus: null, headsign: 'x', directionName: 'East', currentStop: { id: 'g-stop', name: 'G' } }));
   w.release = () => { while (hung.length) hung.pop()(); };
   globalThis.fetch = async (url) => {
@@ -311,6 +311,60 @@ test('rtdnerd backup with no copy yet waits for TripUpdate, as before', async (t
   assert.equal(w.calls.vp, 0, 'the public VehiclePosition feed is only the second choice');
 });
 
+// ---- The file downloaded for this cycle: it can be older than GraphQL's reply (it starts before the batch wait) ----
+test('a vehicle on a new trip does not get its old trip\'s stop from this cycle\'s file', async (t) => {
+  const w = world(t);
+  const { r, row } = await relay();
+  w.fleet[0] = { label: '7000', trip: 't9', route: '15' }; // GraphQL has 7000 on a new trip ...
+  w.vpRows = [{ label: '7000', route: '15', trip: 't0', stop: 'P0' }, { label: '7001', route: '15', trip: 't1', stop: 'P1' }, { label: '7002', route: '15', trip: 't2', stop: 'P2' }]; // ... the file still has it on t0
+  assert.equal((await cycle(r)).out, 'done');
+  assert.deepEqual(stops(await row('7000')), ['g-stop', 9], 'GraphQL\'s own stop for the new trip, not t0\'s P0');
+  assert.deepEqual(stops(await row('7001')), ['P1', 6], 'a vehicle on the same trip gets its stop as before');
+  assert.deepEqual(stops(await row('7002')), ['P2', 7]);
+});
+
+test('a vehicle on a new trip takes the stop of a row for its new trip when the file has one', async (t) => {
+  const w = world(t);
+  const { r, row } = await relay();
+  w.fleet[0] = { label: '7000', trip: 't9', route: '15' };
+  w.vpRows = [{ label: '7000', route: '15', trip: 't0', stop: 'P0' }, { label: '8000', route: '15', trip: 't9', stop: 'Z9' }, { label: '7001', route: '15', trip: 't1', stop: 'P1' }, { label: '7002', route: '15', trip: 't2', stop: 'P2' }];
+  assert.equal((await cycle(r)).out, 'done');
+  assert.deepEqual(stops(await row('7000')), ['Z9', null], 'the row for t9 (matched by trip and route, as always), not the one for t0');
+});
+
+test('the same trip with the route spelled differently (117N and N) and no route table still gets its stop and sequence', async (t) => {
+  const w = world(t);
+  const { r, row } = await relay();
+  assert.equal(r.routesField().routes, undefined, 'no route table in this test');
+  w.fleet = [{ label: '2', trip: 'tN', route: 'N', tuStops: [[30, 'SN']] }];
+  w.vpRows = [{ label: '2', route: '117N', trip: 'tN', stop: 'SN' }];
+  assert.equal((await cycle(r)).out, 'done');
+  assert.deepEqual(stops(await row('2')), ['SN', 30]);
+});
+
+test('a vehicle GraphQL has without a row in the file is unaffected, and so are the others', async (t) => {
+  const w = world(t);
+  const { r, row } = await relay();
+  w.vpRows = [{ label: '7001', route: '15', trip: 't1', stop: 'P1' }, { label: '7002', route: '15', trip: 't2', stop: 'P2' }, { label: '9999', route: '15', trip: 't77', stop: 'Y' }];
+  assert.equal((await cycle(r)).out, 'done');
+  assert.deepEqual(stops(await row('7000')), ['g-stop', 9], 'no row in the file: GraphQL\'s own stop');
+  assert.deepEqual(stops(await row('7001')), ['P1', 6]);
+  assert.deepEqual(stops(await row('7002')), ['P2', 7]);
+});
+
+test('the public fallback is unaffected: GraphQL failing, every public row is kept whatever trip the last cycle had', async (t) => {
+  const w = world(t);
+  const { r, row } = await relay();
+  await cycle(r); // GraphQL working: 7000 is on t0
+  w.graphqlDown = true;
+  w.vpRows = [{ label: '7000', route: '15', trip: 't9', stop: 'X0' }, { label: '7001', route: '15', trip: 't1', stop: 'P1' }];
+  assert.equal((await cycle(r)).out, 'done');
+  const now = await row('7000');
+  assert.deepEqual([now[2], now[9]], ['t9', 'X0'], 'the public feed\'s own row for it');
+  assert.equal((await row('7001'))[9], 'P1');
+  assert.equal(r._alertState.window.at(-1).source, 'public');
+});
+
 // ---- The module on its own, with a fake clock ----
 const stopFeeds = () => import('../live/src/stop-feeds.mjs');
 // A download the test answers by hand.
@@ -463,4 +517,23 @@ test('slot: reuse gives the cycle\'s download only when it began a moment ago, a
   const failing = slot.reuse(5_000);
   d.asked[1].reject(new Error('down'));
   await assert.rejects(failing, /down/);
+});
+
+test('dropRowsOnOtherTrips: a row goes only when GraphQL has that vehicle on a different trip; trip ids only, never route names', async () => {
+  const { dropRowsOnOtherTrips } = await stopFeeds();
+  const pub = (id, route, trip, stop) => [id, route, trip, null, 0, 0, 0, 0, null, stop];
+  const gql = (id, route, trip) => [id, route, trip];
+  const keep = (rows, gqlRows) => dropRowsOnOtherTrips({ at: 1, list: rows }, gqlRows).list.map((r) => r[9]);
+  assert.deepEqual(keep([pub('5', 'A', 'a1', 'x')], [gql('5', 'A', 'a1')]), ['x'], 'same vehicle, same trip');
+  assert.deepEqual(keep([pub('5', 'A', 'a1', 'x')], [gql('5', 'A', 'a2')]), [], 'the vehicle is on another trip');
+  assert.deepEqual(keep([pub('5', '117N', 'n1', 'x')], [gql('5', 'N', 'n1')]), ['x'], 'a route spelled differently is not a reason to drop');
+  assert.deepEqual(keep([pub('5', 'A', 'a1', 'x')], [gql('6', 'A', 'a2')]), ['x'], 'a vehicle GraphQL does not have passes');
+  assert.deepEqual(keep([pub('5', 'A', 'a1', 'x')], []), ['x'], 'no GraphQL rows at all');
+  assert.deepEqual(keep([pub('5', 'A', 'a1', 'x'), pub('6', 'A', 'a2', 'y')], [gql('5', 'A', 'a1'), gql('6', 'A', 'a9')]), ['x'], 'each row on its own');
+  assert.deepEqual(keep([pub('5', 'A', 'a1', 'x'), pub('7', 'A', 'a1', 'z')], [gql('5', 'A', 'a2'), gql('7', 'A', 'a1')]), ['z'], 'the old trip\'s row stays for the vehicle that is on it');
+  const rows = [pub('5', 'A', 'a1', 'x')];
+  const out = dropRowsOnOtherTrips({ at: 9, list: rows }, [gql('5', 'A', 'a2')]);
+  assert.equal(rows.length, 1, 'the rows given are not changed');
+  assert.equal(out.at, 9);
+  assert.deepEqual(dropRowsOnOtherTrips(undefined, [gql('5', 'A', 'a1')]).list, []);
 });
