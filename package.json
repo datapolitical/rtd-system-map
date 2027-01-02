@@ -46,6 +46,7 @@
     "classic:report": "playwright show-report qa/report",
     "classic:sweep": "node qa/sweep/sweep.mjs",
     "deploy": "node scripts/deploy.mjs",
+    "check:trip-feed": "node scripts/check-trip-feed.mjs",
     "deploy:live": "node scripts/trip-inference-index.mjs && wrangler deploy --config live/wrangler.toml",
     "watch:rtd": "node refresh/watch.mjs",
     "check:nightly": "node qa/screen/nightly.mjs",
@@ -64,6 +65,7 @@
     "fflate": "0.8.3",
     "pbf": "5.1.2",
     "pmtiles": "4.5.0",
+    "protobufjs": "8.8.1",
     "wrangler": "^4.173.1"
   },
   "dependencies": {
