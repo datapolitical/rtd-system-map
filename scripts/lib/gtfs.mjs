@@ -100,6 +100,26 @@ const parseYmd = (s) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s
 export const iso = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
 
 /**
+ * The day a build draws for, as midnight UTC on a calendar date. By default the
+ * agency's local date today. `serviceDate` ("YYYY-MM-DD", the RTD_SERVICE_DATE
+ * environment variable) draws for that day instead: a build made in the last
+ * days of a period, for a period that starts on the date given, so the
+ * frequencies, stations in service and day patterns all come from the new
+ * period (the January 2027 change, #437). Anything that is not a real calendar
+ * date throws: a typo must not quietly draw today's service.
+ */
+export function buildDay(timezone, serviceDate, now = new Date()) {
+  if (serviceDate === undefined || serviceDate === '') {
+    return new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(now)}T00:00:00Z`);
+  }
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(serviceDate) && new Date(`${serviceDate}T00:00:00Z`);
+  if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== serviceDate) {
+    throw new Error(`RTD_SERVICE_DATE must be a real date written YYYY-MM-DD, got "${serviceDate}"`);
+  }
+  return day;
+}
+
+/**
  * Pick a typical weekday, Saturday, and Sunday from the feed's own calendar.
  * Looks at the next eight weeks, skips dates with exceptions (holidays and
  * one-off changes), and uses the service pattern most of those days share.

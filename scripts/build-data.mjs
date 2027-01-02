@@ -9,7 +9,7 @@ import { discoverLayers, discoverSearchLayers, downloadLayer } from './lib/arcgi
 import { landmarkSet } from './lib/landmarks.mjs';
 import { areaSet } from './lib/areas.mjs';
 import { travelDirections } from './lib/travel.mjs';
-import { clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS, ymd } from './lib/gtfs.mjs';
+import { buildDay, clock, csvRows, lineEnds, lineShapes, loadGtfs, matchGtfs, MIDDAY, readCsv, representativeDates, riderNames, routeFrequency, tierOf, WINDOWS, ymd } from './lib/gtfs.mjs';
 import { hopSummary } from './lib/hop.mjs';
 import { EXTRA_FEEDS, extraMeta, parseExtraFeed } from './lib/extra-feeds.mjs';
 import { RT_FEEDS, liveRoutes } from './lib/realtime.mjs';
@@ -198,7 +198,8 @@ async function main() {
   geo.routes = geo.routes.filter((f) => !flexCodes.has(f.properties.route));
   const drawn = new Set(geo.routes.map((f) => f.properties.route));
   const timezone = readCsv(gtfs.text['agency.txt'])[0]?.agency_timezone || 'America/Denver';
-  const today = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date())}T00:00:00Z`);
+  const today = buildDay(timezone, process.env.RTD_SERVICE_DATE);
+  if (process.env.RTD_SERVICE_DATE) console.log(`  drawing service for ${ymd(today)} (RTD_SERVICE_DATE), not the clock's day`);
   const dates = representativeDates(gtfs.text, today);
   // Extra feeds (#353/#347): each config entry in EXTRA_FEEDS is downloaded,
   // parsed by the general parser and drawn below. Like the landmarks, a feed

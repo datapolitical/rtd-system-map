@@ -12,6 +12,16 @@ name: Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      service_date:
+        description: >-
+          Optional. Draw the service in effect on this date (YYYY-MM-DD) instead
+          of today's, for publishing a schedule that starts in a day or two
+          (docs/upkeep.md, "Publishing a schedule before it starts"). Leave
+          empty to draw today's service.
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -48,7 +58,19 @@ jobs:
       - run: npm ci
       - name: Build the decision log (not in git)
         run: npm run decisions
+      - name: Check the service date
+        if: inputs.service_date != ''
+        env:
+          SERVICE_DATE: ${{ inputs.service_date }}
+        run: |
+          if ! [[ "$SERVICE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || [ "$(date -u -d "$SERVICE_DATE" +%F 2>/dev/null)" != "$SERVICE_DATE" ]; then
+            echo "service_date must be a real date written YYYY-MM-DD, got '$SERVICE_DATE'"
+            exit 1
+          fi
+          echo "Drawing the service in effect on $SERVICE_DATE"
       - name: Build the data (not in git)
+        env:
+          RTD_SERVICE_DATE: ${{ inputs.service_date }}
         run: npm run build:data
       - name: Deploy to Cloudflare Pages
         env:

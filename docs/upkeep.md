@@ -108,6 +108,30 @@ gh run watch
 
 The Mac route above still works and is unchanged.
 
+### Publishing a schedule before it starts
+
+The build draws the service period in effect on the day it runs, so a build made
+in the last days of a period draws the old one. To publish a schedule that starts
+in a day or two (January 2027, #437: the feed carries it, and the map layers
+already show its routes), give the build the day to draw for. Locally:
+`RTD_SERVICE_DATE=2027-01-03 npm run build:data`. From GitHub:
+
+```
+gh workflow run deploy.yml --ref main -f service_date=2027-01-03
+gh run watch
+```
+
+`RTD_SERVICE_DATE` (read in `scripts/build-data.mjs`, parsed by `buildDay` in
+`scripts/lib/gtfs.mjs`) must be a real `YYYY-MM-DD` date or the build stops; unset
+or empty, the build uses today's date in the agency's time zone, exactly as
+before. It sets the same day everything in the build reads, the typical weekday,
+Saturday and Sunday, the stations' service this week and when trains return, and
+the extra feeds' windows. Stop and station cards are unaffected: every stop's
+departures are baked for every service in the feed and the page reads the real
+calendar, so a card shows the current schedule until the date and the new one
+after it. `meta.json`'s `dates` records what was drawn, and the hourly check
+reads it, so it does not report the period as due once the date is reached.
+
 ### Deploy the Live relay
 
 The relay (`live/`, the Worker `rtd-system-map-live`) feeds this map and the
